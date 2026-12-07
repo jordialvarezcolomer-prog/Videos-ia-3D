@@ -293,6 +293,7 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 | id | hoja | posición | nota |
 |---|---|---|---|
 | `sunny` | palette.jpg | fila 4 | Outdoor midday (v1 meadow, v3 city). Warm sun from upper-left, blue sky fill. |
+| `brightDay` | palette.jpg | fila 4 | High-key toy town (v3 city, v1 meadow): bright warm sun, strong sky bounce, hazy warm horizon, soft bloom on s |
 | `goldenHour` | palette.jpg | fila 4 | Low warm sun, long shadows (v1 ancestors flashback). |
 | `warmInterior` | palette.jpg | fila 4 | Inside the giant tree (v2): warm amber bounce, green canopy light from above. |
 | `softIndoor` | palette.jpg | fila 4 | Classroom / living room (v3): soft, almost shadowless, bright pastel. |
@@ -359,23 +360,28 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 | `tractor` | props.jpg | fila 7, col 1 |  |
 | `swatch` | props.jpg | fila 7, col 2 | Material sample (visual atlas / look-dev): a rounded slab + sphere carrying one surface kind. |
 | `house` | props.jpg | fila 7, col 3 | Toy house: 2 floors, pitched roof, door + windows. Faces +Z. opts.float = studs above ground (bobs). |
-| `cow` | props.jpg | fila 7, col 4 | Black-and-white blocky cow (faces +Z). |
-| `dog` | props.jpg | fila 7, col 5 | Small blocky dog (faces +Z). |
-| `pigeon` | props.jpg | fila 7, col 6 | Giant grey pigeon (faces +Z), wings flap; opts.saddle adds a leather seat, tiny blanket and juice box. |
-| `anvil` | props.jpg | fila 8, col 1 | Cartoon anvil (dark iron). Horn points +Z. |
-| `brick` | props.jpg | fila 8, col 2 | A brick used as a shoe. color 0xffffff + 'stone' = marble shoe for fancy people. |
-| `leafBlower` | props.jpg | fila 8, col 3 | Backpack leaf blower: engine pack + long tube pointing -Y/back (thrust). |
-| `soupBubble` | props.jpg | fila 8, col 4 | Floating ball of soup with noodles + a carrot cube inside. |
-| `butterflyNet` | props.jpg | fila 8, col 5 | Butterfly net: pole along +Y, hoop + translucent net at the top. |
-| `fireflyJar` | props.jpg | fila 8, col 6 | Glass jar full of fireflies (emissive, they swirl) – the town's light bulbs. |
-| `lightBulb` | props.jpg | fila 9, col 1 | Floating light bulb (escaped from its socket). |
-| `bed` | props.jpg | fila 9, col 2 | Bed with pillow, blanket and a seatbelt strap across the mattress (faces +Z: foot of the bed). |
-| `stairs` | props.jpg | fila 9, col 3 | Simple staircase (rises towards -Z). |
-| `pedestal` | props.jpg | fila 9, col 4 | Display pedestal that slowly turns (showroom), with a glossy top. |
-| `cerealBowl` | props.jpg | fila 9, col 5 | Bowl with cereal rings escaping upwards. |
-| `hammer` | props.jpg | fila 9, col 6 | Hammer (handle along +Y, head on top). |
-| `giantShadow` | props.jpg | fila 10, col 1 | Something gigantic hidden above the clouds: a dark, slowly moving mass whose shadow covers the town. Never ful |
-| `scissors` | props.jpg | fila 10, col 2 | Big cartoon scissors (blades along +Y, open). |
+| `townsperson` | props.jpg | fila 7, col 4 | Cheap background townsperson (block R6 silhouette, ~6 studs, faces +Z): crowds in wide shots, not for acting. |
+| `bunting` | props.jpg | fila 7, col 5 | String of triangular party flags between two points (v2 bunting). |
+| `flowerBed` | props.jpg | fila 7, col 6 | Flower bed / planter strip. |
+| `hedge` | props.jpg | fila 8, col 1 | Trimmed hedge. |
+| `mailbox` | props.jpg | fila 8, col 2 | Mailbox on a post. |
+| `cow` | props.jpg | fila 8, col 3 | Black-and-white blocky cow (faces +Z). |
+| `dog` | props.jpg | fila 8, col 4 | Small blocky dog (faces +Z). |
+| `pigeon` | props.jpg | fila 8, col 5 | Giant grey pigeon (faces +Z), wings flap; opts.saddle adds a leather seat, tiny blanket and juice box. |
+| `anvil` | props.jpg | fila 8, col 6 | Cartoon anvil (dark iron). Horn points +Z. |
+| `brick` | props.jpg | fila 9, col 1 | A brick used as a shoe. color 0xffffff + 'stone' = marble shoe for fancy people. |
+| `leafBlower` | props.jpg | fila 9, col 2 | Backpack leaf blower: engine pack + long tube pointing -Y/back (thrust). |
+| `soupBubble` | props.jpg | fila 9, col 3 | Floating ball of soup with noodles + a carrot cube inside. |
+| `butterflyNet` | props.jpg | fila 9, col 4 | Butterfly net: pole along +Y, hoop + translucent net at the top. |
+| `fireflyJar` | props.jpg | fila 9, col 5 | Glass jar full of fireflies (emissive, they swirl) – the town's light bulbs. |
+| `lightBulb` | props.jpg | fila 9, col 6 | Floating light bulb (escaped from its socket). |
+| `bed` | props.jpg | fila 10, col 1 | Bed with pillow, blanket and a seatbelt strap across the mattress (faces +Z: foot of the bed). |
+| `stairs` | props.jpg | fila 10, col 2 | Simple staircase (rises towards -Z). |
+| `pedestal` | props.jpg | fila 10, col 3 | Display pedestal that slowly turns (showroom), with a glossy top. |
+| `cerealBowl` | props.jpg | fila 10, col 4 | Bowl with cereal rings escaping upwards. |
+| `hammer` | props.jpg | fila 10, col 5 | Hammer (handle along +Y, head on top). |
+| `giantShadow` | props.jpg | fila 10, col 6 | Something gigantic hidden above the clouds: a dark, slowly moving mass whose shadow covers the town. Never ful |
+| `scissors` | props.jpg | fila 11, col 1 | Big cartoon scissors (blades along +Y, open). |
 
 ### environments
 

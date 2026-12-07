@@ -40,3 +40,10 @@ Lo que el usuario ha pedido explícitamente. Tiene prioridad sobre cualquier val
   - un `follow` con encuadre cerrado sobre algo rápido (paloma, corredor) se queda atrás: usar `wide`;
   - un perro-globo se cuelga del slot `back` (va con el personaje) y la cuerda sale de la mano.
 
+- Comentarios del usuario sobre la v1 de "In this town" (aplicados en la v2):
+  - **Voz**: el máster sale siempre de los archivos originales de 48 kHz (`voice.flac`), nunca de las copias de 16 kHz que se usan para alinear. Cadena: highpass 75 Hz → compresor suave → loudnorm −16 LUFS.
+  - **Música**: siempre, baja y acorde al episodio. `tools/audio/score.py` genera una partitura por secciones (`MUSIC` en el episodio: playful, night, tension, cliff, hit). Se mezcla a `--music-db -11` con ducking por sidechain bajo la voz (queda ~18 dB por debajo).
+  - **Escala gigantesca** como en las referencias: casas de 11–16 de alto y 15 de ancho, una calle de 14 de ancho a lo largo de Z con aceras, edificios de 30–50 detrás y un skyline de 45–115 al fondo. Islas flotantes con barrios enteros, decenas de vecinos flotando y banderines cruzando la calle.
+  - **Detalle**: jardines con valla, buzón, macetero, seto y flores; ventanas con contraventanas y jardineras; porche; farolas sobre la calle; árboles; bocas de incendio.
+  - **Luz**: preset `brightDay` (clave alta, cálida, con neblina) y bloom suave. El umbral del bloom está en HDR lineal, así que debe ser alto (~2) o quema los blancos.
+  - Con tanto atrezo, los árboles y las farolas (`userData.occluder`) se ocultan solos cuando tapan al sujeto (`Stage.clearLineOfSight`). Las casas no se ocultan: se mueve la cámara.

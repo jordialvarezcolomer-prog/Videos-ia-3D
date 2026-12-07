@@ -78,6 +78,11 @@ Cuando la historia pasa por varios sets, no se compila con el parser: se escribe
 - **Escena**: `propShow(prop, visible?)`, `lighting(nombre)` (incluye `storm`).
 - **Props**: `rx`/`ry`/`rz`, `scale`, `hidden`, `spin`, `bob: [amplitud, Hz, fase]` (relativo, funciona con `propPath`) y `face: 'path'` (el prop mira hacia donde va). Las cuerdas (`ropes`) unen personajes y props.
 
+### Escala, detalle y oclusión
+- Los sets exteriores son **gigantes** (referencias): casas de 11–16 de alto, una calle de 14, edificios y skyline detrás. Un personaje mide ~5.
+- Todo `tree` y `lampPost` lleva `userData.occluder`. El Director llama a `stage.clearLineOfSight(aim)` en cada fotograma y oculta los que tapan al sujeto o llenan el objetivo. Si un prop nuevo es atrezo delgado de primer plano, márcalo igual.
+- Música: `MUSIC = { duration, sections: [{ t, mood }] }` en el episodio. `tools/episode.mjs --render` genera `music.wav` con `tools/audio/score.py` y la mezcla con ducking. `--mix-only` rehace solo el audio.
+
 ## Biblioteca visual (atlas) y recetas
 
 - `npm run atlas` genera `atlas/*.jpg` con fotogramas etiquetados de cada clip, expresión, personaje, prop, set (con su mapa de spots), plano de cámara, textura, la paleta y las recetas. También genera `atlas/catalog.json` (id → hoja, fila, verbo y duración) y `atlas/README.md`.

@@ -10,6 +10,10 @@
  * Vertical 9:16 output (576×1024 in the references, 30 fps).
  */
 import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 export const LIGHTING = {
   sunny: {
@@ -19,12 +23,21 @@ export const LIGHTING = {
     sky: { top: 0x2f86e8, mid: 0x9fd0ff, bottom: 0xffe9c4, sunGlow: 0xfff2c8, sunDir: [-0.45, 0.35, -0.8] },
     fog: { color: 0xcfe6ff, near: 60, far: 260 }, exposure: 1.05,
   },
+  brightDay: {
+    desc: 'High-key toy town (v3 city, v1 meadow): bright warm sun, strong sky bounce, hazy warm horizon, soft bloom on sky and highlights.',
+    sun: { color: 0xfff0d2, intensity: 3.4, pos: [-35, 60, 40] },
+    hemi: { sky: 0xd2eaff, ground: 0x9fc27a, intensity: 1.6 },
+    sky: { top: 0x3b93f0, mid: 0xa9d8ff, bottom: 0xfff0d0, sunGlow: 0xfff6d8, sunDir: [-0.45, 0.3, -0.85] },
+    fog: { color: 0xd8ecff, near: 70, far: 330 }, exposure: 1.12, fill: 0.8,
+    bloom: { strength: 0.22, radius: 0.45, threshold: 2.2 },
+  },
   goldenHour: {
     desc: 'Low warm sun, long shadows (v1 ancestors flashback).',
     sun: { color: 0xffc58a, intensity: 3.4, pos: [-60, 22, 20] },
     hemi: { sky: 0xffd7a8, ground: 0x8a6a3a, intensity: 0.9 },
     sky: { top: 0xf0a85a, mid: 0xf8cf8e, bottom: 0xffe7b8, sunGlow: 0xfff0c0, sunDir: [-0.9, 0.2, -0.3] },
     fog: { color: 0xf3d2a0, near: 40, far: 200 }, exposure: 1.0,
+    bloom: { strength: 0.22, radius: 0.5, threshold: 2.0 },
   },
   warmInterior: {
     desc: 'Inside the giant tree (v2): warm amber bounce, green canopy light from above.',
@@ -42,10 +55,11 @@ export const LIGHTING = {
   },
   nightGlow: {
     desc: 'Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light.',
-    sun: { color: 0x8fb8ff, intensity: 0.6, pos: [-10, 40, 20] },
-    hemi: { sky: 0x2a4a7a, ground: 0x1a2a2a, intensity: 0.8 },
+    sun: { color: 0x8fb8ff, intensity: 1.0, pos: [-10, 40, 20] },
+    hemi: { sky: 0x3a5a8a, ground: 0x22343a, intensity: 1.25 },
     sky: { top: 0x0b1a3a, mid: 0x163a5a, bottom: 0x2a6a6a, sunGlow: 0x5fb0ff, sunDir: [0, 0.5, -1] },
-    fog: { color: 0x163a4a, near: 20, far: 120 }, exposure: 1.2,
+    fog: { color: 0x163a4a, near: 20, far: 120 }, exposure: 1.25, fill: 0.9,
+    bloom: { strength: 0.5, radius: 0.5, threshold: 1.0 },
   },
   storm: {
     desc: 'Ominous night: something blocks the moon. Cold low key, deep blue-violet sky, dense fog; faces still readable through the camera fill.',
@@ -53,6 +67,7 @@ export const LIGHTING = {
     hemi: { sky: 0x1c2246, ground: 0x0e1218, intensity: 0.55 },
     sky: { top: 0x05060f, mid: 0x14183a, bottom: 0x2a2450, sunGlow: 0x4a3a8a, sunDir: [0, 0.6, -1] },
     fog: { color: 0x14162e, near: 18, far: 95 }, exposure: 1.15, fill: 0.85,
+    bloom: { strength: 0.35, radius: 0.5, threshold: 1.0 },
   },
 };
 
@@ -127,6 +142,26 @@ export class Stage {
     this.scene.fog.color.set(L.fog.color); this.scene.fog.near = L.fog.near; this.scene.fog.far = L.fog.far;
     this.renderer.toneMappingExposure = L.exposure;
     this.fill.intensity = L.fill ?? 0.7;
+    this._setBloom(L.bloom);
+  }
+
+  /**
+   * Soft glow of the reference renders (Eevee bloom): bright sky, sun haze and emissive bits bleed a little.
+   * bloom = { strength, radius, threshold } per lighting preset; absent = plain render (no post-processing).
+   * The composer keeps MSAA (samples 4) and a stencil buffer (the eyelid clip uses it).
+   */
+  _setBloom(b) {
+    if (!b) { this.composer = null; return; }
+    if (!this._composer) {
+      const rt = new THREE.WebGLRenderTarget(this.width, this.height, { type: THREE.HalfFloatType, samples: 4, stencilBuffer: true });
+      this._composer = new EffectComposer(this.renderer, rt);
+      this._composer.addPass(new RenderPass(this.scene, this.camera));
+      this._bloom = new UnrealBloomPass(new THREE.Vector2(this.width, this.height), 0.3, 0.6, 0.9);
+      this._composer.addPass(this._bloom);
+      this._composer.addPass(new OutputPass());
+    }
+    this._bloom.strength = b.strength; this._bloom.radius = b.radius ?? 0.6; this._bloom.threshold = b.threshold ?? 0.9;
+    this.composer = this._composer;
   }
 
   /** keep the shadow frustum centred on the action (tight frustum = crisp soft shadows) */
@@ -135,8 +170,35 @@ export class Stage {
     this.sun.position.copy(center).add(this._sunOffset);
   }
 
+  /**
+   * Line-of-sight cleanup (what a real crew does: move the lamp post out of the shot).
+   * Set dressing tagged userData.occluder (trees, lamp posts) is hidden for this frame when it
+   * sits between the camera and the subject, or right in front of the lens.
+   */
+  clearLineOfSight(aim) {
+    if (!this._occ) { this._occ = []; this.scene.traverse((o) => { if (o.userData.occluder) this._occ.push({ o, box: new THREE.Box3() }); }); }
+    if (!this._occ.length || !aim) return;
+    const cam = this.camera.position, d = aim.clone().sub(cam), len = d.length();
+    if (len < 1e-3) return;
+    d.divideScalar(len);
+    const right = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 1, 0)).normalize();
+    const half = len * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2) * this.camera.aspect * 0.55;
+    const targets = [aim, aim.clone().addScaledVector(right, half), aim.clone().addScaledVector(right, -half), aim.clone().add(new THREE.Vector3(0, -half, 0))];
+    const ray = new THREE.Ray(), hit = new THREE.Vector3();
+    for (const e of this._occ) {
+      e.o.visible = true;
+      e.box.setFromObject(e.o).expandByScalar(0.15);
+      if (e.box.distanceToPoint(cam) < 2.2) { e.o.visible = false; continue; } // filling the lens
+      for (const p of targets) {
+        const dir = p.clone().sub(cam), L = dir.length(); ray.set(cam, dir.normalize());
+        if (ray.intersectBox(e.box, hit) && hit.distanceTo(cam) < L - 1.2) { e.o.visible = false; break; }
+      }
+    }
+  }
+
   render() {
     this.sky.position.copy(this.camera.position);
-    this.renderer.render(this.scene, this.camera);
+    if (this.composer) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
   }
 }

@@ -61,6 +61,7 @@ export class Director {
     if (this.particles) S.remove(this.particles.scene);
     this.world = new THREE.Group();
     S.add(this.world);
+    this.stage._occ = null; // new set → re-collect occluders
     this.env = buildEnvironment(script.environment);
     this.world.add(this.env.group);
     this.stage.setLighting(script.lighting || this.env.lighting);
@@ -325,6 +326,7 @@ export class Director {
   }
 
   render() {
+    this.stage.clearLineOfSight(this.rig.aim);
     this.stage.render();
     this.captions.draw(this.time);
   }

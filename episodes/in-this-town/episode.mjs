@@ -12,7 +12,7 @@ import { roleSpec } from '../../src/brain/themes.js';
 import { variant } from '../../src/library/characters.js';
 
 const ALIGN = JSON.parse(readFileSync(new URL('./align.json', import.meta.url)));
-export const AUDIO = new URL('./voice.m4a', import.meta.url).pathname;
+export const AUDIO = new URL('./voice.flac', import.meta.url).pathname;
 export const DURATION = ALIGN.duration;
 const W = ALIGN.words;
 const T = (n) => W.find((w) => w.line === n).t;              // first word of line n
@@ -69,9 +69,9 @@ export const SEGMENTS = [
     c.cast('me', { ...ME, at: [0, 7], heading: 0 });
     TOWNSFOLK(c);
     c.cast('gran', { preset: 'granny', at: [-7, -6], heading: 0.4, float: 9 });
-    c.prop('cowNear', { type: 'cow', at: [-12, 9, 2], ry: 0.9, bob: [0.45, 0.22] });
+    c.prop('cowNear', { type: 'cow', at: [-3, 13, -6], ry: 0.9, bob: [0.45, 0.22] });
     c.t0('me', 'lookAt', 'camera'); c.t0('me', 'express', 'neutral');
-    c.shot(1, { type: 'push', subject: [0, 4, -10], framing: 'extremeWide', az: 0.25, el: 0.42, push: 0.12, dist: 40 });
+    c.shot(1, { type: 'push', subject: [0, 10, -30], framing: 'extremeWide', az: 0.25, el: 0.3, push: 0.12, dist: 72 });
     c.at(2, 0.05, 'me', 'float', 2.4, 0.35); c.at(2, 0.1, 'me', 'micro', 'browFlash');
     c.shot(2, { type: 'push', subject: 'me', framing: 'wide', az: 0.35, el: -0.1, push: 0.1 });
     c.at(3, 0, 'me', 'express', 'smug', 0.7); c.at(3, 0.05, 'me', 'overlay', 'armsCross', { hold: 2.5 });
@@ -81,11 +81,11 @@ export const SEGMENTS = [
     c.at(5, 0, 'me', 'express', 'joy'); c.at(5, 0.05, 'me', 'overlay', 'cheer');
     for (const p of ['noah', 'pip', 'milo', 'elder', 'teacher', 'buzz', 'gran']) c.at(5, 0.1, p, 'lookAt', 'camera');
     c.at(5, 0.2, 'noah', 'overlay', 'wave'); c.at(5, 0.35, 'pip', 'overlay', 'wave'); c.at(5, 0.5, 'gran', 'overlay', 'wave');
-    c.shot(5, { type: 'pull', subject: [0, 0, -7], framing: 'wide', az: -0.2, el: 0.06, push: -0.18, dist: 30 });
-    c.shot(6, { type: 'push', subject: 'cowNear', framing: 'full', az: 0.4, el: -0.15, push: 0.2 });
-    c.shot(7, { type: 'push', subject: [-14, 0, -3], framing: 'wide', az: 1.2, el: 0.12, push: 0.15 });
-    c.shot(8, { type: 'push', subject: [-13.5, -1.5, -0.8], framing: 'medium', az: 0.95, el: 0.22, push: 0.25 });
-    c.shot(9, { type: 'push', subject: [-15, 2, -22], framing: 'wide', az: 1.15, el: -0.12, push: 0.12, dist: 34 });
+    c.shot(5, { type: 'pull', subject: [0, 6, -10], framing: 'extremeWide', az: -0.2, el: 0.12, push: -0.18, dist: 44 });
+    c.shot(6, { type: 'push', subject: 'cowNear', framing: 'full', az: 0.3, el: -0.35, push: 0.2 });
+    c.shot(7, { type: 'push', subject: [-20, 2, -3], framing: 'wide', az: 1.0, el: 0.12, push: 0.15, dist: 26 });
+    c.shot(8, { type: 'push', subject: [-25, 13, -26], framing: 'wide', az: 0.6, el: -0.35, push: 0.15, dist: 34 });
+    c.shot(9, { type: 'push', subject: [-25, 6, -26], framing: 'wide', az: 0.85, el: -0.05, push: 0.12, dist: 36 });
   }),
 
   // ═══ 10–12 · seatbelt beds · bedroom (living-room set) ═══
@@ -182,13 +182,14 @@ export const SEGMENTS = [
   // ═══ 32–34 · night lights · town, night ═══
   segment('E_night', 'floatTown', 32, 34, (c) => {
     c.S.lighting = 'nightGlow';
-    for (const [i, [x, z]] of [[-6.5, -8], [6.5, -8], [-6.5, -28], [6.5, -28]].entries()) c.prop('jar' + i, { type: 'fireflyJar', at: [x + (x < 0 ? 0.9 : -0.9), 6.3, z], opts: { seed: i + 3 } });
+    // jars hang under the lamp heads of floatTown (env.lamps): x ±6.2, y 7.4, z 10/−10/−30/−50
+    for (const [i, [x, z]] of [[-6.2, 10], [6.2, 10], [-6.2, -10], [6.2, -10], [-6.2, -30], [6.2, -30], [-6.2, -50], [6.2, -50]].entries()) c.prop('jar' + i, { type: 'fireflyJar', at: [x, 7.4, z], opts: { seed: i + 3 } });
     c.cast('me', { ...ME, at: [-3, -4], heading: 0.2 }); c.prop('myJar', { type: 'fireflyJar', hidden: true, opts: { h: 0.8 } });
     c.t0('me', 'hold', 'myJar', 'handR', [0, -0.1, 0.05], [Math.PI, 0, 0]); c.t0('me', 'express', 'happy'); c.t0('me', 'lookAt', 'camera');
     c.shot(32, { type: 'push', subject: [-2, 0, -8], framing: 'wide', az: 0.3, el: 0.1, push: 0.15, dist: 18 });
     c.at(33, -0.35, null, 'propShow', 'myJar'); c.at(33, -0.35, 'me', 'overlay', 'pointUp', { hold: 1.9 }); c.at(33, 0.1, 'me', 'lookAt', [-2.4, 7, -2]);
     c.shot(33, { type: 'push', subject: 'me', framing: 'full', az: 0.3, el: -0.15, push: 0.15 });
-    for (let i = 0; i < 3; i++) { c.prop('bulbU' + i, { type: 'lightBulb', at: [5.6 - i * 0.3, 7.0, -8 - i * 0.4], opts: { seed: i } }); c.at(34, i * 0.15, null, 'propPath', 'bulbU' + i, [[0, 5.6 - i * 0.3, 7.0, -8 - i * 0.4], [1.3, 5.2 - i * 0.8, 12 + i, -8.5 - i]]); }
+    for (let i = 0; i < 3; i++) { c.prop('bulbU' + i, { type: 'lightBulb', at: [6.2 - i * 0.3, 7.0, -10 - i * 0.4], opts: { seed: i } }); c.at(34, i * 0.15, null, 'propPath', 'bulbU' + i, [[0, 6.2 - i * 0.3, 7.0, -10 - i * 0.4], [1.3, 5.8 - i * 0.8, 13 + i, -10.5 - i]]); }
     c.at(34, 0, 'me', 'stopOverlay', 'pointUp'); c.at(34, 0, 'me', 'lookAt', [5.5, 11, -8]); c.at(34, 0.1, 'me', 'express', 'confused');
     c.shot(34, { type: 'push', subject: [5.5, 4, -8], framing: 'full', az: -0.45, el: -0.25, push: 0.15 });
   }),
@@ -304,7 +305,7 @@ export const SEGMENTS = [
     c.prop('sc', { type: 'scissors', hidden: true }); c.t0('me', 'hold', 'sc', 'handR', [0, -0.15, 0.1], [Math.PI, 0, 0]);
     c.at(61, -0.02, 'me', 'setPosition', -11.5, 1.4, -2.4); // turns to the rope at the cut c.at(61, -0.02, null, 'propShow', 'sc');
     c.at(61, 0, 'me', 'lookAt', [-13.5, 1.2, -0.8]); c.at(61, 0.05, 'me', 'overlay', 'point', { hold: 1.2 }); c.at(61, 0, 'me', 'express', 'fear');
-    c.shot(61, { type: 'push', subject: 'me', framing: 'full', az: -1.6, el: 0.06, push: 0.18 });
+    c.shot(61, { type: 'push', subject: 'me', framing: 'full', az: 0.5, el: 0.06, push: 0.18 });
     c.at(62, 0, null, 'lighting', 'nightGlow'); c.at(62, 0, 'me', 'stopOverlay', 'point'); c.at(62, 0, null, 'propShow', 'sc', false);
     c.shot(62, { type: 'push', subject: [-15, 2, -14], framing: 'wide', az: 1.0, el: 0.05, push: 0.12, dist: 36 });
     c.at(63, 0, 'elder', 'lookAt', 'camera'); c.at(63, 0, 'elder', 'express', 'angry'); c.at(63, 0.05, 'elder', 'play', 'headShake');
@@ -374,3 +375,13 @@ export function buildScenes() {
   });
   return out;
 }
+
+/** Music cues (tools/audio/score.py): light pizzicato comedy, quiet for sleep and night, dark turn at the rule, hit on "gigantic". */
+export const MUSIC = {
+  duration: DURATION,
+  sections: [
+    { t: 0, mood: 'playful' }, { t: T(10), mood: 'night' }, { t: T(13), mood: 'playful2' },
+    { t: T(32), mood: 'night' }, { t: T(35), mood: 'playful' }, { t: T(43), mood: 'playful2' }, { t: T(51), mood: 'playful' },
+    { t: T(59), mood: 'tension' }, { t: T(70), mood: 'cliff' }, { t: T(74) + 0.05, mood: 'hit' },
+  ],
+};

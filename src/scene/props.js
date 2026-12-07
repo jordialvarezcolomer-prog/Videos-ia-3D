@@ -43,6 +43,7 @@ function windify(mat, strength = 0.15) {
 // ─────────────────────────────── NATURE ───────────────────────────────
 export function tree({ height = 9, crown = 3.6, trunkColor = 0x7a4a26, leaf = [0x3f9e32, 0x5cbf3a, 0x7fd64a], seed = 1, curve = 0.6 } = {}) {
   const r = rng(seed), g = new THREE.Group();
+  g.userData.occluder = true; // the camera hides it when it blocks the subject (Stage.clearLineOfSight)
   const path = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(curve * 0.3, height * 0.35, 0), new THREE.Vector3(-curve * 0.4, height * 0.7, curve * 0.2), new THREE.Vector3(curve * 0.2, height, 0)]);
   const trunk = new THREE.Mesh(new THREE.TubeGeometry(path, 16, height * 0.06, 8, false), M(trunkColor, 0.9, { surface: 'bark', repeat: 2 }));
   g.add(trunk);
@@ -233,7 +234,8 @@ export function sidewalk({ length = 200, width = 8 } = {}) {
 }
 
 export function lampPost({ height = 9 } = {}) {
-  const g = new THREE.Group(), m = M(0x2c3240, 0.5, { surface: 'metal' });
+  const g = new THREE.Group(); g.userData.occluder = true;
+  const m = M(0x2c3240, 0.5, { surface: 'metal' });
   g.add(mesh(new THREE.CylinderGeometry(0.15, 0.22, height, 10), m, 0, height / 2, 0));
   g.add(mesh(rbox(0.3, 0.3, 2, 0.08), m, 0, height, 0.9));
   g.add(mesh(rbox(0.6, 0.3, 0.9, 0.08), M(0xfff3c0, 0.4, { emissive: 0xfff0b0, emissiveIntensity: 0.4 }), 0, height - 0.2, 1.7));
@@ -550,19 +552,104 @@ const bob = (o, amp = 0.25, freq = 0.35, phase = 0, spin = 0) => {
 };
 
 /** Toy house: 2 floors, pitched roof, door + windows. Faces +Z. opts.float = studs above ground (bobs). */
-export function house({ w = 7, h = 6, d = 6, color = 0xf2d9b0, roof = 0xe94b3c, door = 0x7b4a2a, float = 0, seed = 1 } = {}) {
-  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+export function house({ w = 7, h = 6, d = 6, color = 0xf2d9b0, roof = 0xe94b3c, door = 0x7b4a2a, float = 0, seed = 1, trim = 0xffffff } = {}) {
+  // windows, door and porch keep a CHARACTER scale (a door is ~1.2× a character), so a big house reads as gigantic
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body); const R = rng(seed + 11);
   body.add(mesh(rbox(w, h, d, 0.25), M(color, 0.8, { surface: 'plastic' }), 0, h / 2, 0));
+  body.add(mesh(rbox(w + 0.3, 0.5, d + 0.3, 0.12), M(trim, 0.6), 0, h, 0));                       // eave trim
+  body.add(mesh(rbox(w + 0.2, 1.0, d + 0.2, 0.12), M(new THREE.Color(color).offsetHSL(0, 0, -0.14).getHex(), 0.85, { surface: 'stone' }), 0, 0.5, 0)); // plinth
   const r = new THREE.Mesh(new THREE.CylinderGeometry(0.01, w * 0.78, h * 0.55, 4, 1), M(roof, 0.7, { flatShading: true, surface: 'stone' }));
   r.position.y = h + h * 0.27; r.rotation.y = Math.PI / 4; r.scale.z = d / w; body.add(r);
-  body.add(mesh(rbox(1.4, 2.4, 0.2, 0.08), M(door, 0.6, { surface: 'wood' }), 0, 1.2, d / 2 + 0.05));
-  const win = M(0x9fd6ff, 0.15, { emissive: 0x1a3a55 });
-  for (const [x, y] of [[-w * 0.28, h * 0.68], [w * 0.28, h * 0.68], [-w * 0.28, h * 0.3], [w * 0.28, h * 0.3]]) {
-    body.add(mesh(rbox(1.3, 1.3, 0.2, 0.06), M(0xffffff, 0.5), x, y, d / 2 + 0.04));
-    body.add(mesh(rbox(1.0, 1.0, 0.22, 0.04), win, x, y, d / 2 + 0.06));
+  if (w > 9) body.add(mesh(rbox(1.4, h * 0.45, 1.4, 0.1), M(0xb5452f, 0.8, { surface: 'stone' }), w * 0.22, h + h * 0.3, -d * 0.15)); // chimney
+  const big = w > 9, dw = big ? 2.6 : 1.4, dh = big ? 4.6 : 2.4;
+  body.add(mesh(rbox(dw + 0.5, dh + 0.4, 0.25, 0.08), M(trim, 0.5), 0, dh / 2 + 0.2, d / 2 + 0.06));
+  body.add(mesh(rbox(dw, dh, 0.3, 0.08), M(door, 0.6, { surface: 'wood' }), 0, dh / 2 + 0.2, d / 2 + 0.1));
+  body.add(mesh(new THREE.SphereGeometry(0.15, 10, 8), M(0xd9b24a, 0.3, { metalness: 0.7 }), dw * 0.3, dh * 0.5, d / 2 + 0.3));
+  if (big) { // little porch roof + step
+    body.add(mesh(rbox(dw + 2.4, 0.35, 2.2, 0.1), M(roof, 0.7), 0, dh + 1.0, d / 2 + 1.0));
+    for (const sx of [-1, 1]) body.add(mesh(new THREE.CylinderGeometry(0.16, 0.16, dh + 0.9, 10), M(trim, 0.5), sx * (dw / 2 + 0.9), (dh + 0.9) / 2, d / 2 + 1.9));
+    body.add(mesh(rbox(dw + 1.6, 0.4, 1.6, 0.08), M(0xd8cdb8, 0.9, { surface: 'stone' }), 0, 0.2, d / 2 + 0.8));
+  }
+  const win = M(0x9fd6ff, 0.12, { emissive: 0x2a4a66, emissiveIntensity: 0.35 }), frame = M(trim, 0.5);
+  const shutter = M(new THREE.Color(roof).offsetHSL(0, -0.1, 0.05).getHex(), 0.7);
+  const floors = Math.max(2, Math.round(h / 5)), cols = Math.max(2, Math.round(w / 4.2)), ww = big ? 1.9 : 1.0, wh = big ? 2.2 : 1.0;
+  for (let f = 0; f < floors; f++) for (let c = 0; c < cols; c++) {
+    const x = (c - (cols - 1) / 2) * (w / cols), y = (f + 0.62) * (h / floors);
+    if (f === 0 && Math.abs(x) < dw) continue; // the door
+    body.add(mesh(rbox(ww + 0.35, wh + 0.35, 0.2, 0.06), frame, x, y, d / 2 + 0.04));
+    body.add(mesh(rbox(ww, wh, 0.22, 0.04), win, x, y, d / 2 + 0.06));
+    if (big) { for (const sx of [-1, 1]) body.add(mesh(rbox(0.5, wh + 0.2, 0.12, 0.04), shutter, x + sx * (ww / 2 + 0.45), y, d / 2 + 0.08)); body.add(mesh(rbox(ww + 0.6, 0.25, 0.6, 0.05), frame, x, y - wh / 2 - 0.2, d / 2 + 0.3)); }
+    if (big && f > 0 && R() < 0.35) for (let k = 0; k < 3; k++) body.add(mesh(new THREE.SphereGeometry(0.22, 8, 6), M([0xff6a8a, 0xffd84a, 0xffffff][k], 0.6), x + (k - 1) * 0.5, y - wh / 2 - 0.02, d / 2 + 0.45)); // window-box flowers
+  }
+  for (let c = 0; c < cols && big; c++) { // side windows
+    const z = (c - (cols - 1) / 2) * (d / cols) * 0.8;
+    for (const sx of [-1, 1]) for (let f = 0; f < floors; f++) { const y = (f + 0.62) * (h / floors); body.add(mesh(rbox(0.2, wh, ww, 0.04), win, sx * (w / 2 + 0.06), y, z)); }
   }
   body.position.y = float;
   if (float) bob(body, 0.3, 0.12, seed);
+  return shadowed(g);
+}
+
+/** Cheap background townsperson (block R6 silhouette, ~6 studs, faces +Z): crowds in wide shots, not for acting. */
+export function townsperson({ shirt = 0x2d63c8, pants = 0x34384a, skin = 0xf2c9a0, hair = 0x5a3a22, pose = 'float', seed = 1 } = {}) {
+  const g = new THREE.Group(), R = rng(seed), S = M(skin, 0.6), T = M(shirt, 0.75, { surface: 'fabric' }), Pm = M(pants, 0.75, { surface: 'fabric' });
+  const add = (geo, m, x, y, z, parent = g) => { const o = mesh(geo, m, x, y, z); parent.add(o); return o; };
+  add(rbox(2, 2, 1, 0.12), T, 0, 3.4, 0);
+  const head = add(rbox(1.3, 1.3, 1.3, 0.25), S, 0, 5.1, 0);
+  add(rbox(1.38, 0.45, 1.38, 0.15), M(hair, 0.8), 0, 5.62, -0.03);
+  for (const sx of [-1, 1]) add(rbox(0.16, 0.22, 0.05, 0.02), M(0x1d1a1a, 0.3), sx * 0.28, 5.15, 0.66);
+  add(rbox(0.5, 0.1, 0.05, 0.02), M(0x1d1a1a, 0.3), 0, 4.8, 0.66);
+  const limbs = [];
+  for (const sx of [-1, 1]) {
+    const arm = new THREE.Group(); arm.position.set(sx * 1.5, 4.3, 0); g.add(arm);
+    add(rbox(1, 2, 1, 0.12), T, 0, -0.9, 0, arm); add(rbox(0.98, 0.5, 0.98, 0.12), S, 0, -1.75, 0, arm);
+    arm.rotation.z = sx * (pose === 'float' ? 0.5 + R() * 0.5 : 0.05);
+    const leg = new THREE.Group(); leg.position.set(sx * 0.5, 2.4, 0); g.add(leg);
+    add(rbox(1, 2.4, 1, 0.12), Pm, 0, -1.2, 0, leg);
+    leg.rotation.x = pose === 'float' ? (R() - 0.3) * 0.7 : 0; leg.rotation.z = pose === 'float' ? sx * 0.15 : 0;
+    limbs.push(arm, leg);
+  }
+  const ph = R() * 6, w0 = limbs.map((l) => l.rotation.z);
+  g.userData.tick = (t) => { if (pose !== 'float') return; limbs.forEach((l, i) => { l.rotation.z = w0[i] + Math.sin(t * 1.6 + ph + i) * 0.12; }); head.rotation.y = Math.sin(t * 0.5 + ph) * 0.3; };
+  return shadowed(g);
+}
+
+/** String of triangular party flags between two points (v2 bunting). */
+export function bunting({ a = [-8, 9, 0], b = [8, 9, 0], sag = 1.4, n = 18, seed = 1 } = {}) {
+  const g = new THREE.Group(), A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), pal = [0xe94b3c, 0xf3c623, 0x3fae5a, 0x2d63c8, 0xd457b8, 0xf27b3d, 0x34bfae];
+  const pt = (u) => A.clone().lerp(B, u).add(new THREE.Vector3(0, -4 * sag * u * (1 - u), 0));
+  const pts = Array.from({ length: 13 }, (_, i) => pt(i / 12));
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.05, 5), M(0xf3efe6, 0.8)));
+  const tri = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-0.45, 0, 0, 0.45, 0, 0, 0, -1.1, 0], 3)); tri.computeVertexNormals();
+  const dir = B.clone().sub(A).normalize(), ry = Math.atan2(-dir.z, dir.x);
+  for (let i = 1; i < n; i++) { const f = new THREE.Mesh(tri, M(pal[(i + seed) % pal.length], 0.7, { side: THREE.DoubleSide })); f.position.copy(pt(i / n)); f.rotation.y = ry; g.add(f); }
+  return g;
+}
+
+/** Flower bed / planter strip. */
+export function flowerBed({ length = 6, width = 1.2, seed = 1 } = {}) {
+  const g = new THREE.Group(), R = rng(seed), pal = [0xff6a8a, 0xffd84a, 0xffffff, 0xb98aff, 0xff7a3a];
+  g.add(mesh(rbox(width + 0.3, 0.5, length + 0.3, 0.1), M(0xb07a46, 0.8, { surface: 'wood' }), 0, 0.25, 0));
+  g.add(mesh(rbox(width, 0.3, length, 0.1), M(0x5a3a22, 0.95), 0, 0.5, 0));
+  for (let i = 0; i < length * 3; i++) {
+    const x = (R() - 0.5) * width * 0.8, z = (R() - 0.5) * length * 0.9;
+    g.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 5), M(0x3f9e32, 0.8), x, 0.85, z));
+    g.add(mesh(new THREE.SphereGeometry(0.2, 8, 6), M(pal[i % pal.length], 0.6), x, 1.2, z));
+  }
+  return shadowed(g);
+}
+
+/** Trimmed hedge. */
+export function hedge({ length = 6, height = 1.8, depth = 1.4, color = 0x3f9e32 } = {}) {
+  return shadowed(mesh(rbox(depth, height, length, 0.4, 3), M(color, 0.9, { surface: 'grass', repeat: 2 }), 0, height / 2, 0));
+}
+
+/** Mailbox on a post. */
+export function mailbox({ color = 0x2d63c8 } = {}) {
+  const g = new THREE.Group();
+  g.add(mesh(rbox(0.25, 2.6, 0.25, 0.05), M(0xb07a46, 0.7, { surface: 'wood' }), 0, 1.3, 0));
+  g.add(mesh(rbox(0.9, 0.8, 1.4, 0.3), M(color, 0.5), 0, 2.9, 0));
+  g.add(mesh(rbox(0.06, 0.6, 0.2, 0.02), M(0xe94b3c, 0.5), 0.5, 3.3, -0.3));
   return shadowed(g);
 }
 

@@ -51,11 +51,13 @@ Proceso completo y repetible para crear vídeos con este proyecto. **Objetivo: f
    - **Siempre largo:** apunta a ≥80 s reales. La voz del usuario va a ≈3,3 palabras/s, así que hacen falta **≥260 palabras** (unas 74 líneas de 3–4 palabras). Pide unas 150 ppm "not rushed" y "at least 75 seconds". Cuenta las palabras antes de entregar.
 3. **El usuario genera la voz** y la sube.
 4. **Render sincronizado con el audio real** (ejemplo completo: `episodes/in-this-town/`):
-   - descomprime el audio en el scratchpad, une los archivos en el orden de los bloques (01_HOOK…) y guárdalo como `episodes/<nombre>/voice.m4a`;
+   - descomprime el audio en el scratchpad, une los archivos **originales a 48 kHz** en el orden de los bloques (01_HOOK…) y guárdalo sin pérdida como `episodes/<nombre>/voice.flac`. Las copias a 16 kHz solo sirven para alinear: si se usan como máster, la voz suena "rara";
    - alinea el texto conocido con el audio (alineación forzada con pocketsphinx, que trae su modelo; Hugging Face está bloqueado por el proxy). El resultado va en `episodes/<nombre>/align.json`: `{duration, words:[{line, w, t, end}]}`; añade al diccionario las palabras raras;
    - escribe `episodes/<nombre>/episode.mjs`: un **segmento por set** (una escena de la biblioteca cada uno), un plano por línea que corta en la primera palabra (`c.shot(n, …)`) y acciones relativas a la línea (`c.at(n, dt, …)`). Los personajes que aparecen más tarde entran con `c.enter(n, dt, …)` (ocultos hasta entonces, para no llenar planos anteriores);
    - `node tools/episode.mjs episodes/<nombre>/episode.mjs --sheet`: una hoja por segmento con un fotograma por línea. Revísalas todas y repite hasta que todo se lea;
-   - `--render`: renderiza los segmentos, los une y mezcla la voz en `renders/<nombre>.mp4`. Los cortes de segmento caen en la rejilla de 30 fps para que no haya deriva.
+   - añade `export const MUSIC = { duration, sections: [{ t, mood }] }`, con moods playful, playful2, night, tension, cliff o hit, según el tono de cada tramo. **Siempre hay música**, baja (`--music-db -11`) y con ducking bajo la voz;
+   - los exteriores son **gigantes** y llenos de detalle, como en las referencias. Los árboles y las farolas que tapan al sujeto se ocultan solos; las casas no, así que mueve la cámara;
+   - `--render`: renderiza los segmentos, los une y mezcla la voz y la música en `renders/<nombre>.mp4` (`--mix-only` rehace solo el audio). Los cortes de segmento caen en la rejilla de 30 fps para que no haya deriva.
 
 ## Proceso (siempre en este orden)
 

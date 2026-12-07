@@ -63,6 +63,32 @@ if (args.includes('--sheet')) {
   await browser.close();
 }
 
+/**
+ * Final soundtrack: the voice (cleaned: rumble high-pass, gentle compression, −16 LUFS, peaks ≤ −1.5 dBTP)
+ * over the episode's procedural score, which ducks under the voice (sidechain) and sits ≈ 18 dB below it after ducking.
+ * --music-db <dB> moves the music level (default −11 before ducking).
+ */
+function mixAudio() {
+  const dir = `${out}/${name}_parts`; mkdirSync(dir, { recursive: true });
+  const voice = `${dir}/voice_master.wav`;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', EP.AUDIO, '-af', 'highpass=f=75,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=9', '-ar', '48000', '-ac', '2', voice]);
+  if (!EP.MUSIC) return voice;
+  const cues = `${dir}/music_cues.json`, music = `${dir}/music.wav`, mixed = `${dir}/mix.wav`;
+  writeFileSync(cues, JSON.stringify(EP.MUSIC));
+  execFileSync('python3', ['tools/audio/score.py', cues, music], { stdio: 'inherit' });
+  const db = +opt('music-db', -11);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', voice, '-i', music, '-filter_complex',
+    `[1:a]loudnorm=I=${-16 + db}:TP=-6,volume=0dB[m];[0:a]asplit[v][key];[m][key]sidechaincompress=threshold=0.03:ratio=4:attack=30:release=400[md];[v][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`,
+    '-map', '[a]', '-ar', '48000', mixed]);
+  return mixed;
+}
+
+if (args.includes('--mix-only')) { // re-mux the existing video with a fresh soundtrack (no re-render)
+  const mp4 = `${out}/${name}.mp4`, silent = `${out}/${name}_parts/joined.mp4`;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', mixAudio(), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', mp4]);
+  console.log('episode →', mp4);
+}
+
 if (args.includes('--render')) {
   await pool(todo, jobs, (s) => new Promise((ok, ko) => {
     const p = spawn('node', ['tools/render.mjs', `${buildDir}/${s.id}.json`, '--out', `${out}/${name}_parts`], { stdio: ['ignore', 'ignore', 'inherit'] });
@@ -73,6 +99,6 @@ if (args.includes('--render')) {
   const silent = `${out}/${name}_parts/joined.mp4`;
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', silent]);
   const mp4 = `${out}/${name}.mp4`;
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', EP.AUDIO, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', mp4]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', mixAudio(), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', mp4]);
   console.log('episode →', mp4);
 }
