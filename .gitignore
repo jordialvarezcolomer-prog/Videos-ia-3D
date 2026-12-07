@@ -1,0 +1,6 @@
+node_modules/
+renders/
+ideas/
+*.png
+*.mp4
+!docs/img/*.png

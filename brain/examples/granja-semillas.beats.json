@@ -1,0 +1,50 @@
+{
+  "title": "Mi abuelo es granjero y tiene un tractor enorme.",
+  "theme": "farm",
+  "cast": {
+    "a": {
+      "role": "farmKid"
+    },
+    "b": {
+      "role": "grandpa"
+    }
+  },
+  "beats": [
+    {
+      "who": "b",
+      "say": "Mi abuelo es granjero y tiene un tractor enorme.",
+      "emotion": "surprise",
+      "actions": [],
+      "talk": false,
+      "place": "tractor"
+    },
+    {
+      "who": "a",
+      "say": "Un día plantamos semillas en el huerto.",
+      "emotion": "neutral",
+      "actions": [
+        "plant"
+      ],
+      "place": "huerto",
+      "everyone": true
+    },
+    {
+      "who": "a",
+      "say": "Al día siguiente no había nada...",
+      "emotion": "neutral",
+      "actions": []
+    },
+    {
+      "who": "a",
+      "say": "¿Qué pasó?",
+      "emotion": "confused",
+      "actions": []
+    },
+    {
+      "who": "a",
+      "say": "¡Las gallinas se lo comieron todo!",
+      "emotion": "surprise",
+      "actions": []
+    }
+  ]
+}

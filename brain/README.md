@@ -1,0 +1,90 @@
+# 🧠 El cerebro del proyecto
+
+Un cerebro **local**, sin servicios externos, que convierte **cualquier idea**, sea cual sea su tema, en una escena 3D animada con el estilo exacto de las referencias.
+
+```
+idea (texto libre, es/en/ca)
+   │  parseIdea()   lexicon.js + themes.js
+   ▼
+guion de beats (JSON editable)       ← también puedes escribirlo a mano
+   │  compile()     style.js (reglas medidas) + biblioteca
+   ▼
+escena (formato Director)  ──validate()──▶ solo assets de la biblioteca + estilo
+   │  tools/render.mjs · tools/contact-sheet.mjs · demo
+   ▼
+MP4 9:16 / hoja de contactos para revisar fotograma a fotograma
+```
+
+## Uso
+
+En la demo (`npm run build`, luego abre `dist/index.html`), escribe la idea en el panel **🧠 Cerebro** y pulsa **Generar escena**. Se reproduce al momento; el guion de beats aparece debajo, puedes editarlo y recompilarlo.
+
+Desde la terminal:
+
+```bash
+node tools/idea.mjs "Hoy jugamos la final. Leo corrió hacia la portería y chutó el balón. ¡GOL!" --sheet
+```
+
+```bash
+node tools/idea.mjs ideas/<slug>.beats.json --render
+```
+
+```bash
+node tools/idea.mjs "My grandpa's farm has a huge tractor" --theme farm
+```
+
+Cada ejecución escribe `ideas/<slug>.beats.json` (para editar), `ideas/<slug>.scene.json` y, con las opciones, `renders/…_sheet.jpg` y `renders/…mp4`.
+
+## Archivos
+| Archivo | Qué sabe |
+|---|---|
+| `STYLE.md`, `src/brain/style.js` | Las reglas medidas del estilo: ritmo, cámara, color, texturas, captions |
+| `src/brain/lexicon.js` | Palabras en ES/EN/CA → emociones, acciones y reacciones de la biblioteca |
+| `src/brain/themes.js` | Temas → escenario, iluminación, roles (vestuario), props y lugares |
+| `src/brain/compiler.js` | parse → compile → validate: la gramática de interpretación y de cámara |
+| `MEMORY.md` | Preferencias y decisiones del usuario, que se respetan siempre |
+| `examples/*.beats.json` | Guiones de ejemplo: fútbol y granja |
+
+## Formato del guion de beats
+```json
+{
+  "title": "La final",
+  "theme": "football",
+  "cast": { "a": { "role": "striker", "name": "Leo" }, "b": { "role": "keeper" } },
+  "beats": [
+    { "who": "a", "say": "Hoy jugamos la final del mundial.", "emotion": "determined", "actions": [] },
+    { "who": "b", "say": "El portero estaba muy nervioso.", "emotion": "fear", "actions": [], "talk": false },
+    { "who": "a", "say": "Leo corrió y chutó el balón.", "emotion": "neutral", "actions": ["run", "kick"] },
+    { "who": "a", "say": "¡GOL! ¡Ganamos!", "emotion": "joy", "actions": ["cheer"], "everyone": true }
+  ]
+}
+```
+
+Los valores válidos de cada campo son estos:
+
+- **`emotion`**: neutral, happy, joy, sad, surprise, shock, angry, fear, confused, disgust, smug, determined, sleepy, love.
+- **`actions`**: kick, plant, dig, run, walk, jump, fall, sit, laugh, scream, cry, turn, search, wave, pointUp, point, cheer, clap, shrug, think, facepalm, cross, nod, shake, panic, explain.
+- **`theme`**: football, farm, city, school, home, fantasy, sky, meadow.
+- **Otros campos**:
+  - `place`: lugar del tema (portería, granero, huerto…);
+  - `to`: a quién habla (`"camera"` o una clave del reparto);
+  - `talk: false`: el narrador describe al personaje y este no mueve la boca;
+  - `everyone`: todos hacen la acción.
+
+## Enseñar al cerebro un tema nuevo
+1. Si hace falta, añade el **escenario** en `src/scene/environments.js` y los **props** en `src/scene/props.js`, con los materiales de la biblioteca (`toonMat(..., { surface })`).
+2. Añade la entrada en `THEMES` (`src/brain/themes.js`):
+   - `keywords`;
+   - `environment`;
+   - `stage`, en una zona despejada;
+   - `establishAz`, con el elemento característico al fondo;
+   - `roles`, creados con `variant()` y la paleta;
+   - `props`;
+   - `places`.
+3. Copia las coordenadas de los `spots` en `ENV_SPOTS` (`compiler.js`).
+4. Si el tema tiene acciones propias, añade el clip en `motions.js` (pose a pose, con easing por acción) y las palabras en `lexicon.js`.
+5. Ejecuta `npm test` y `node tools/idea.mjs "<idea>" --sheet`, y revisa la hoja de contactos.
+
+## Límites honestos
+- El análisis de texto es heurístico (palabras clave). Para ideas con matices, la vía buena es el **guion de beats**: escríbelo o corrígelo y recompila.
+- Lo que la biblioteca no tiene no aparece: si la idea dice "gallinas" o "astronauta", el narrador lo cuenta en las captions, pero no hay modelo. En ese caso hay que añadir el prop o el rol siguiendo el paso anterior.

@@ -1,0 +1,40 @@
+# Videos-ia-3D: instrucciones para Claude
+
+Proyecto: una biblioteca de animación 3D (Three.js) más un **cerebro local** que convierte cualquier idea en un vídeo vertical con el estilo de las referencias (personajes de bloques tipo juguete, cámara medida y captions palabra a palabra).
+
+## Cuando el usuario envía una IDEA (de cualquier tema)
+1. Lee `brain/STYLE.md` y `brain/MEMORY.md`. Las preferencias del usuario mandan.
+2. Ejecuta `node tools/idea.mjs "<idea>"` para obtener el guion de beats inicial en `ideas/<slug>.beats.json`.
+3. **Mejora el guion a mano**, porque el parser es heurístico:
+   - quién habla (`who`) y a quién (`to`);
+   - la `emotion` exacta de cada frase;
+   - las `actions` en orden (run → kick…);
+   - `talk: false` cuando el narrador describe a otro personaje;
+   - `place` y `everyone`.
+   Usa solo los ids listados en `brain/README.md`.
+4. Si la idea necesita un set, prop, rol o clip que no existe, **añádelo a la biblioteca** con las reglas de `brain/README.md`, en la sección "Enseñar al cerebro un tema nuevo". Nunca lo resuelvas fuera de la biblioteca.
+5. Ejecuta `node tools/idea.mjs ideas/<slug>.beats.json --sheet` y **mira la hoja de contactos**. Comprueba:
+   - que cada cara sea legible;
+   - que nada tape a los personajes;
+   - que la acción se lea;
+   - que no se repita el mismo plano dos veces seguidas.
+   Corrige y repite.
+6. Ejecuta `--render` para obtener el MP4 en `renders/`. Ejecuta `npm test` antes de hacer commit.
+7. Apunta cualquier decisión nueva o comentario del usuario en `brain/MEMORY.md`.
+
+## Mapa del código
+- `src/core`: easing, springs, curvas Hermite C1.
+- `src/rig`: personaje R6 y cara.
+- `src/anim`: Animator (inercialización, gait, look-at) y FaceAnimator.
+- `src/library`: clips, expresiones y presets de personaje. **Es la fuente de verdad.**
+- `src/scene`: Stage, props, environments y textures (PBR procedural).
+- `src/camera`: CameraRig, con SHOT_TYPES y FRAMING.
+- `src/director`: ejecuta guiones (verbos de cast y de escena: fx, propSet, propThrow, propPath).
+- `src/brain`: style, lexicon, themes, compiler.
+- `tools`: build, render, idea, contact-sheet y `analysis/` (medición de vídeos con OpenCV).
+- `docs`: ANALYSIS (referencias), MOTION (matemática del movimiento), LIBRARY (catálogo).
+
+## Comandos
+- `npm run build`: genera `dist/index.html`, la demo de un solo archivo con el panel del cerebro.
+- `npm test`: tests de movimiento (continuidad C1, jerk PRO frente a LEGACY) y del cerebro (fidelidad a la biblioteca y al estilo).
+- `node tools/render.mjs <sceneId|scene.json> [--legacy]`: genera el MP4 de forma determinista a 30 fps.

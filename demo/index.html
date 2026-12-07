@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videos IA 3D · Animation Lab</title>
+<style>
+  :root { --bg:#0b0e14; --panel:#141924; --line:#232b3a; --text:#d7deea; --mute:#8b96a8; --acc:#f6f23c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:13px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
+  .app { display:grid; grid-template-columns: minmax(280px, 380px) 1fr; height:100vh; }
+  aside { background:var(--panel); border-right:1px solid var(--line); padding:14px; overflow:auto; }
+  h1 { font-size:15px; margin:0 0 2px; } h1 b { color:var(--acc); }
+  .sub { color:var(--mute); font-size:12px; margin-bottom:12px; }
+  label { display:block; color:var(--mute); font-size:11px; text-transform:uppercase; letter-spacing:.06em; margin:12px 0 4px; }
+  select, button, input[type=range] { width:100%; }
+  select, button { background:#1c2331; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font:inherit; }
+  button { cursor:pointer; } button:hover { border-color:#3a4760; }
+  .row { display:flex; gap:6px; align-items:center; } .row > * { flex:1; }
+  .toggle { display:flex; gap:8px; align-items:center; padding:8px; border:1px solid var(--line); border-radius:6px; margin-top:12px; }
+  .toggle input { width:auto; }
+  canvas.g { width:100%; border-radius:6px; border:1px solid var(--line); display:block; }
+  #stats, #desc { color:var(--mute); font-size:12px; margin-top:6px; }
+  main { display:flex; align-items:center; justify-content:center; padding:12px; min-height:0; }
+  .stage { position:relative; height:100%; aspect-ratio:9/16; max-width:100%; }
+  .stage canvas { position:absolute; inset:0; width:100%; height:100%; border-radius:10px; }
+  #time { font-variant-numeric:tabular-nums; color:var(--acc); text-align:right; }
+  @media (max-width: 800px) { .app { grid-template-columns:1fr; height:auto; } main { height:90vh; order:-1; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1>Videos IA 3D · <b>Animation Lab</b></h1>
+    <div class="sub">Personajes 3D riggeados · movimiento por inercialización · cámara medida sobre las referencias</div>
+    <label>🧠 Cerebro · escribe una idea (cualquier tema) → escena en el mismo estilo</label>
+    <textarea id="idea" rows="4" style="width:100%;box-sizing:border-box;background:#11151f;color:#e8ecf4;border:1px solid #2a3142;border-radius:8px;padding:8px;font:13px system-ui" placeholder="Ej.: Hoy jugamos la final. Leo corrió hacia la portería y chutó el balón. ¡GOL! Ganamos la copa!">Hoy jugamos la final del mundial. El portero estaba muy nervioso. Leo corrió hacia la portería y chutó el balón. ¡GOL! Ganamos la copa!</textarea>
+    <div class="row" style="margin-top:6px"><button id="ideaGo">Generar escena</button></div>
+    <pre id="ideaOut" style="white-space:pre-wrap;font-size:11px;color:#9fb0c8;margin:6px 0"></pre>
+    <details><summary style="font-size:12px;color:#9fb0c8;cursor:pointer">Guion de beats (editable)</summary>
+      <textarea id="ideaSheet" rows="10" style="width:100%;box-sizing:border-box;background:#11151f;color:#cfd8e8;border:1px solid #2a3142;border-radius:8px;font:11px monospace"></textarea>
+      <button id="sheetGo">Compilar guion editado</button></details>
+    <label>Escena de prueba</label>
+    <select id="scene"></select>
+    <div id="desc"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="play">❚❚</button><button id="restart">⟲</button><div id="time">0.00 s</div>
+    </div>
+    <input id="scrub" type="range" min="0" max="10" step="0.0333" value="0" style="margin-top:8px">
+    <div class="toggle"><input type="checkbox" id="legacy"><span>Modelo <b>LEGACY</b> (claves lineales, crossfade congelado, paradas instantáneas, caras por intercambio)</span></div>
+    <label>Gráfico de movimiento</label>
+    <div class="row"><select id="who"></select><select id="ch"></select></div>
+    <canvas id="graph" class="g" width="560" height="300" style="margin-top:6px"></canvas>
+    <div id="stats"></div>
+    <label>Curvas de interpolación (azul = progreso, verde = velocidad)</label>
+    <select id="ease"></select>
+    <canvas id="easeCv" class="g" width="560" height="200" style="margin-top:6px"></canvas>
+  </aside>
+  <main><div class="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas></div></main>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

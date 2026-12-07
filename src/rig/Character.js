@@ -1,0 +1,279 @@
+/**
+ * BLOCK CHARACTER (R6+ rig) – real 3D geometry with functional joints.
+ * ---------------------------------------------------------------------------
+ * Reference characters are Roblox-R6-style: head, torso, 2 arms, 2 legs, each
+ * a single rigid bevelled block (no elbows/knees). We keep that silhouette but
+ * split limbs at the elbow/knee (hidden seam) so arcs, follow-through and
+ * contact poses look organic. Set `segmented:false` for strict R6.
+ *
+ * Units: studs (1 stud ≈ 0.28 m). Character height ≈ 5.2 studs.
+ * Facing: +Z. Character LEFT = +X.
+ *
+ * HIERARCHY                               CHANNELS (pose keys)
+ *   root ............................... root.px root.py root.pz root.ry
+ *    └ hips  (waist pivot) ............. hips.py hips.rx hips.ry hips.rz
+ *       ├ spine (waist pivot) .......... spine.rx spine.ry spine.rz spine.sy (squash/stretch)
+ *       │  ├ neck → head ............... head.rx head.ry head.rz
+ *       │  ├ shoulderL → elbowL ........ shoulderL.rx/.ry/.rz  elbowL.rx
+ *       │  └ shoulderR → elbowR ........ (R side is mirrored: same numbers = mirrored pose)
+ *       ├ hipL → kneeL ................. hipL.rx/.ry/.rz  kneeL.rx
+ *       └ hipR → kneeR
+ *
+ * Sign conventions (author-friendly, mirrored for R):
+ *   *.rx  negative = forward (shoulder raise forward / leg kick forward / head nod down is +)
+ *   shoulder.rz  positive = raise sideways (abduction)
+ *   elbow.rx / knee.rx  positive = bend
+ */
+import * as THREE from 'three';
+import { applySurface } from '../scene/textures.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { Face } from './Face.js';
+import { SecondOrder } from '../core/spring.js';
+
+export const CHANNELS = [
+  'root.px', 'root.py', 'root.pz', 'root.ry',
+  'hips.py', 'hips.rx', 'hips.ry', 'hips.rz',
+  'spine.rx', 'spine.ry', 'spine.rz', 'spine.sy',
+  'head.rx', 'head.ry', 'head.rz',
+  'shoulderL.rx', 'shoulderL.ry', 'shoulderL.rz', 'elbowL.rx',
+  'shoulderR.rx', 'shoulderR.ry', 'shoulderR.rz', 'elbowR.rx',
+  'hipL.rx', 'hipL.ry', 'hipL.rz', 'kneeL.rx',
+  'hipR.rx', 'hipR.ry', 'hipR.rz', 'kneeR.rx',
+];
+export const REST_POSE = Object.fromEntries(CHANNELS.map((c) => [c, c.endsWith('.sy') ? 1 : 0]));
+
+/** Body-part groups – used for masks, overlap delays and per-group transition times. */
+export const CHANNEL_GROUP = (c) =>
+  c.startsWith('root') ? 'root' : c.startsWith('hips') || c.startsWith('spine') ? 'core'
+    : c.startsWith('head') ? 'head' : c.startsWith('shoulder') || c.startsWith('elbow') ? 'arms' : 'legs';
+
+const geoCache = new Map();
+function rbox(w, h, d, r = 0.12) {
+  const k = [w, h, d, r].join();
+  if (!geoCache.has(k)) geoCache.set(k, new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01)));
+  return geoCache.get(k);
+}
+const matCache = new Map();
+/**
+ * Shared toy-PBR material. extra.surface picks a procedural surface (see scene/textures.js);
+ * default 'plastic' = the subtle micro-variation every toy part has. extra.repeat tiles it.
+ */
+export function toonMat(color, rough = 0.62, extra = {}) {
+  const { surface: kind = 'plastic', repeat = 1, ...rest } = extra;
+  const k = color + '|' + rough + '|' + kind + '|' + repeat + JSON.stringify(rest);
+  if (!matCache.has(k)) {
+    const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...rest });
+    if (kind !== 'none') applySurface(m, kind, repeat);
+    matCache.set(k, m);
+  }
+  return matCache.get(k);
+}
+const mesh = (geo, mat, x = 0, y = 0, z = 0) => {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  return m;
+};
+
+export class Character {
+  /** @param {object} spec  see characters/presets.js */
+  constructor(spec) {
+    this.spec = spec;
+    const P = Object.assign({ head: [1.25, 1.2, 1.2], torso: [2, 2, 1], arm: [0.95, 2, 0.95], leg: [0.98, 2, 0.98], segmented: true }, spec.proportions);
+    this.P = P;
+    const C = spec.colors;
+    const skin = toonMat(C.skin, 0.55);
+    this.skinMat = skin;
+    this.root = new THREE.Group(); this.root.name = spec.id;
+    this.joints = {};
+    const J = (name, parent, x, y, z) => { const o = new THREE.Group(); o.name = name; o.position.set(x, y, z); parent.add(o); this.joints[name] = o; return o; };
+
+    const legH = P.leg[1], torsoH = P.torso[1], tw = P.torso[0], td = P.torso[2];
+    this.hipHeight = legH;
+    const hips = J('hips', this.root, 0, legH, 0);
+    const spine = J('spine', hips, 0, 0, 0);
+    this.torsoMesh = new THREE.Group(); spine.add(this.torsoMesh);
+    this.torsoMesh.add(mesh(rbox(tw, torsoH, td, 0.14), toonMat(C.shirt, 0.62, { surface: 'fabric' }), 0, torsoH / 2, 0));
+    if (C.inner) this.torsoMesh.add(mesh(rbox(tw * 0.34, torsoH * 0.96, 0.05, 0.02), toonMat(C.inner, 0.62, { surface: 'fabric' }), 0, torsoH / 2, td / 2 + 0.005));
+    if (C.belt) this.torsoMesh.add(mesh(rbox(tw * 1.01, 0.18, td * 1.02, 0.05), toonMat(C.belt, 0.5, { surface: 'knit' }), 0, 0.12, 0));
+    if (C.buckle) this.torsoMesh.add(mesh(rbox(0.22, 0.16, 0.06, 0.02), toonMat(C.buckle, 0.3, { metalness: 0.6, surface: 'metal' }), 0, 0.12, td / 2 + 0.03));
+
+    // head
+    const neck = J('neck', spine, 0, torsoH, 0);
+    const head = J('head', neck, 0, 0.02, 0);
+    const [hw, hh, hd] = P.head;
+    head.add(mesh(rbox(hw, hh, hd, 0.2), skin, 0, hh / 2, 0));
+    this.headHeight = hh;
+    this.face = new Face(this._faceAnchor(head, hh), { zFront: hd / 2, skinMaterial: skin, style: spec.face?.style || 'classic', eyeSpacing: spec.face?.eyeSpacing ?? 0.23, eyeSize: spec.face?.eyeSize ?? 0.12, browColor: C.hair ?? 0x3a2618 });
+
+    // limbs
+    const limb = (side, isArm) => {
+      const s = side === 'L' ? 1 : -1;
+      const [w, h, d] = isArm ? P.arm : P.leg;
+      const px = isArm ? s * (tw / 2 + w / 2 + 0.02) : s * (tw / 4 + 0.0);
+      const py = isArm ? torsoH - w * 0.42 : 0;
+      const top = J((isArm ? 'shoulder' : 'hip') + side, isArm ? spine : hips, px, py, 0);
+      const upperLen = P.segmented ? h * 0.5 : h;
+      const yOff = isArm ? w * 0.42 : 0;
+      const colUpper = isArm ? C.sleeve ?? C.shirt : C.pants;
+      top.add(mesh(rbox(w, upperLen + yOff + 0.05, d, 0.14), toonMat(colUpper, 0.62, { surface: colUpper === C.skin ? 'plastic' : 'fabric' }), 0, -(upperLen + yOff) / 2 + yOff, 0));
+      const mid = J((isArm ? 'elbow' : 'knee') + side, top, 0, -upperLen, 0);
+      if (P.segmented) {
+        const lowerLen = h - upperLen;
+        if (isArm) {
+          const cuffCol = C.cuff ?? C.sleeve ?? C.shirt;
+          const handLen = C.gloves ? lowerLen * 0.5 : lowerLen * 0.42;
+          mid.add(mesh(rbox(w * 0.98, lowerLen - handLen + 0.12, d * 0.98, 0.13), toonMat(cuffCol, 0.62, { surface: cuffCol === C.skin ? 'plastic' : 'fabric' }), 0, -(lowerLen - handLen) / 2 + 0.04, 0));
+          mid.add(mesh(rbox(w * 0.96, handLen + 0.06, d * 0.96, 0.14), C.gloves ? toonMat(C.gloves) : skin, 0, -(lowerLen - handLen) - handLen / 2 + 0.02, 0));
+        } else {
+          const shoeLen = 0.42;
+          mid.add(mesh(rbox(w * 0.98, lowerLen - shoeLen + 0.12, d * 0.98, 0.13), toonMat(C.pantsLower ?? C.pants, 0.62, { surface: 'fabric' }), 0, -(lowerLen - shoeLen) / 2 + 0.04, 0));
+          mid.add(mesh(rbox(w * 1.02, shoeLen, d * 1.12, 0.12), toonMat(C.shoes, 0.5), 0, -(lowerLen - shoeLen) - shoeLen / 2 + 0.02, 0.05));
+        }
+      }
+      return top;
+    };
+    for (const side of ['L', 'R']) { limb(side, true); limb(side, false); }
+
+    // squash/stretch container is the spine; volume preserving in apply()
+    this.secondary = [];
+    this._buildHair(head, spec.hair, C, hw, hh, hd);
+    for (const a of spec.accessories || []) this._buildAccessory(a, head, spine, C, { hw, hh, hd, tw, torsoH, td });
+
+    this.pose = { ...REST_POSE };
+    this.root.traverse((o) => { if (o.isMesh && o.parent !== this.face?.group && !o.geometry?.type?.includes('Shape')) { o.castShadow = true; } });
+    this._prevWorld = new Map();
+  }
+
+  _faceAnchor(head, hh) {
+    const a = new THREE.Group();
+    a.position.y = hh / 2 + (this.spec.face?.offsetY ?? 0);
+    head.add(a);
+    return a;
+  }
+
+  /** Hair styles. Tufts register as secondary-motion nodes (spring-driven). */
+  _buildHair(head, style, C, hw, hh, hd) {
+    if (!style || style === 'none') return;
+    const mat = toonMat(C.hair, 0.7);
+    const top = hh;
+    const g = new THREE.Group(); head.add(g);
+    const add = (w, h, d, x, y, z, rx = 0, ry = 0, rz = 0, r = 0.08, springy = false) => {
+      const pivot = new THREE.Group(); pivot.position.set(x, y, z);
+      const m = mesh(rbox(w, h, d, r), mat, 0, 0, 0); m.rotation.set(rx, ry, rz);
+      pivot.add(m); g.add(pivot);
+      if (springy) this.secondary.push({ node: pivot, kind: 'tuft', dyn: new SecondOrder(1.8, 0.35, 0, [0, 0, 0]), amount: 0.9 });
+      return pivot;
+    };
+    if (style === 'messy' || style === 'spiky') {
+      add(hw * 1.06, 0.32, hd * 1.06, 0, top + 0.02, -0.02, 0, 0, 0, 0.12);
+      add(hw * 1.06, hh * 0.55, 0.3, 0, top * 0.68, -hd / 2 - 0.02, 0, 0, 0, 0.1);
+      const n = style === 'spiky' ? 7 : 6;
+      for (let i = 0; i < n; i++) {
+        const x = -hw * 0.42 + (i / (n - 1)) * hw * 0.84;
+        const z = hd * 0.38 - (i % 2) * 0.25;
+        add(0.34, style === 'spiky' ? 0.5 : 0.36, 0.42, x, top + 0.18 + (i % 3) * 0.04, z, -0.35 + (i % 2) * 0.2, 0, (i - n / 2) * 0.1, 0.09, true);
+      }
+      add(0.22, 0.42, hd * 0.9, -hw / 2 - 0.02, top * 0.78, -0.05, 0, 0, 0.05, 0.06);
+      add(0.22, 0.42, hd * 0.9, hw / 2 + 0.02, top * 0.78, -0.05, 0, 0, -0.05, 0.06);
+    } else if (style === 'short') {
+      add(hw * 1.05, 0.28, hd * 1.05, 0, top + 0.02, -0.02, 0, 0, 0, 0.12);
+      add(hw * 1.05, hh * 0.5, 0.26, 0, top * 0.7, -hd / 2 - 0.02, 0, 0, 0, 0.1);
+      add(hw * 0.9, 0.2, 0.24, 0, top - 0.05, hd / 2 - 0.02, -0.2, 0, 0, 0.08, true);
+    } else if (style === 'bun') {
+      add(hw * 1.06, 0.3, hd * 1.06, 0, top + 0.0, -0.02, 0, 0, 0, 0.14);
+      add(hw * 1.06, hh * 0.6, 0.28, 0, top * 0.65, -hd / 2 - 0.02, 0, 0, 0, 0.1);
+      const bun = add(0.62, 0.5, 0.6, 0, top + 0.38, -0.1, 0, 0, 0, 0.24, true);
+      bun.children[0].geometry = new THREE.SphereGeometry(0.33, 18, 14);
+    } else if (style === 'cap') {
+      add(hw * 1.08, 0.36, hd * 1.08, 0, top + 0.06, 0, 0, 0, 0, 0.16);
+      add(hw * 0.95, 0.08, 0.55, 0, top - 0.06, hd / 2 + 0.22, 0.12, 0, 0, 0.04);
+    }
+  }
+
+  _buildAccessory(a, head, spine, C, d) {
+    const type = typeof a === 'string' ? a : a.type;
+    const color = (typeof a === 'object' && a.color) || null;
+    if (type === 'goggles') {
+      const g = new THREE.Group(); g.position.set(0, d.hh * 0.98, d.hd / 2 - 0.05); g.rotation.x = -0.25; head.add(g);
+      g.add(mesh(rbox(d.hw * 1.08, 0.14, d.hd * 1.08, 0.06), toonMat(0x2b2523), 0, 0, -d.hd / 2 + 0.05));
+      for (const s of [-1, 1]) {
+        const lens = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.16, 24), toonMat(0x6a4a2a, 0.4, { metalness: 0.4 }), s * 0.26, 0.02, 0.06);
+        lens.rotation.x = Math.PI / 2; g.add(lens);
+        const glass = mesh(new THREE.CircleGeometry(0.15, 24), toonMat(color ?? 0x5fe0e6, 0.1, { emissive: 0x0a3036 }), s * 0.26, 0.02, 0.145);
+        g.add(glass);
+      }
+    } else if (type === 'glasses') {
+      const g = new THREE.Group(); g.position.set(0, d.hh / 2 + 0.06, d.hd / 2 + 0.03); head.add(g);
+      const m = toonMat(color ?? 0x222222, 0.4);
+      for (const s of [-1, 1]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.022, 8, 28), m); ring.scale.y = 0.75; ring.position.x = s * 0.23; g.add(ring);
+      }
+      g.add(mesh(new THREE.BoxGeometry(0.16, 0.025, 0.02), m, 0, 0.02, 0));
+      this.face.o.eyeSize *= 0.85;
+    } else if (type === 'backpack') {
+      const pivot = new THREE.Group(); pivot.position.set(0, d.torsoH * 0.85, -d.td / 2); spine.add(pivot);
+      pivot.add(mesh(rbox(d.tw * 0.75, d.torsoH * 0.75, 0.55, 0.14), toonMat(color ?? 0x6b4a2b), 0, -d.torsoH * 0.36, -0.28));
+      this.secondary.push({ node: pivot, kind: 'pack', dyn: new SecondOrder(1.3, 0.55, 0, [0, 0, 0]), amount: 0.35 });
+      for (const s of [-1, 1]) spine.add(mesh(rbox(0.16, d.torsoH * 0.9, 0.06, 0.03), toonMat(0x4a3220), s * d.tw * 0.28, d.torsoH * 0.52, d.td / 2 + 0.02));
+    } else if (type === 'scarf') {
+      const m = toonMat(color ?? 0xc8312f);
+      spine.add(mesh(rbox(d.tw * 0.9, 0.3, d.td * 1.15, 0.12), m, 0, d.torsoH - 0.1, 0));
+      const tail = new THREE.Group(); tail.position.set(d.tw * 0.25, d.torsoH - 0.2, d.td / 2 + 0.06); spine.add(tail);
+      tail.add(mesh(rbox(0.3, 0.8, 0.08, 0.04), m, 0, -0.4, 0));
+      this.secondary.push({ node: tail, kind: 'tuft', dyn: new SecondOrder(1.5, 0.3, 0, [0, 0, 0]), amount: 1.2 });
+    } else if (type === 'sash') {
+      const s = mesh(rbox(0.22, d.torsoH * 1.35, 0.05, 0.03), toonMat(color ?? 0x8b2a1d), 0, d.torsoH / 2, d.td / 2 + 0.02);
+      s.rotation.z = 0.78; spine.add(s);
+    }
+  }
+
+  /** Apply a pose object (subset of CHANNELS). R side mirrored. */
+  applyPose(p) {
+    const J = this.joints, g = (k) => (p[k] ?? REST_POSE[k]);
+    this.root.position.set(g('root.px'), g('root.py'), g('root.pz'));
+    this.root.rotation.y = g('root.ry');
+    J.hips.position.y = this.hipHeight + g('hips.py');
+    J.hips.rotation.set(g('hips.rx'), g('hips.ry'), g('hips.rz'), 'YXZ');
+    J.spine.rotation.set(g('spine.rx'), g('spine.ry'), g('spine.rz'), 'YXZ');
+    const sy = Math.max(0.6, Math.min(1.4, g('spine.sy')));
+    J.spine.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy)); // volume preserving squash & stretch
+    J.head.rotation.set(g('head.rx'), g('head.ry'), g('head.rz'), 'YXZ');
+    for (const s of ['L', 'R']) {
+      const m = s === 'L' ? 1 : -1;
+      J['shoulder' + s].rotation.set(g(`shoulder${s}.rx`), m * g(`shoulder${s}.ry`), m * g(`shoulder${s}.rz`), 'XZY');
+      J['elbow' + s].rotation.set(-g(`elbow${s}.rx`), 0, 0);
+      J['hip' + s].rotation.set(g(`hip${s}.rx`), m * g(`hip${s}.ry`), m * g(`hip${s}.rz`), 'XZY');
+      J['knee' + s].rotation.set(g(`knee${s}.rx`), 0, 0);
+    }
+    this.pose = p;
+  }
+
+  /**
+   * Secondary motion: each registered node lags behind its own world-space
+   * motion through a SecondOrder system and is rotated accordingly
+   * (follow-through on hair tufts, scarves, backpacks).
+   */
+  updateSecondary(dt) {
+    if (dt <= 0) return;
+    const wp = new THREE.Vector3(), inv = new THREE.Quaternion(), local = new THREE.Vector3();
+    for (const s of this.secondary) {
+      s.node.parent.updateWorldMatrix(true, false);
+      s.node.getWorldPosition(wp);
+      const target = [wp.x, wp.y, wp.z];
+      if (!s.init) { s.dyn.reset(target); s.init = true; }
+      const y = s.dyn.update(dt, target);
+      local.set(y[0] - wp.x, y[1] - wp.y, y[2] - wp.z); // lag vector in world space
+      s.node.parent.getWorldQuaternion(inv).invert();
+      local.applyQuaternion(inv);
+      const k = s.amount * 2.2;
+      s.node.rotation.x = THREE.MathUtils.clamp(local.z * k, -0.9, 0.9);
+      s.node.rotation.z = THREE.MathUtils.clamp(-local.x * k, -0.9, 0.9);
+    }
+  }
+
+  /** world position of the head (for look-at, camera framing) */
+  headWorld(out = new THREE.Vector3()) {
+    this.joints.head.updateWorldMatrix(true, false);
+    return this.joints.head.localToWorld(out.set(0, this.headHeight * 0.5, 0));
+  }
+}

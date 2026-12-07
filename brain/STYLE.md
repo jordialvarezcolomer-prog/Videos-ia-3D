@@ -1,0 +1,74 @@
+# Biblia de estilo: el mismo estilo para cualquier idea
+
+Este documento es la parte del "cerebro" que se puede leer. La versión que ejecuta el código está en `src/brain/style.js`, y ambas deben decir lo mismo. Cada regla viene de una de estas fuentes:
+
+- la **medición fotograma a fotograma** de los 3 vídeos de referencia (`docs/ANALYSIS.md`);
+- una **decisión documentada** de la biblioteca de movimiento (`docs/MOTION.md`).
+
+> **Regla 0.** El tema de la idea (fútbol, agricultura, el espacio, lo que sea) **solo cambia el decorado, los roles y los props**. Nunca cambia el estilo: personajes de bloques tipo juguete, paleta saturada, luz PBR suave, gramática de cámara medida y captions palabra a palabra.
+
+## 1. Formato
+- Vertical 9:16, 576×1024, 30 fps.
+- Duración habitual de 8 a 20 s por idea. Las referencias duran unos 45 s con 75 planos.
+
+## 2. Ritmo (medido)
+| Parámetro | Valor | Origen |
+|---|---|---|
+| Duración media de plano | **1,8 s** (0,6–2,9) | 75 planos en v1+v2+v3 |
+| Arranque | se habla desde 0,25 s (gancho inmediato) | las 3 referencias |
+| Captions | 1 palabra cada vez, unas 2,7 palabras/s | cadencia observada |
+| Respiro tras una frase | 0,45 s | — |
+
+## 3. Cámara (medida)
+- **~70 % push-in** (+5…35 % de zoom por plano), **~15 % pull-out**, y el resto estáticos u otros.
+- Curva de progreso **smoothstep**: encaja en 60 de 71 planos (RMS 0,022).
+- **Corte en movimiento**: la velocidad en los bordes del plano es ≈0,3 del pico (`trim 0.12`).
+- **Crash zoom** para el shock: +137 % en 0,7 s. Empieza en plano medio y acaba en primer plano.
+- **Dutch roll** en momentos de tensión, como máximo 25°.
+- **Regla de la cara** (la añadimos nosotros; en las referencias falla a veces): la cámara nunca ve la nuca de quien habla. El azimut es *relativo* al personaje, |az| ≤ 0,55, y se pone **del lado al que mira**.
+- **Plano/contraplano**: hablante (`medium`) → oyente (`cowboy`) → plano a dos (`full`), sin repetir el mismo plano dos veces seguidas.
+- **El establishing** (primer plano) es `wide`, con el elemento característico del set al fondo: la portería y la grada, el granero, la pizarra…
+
+| Momento | Encuadre | Tipo |
+|---|---|---|
+| Apertura | wide | push (crane en fantasía) |
+| Diálogo | medium / cowboy / full | push alternando |
+| Sorpresa / shock / miedo | medium → close | crashZoom → dutchPush contrapicado |
+| Tristeza | medium, cámara alta | pull lento |
+| Alegría | medium → full | push → orbit |
+| Desplazamiento | full (wide en la carrera de un chut) | follow por delante del personaje |
+| Trabajo (plantar, cavar) | full, perfil 3/4 | push |
+| Chut | full 3/4 → wide de la portería → medium celebración | push |
+
+## 4. Personajes
+- **Proporciones R6** de bloques: torso 2×2×1, extremidades 1×2×1 con codo y rodilla, cabeza ≈1,25. Rig real con articulaciones en 3 ejes.
+- **Vestuario**: como máximo 3 colores saturados más la piel. Las mangas o el panel interior contrastan, y los zapatos son más oscuros que el pantalón. Los roles nuevos se crean siempre con `variant()` a partir de un preset.
+- **Cara**: ojos ovalados negros con brillo y párpados recortados al ojo (stencil); cejas gruesas del color del pelo; boca granate con dientes; rubor rosa para el cariño y la alegría.
+- **Interpretación**: la cara se anticipa 2 fotogramas a la frase; el cuerpo acentúa la primera palabra enfática; el oyente reacciona (micro-expresión → expresión → gesto); quien solo es *descrito* por el narrador no mueve la boca.
+- **Escenificación**: los personajes se colocan uno al lado del otro y giran 3/4 hacia la cámara y hacia su compañero ("cheat"). Si el oyente está lejos (más de 7,5 studs), se habla a cámara.
+
+## 5. Movimiento
+- **Solo** clips de la biblioteca (`src/library/motions.js`) y gait procedural.
+- Cada acción lleva su propia curva: `limbStrike` para golpes y chut, `gravityRise`/`gravityFall` para saltos, `weightShift` para agacharse, `settle` para asentarse.
+- Siempre **anticipación → acción → overshoot/settle**, con overlap por grupo corporal.
+- Nunca claves lineales. Las transiciones usan inercialización y conservan la velocidad.
+
+## 6. Color y luz
+- Primarios del juguete: `#e94b3c #2d63c8 #f3c623 #3fae5a #d457b8 #f27b3d #7b4fd6 #34bfae`.
+- Los personajes son siempre **lo más saturado del plano**. El fondo se aclara con niebla y distancia.
+- Iluminación por estado de ánimo: `sunny` (alegre / exterior), `goldenHour` (calma, recuerdo), `softIndoor` (interior), `warmInterior` (acogedor o fantástico) y `nightGlow` (noche).
+
+## 7. Texturas (`src/scene/textures.js`)
+- Mapas PBR sutiles (normal y roughness) que **nunca cambian el color base**.
+- Asignación: `plastic` en piel, pelo y props; `fabric`/`knit` en la ropa; material real en los sets (`turf`, `soil`, `wood`, `bark`, `asphalt`, `stone`, `metal`).
+
+## 8. Captions
+- Relleno amarillo `#ffe14a`, contorno negro, al 72 % de la altura.
+- Pop `backOut(2.2)` en 0,15 s.
+- Énfasis (`*palabra`) en el vocabulario emocional o de acción, en las palabras largas y en las exclamaciones, en como mucho el 40 % de las palabras.
+
+## 9. Lo que NO se hace
+- Inventar assets fuera de la biblioteca: `validate()` lo rechaza.
+- Fondos más saturados que los personajes, texturas con dibujo en la ropa o colores planos sin luz.
+- Un plano de más de unos 3 s sin corte, o la cámara detrás de quien habla.
+- Movimiento lineal, poses congeladas o giros instantáneos (los fallos que se midieron en las referencias).

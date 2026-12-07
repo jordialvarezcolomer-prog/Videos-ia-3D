@@ -1,0 +1,90 @@
+/**
+ * Procedural, tileable PBR surface maps (normal + roughness), generated once on a canvas and shared.
+ *
+ * Why: the references use a toy-like PBR look – smooth plastic characters whose surfaces still catch
+ * light with micro-variation, fabric that reads as cloth in close-ups, and sets with readable
+ * material (planks, turf, asphalt, soil). Flat colour alone looks "CG-default"; a strong texture
+ * would break the toy style. Every surface here is therefore height-field based and SUBTLE:
+ * it modulates light (normal / roughness), never the base colour, so palettes stay exactly
+ * as defined in the library.
+ *
+ * Usage: toonMat(color, rough, { surface: 'fabric' })   or   applySurface(material, 'wood', repeat)
+ * Kinds: plastic, fabric, knit, wood, stone, grass, turf, soil, asphalt, bark, metal
+ */
+import * as THREE from 'three';
+
+const SIZE = 256;
+const cache = new Map();
+
+/** tileable value noise: lattice of period `p` wraps exactly across the canvas */
+function tileNoise(seed, p) {
+  const r = new Float32Array(p * p);
+  let s = seed >>> 0;
+  for (let i = 0; i < r.length; i++) { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); r[i] = ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  const q = (x) => x * x * x * (x * (x * 6 - 15) + 10); // quintic → C2, no grid creases
+  return (u, v) => {
+    const x = u * p, y = v * p, xi = Math.floor(x), yi = Math.floor(y), fx = q(x - xi), fy = q(y - yi);
+    const g = (i, j) => r[((j % p + p) % p) * p + ((i % p + p) % p)];
+    const a = g(xi, yi), b = g(xi + 1, yi), c = g(xi, yi + 1), d = g(xi + 1, yi + 1);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+  };
+}
+const fbm = (seed, base, oct = 4) => { const n = []; for (let o = 0; o < oct; o++) n.push(tileNoise(seed + o * 101, base << o)); return (u, v) => { let s = 0, a = 0.5, w = 0; for (const f of n) { s += f(u, v) * a; w += a; a *= 0.5; } return s / w; }; };
+
+/** height functions h(u,v) ∈ [0,1] and roughness offsets per kind */
+const KINDS = {
+  plastic: { h: (() => { const n = fbm(11, 8, 3); return (u, v) => n(u, v); })(), strength: 0.6, rough: [0.0, 0.08], normalScale: 0.12 },
+  fabric: { h: (() => { const n = fbm(21, 16, 2); return (u, v) => { const a = Math.sin(u * Math.PI * 2 * 64), b = Math.sin(v * Math.PI * 2 * 64); const w = 0.5 + 0.25 * (a * a - b * b); return w * 0.6 + n(u, v) * 0.4; }; })(), strength: 1.2, rough: [0.08, 0.14], normalScale: 0.16 }, // isotropic plain weave
+  knit: { h: (() => { const n = fbm(23, 8, 2); return (u, v) => { const x = u * 24, y = v * 32; const k = Math.abs(((x + Math.abs(((y % 1) + 1) % 1 - 0.5)) % 1) - 0.5) * 2; return k * 0.8 + n(u, v) * 0.2; }; })(), strength: 2.2, rough: [0.15, 0.1], normalScale: 0.5 },
+  wood: { h: (() => { const n = fbm(31, 4, 4), m = fbm(37, 32, 2); return (u, v) => { const plank = Math.floor(u * 4); const seam = Math.min(1, Math.abs((u * 4) % 1 - 0.5) * 2 > 0.96 ? 0 : 1); const g = 0.5 + 0.5 * Math.sin((v * 6 + n(u * 0.25 + plank * 0.21, v) * 3) * Math.PI * 2); return seam * (0.55 + 0.3 * g + 0.15 * m(u, v)); }; })(), strength: 2.5, rough: [0.0, 0.18], normalScale: 0.45 },
+  stone: { h: fbm(41, 4, 5), strength: 3.0, rough: [0.05, 0.2], normalScale: 0.6 },
+  grass: { h: (() => { const n = fbm(51, 16, 3), m = fbm(53, 64, 1); return (u, v) => n(u, v) * 0.6 + m(u, v) * 0.4; })(), strength: 2.0, rough: [0.1, 0.12], normalScale: 0.5 },
+  turf: { h: (() => { const m = fbm(61, 64, 2); return (u, v) => m(u, v); })(), strength: 2.5, rough: [0.1, 0.1], normalScale: 0.45 },
+  soil: { h: (() => { const n = fbm(71, 8, 5); return (u, v) => n(u, v); })(), strength: 3.5, rough: [0.15, 0.1], normalScale: 0.7 },
+  asphalt: { h: (() => { const m = fbm(81, 64, 2); return (u, v) => m(u, v); })(), strength: 3.0, rough: [0.1, 0.15], normalScale: 0.4 },
+  bark: { h: (() => { const n = fbm(91, 4, 4); return (u, v) => 0.5 + 0.5 * Math.sin((u * 10 + n(u, v * 0.5) * 2.5) * Math.PI * 2); })(), strength: 3.5, rough: [0.1, 0.1], normalScale: 0.8 },
+  metal: { h: (() => { const m = fbm(97, 128, 1); return (u, v) => m(u, v * 0.05); })(), strength: 0.8, rough: [-0.1, 0.1], normalScale: 0.15 },
+};
+export const SURFACES = Object.keys(KINDS);
+
+/** Build (once) and return { normalMap, roughnessMap, normalScale, rough } for a kind. Null outside a browser. */
+export function surface(kind) {
+  if (!KINDS[kind] || typeof document === 'undefined') return null;
+  if (cache.has(kind)) return cache.get(kind);
+  const K = KINDS[kind];
+  const H = new Float32Array(SIZE * SIZE);
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) H[y * SIZE + x] = K.h(x / SIZE, y / SIZE);
+  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = SIZE; return c; };
+  const nc = mk(), rc = mk();
+  const nd = nc.getContext('2d').createImageData(SIZE, SIZE), rd = rc.getContext('2d').createImageData(SIZE, SIZE);
+  const at = (x, y) => H[((y + SIZE) % SIZE) * SIZE + ((x + SIZE) % SIZE)];
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    // Sobel on the wrapped height field → tangent-space normal (tiles seamlessly)
+    const dx = (at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x - 1, y) + at(x - 1, y + 1));
+    const dy = (at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x, y - 1) + at(x + 1, y - 1));
+    let nx = -dx * K.strength, ny = -dy * K.strength, nz = 1; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+    const i = (y * SIZE + x) * 4;
+    nd.data[i] = (nx * 0.5 + 0.5) * 255; nd.data[i + 1] = (ny * 0.5 + 0.5) * 255; nd.data[i + 2] = (nz * 0.5 + 0.5) * 255; nd.data[i + 3] = 255;
+    // roughness map multiplies material.roughness: 1 ± variation following the height (cavities rougher)
+    const rv = Math.max(0, Math.min(1, 0.8 + K.rough[0] + (0.5 - at(x, y)) * K.rough[1] * 2));
+    rd.data[i] = rd.data[i + 1] = rd.data[i + 2] = rv * 255; rd.data[i + 3] = 255;
+  }
+  nc.getContext('2d').putImageData(nd, 0, 0); rc.getContext('2d').putImageData(rd, 0, 0);
+  const tex = (c) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; return t; };
+  const out = { normalMap: tex(nc), roughnessMap: tex(rc), normalScale: K.normalScale };
+  cache.set(kind, out);
+  return out;
+}
+
+/** Attach a surface to an existing MeshStandardMaterial. repeat = tiles per UV unit. */
+export function applySurface(mat, kind, repeat = 1, scale = 1) {
+  const s = surface(kind);
+  if (!s || !mat) return mat;
+  const clone = (t) => { if (repeat === 1) return t; const c = t.clone(); c.repeat.set(repeat, repeat); c.needsUpdate = true; return c; };
+  mat.normalMap = clone(s.normalMap);
+  mat.roughnessMap = clone(s.roughnessMap);
+  mat.normalScale = new THREE.Vector2(s.normalScale * scale, s.normalScale * scale);
+  mat.roughness = Math.min(1, mat.roughness / 0.8); // the map is centred on 0.8 → keep the authored mean
+  mat.needsUpdate = true;
+  return mat;
+}

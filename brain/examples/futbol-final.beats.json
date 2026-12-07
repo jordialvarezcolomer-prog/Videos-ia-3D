@@ -1,0 +1,56 @@
+{
+  "title": "Hoy jugamos la final del mundial.",
+  "theme": "football",
+  "cast": {
+    "a": {
+      "role": "striker",
+      "name": "Leo"
+    },
+    "b": {
+      "role": "keeper"
+    }
+  },
+  "beats": [
+    {
+      "who": "a",
+      "say": "Hoy jugamos la final del mundial.",
+      "emotion": "neutral",
+      "actions": [],
+      "everyone": true
+    },
+    {
+      "who": "b",
+      "say": "El portero estaba muy nervioso.",
+      "emotion": "fear",
+      "actions": [],
+      "talk": false
+    },
+    {
+      "who": "a",
+      "say": "Leo corrió hacia la portería y chutó el balón.",
+      "emotion": "neutral",
+      "actions": [
+        "run",
+        "kick"
+      ],
+      "place": "porteria"
+    },
+    {
+      "who": "a",
+      "say": "¡GOL!",
+      "emotion": "joy",
+      "actions": [
+        "cheer"
+      ]
+    },
+    {
+      "who": "a",
+      "say": "Ganamos la copa!",
+      "emotion": "joy",
+      "actions": [
+        "cheer"
+      ],
+      "everyone": true
+    }
+  ]
+}
