@@ -8,6 +8,11 @@ Lo que el usuario ha pedido explícitamente. Tiene prioridad sobre cualquier val
 - **Petición original.** Superar la calidad de movimiento de las referencias conservando su lenguaje visual. Comprobar el resultado visualmente, "sobre todo fotograma por fotograma". No inventar detalles de los vídeos.
 - **2026-12-07.** "Crea una biblioteca visual que facilite el entendimiento de la propia inteligencia artificial." Por tanto, existe `atlas/` (generado con `npm run atlas`) y las recetas de `src/library/recipes.js`. Hay que mirarlos antes de combinar recursos.
 - **2026-12-07.** "Guárdalo como una skill que se llame Videos IA… Siempre revisa la biblioteca y sigue el mismo estilo que fue validado, de preferencia sigue el 100% de los vídeos de referencia." Por tanto, el proceso está en `.claude/skills/videos-ia/SKILL.md` y la fidelidad a las referencias es la prioridad.
+- **2026-12-07.** Flujo de trabajo del usuario con voz propia:
+  1. Acordamos la idea.
+  2. Entrego el guion con contexto, tono y narración, en el formato de instrucciones para un generador de voz: líneas numeradas, una escena por línea, cada una con `[color de voz; dirección] [duración objetivo]`; bloques de archivos; pronunciación; la historia en 3 líneas.
+  3. El usuario genera la voz.
+  4. Me pasa el audio y renderizo con todo aplicado: una imagen por línea, sincronizada con el audio real.
 
 ## Decisiones tomadas al revisar fotograma a fotograma
 - La cámara nunca ve la nuca de quien habla: el azimut es relativo y se pone del lado al que mira.

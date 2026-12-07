@@ -36,6 +36,25 @@ Proceso completo y repetible para crear vídeos con este proyecto. **Objetivo: f
 | Subtítulos | una palabra cada vez, amarillo `#ffe14a` con contorno negro, al 72 % de la altura, pop `backOut(2.2)` en 0,15 s, énfasis en ≤40 % de las palabras |
 | Movimiento | solo clips de la biblioteca más el gait procedural; anticipación → acción → overshoot; nunca claves lineales ni poses congeladas |
 
+## Flujo con voz del usuario (preferido)
+1. **Acordar la idea.** Propón 3–5 ideas que encajen con los sets de la biblioteca (o que se puedan añadir) y espera a que el usuario elija.
+2. **Entregar el guion para el generador de voz**, en inglés salvo que se pida otro idioma, con esta estructura:
+   - contexto ("You have no previous context…");
+   - la tarea;
+   - la voz (acento, timbre, calidad de estudio sin reverb ni música);
+   - el ritmo (palabras por minuto, sin pausas);
+   - la paleta de colores de voz (cheerful narrator, crisp announcer, deadpan, confiding, excited commentator, urgent, warm/wry);
+   - la pronunciación;
+   - los bloques de archivos (01_HOOK…);
+   - la historia en 3 líneas;
+   - las líneas numeradas `N. [color; dirección] [duración s] texto`, con escenas de 1–1,5 s; solo las cifras clave van más lentas.
+3. **El usuario genera la voz** y la sube.
+4. **Render sincronizado con el audio real**:
+   - transcribe con marcas de tiempo por palabra;
+   - asigna cada línea numerada a su escena (un corte de plano por línea);
+   - los subtítulos salen de esas marcas;
+   - aplica el resto del proceso, desde el paso 3.
+
 ## Proceso (siempre en este orden)
 
 ### 0. Preparar
