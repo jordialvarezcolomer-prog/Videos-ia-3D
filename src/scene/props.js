@@ -541,3 +541,226 @@ export function swatch({ surface = 'plastic', color = 0xd8d2c8, size = 2, repeat
   g.add(mesh(new THREE.SphereGeometry(size * 0.45, 48, 32), m, 0, size * 0.5 + size * 0.45, 0));
   return shadowed(g);
 }
+
+// ─────────────────────────────── GRAVITY-OPTIONAL TOWN ("In this town") ───────────────────────────────
+const bob = (o, amp = 0.25, freq = 0.35, phase = 0, spin = 0) => {
+  const y0 = () => o.userData.y0 ?? (o.userData.y0 = o.position.y);
+  o.userData.tick = (t) => { o.position.y = y0() + Math.sin(t * freq * 2 * Math.PI + phase) * amp; if (spin) o.rotation.y = (o.userData.ry0 ??= o.rotation.y) + t * spin; };
+  return o;
+};
+
+/** Toy house: 2 floors, pitched roof, door + windows. Faces +Z. opts.float = studs above ground (bobs). */
+export function house({ w = 7, h = 6, d = 6, color = 0xf2d9b0, roof = 0xe94b3c, door = 0x7b4a2a, float = 0, seed = 1 } = {}) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  body.add(mesh(rbox(w, h, d, 0.25), M(color, 0.8, { surface: 'plastic' }), 0, h / 2, 0));
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(0.01, w * 0.78, h * 0.55, 4, 1), M(roof, 0.7, { flatShading: true, surface: 'stone' }));
+  r.position.y = h + h * 0.27; r.rotation.y = Math.PI / 4; r.scale.z = d / w; body.add(r);
+  body.add(mesh(rbox(1.4, 2.4, 0.2, 0.08), M(door, 0.6, { surface: 'wood' }), 0, 1.2, d / 2 + 0.05));
+  const win = M(0x9fd6ff, 0.15, { emissive: 0x1a3a55 });
+  for (const [x, y] of [[-w * 0.28, h * 0.68], [w * 0.28, h * 0.68], [-w * 0.28, h * 0.3], [w * 0.28, h * 0.3]]) {
+    body.add(mesh(rbox(1.3, 1.3, 0.2, 0.06), M(0xffffff, 0.5), x, y, d / 2 + 0.04));
+    body.add(mesh(rbox(1.0, 1.0, 0.22, 0.04), win, x, y, d / 2 + 0.06));
+  }
+  body.position.y = float;
+  if (float) bob(body, 0.3, 0.12, seed);
+  return shadowed(g);
+}
+
+/** Black-and-white blocky cow (faces +Z). */
+export function cow({ color = 0xf6f3ee, spots = 0x2b2523, seed = 3 } = {}) {
+  const g = new THREE.Group(), W = M(color, 0.7), B = M(spots, 0.7), P = M(0xf0a0a8, 0.6);
+  g.add(mesh(rbox(2.2, 1.7, 3.4, 0.35), W, 0, 2.2, 0));
+  const R = rng(seed);
+  for (let i = 0; i < 6; i++) g.add(mesh(rbox(0.06, 0.7 + R() * 0.5, 0.9 + R() * 0.6, 0.03), B, (i % 2 ? -1 : 1) * 1.11, 2.1 + (R() - 0.5) * 0.7, (R() - 0.5) * 2.2));
+  g.add(mesh(rbox(1.0, 0.06, 1.2, 0.03), B, 0.3, 3.07, -0.6));
+  g.add(mesh(rbox(1.4, 1.4, 1.3, 0.3), W, 0, 3.0, 2.1));
+  g.add(mesh(rbox(1.2, 0.6, 0.5, 0.2), P, 0, 2.6, 2.85));
+  for (const s of [-1, 1]) {
+    g.add(mesh(rbox(0.18, 0.5, 0.18, 0.06), M(0xf3e6b8, 0.5), s * 0.5, 3.85, 2.0));
+    g.add(mesh(rbox(0.5, 0.2, 0.3, 0.08), B, s * 0.9, 3.35, 2.0));
+    for (const z of [-1.2, 1.2]) g.add(mesh(rbox(0.5, 1.4, 0.5, 0.12), W, s * 0.7, 0.9, z), mesh(rbox(0.52, 0.3, 0.52, 0.08), B, s * 0.7, 0.15, z));
+  }
+  for (const s of [-1, 1]) { const eye = mesh(new THREE.SphereGeometry(0.11, 12, 8), M(0x111111, 0.2), s * 0.38, 3.25, 2.76); eye.scale.z = 0.5; g.add(eye); }
+  return shadowed(g);
+}
+
+/** Small blocky dog (faces +Z). */
+export function dog({ color = 0xc8894a, ear = 0x7a4a26 } = {}) {
+  const g = new THREE.Group(), C = M(color, 0.7, { surface: 'fabric' }), E = M(ear, 0.7);
+  g.add(mesh(rbox(0.9, 0.8, 1.6, 0.25), C, 0, 0.95, 0));
+  g.add(mesh(rbox(0.85, 0.8, 0.8, 0.25), C, 0, 1.55, 0.85));
+  g.add(mesh(rbox(0.5, 0.35, 0.45, 0.12), C, 0, 1.4, 1.35));
+  g.add(mesh(rbox(0.22, 0.16, 0.12, 0.05), M(0x1d1a1a, 0.3), 0, 1.5, 1.58));
+  for (const s of [-1, 1]) {
+    g.add(mesh(rbox(0.22, 0.55, 0.3, 0.08), E, s * 0.48, 1.65, 0.8));
+    const eye = mesh(new THREE.SphereGeometry(0.08, 10, 8), M(0x111111, 0.2), s * 0.2, 1.7, 1.26); eye.scale.z = 0.5; g.add(eye);
+    for (const z of [-0.55, 0.55]) g.add(mesh(rbox(0.25, 0.6, 0.25, 0.08), C, s * 0.3, 0.3, z));
+  }
+  const tail = mesh(rbox(0.15, 0.6, 0.15, 0.06), C, 0, 1.4, -0.85); tail.rotation.x = -0.6; g.add(tail);
+  g.add(mesh(rbox(0.95, 0.14, 0.2, 0.05), M(0xe94b3c, 0.5), 0, 1.18, 0.65)); // collar
+  tail.userData.base = -0.6;
+  g.userData.tick = (t) => { tail.rotation.z = Math.sin(t * 14) * 0.5; };
+  return shadowed(g);
+}
+
+/** Giant grey pigeon (faces +Z), wings flap; opts.saddle adds a leather seat, tiny blanket and juice box. */
+export function pigeon({ saddle = true, size = 1 } = {}) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body); body.scale.setScalar(size);
+  const G = M(0x9aa3b5, 0.75, { surface: 'fabric' }), D = M(0x5d6478, 0.7), N = M(0x4fa58a, 0.4, { metalness: 0.3 });
+  const torso = mesh(new THREE.SphereGeometry(1.6, 24, 16), G, 0, 3, 0); torso.scale.set(1, 0.85, 1.35); body.add(torso);
+  body.add(mesh(new THREE.SphereGeometry(0.95, 20, 14), N, 0, 4.1, 1.5));
+  body.add(mesh(new THREE.SphereGeometry(0.8, 20, 14), G, 0, 4.9, 1.9));
+  const beak = mesh(new THREE.ConeGeometry(0.22, 0.6, 10), M(0xe9c27a, 0.5), 0, 4.8, 2.75); beak.rotation.x = Math.PI / 2; body.add(beak);
+  for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.13, 10, 8), M(0xf2a23a, 0.3), s * 0.45, 5.05, 2.45); body.add(e); body.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), M(0x111111, 0.2), s * 0.47, 5.06, 2.55)); }
+  const tail = mesh(rbox(1.6, 0.25, 1.6, 0.1), D, 0, 2.8, -2.4); tail.rotation.x = 0.35; body.add(tail);
+  for (const s of [-1, 1]) for (const z of [-0.3, 0.3]) body.add(mesh(rbox(0.12, 1.2, 0.12, 0.04), M(0xd9707a, 0.5), s * 0.5 + z * 0.2, 0.9, z));
+  const wings = [-1, 1].map((s) => { const p = new THREE.Group(); p.position.set(s * 1.3, 3.5, 0); const w = mesh(rbox(2.6, 0.25, 2.2, 0.1), D, s * 1.2, 0, -0.2); p.add(w); body.add(p); return [p, s]; });
+  if (saddle) {
+    body.add(mesh(rbox(1.5, 0.35, 1.5, 0.12), M(0x7a3f1d, 0.45, { surface: 'knit' }), 0, 4.35, -0.1));
+    body.add(mesh(rbox(1.5, 1.2, 0.3, 0.12), M(0x7a3f1d, 0.45, { surface: 'knit' }), 0, 4.9, -0.8));
+    body.add(mesh(rbox(1.0, 0.12, 0.9, 0.04), M(0xd457b8, 0.8, { surface: 'fabric' }), 0.2, 4.6, 0.2));
+    body.add(mesh(rbox(0.3, 0.45, 0.2, 0.04), M(0xf27b3d, 0.5), 0.85, 4.6, 0.3));
+    body.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 6), M(0xffffff, 0.4), 0.9, 4.95, 0.3));
+  }
+  g.userData.seat = [0, 4.55 * size, -0.1 * size]; // where a rider's hips go (local)
+  g.userData.tick = (t) => { const a = Math.sin(t * 9) * 0.6; for (const [p, s] of wings) p.rotation.z = s * a; body.position.y = Math.sin(t * 9 + 1.2) * 0.12; };
+  return shadowed(g);
+}
+
+/** Cartoon anvil (dark iron). Horn points +Z. */
+export function anvil({ s = 1, color = 0x5a6074 } = {}) {
+  const g = new THREE.Group(), I = M(color, 0.32, { metalness: 0.6, surface: 'metal' });
+  g.add(mesh(rbox(0.9 * s, 0.3 * s, 0.8 * s, 0.06), I, 0, 0.15 * s, 0));
+  g.add(mesh(rbox(0.45 * s, 0.4 * s, 0.45 * s, 0.05), I, 0, 0.5 * s, 0));
+  g.add(mesh(rbox(0.95 * s, 0.3 * s, 1.3 * s, 0.06), I, 0, 0.85 * s, -0.1 * s));
+  const horn = mesh(new THREE.ConeGeometry(0.2 * s, 0.7 * s, 12), I, 0, 0.88 * s, 0.85 * s); horn.rotation.x = Math.PI / 2; g.add(horn);
+  return shadowed(g);
+}
+
+/** A brick used as a shoe. color 0xffffff + 'stone' = marble shoe for fancy people. */
+export function brick({ color = 0xb5452f, marble = false } = {}) {
+  const m = marble ? M(0xf4f1ea, 0.25, { surface: 'stone' }) : M(color, 0.9, { surface: 'stone' });
+  const g = new THREE.Group(); g.add(mesh(rbox(1.15, 0.55, 1.6, 0.06), m, 0, 0.27, 0));
+  if (!marble) for (const z of [-0.4, 0.4]) g.add(mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 12), M(0x8a3424, 0.9), 0, 0.56, z));
+  else g.add(mesh(rbox(1.17, 0.04, 1.62, 0.02), M(0xd9b24a, 0.3, { metalness: 0.7 }), 0, 0.45, 0));
+  return shadowed(g);
+}
+
+/** Backpack leaf blower: engine pack + long tube pointing -Y/back (thrust). */
+export function leafBlower({ color = 0xf27b3d } = {}) {
+  const g = new THREE.Group();
+  g.add(mesh(rbox(1.3, 1.5, 0.9, 0.2), M(color, 0.5), 0, 0, 0));
+  const fan = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.2, 18), M(0x2b2523, 0.6), 0, 0.2, -0.5); fan.rotation.x = Math.PI / 2; g.add(fan);
+  const tube = mesh(new THREE.CylinderGeometry(0.16, 0.2, 2.2, 12), M(0x34384a, 0.5), 0.75, -1.0, -0.3); tube.rotation.z = 0.25; g.add(tube);
+  const flame = mesh(new THREE.ConeGeometry(0.3, 1.2, 10), new THREE.MeshBasicMaterial({ color: 0xdff3ff, transparent: true, opacity: 0.5 }), 1.05, -2.6, -0.3); flame.rotation.z = 0.25 + Math.PI; g.add(flame);
+  g.userData.tick = (t) => { flame.scale.y = 0.8 + Math.sin(t * 40) * 0.2; };
+  return shadowed(g);
+}
+
+/** Floating ball of soup with noodles + a carrot cube inside. */
+export function soupBubble({ r = 0.6, seed = 2 } = {}) {
+  const g = new THREE.Group();
+  const s = mesh(new THREE.SphereGeometry(r, 24, 16), new THREE.MeshStandardMaterial({ color: 0xf2a23a, roughness: 0.15, transparent: true, opacity: 0.82 }), 0, 0, 0); g.add(s);
+  const R = rng(seed), noodle = M(0xf6e7a8, 0.5);
+  for (let i = 0; i < 4; i++) { const n = mesh(new THREE.TorusGeometry(r * 0.35, 0.035, 6, 16, Math.PI * 1.2), noodle, (R() - 0.5) * r * 0.6, (R() - 0.5) * r * 0.6, (R() - 0.5) * r * 0.6); n.rotation.set(R() * 3, R() * 3, 0); g.add(n); }
+  g.add(mesh(rbox(r * 0.25, r * 0.25, r * 0.25, 0.03), M(0xf27b3d, 0.5), r * 0.2, -r * 0.2, 0));
+  return bob(g, 0.15, 0.5, seed, 0.6);
+}
+
+/** Butterfly net: pole along +Y, hoop + translucent net at the top. */
+export function butterflyNet({ length = 3 } = {}) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, length, 8), M(0xb07a46, 0.6, { surface: 'wood' }), 0, length / 2, 0));
+  const hoop = mesh(new THREE.TorusGeometry(0.6, 0.05, 8, 24), M(0xdddddd, 0.3, { metalness: 0.5 }), 0, length + 0.6, 0); g.add(hoop);
+  const net = mesh(new THREE.ConeGeometry(0.6, 1.0, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, side: THREE.DoubleSide, roughness: 0.9 }), 0, length + 0.6, -0.5); net.rotation.x = -Math.PI / 2; g.add(net);
+  return shadowed(g);
+}
+
+/** Glass jar full of fireflies (emissive, they swirl) – the town's light bulbs. */
+export function fireflyJar({ h = 1.0, n = 9, seed = 5 } = {}) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(0.38, 0.38, h, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.25, roughness: 0.05, side: THREE.DoubleSide }), 0, h / 2, 0));
+  g.add(mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.14, 20), M(0xd9b24a, 0.35, { metalness: 0.6 }), 0, h + 0.07, 0));
+  const glow = new THREE.PointLight(0xffe27a, 2.2, 7, 1.6); glow.position.y = h / 2; g.add(glow);
+  const R = rng(seed), bugs = [];
+  for (let i = 0; i < n; i++) { const b = mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff3a0 }), 0, 0, 0); b.userData.p = [R() * 6, R() * 6, 0.12 + R() * 0.2]; g.add(b); bugs.push(b); }
+  g.userData.tick = (t) => { for (const b of bugs) { const [a, c, rr] = b.userData.p; b.position.set(Math.cos(t * 2 + a) * rr, h * 0.5 + Math.sin(t * 1.7 + c) * h * 0.35, Math.sin(t * 2.3 + a) * rr); } glow.intensity = 2.0 + Math.sin(t * 5) * 0.3; };
+  return g;
+}
+
+/** Floating light bulb (escaped from its socket). */
+export function lightBulb({ seed = 1 } = {}) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.SphereGeometry(0.35, 18, 14), new THREE.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0x5a4a1a, roughness: 0.1, transparent: true, opacity: 0.9 }), 0, 0.35, 0));
+  g.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.3, 12), M(0xb8bcc6, 0.3, { metalness: 0.7 }), 0, -0.05, 0));
+  return bob(g, 0.2, 0.4, seed, 0.3);
+}
+
+/** Bed with pillow, blanket and a seatbelt strap across the mattress (faces +Z: foot of the bed). */
+export function bed({ color = 0x2d63c8, frame = 0xb07a46, belt = true, beltY = 1.6 } = {}) {
+  const g = new THREE.Group();
+  g.add(mesh(rbox(3.2, 0.6, 5.6, 0.15), M(frame, 0.6, { surface: 'wood' }), 0, 0.7, 0));
+  g.add(mesh(rbox(3.4, 2.2, 0.35, 0.12), M(frame, 0.6, { surface: 'wood' }), 0, 1.4, -2.8));
+  g.add(mesh(rbox(3.0, 0.5, 5.3, 0.2), M(0xf3efe6, 0.85, { surface: 'fabric' }), 0, 1.2, 0));
+  g.add(mesh(rbox(1.8, 0.4, 0.9, 0.2), M(0xffffff, 0.85, { surface: 'fabric' }), 0, 1.6, -2.1));
+  g.add(mesh(rbox(3.05, 0.12, 3.2, 0.1), M(color, 0.85, { surface: 'fabric' }), 0, 1.48, 0.9));
+  if (belt) { g.add(mesh(rbox(3.3, 0.08, 0.35, 0.03), M(0x2b2523, 0.6, { surface: 'knit' }), 0, beltY, -0.3)); g.add(mesh(rbox(0.4, 0.1, 0.45, 0.03), M(0xc8ccd4, 0.2, { metalness: 0.8 }), 0, beltY + 0.05, -0.3)); }
+  return shadowed(g);
+}
+
+/** Simple staircase (rises towards -Z). */
+export function stairs({ steps = 7, w = 3, rise = 0.55, run = 0.8, color = 0xd99a4e } = {}) {
+  const g = new THREE.Group(), m = M(color, 0.6, { surface: 'wood' });
+  for (let i = 0; i < steps; i++) g.add(mesh(rbox(w, rise * (i + 1), run, 0.05), m, 0, rise * (i + 1) / 2, -i * run));
+  return shadowed(g);
+}
+
+/** Display pedestal that slowly turns (showroom), with a glossy top. */
+export function pedestal({ r = 1.6, h = 1.2, color = 0xf3efe6 } = {}) {
+  const g = new THREE.Group(), top = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(r, r * 1.08, h, 40), M(color, 0.25), 0, h / 2, 0));
+  g.add(mesh(new THREE.CylinderGeometry(r * 1.02, r * 1.02, 0.08, 40), M(0xd9b24a, 0.25, { metalness: 0.8 }), 0, h, 0));
+  top.position.y = h + 0.04; g.add(top); g.userData.top = top;
+  g.userData.tick = (t) => { top.rotation.y = t * 0.6; };
+  return shadowed(g);
+}
+
+/** Bowl with cereal rings escaping upwards. */
+export function cerealBowl({ seed = 4 } = {}) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.SphereGeometry(0.6, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M(0xffffff, 0.3, { side: THREE.DoubleSide }), 0, 0.6, 0));
+  const R = rng(seed), rings = [], cols = [0xf3c623, 0xe94b3c, 0x3fae5a, 0xf27b3d, 0xd457b8];
+  for (let i = 0; i < 16; i++) { const o = mesh(new THREE.TorusGeometry(0.09, 0.04, 6, 12), M(cols[i % 5], 0.6), 0, 0, 0); o.userData.p = [(R() - 0.5) * 0.9, 0.7 + R() * 2.4, (R() - 0.5) * 0.9, R() * 6]; rings.push(o); g.add(o); }
+  g.userData.tick = (t) => { for (const o of rings) { const [x, y, z, ph] = o.userData.p; o.position.set(x + Math.sin(t + ph) * 0.1, y + Math.sin(t * 1.3 + ph) * 0.15, z); o.rotation.set(t + ph, t * 0.7, 0); } };
+  return g;
+}
+
+/** Hammer (handle along +Y, head on top). */
+export function hammer() {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.2, 8), M(0xb07a46, 0.6, { surface: 'wood' }), 0, 0.6, 0));
+  g.add(mesh(rbox(0.6, 0.25, 0.25, 0.04), M(0x6b7080, 0.3, { metalness: 0.7 }), 0, 1.25, 0));
+  return shadowed(g);
+}
+
+/** Something gigantic hidden above the clouds: a dark, slowly moving mass whose shadow covers the town. Never fully shown. */
+export function giantShadow({ size = 70 } = {}) {
+  const g = new THREE.Group();
+  const m = new THREE.MeshStandardMaterial({ color: 0x1b1d2b, roughness: 1 });
+  const body = mesh(new THREE.SphereGeometry(size * 0.5, 24, 16), m, 0, 0, 0); body.scale.set(1.4, 0.35, 1); body.castShadow = true; g.add(body);
+  for (const [x, z, s] of [[-0.55, 0.35, 0.3], [0.5, 0.4, 0.28], [-0.4, -0.45, 0.25], [0.6, -0.35, 0.3]]) { const l = mesh(new THREE.SphereGeometry(size * s * 0.5, 16, 12), m, x * size, -size * 0.06, z * size); l.scale.y = 0.4; l.castShadow = true; g.add(l); }
+  g.userData.tick = (t) => { g.rotation.y = t * 0.02; };
+  return g;
+}
+
+/** Big cartoon scissors (blades along +Y, open). */
+export function scissors({ open = 0.35 } = {}) {
+  const g = new THREE.Group(), steel = M(0xd5d9e0, 0.2, { metalness: 0.8, surface: 'metal' }), handle = M(0xe94b3c, 0.5);
+  for (const s of [-1, 1]) {
+    const half = new THREE.Group(); half.rotation.z = s * open / 2; g.add(half);
+    half.add(mesh(rbox(0.12, 1.0, 0.04, 0.02), steel, s * 0.04, 0.55, 0));
+    const ring = mesh(new THREE.TorusGeometry(0.17, 0.06, 8, 16), handle, s * 0.12, -0.25, 0); half.add(ring);
+  }
+  g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10), steel, 0, 0, 0)).children.at(-1).rotation.x = Math.PI / 2;
+  return shadowed(g);
+}

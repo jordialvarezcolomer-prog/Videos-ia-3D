@@ -62,6 +62,9 @@ export class Animator {
     this.look = { target: null, yaw: new Spring(0, 0.14), pitch: new Spring(0, 0.14), spineYaw: new Spring(0, 0.3), w: new Spring(0, 0.12), lastHeadYaw: 0 };
     this.moveOffset = { x: 0, z: 0, ry: 0 };
     this.groundY = 0;
+    // levitation (gravity-optional worlds): critically damped height spring + slow bob + dangling limbs
+    this._float = { h: new Spring(0, 0.45), goal: 0, phase: seed * 1.7 };
+    this._lie = new Spring(0, 0.18); this._lieGoal = 0;
     this.idleClip = 'idle';
     this.play(this.idleClip, { blend: 0 });
   }
@@ -133,6 +136,16 @@ export class Animator {
   }
 
   lookAt(target) { this.look.target = target; return this; }
+  /** Levitate to `height` studs above the ground (0 = land). Rises/settles on a spring (half-life 0.45 s),
+   *  then bobs ±0.16 studs at ≈0.33 Hz with dangling legs and slightly lifted arms (floating reads at a glance). */
+  float(height = 2.5, halflife = 0.45) {
+    this._float.goal = height; this._float.h.halflife = halflife;
+    if (halflife === 0) this._float.h.set(height); // instant (between cuts)
+    return this;
+  }
+  land() { return this.float(0); }
+  /** Lie on the back (1) or stand up (0): the whole body pivots about the feet to face the sky, head towards -Z. */
+  lie(on = 1, instant = false) { this._lieGoal = on ? 1 : 0; if (instant) this._lie.set(this._lieGoal); return this; }
   express(name, intensity = 1) { this.face.set(name, intensity); return this; }
   talk(duration, energy = 1) { this.face.talk(duration, energy); return this; }
 
@@ -318,6 +331,15 @@ export class Animator {
     pose['root.pz'] = L.z - m.x * s + m.z * c;
     pose['root.ry'] = h + m.ry;
     pose['root.py'] += this.groundY;
+    const F = this._float, fh = F.h.update(dt, F.goal), fw = Math.min(1, Math.abs(fh) / 0.8);
+    if (fw > 1e-4) {
+      const ph = this.time * 2.1 + F.phase, still = 1 - Math.min(1, L.speed.x / 3); // limbs dangle less while "air-walking"
+      pose['root.py'] += fh + Math.sin(ph) * 0.16 * fw;
+      pose['spine.rz'] += Math.sin(ph * 0.5) * 0.03 * fw;
+      pose['shoulderL.rz'] += 0.28 * fw; pose['shoulderR.rz'] += 0.28 * fw;
+      pose['hipL.rx'] += (-0.12 + Math.sin(ph * 0.8) * 0.06) * fw * still; pose['kneeL.rx'] += 0.4 * fw * still;
+      pose['hipR.rx'] += (0.08 + Math.sin(ph * 0.8 + 1.4) * 0.06) * fw * still; pose['kneeR.rx'] += 0.25 * fw * still;
+    }
     return pose;
   }
 
@@ -380,6 +402,7 @@ export class Animator {
     for (const k of CHANNELS) { this.lastVel[k] = (out[k] - this.last[k]) / dt; }
     this.last = out;
     this.ch.applyPose(out);
+    this.ch.root.rotation.x = -Math.PI / 2 * this._lie.update(dt, this._lieGoal);
     this.ch.updateSecondary(dt);
     return out;
   }

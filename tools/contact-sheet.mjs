@@ -24,7 +24,7 @@ const shots = await page.evaluate(() => window.director.shots.map((s) => s.t));
 let times = opt('times') ? opt('times').split(',').map(Number) : shots.map((t, i) => (t + (shots[i + 1] ?? dur)) / 2);
 times = [...new Set([0.05, ...times, dur - 0.05].map((t) => +t.toFixed(2)))].sort((a, b) => a - b);
 
-const W = 192, H = 341;
+const W = +opt('w', 192), H = Math.round(W * 16 / 9);
 const sheet = await page.evaluate(async ([ts, cols, W, H]) => {
   const rows = Math.ceil(ts.length / cols);
   const c = Object.assign(document.createElement('canvas'), { width: cols * W, height: rows * (H + 18) });

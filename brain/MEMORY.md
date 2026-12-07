@@ -30,3 +30,13 @@ Lo que el usuario ha pedido explícitamente. Tiene prioridad sobre cualquier val
 - Atlas: el `crashZoom` se corta a 0,7 s. Si se deja correr, acaba dentro del personaje.
 - Atlas: nunca una cámara `follow` delante de quien corre; se usa un plano fijo amplio.
 - Atlas: en sets con hierba alta, `el` ≥ −0,15, porque la hierba tapa la cara en contrapicado.
+- Episodio "In this town" (voz del usuario, 74 líneas, 76 s), lecciones de las hojas:
+  - un personaje que flota ya lleva la altura en la raíz: el encuadre lo sigue solo, **sin `offset`**;
+  - para quien flota, `wide` o `full`; los `close` y `medium` sobre personajes que suben y bajan se recortan;
+  - en clase, los niños miran a la pizarra (−Z): la cámara se pone del lado de la pizarra (`az ≈ π`);
+  - en el salón, la mesa está en [0,−2]: la familia se coloca detrás, mirando a cámara;
+  - una línea de 0,5 s no da tiempo a levantar un brazo: el gesto empieza en la línea anterior;
+  - los objetos de mano largos (red, martillo, tijeras, tarro) se sujetan con rotación `[π,0,0]` para que salgan de la mano; se muestran (`propShow`) al levantar el brazo;
+  - un `follow` con encuadre cerrado sobre algo rápido (paloma, corredor) se queda atrás: usar `wide`;
+  - un perro-globo se cuelga del slot `back` (va con el personaje) y la cuerda sale de la mano.
+

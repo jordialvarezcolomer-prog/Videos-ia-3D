@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+// Multi-set episode synced to a recorded voice.
+//   node tools/episode.mjs <episodes/<name>/episode.mjs> [--sheet] [--render] [--only A_town,C_town] [--jobs 3]
+// The episode module exports SEGMENTS/buildScenes() (one library scene per set, local clocks), AUDIO and DURATION.
+//   (default) writes episodes/<name>/build/<segment>.json
+//   --sheet   one frame per voice line (0.45 s after the cut) → renders/<episode>_<segment>_sheet.jpg
+//   --render  renders every segment with tools/render.mjs, joins them and muxes the voice → renders/<episode>.mp4
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve, dirname, basename } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { spawn, execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+const args = process.argv.slice(2);
+const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
+const epFile = resolve(args[0]);
+const EP = await import(pathToFileURL(epFile));
+const name = basename(dirname(epFile));
+const only = opt('only') ? opt('only').split(',') : null;
+const jobs = +opt('jobs', 3);
+const buildDir = resolve(dirname(epFile), 'build'); mkdirSync(buildDir, { recursive: true });
+const out = resolve('renders'); mkdirSync(out, { recursive: true });
+
+const { validate } = await import(pathToFileURL(resolve('src/brain/compiler.js')));
+const scenes = EP.buildScenes();
+for (const s of scenes) {
+  const v = validate(s); // same library check as the brain: every id must exist
+  if (!v.ok) { console.error(s.id, v.errors); process.exit(1); }
+  writeFileSync(`${buildDir}/${s.id}.json`, JSON.stringify(s, null, 1));
+}
+const todo = scenes.filter((s) => !only || only.some((o) => s.id.includes(o)));
+console.log(`${scenes.length} segments, ${scenes.reduce((a, s) => a + s.duration, 0).toFixed(2)} s → ${buildDir}`);
+
+async function pool(items, n, fn) { const q = [...items]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift()); })); }
+
+if (args.includes('--sheet')) {
+  const { chromium } = createRequire(import.meta.url)('playwright');
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  await pool(todo, jobs, async (s) => {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1100 } });
+    page.on('pageerror', (e) => console.error(`[${s.id}]`, e.message));
+    await page.goto('file://' + resolve('dist/index.html') + '?render=1');
+    await page.waitForFunction(() => window.ready === true, null, { timeout: 60000 });
+    await page.evaluate((d) => window.loadSceneData(d, false), s);
+    const marks = s.lines.map((l, i) => ({ label: 'L' + l.line, t: Math.min(l.t + 0.45, (s.lines[i + 1]?.t ?? s.duration) - 0.05) }));
+    const W = 216, H = 384, cols = Math.min(6, marks.length);
+    const jpg = await page.evaluate(async ([ms, cols, W, H]) => {
+      const rows = Math.ceil(ms.length / cols);
+      const c = Object.assign(document.createElement('canvas'), { width: cols * W, height: rows * (H + 18) });
+      const x = c.getContext('2d'); x.fillStyle = '#111'; x.fillRect(0, 0, c.width, c.height);
+      ms.forEach((m, i) => {
+        window.renderAt(m.t);
+        const gl = document.getElementById('gl'), ov = document.getElementById('ov');
+        const cx = (i % cols) * W, cy = Math.floor(i / cols) * (H + 18);
+        x.drawImage(gl, cx, cy, W, H); x.drawImage(ov, cx, cy, W, H);
+        x.fillStyle = '#fff'; x.font = '13px sans-serif'; x.fillText(`${m.label}  ${m.t.toFixed(2)} s`, cx + 4, cy + H + 14);
+      });
+      return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+    }, [marks, cols, W, H]);
+    const f = `${out}/${name}_${s.id}_sheet.jpg`; writeFileSync(f, Buffer.from(jpg, 'base64')); console.log('sheet →', f);
+    await page.close();
+  });
+  await browser.close();
+}
+
+if (args.includes('--render')) {
+  await pool(todo, jobs, (s) => new Promise((ok, ko) => {
+    const p = spawn('node', ['tools/render.mjs', `${buildDir}/${s.id}.json`, '--out', `${out}/${name}_parts`], { stdio: ['ignore', 'ignore', 'inherit'] });
+    p.on('exit', (c) => (c ? ko(new Error(s.id + ' failed')) : (console.log('rendered', s.id), ok())));
+  }));
+  const list = `${out}/${name}_parts/list.txt`;
+  writeFileSync(list, scenes.map((s) => `file '${out}/${name}_parts/${s.id}.mp4'`).join('\n') + '\n');
+  const silent = `${out}/${name}_parts/joined.mp4`;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', silent]);
+  const mp4 = `${out}/${name}.mp4`;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', EP.AUDIO, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', mp4]);
+  console.log('episode →', mp4);
+}

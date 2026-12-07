@@ -4,3 +4,4 @@ ideas/
 *.png
 *.mp4
 !docs/img/*.png
+episodes/*/build/

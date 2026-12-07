@@ -40,7 +40,7 @@ const PROP_OPTS = { // shrink the set-sized props so they fit one cell (defaults
   crops: { rows: 3, length: 10 }, fence: { length: 10 }, floatingIsland: { radius: 6, depth: 7, trees: 2 }, ropeBridge: { length: 12 },
 };
 const ENV_THEME = Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [t.environment, k]));
-const ENVS = ['studio', 'meadow', 'skyIslands', 'city', 'classroom', 'livingRoom', 'treeVillage', 'soccerField', 'farm'];
+const ENVS = ['studio', 'meadow', 'skyIslands', 'city', 'classroom', 'livingRoom', 'treeVillage', 'soccerField', 'farm', 'floatTown'];
 
 let sid = 0;
 const scene = (o) => ({ id: 'atlas_' + sid++, title: 'atlas', description: '', duration: 12, environment: 'studio', captions: [], ...o });

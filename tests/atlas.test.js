@@ -10,8 +10,8 @@ import { CHARACTERS } from '../src/library/characters.js';
 import { SHOT_TYPES, FRAMING } from '../src/camera/CameraRig.js';
 import { SURFACES } from '../src/scene/textures.js';
 
-const CAST_VERBS = ['moveTo', 'play', 'overlay', 'stopOverlay', 'express', 'talk', 'lookAt', 'faceTo', 'setPosition', 'micro', 'blink'];
-const SCENE_VERBS = ['fx', 'propSet', 'propThrow', 'propPath'];
+const CAST_VERBS = ['moveTo', 'play', 'overlay', 'stopOverlay', 'express', 'talk', 'lookAt', 'faceTo', 'setPosition', 'micro', 'blink', 'float', 'land', 'lie', 'hold', 'drop', 'ride', 'unride', 'show', 'hide'];
+const SCENE_VERBS = ['fx', 'propSet', 'propThrow', 'propPath', 'propShow', 'lighting'];
 const propNames = [...readFileSync('src/scene/props.js', 'utf8').matchAll(/export function (\w+)\(/g)].map((m) => m[1]);
 
 test('recipes only use library assets and stay inside their duration', () => {

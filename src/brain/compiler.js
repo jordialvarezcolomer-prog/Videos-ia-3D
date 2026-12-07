@@ -330,10 +330,13 @@ import { CLIPS } from '../library/motions.js';
 import { EXPRESSIONS, MICRO } from '../library/expressions.js';
 import { SHOT_TYPES, FRAMING } from '../camera/CameraRig.js';
 
-const ENVIRONMENT_IDS = ['studio', 'meadow', 'skyIslands', 'city', 'classroom', 'livingRoom', 'treeVillage', 'soccerField', 'farm'];
-const PROP_IDS = ['soccerBall', 'soccerGoal', 'barn', 'fence', 'hayBale', 'crops', 'tractor', 'tree', 'pine', 'bush', 'rock', 'mushroom', 'lantern', 'car', 'hydrant', 'chair', 'desk', 'table', 'sofa'];
-const VERBS = ['moveTo', 'play', 'overlay', 'stopOverlay', 'express', 'talk', 'lookAt', 'faceTo', 'setPosition', 'micro', 'blink'];
-const SCENE_VERBS = ['fx', 'propSet', 'propThrow', 'propPath'];
+import { ENVIRONMENTS } from '../scene/environments.js';
+import * as PROPS from '../scene/props.js';
+// validate() accepts everything the library builds (the source of truth), not a hand-kept copy
+const ENVIRONMENT_IDS = Object.keys(ENVIRONMENTS);
+const PROP_IDS = Object.keys(PROPS).filter((k) => typeof PROPS[k] === 'function' && k !== 'rbox' && k !== 'grassField');
+const VERBS = ['moveTo', 'play', 'overlay', 'stopOverlay', 'express', 'talk', 'lookAt', 'faceTo', 'setPosition', 'micro', 'blink', 'float', 'land', 'lie', 'hold', 'drop', 'ride', 'unride', 'show', 'hide'];
+const SCENE_VERBS = ['fx', 'propSet', 'propThrow', 'propPath', 'propShow', 'lighting'];
 
 export function validate(scene) {
   const errors = [], warnings = [];

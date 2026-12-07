@@ -71,6 +71,13 @@ Los valores válidos de cada campo son estos:
   - `talk: false`: el narrador describe al personaje y este no mueve la boca;
   - `everyone`: todos hacen la acción.
 
+## Episodios largos con la voz del usuario
+Cuando la historia pasa por varios sets, no se compila con el parser: se escribe a mano en `episodes/<nombre>/episode.mjs` (ver `episodes/in-this-town/`) y se renderiza con `tools/episode.mjs`. Cada segmento es una escena normal de la biblioteca, así que `validate()` revisa todos los ids. Verbos y opciones que añadió este episodio:
+
+- **Reparto**: `float(h, halflife)`, `land()`, `lie(on, instant)`, `hold(prop, slot, off, rot)` (slots `handR`, `handL`, `footR`, `footL`, `head`, `back`), `drop(prop)`, `ride(prop, off)`, `unride(h?)`, `show`/`hide`. Opciones: `lift`, `float`, `hidden`.
+- **Escena**: `propShow(prop, visible?)`, `lighting(nombre)` (incluye `storm`).
+- **Props**: `rx`/`ry`/`rz`, `scale`, `hidden`, `spin`, `bob: [amplitud, Hz, fase]` (relativo, funciona con `propPath`) y `face: 'path'` (el prop mira hacia donde va). Las cuerdas (`ropes`) unen personajes y props.
+
 ## Biblioteca visual (atlas) y recetas
 
 - `npm run atlas` genera `atlas/*.jpg` con fotogramas etiquetados de cada clip, expresión, personaje, prop, set (con su mapa de spots), plano de cámara, textura, la paleta y las recetas. También genera `atlas/catalog.json` (id → hoja, fila, verbo y duración) y `atlas/README.md`.

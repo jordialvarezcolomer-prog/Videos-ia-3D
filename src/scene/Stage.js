@@ -47,6 +47,13 @@ export const LIGHTING = {
     sky: { top: 0x0b1a3a, mid: 0x163a5a, bottom: 0x2a6a6a, sunGlow: 0x5fb0ff, sunDir: [0, 0.5, -1] },
     fog: { color: 0x163a4a, near: 20, far: 120 }, exposure: 1.2,
   },
+  storm: {
+    desc: 'Ominous night: something blocks the moon. Cold low key, deep blue-violet sky, dense fog; faces still readable through the camera fill.',
+    sun: { color: 0x8a9ad8, intensity: 0.7, pos: [20, 60, -30] },
+    hemi: { sky: 0x1c2246, ground: 0x0e1218, intensity: 0.55 },
+    sky: { top: 0x05060f, mid: 0x14183a, bottom: 0x2a2450, sunGlow: 0x4a3a8a, sunDir: [0, 0.6, -1] },
+    fog: { color: 0x14162e, near: 18, far: 95 }, exposure: 1.15, fill: 0.85,
+  },
 };
 
 const skyVert = /* glsl */`

@@ -237,6 +237,51 @@ export const ENVIRONMENTS = {
     cloudsRing(g, r, { count: 16, radius: 120, y: 10, size: 10 });
     return { group: g, lighting: 'sunny', ground: 0, spots: { center: [0, 0], left: [-3.5, 0.5], right: [3.5, 0], field: [2, -7.5], path: [-6, -2], barnDoor: [-18, -22], tractor: [15, -9], hay: [-9, -8], fence: [10, -3.5] } };
   },
+
+  /**
+   * Gravity-optional town ("In this town…"): a toy main street where houses are tied to rocks with ropes,
+   * some houses, cows, a car and a bench float and bob, clouds hang low. Road runs along Z (x ∈ [-5, 5]).
+   */
+  floatTown() {
+    const g = new THREE.Group(), r = rng(91), bobbers = [];
+    const lawn = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), M(0x5cb33c, 0.95, { surface: 'grass', repeat: 30 })); lawn.rotation.x = -Math.PI / 2; lawn.receiveShadow = true; g.add(lawn);
+    for (const sx of [-1, 1]) place(g, P.grassField({ width: 56, depth: 150, count: 11000, flowers: 160, height: 0.55, seed: sx > 0 ? 3 : 5 }), sx * 38, 0, -20);
+    place(g, P.road({ length: 160, width: 10 }), 0, 0.02, -20, Math.PI / 2);
+    for (const s of [-1, 1]) place(g, P.sidewalk({ length: 160, width: 4 }), s * 7, 0.03, -20, Math.PI / 2);
+    const rope = (a, b, sag = 0.06) => {
+      const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), pts = [];
+      for (let i = 0; i <= 12; i++) { const u = i / 12; pts.push(A.clone().lerp(B, u).add(new THREE.Vector3(0, -4 * sag * A.distanceTo(B) * u * (1 - u), 0))); }
+      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.09, 6), M(0xd9c9a3, 0.85, { surface: 'knit' })); m.castShadow = true; g.add(m); return m;
+    };
+    const cols = [[0xf2d9b0, 0xe94b3c], [0xcfe8f5, 0x2d63c8], [0xf7e2a0, 0x3fae5a], [0xf6d0e4, 0xd457b8], [0xe8e0f7, 0x7b4fd6], [0xf9d7b8, 0xf27b3d]];
+    const houses = [[-15, -6, 0], [15, -6, 0], [-15, -22, 4.5], [15, -24, 0], [-15, -40, 0], [15, -42, 6], [-16, 10, 0], [16, 12, 3]];
+    houses.forEach(([x, z, fl], i) => {
+      const [c, roof] = cols[i % cols.length], ry = x < 0 ? Math.PI / 2 : -Math.PI / 2;
+      const h = place(g, P.house({ color: c, roof, float: fl, seed: i }), x, 0, z, ry);
+      const rx = x + (x < 0 ? 5.5 : -5.5) * 0 + (x < 0 ? -1 : 1) * 1.5, rz = z + 5.2;
+      place(g, P.rock({ size: 1.3, seed: 40 + i }), rx, 0.6, rz);
+      rope([rx, 1.4, rz], [x + (x < 0 ? 1.5 : -1.5), 2.2 + fl, z + 2.6], fl ? 0.02 : 0.12);
+    });
+    // floating cows / car / bench (bob), tied or not
+    const cowA = place(g, P.cow({}), -26, 7, -14, 0.8); bobbers.push([cowA, 0.5, 0.18, 0]);
+    const cowB = place(g, P.cow({ seed: 7 }), 30, 11, -30, -1.2); cowB.rotation.z = 0.25; bobbers.push([cowB, 0.6, 0.15, 2]);
+    const car = place(g, P.car({ color: 0x34bfae }), -3, 9, -55, 0.4); car.rotation.z = Math.PI * 0.9; bobbers.push([car, 0.4, 0.2, 1]);
+    // plaza with a bench and a lamp at the end of the street
+    const plaza = new THREE.Mesh(new THREE.CircleGeometry(9, 40), M(0xd8cdb8, 0.9, { surface: 'stone', repeat: 4 })); plaza.rotation.x = -Math.PI / 2; plaza.position.set(0, 0.04, -66); plaza.receiveShadow = true; g.add(plaza);
+    place(g, P.fountain({ radius: 3 }), 0, 0, -66);
+    const bench = new THREE.Group();
+    bench.add(new THREE.Mesh(P.rbox(5, 0.25, 1.2, 0.08), M(0xb07a46, 0.6, { surface: 'wood' }))).children[0].position.y = 1.0;
+    const back = new THREE.Mesh(P.rbox(5, 1.0, 0.2, 0.06), M(0xb07a46, 0.6, { surface: 'wood' })); back.position.set(0, 1.6, -0.55); bench.add(back);
+    for (const sx of [-2.2, 2.2]) { const l = new THREE.Mesh(P.rbox(0.2, 1.0, 1.0, 0.04), M(0x34384a, 0.5)); l.position.set(sx, 0.5, 0); bench.add(l); }
+    bench.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } });
+    place(g, bench, -9, 0, -58, 0.5);
+    for (const [x, z] of [[-6.5, -8], [6.5, -8], [-6.5, -28], [6.5, -28], [-6.5, -48], [6.5, -48]]) place(g, P.lampPost({ height: 7 }), x, 0, z);
+    [[-26, -2], [26, 2], [-30, -32], [32, -52], [-24, 22], [28, 26]].forEach(([x, z], i) => place(g, P.tree({ height: 9 + r() * 3, seed: 60 + i }), x, 0, z, r() * 6));
+    for (let i = 0; i < 9; i++) place(g, P.pine({ height: 7 + r() * 5 }), -60 + i * 15 + r() * 4, 0, -90 - r() * 8);
+    cloudsRing(g, r, { count: 18, radius: 90, y: 22, size: 11, seed: 12 });
+    const update = (t) => { for (const [o, a, f, ph] of bobbers) { o.userData.y0 ??= o.position.y; o.position.y = o.userData.y0 + Math.sin(t * f * 2 * Math.PI + ph) * a; } };
+    return { group: g, lighting: 'sunny', ground: 0, update, spots: { center: [0, 0], street: [0, 8], streetFar: [0, -30], sidewalkL: [-6.5, 0], sidewalkR: [6.5, 0], houseL: [-11, -6], houseR: [11, -6], rockL: [-13.5, -0.8], plaza: [0, -58], bench: [-9, -57], cowSpot: [-26, -14], front: [0, 16] } };
+  },
 };
 
 export function buildEnvironment(name) {
