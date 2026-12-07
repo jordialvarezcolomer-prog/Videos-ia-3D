@@ -48,6 +48,7 @@ Proceso completo y repetible para crear vídeos con este proyecto. **Objetivo: f
    - los bloques de archivos (01_HOOK…);
    - la historia en 3 líneas;
    - las líneas numeradas `N. [color; dirección] [duración s] texto`, con escenas de 1–1,5 s; solo las cifras clave van más lentas.
+   - **Siempre largo:** apunta a ≥80 s reales. La voz del usuario va a ≈3,3 palabras/s, así que hacen falta **≥260 palabras** (unas 74 líneas de 3–4 palabras). Pide unas 150 ppm "not rushed" y "at least 75 seconds". Cuenta las palabras antes de entregar.
 3. **El usuario genera la voz** y la sube.
 4. **Render sincronizado con el audio real**:
    - transcribe con marcas de tiempo por palabra;

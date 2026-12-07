@@ -13,6 +13,7 @@ Lo que el usuario ha pedido explícitamente. Tiene prioridad sobre cualquier val
   2. Entrego el guion con contexto, tono y narración, en el formato de instrucciones para un generador de voz: líneas numeradas, una escena por línea, cada una con `[color de voz; dirección] [duración objetivo]`; bloques de archivos; pronunciación; la historia en 3 líneas.
   3. El usuario genera la voz.
   4. Me pasa el audio y renderizo con todo aplicado: una imagen por línea, sincronizada con el audio real.
+- **2026-12-07.** "Hazlo más largo porque dura 52 segundos, tira siempre largo." Con 170 palabras, la voz real del usuario duró 52 s (≈3,3 palabras/s, más rápida que las 2,6 previstas). Por tanto, los guiones apuntan siempre a ≥80 s reales, es decir, ≥260 palabras (unas 74 líneas de 3–4 palabras). La duración se calcula con la velocidad medida de su voz, no con la teórica, y en las instrucciones se pide un ritmo de unas 150 ppm "not rushed".
 
 ## Decisiones tomadas al revisar fotograma a fotograma
 - La cámara nunca ve la nuca de quien habla: el azimut es relativo y se pone del lado al que mira.
