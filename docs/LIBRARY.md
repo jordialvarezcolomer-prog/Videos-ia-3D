@@ -105,7 +105,7 @@ Pose a pose con interpolación Hermite monótona C1, easing por segmento, holds 
 - **meadow**: center, left, right, back, treeL, farL, farR
 - **studio**: center, left, right, back, front
 
-**Props** (`src/scene/props.js`): barn, billboard, building, bush, car, chair, chalkboard, cloud, crops, desk, fence, floatingIsland, floodlight, fountain, grassField, hayBale, hydrant, lampPost, lantern, mushroom, mushroomHouse, pictureFrame, pine, road, rock, ropeBridge, sidewalk, soccerBall, soccerGoal, sofa, stands, stripedRug, table, tractor, tree, wallClock, woodPlatform.
+**Props** (`src/scene/props.js`): barn, billboard, building, bush, car, chair, chalkboard, cloud, crops, desk, fence, floatingIsland, floodlight, fountain, grassField, hayBale, hydrant, lampPost, lantern, mushroom, mushroomHouse, pictureFrame, pine, road, rock, ropeBridge, sidewalk, soccerBall, soccerGoal, sofa, stands, stripedRug, swatch, table, tractor, tree, wallClock, woodPlatform.
 
 **Superficies PBR** (`src/scene/textures.js`, `toonMat(color, rough, { surface })`): plastic, fabric, knit, wood, stone, grass, turf, soil, asphalt, bark, metal. Modulan la luz (normal y roughness) y nunca cambian el color.
 

@@ -6,6 +6,8 @@ Lo que el usuario ha pedido explícitamente. Tiene prioridad sobre cualquier val
 - **2026-12-07.** "No importa si la idea es sobre fútbol o agricultura o lo que sea, debes dejarla en este mismo estilo." Por tanto, el tema solo cambia el set, los roles y los props; nunca cambia el estilo.
 - **2026-12-07.** "Refina cada detalle, sigue fielmente la biblioteca, desde los movimientos, expresiones, movimiento de cámara y los colores. Valora también las texturas." Por tanto, `validate()` rechaza los assets ajenos a la biblioteca, los colores salen de la paleta y las texturas PBR son sutiles.
 - **Petición original.** Superar la calidad de movimiento de las referencias conservando su lenguaje visual. Comprobar el resultado visualmente, "sobre todo fotograma por fotograma". No inventar detalles de los vídeos.
+- **2026-12-07.** "Crea una biblioteca visual que facilite el entendimiento de la propia inteligencia artificial." Por tanto, existe `atlas/` (generado con `npm run atlas`) y las recetas de `src/library/recipes.js`. Hay que mirarlos antes de combinar recursos.
+- **2026-12-07.** "Guárdalo como una skill que se llame Videos IA… Siempre revisa la biblioteca y sigue el mismo estilo que fue validado, de preferencia sigue el 100% de los vídeos de referencia." Por tanto, el proceso está en `.claude/skills/videos-ia/SKILL.md` y la fidelidad a las referencias es la prioridad.
 
 ## Decisiones tomadas al revisar fotograma a fotograma
 - La cámara nunca ve la nuca de quien habla: el azimut es relativo y se pone del lado al que mira.
@@ -18,3 +20,7 @@ Lo que el usuario ha pedido explícitamente. Tiene prioridad sobre cualquier val
 - Los párpados se recortan al ojo con stencil, para que no aparezcan "parches" de piel en la frente.
 - La boca abierta tiene forma de "O" redondeada; el ceño es una media luna simétrica a la sonrisa.
 - Antes de ir hacia arriba, la mirada se limita suavemente (tanh) para no sobre-rotar la cabeza cuando el clip ya la inclina.
+- Atlas: un brazo levantado sale de un plano cowboy o medium, así que en saludos y celebraciones el encuadre es `full`.
+- Atlas: el `crashZoom` se corta a 0,7 s. Si se deja correr, acaba dentro del personaje.
+- Atlas: nunca una cámara `follow` delante de quien corre; se usa un plano fijo amplio.
+- Atlas: en sets con hierba alta, `el` ≥ −0,15, porque la hierba tapa la cara en contrapicado.

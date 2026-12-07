@@ -531,3 +531,13 @@ export function tractor({ color = 0x2fa05a, seed = 1 } = {}) {
   }
   return shadowed(g);
 }
+
+// ─────────────────────────────── REFERENCE ───────────────────────────────
+/** Material sample (visual atlas / look-dev): a rounded slab + sphere carrying one surface kind. */
+export function swatch({ surface = 'plastic', color = 0xd8d2c8, size = 2, repeat = 1 } = {}) {
+  const g = new THREE.Group();
+  const m = M(color, 0.7, { surface, repeat });
+  g.add(mesh(rbox(size * 1.6, size * 0.5, size * 1.6, 0.18, 3), m, 0, size * 0.25, 0));
+  g.add(mesh(new THREE.SphereGeometry(size * 0.45, 48, 32), m, 0, size * 0.5 + size * 0.45, 0));
+  return shadowed(g);
+}

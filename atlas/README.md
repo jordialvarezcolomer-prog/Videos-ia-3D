@@ -1,0 +1,373 @@
+# Atlas visual de la biblioteca
+
+> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-07.
+
+El atlas existe para que la IA **vea** cada recurso antes de combinarlo. Antes de escribir o corregir un guion de beats:
+
+1. Abre (Read) la hoja de la categoría que vas a usar: es una imagen con fotogramas etiquetados con el **id exacto**.
+2. Busca el id en `atlas/catalog.json` → hoja, fila/columna, duración, verbo correcto (`play` / `overlay` / `moveTo`) y descripción.
+3. Para combinaciones usa primero una **receta** (`src/library/recipes.js`, hoja `recipes.jpg`): son fragmentos ya verificados.
+4. Para colocar personajes mira el **mapa** del escenario (`environments.jpg`, 4.ª columna): los puntos rosas son los `spots`.
+
+## Hojas
+
+- [`motions_idle.jpg`](motions_idle.jpg) — MOVIMIENTOS · idle
+- [`motions_locomotion.jpg`](motions_locomotion.jpg) — MOVIMIENTOS · locomotion
+- [`motions_gesture.jpg`](motions_gesture.jpg) — MOVIMIENTOS · gesture
+- [`motions_reaction.jpg`](motions_reaction.jpg) — MOVIMIENTOS · reaction
+- [`motions_action.jpg`](motions_action.jpg) — MOVIMIENTOS · action
+- [`expressions.jpg`](expressions.jpg) — EXPRESIONES
+- [`micro.jpg`](micro.jpg) — MICROEXPRESIONES · HABLAR · PARPADEO
+- [`characters.jpg`](characters.jpg) — PERSONAJES Y ROLES
+- [`props.jpg`](props.jpg) — PROPS
+- [`environments.jpg`](environments.jpg) — ESCENARIOS
+- [`camera.jpg`](camera.jpg) — CÁMARA
+- [`textures.jpg`](textures.jpg) — TEXTURAS (PBR procedural)
+- [`palette.jpg`](palette.jpg) — PALETA · SUBTÍTULOS · ILUMINACIÓN
+- [`recipes.jpg`](recipes.jpg) — RECETAS · combinaciones probadas
+
+## Cómo leer cada hoja
+
+- **motions_*.jpg**: una fila por clip, 6 fotogramas de 0 % a 100 % de su duración. La etiqueta inferior es el tiempo desde el inicio del clip. Los gestos son `overlay` (brazos y cabeza) y se suman a cualquier cuerpo (idle, walk, run). El resto se reproduce con `play`.
+- **expressions.jpg / micro.jpg**: la cara asentada; las micro muestran su curva en el tiempo.
+- **characters.jpg**: presets y roles de tema; el id es el de `cast.preset` o del rol.
+- **props.jpg**: cada prop encuadrado por su caja; el tamaño real (studs) está en el catálogo.
+- **environments.jpg**: establecimiento con el `establishAz` del tema, plano de pareja en `stage`, contraplano y mapa cenital con spots (+x a la derecha, +z hacia abajo de la imagen = hacia la cámara de az 0).
+- **camera.jpg**: framings, ángulos y cada tipo de plano a 0/25/50/75/100 % de su duración.
+- **textures.jpg / palette.jpg**: materiales, colores, subtítulos y presets de luz.
+- **recipes.jpg**: combinaciones completas, fotograma a fotograma.
+
+## Reglas de combinación (resumen)
+
+- Un solo `play` a la vez (cuerpo entero); los `overlay` se apilan encima y se cortan con `stopOverlay`.
+- `moveTo` cancela el `play` en curso; un `play` no-loop detiene la locomoción (desacelera).
+- Las expresiones son independientes del cuerpo: `express` + `talk` + `micro` en cualquier momento.
+- `kick` siempre con `propThrow` del balón a +0.30 s (contacto del pie).
+- La mirada (`lookAt`) arrastra ojos → cabeza → torso; úsala antes de un `faceTo` para que el giro se lea natural.
+- `crashZoom` dura 0.7 s y **siempre** se corta a otro plano (dutchPush en la misma cara): si se deja correr acaba dentro del personaje (ver camera.jpg).
+- `whip` y `truck` sacan al sujeto de cuadro al final: córtalos antes del 75 %.
+- Con hierba alta (meadow, farm) evita `wormsEye` y `lowHero` en planos abiertos: la hierba tapa la cara. Usa `el` ≥ −0.15.
+- Un brazo levantado (wave, cheer, pointUp) sale de un `cowboy`/`medium`: usa `full` o deja que el push empiece en `full`.
+- Nunca pongas una cámara `follow` delante de alguien que corre: usa un plano fijo amplio que le deje cruzar el cuadro.
+
+## Recetas
+
+### greetWave
+
+Happy greeting to camera: browFlash → smile → wave overlay while talking. **Cuándo:** hola / hello / presenting oneself; first beat of a video. Duración 2.4 s. _framing full/wide only: the raised hand leaves a cowboy or medium frame. wave is an OVERLAY (arms+head) so the idle body keeps breathing; never play() it._
+
+```json
+{"actions":[[0,"a","lookAt","camera"],[0,"a","micro","browFlash"],[0.1,"a","express","happy"],[0.2,"a","overlay","wave"],[0.3,"a","talk",1.8]],"shots":[{"t":0,"type":"push","subject":"a","framing":"full","az":0.3,"el":0.03,"push":0.15}]}
+```
+
+### walkAndWave
+
+Walks in and waves without stopping (overlay on top of the procedural gait). **Cuándo:** arriving somewhere, meeting someone on the way. Duración 3.2 s. _moveTo first, overlay after ≥0.5 s so the gait is established._
+
+```json
+{"actions":[[0,"a","moveTo",[[0,9]],{"style":"walk"}],[0,"a","express","happy"],[0.8,"a","overlay","wave"],[0.8,"a","lookAt","camera"]],"shots":[{"t":0,"type":"follow","subject":"a","framing":"full","az":0.7,"el":0.06}]}
+```
+
+### shockReaction
+
+Something surprising: doubleTake micro → shock face → reactShock body, camera crash-zooms. **Cuándo:** ¡! sentences, discoveries, scares. Duración 1.8 s. _crashZoom lasts 0.7 s then cut to a dutchPush on the same face (reaction grammar)._
+
+```json
+{"actions":[[0,"a","micro","doubleTake"],[0.08,"a","express","shock"],[0.1,"a","play","reactShock"],[0.1,"a","lookAt","camera"]],"shots":[{"t":0,"type":"crashZoom","subject":"a","framing":"medium","az":0.25,"el":-0.1,"duration":0.7},{"t":0.7,"type":"dutchPush","subject":"a","framing":"medium","az":0.35,"el":-0.12,"push":0.12}]}
+```
+
+### pointAndLook
+
+a points at something off-screen; b turns head first, then body (successive breaking). **Cuándo:** mira / look / allí — directing attention. Duración 2.6 s. _the look target is a world point; keep it in front of the camera half-space so faces stay readable._
+
+```json
+{"actions":[[0,"a","lookAt",[6,6,-14]],[0.15,"a","overlay","point"],[0.1,"a","express","surprise"],[0.2,"a","talk",1.2],[0.5,"b","lookAt",[6,6,-14]],[0.9,"b","faceTo",[6,0,-14]],[0.9,"b","express","confused"]],"shots":[{"t":0,"type":"push","between":["a","b"],"framing":"full","az":0.35,"el":0.05,"push":0.12}]}
+```
+
+### dialogueBeat
+
+a speaks with talkGesture; b listens, nods and keeps eye contact. **Cuándo:** any spoken sentence between two characters. Duración 3 s. _camera azimuth toward the LISTENER side (azToward) so the speaker is 3/4, never in profile._
+
+```json
+{"actions":[[0,"a","lookAt","b"],[0,"b","lookAt","a"],[0,"a","express","happy"],[0.1,"a","overlay","talkGesture"],[0.1,"a","talk",2.4],[1.4,"b","play","nod"],[1.4,"b","express","happy",0.6],[2.6,"a","stopOverlay","talkGesture"]],"shots":[{"t":0,"type":"push","subject":"a","framing":"cowboy","az":0.5,"el":0.03,"push":0.15},{"t":1.4,"type":"push","subject":"b","framing":"cowboy","az":-0.5,"el":0.03,"push":0.12}]}
+```
+
+### laughTogether
+
+Shared joke: reactLaugh on a, b joins 0.3 s later (overlap reads as genuine). **Cuándo:** jaja / funny / broma. Duración 2.4 s.
+
+```json
+{"actions":[[0,"a","express","joy"],[0,"a","play","reactLaugh"],[0.3,"b","express","joy"],[0.3,"b","play","reactLaugh"]],"shots":[{"t":0,"type":"push","between":["a","b"],"framing":"cowboy","az":0.2,"el":0.02,"push":0.15}]}
+```
+
+### celebrate
+
+Victory: jump straight into a cheer overlay with joy face. **Cuándo:** ganar / gol / lo conseguí / yes! Duración 2.4 s. _low hero angle (el < 0) for triumph._
+
+```json
+{"actions":[[0,"a","express","joy"],[0,"a","play","jump"],[0.9,"a","overlay","cheer"],[0.9,"a","lookAt","camera"]],"shots":[{"t":0,"type":"push","subject":"a","framing":"full","az":0.3,"el":-0.12,"push":0.08,"offset":[0,1.4,0],"dist":15}]}
+```
+
+### sadBeat
+
+Disappointment: reactSad then idleSad loop, gaze down. **Cuándo:** perder / triste / sad / no puede ser. Duración 3 s. _slightly high angle makes the character small; gaze only a little down so the face stays readable._
+
+```json
+{"actions":[[0,"a","express","sad"],[0,"a","play","reactSad",{"next":"idleSad"}],[0.2,"a","lookAt",[0,2.6,6]]],"shots":[{"t":0,"type":"push","subject":"a","framing":"cowboy","az":0.25,"el":0.1,"push":0.15}]}
+```
+
+### runUpKick
+
+Run-up → kick → ball flies (propThrow 0.3 s after the kick starts = foot contact). **Cuándo:** chutar / kick / tirar a puerta. Duración 3 s. _ball sits 1.35 studs in front of the kicking foot at the end of the run (swing arc). Never play kick without the propThrow at +0.30 s._
+
+```json
+{"actions":[[0,"a","setPosition",-6,0,1.5707963267948966],[0,"a","express","determined"],[0,"a","moveTo",[[0,0]],{"style":"run"}],[0.95,"a","play","kick"],[1.25,null,"propThrow","ball",[16,-6],{"duration":0.8,"height":2.2,"bounces":1,"roll":0.6}],[2,"a","express","joy"]],"shots":[{"t":0,"type":"follow","subject":"a","framing":"wide","az":0.9,"el":0.05},{"t":1.6,"type":"push","subject":"a","framing":"full","az":0.6,"el":-0.08,"push":0.15}],"props":{"ball":{"type":"soccerBall","at":[1.35,0]}}}
+```
+
+### plantSeed
+
+Walk to a mark, kneel and plant, stand up pleased. **Cuándo:** plantar / sembrar / plant / sow. Duración 3.2 s. _plant reads best in 3/4 profile at eye level (az ≈ 1)._
+
+```json
+{"actions":[[0,"a","moveTo",[[0,3]],{"style":"walk"}],[0.9,"a","play","plant"],[0.9,"a","lookAt",[0,0,5]],[2.6,"a","express","happy"],[2.6,"a","lookAt","camera"]],"shots":[{"t":0,"type":"push","subject":[0,0,3],"framing":"full","az":1,"el":0.03,"push":0.1}]}
+```
+
+### thinkShrug
+
+Doubt: headScratch with confused face, ends in a shrug. **Cuándo:** no sé / hmm / ¿qué? / I don’t know. Duración 3 s.
+
+```json
+{"actions":[[0,"a","express","confused"],[0,"a","overlay","headScratch"],[0.2,"a","lookAt",[2,6,3]],[1.8,"a","overlay","shrug"],[1.8,"a","lookAt","camera"],[1.9,"a","talk",0.8]],"shots":[{"t":0,"type":"push","subject":"a","framing":"cowboy","az":0.3,"el":0.03,"push":0.15}]}
+```
+
+### fleePanic
+
+Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre! / huir / run away / monster. Duración 2.4 s. _a fixed wide shot that lets the character cross the frame; never put a follow camera in front of a runner._
+
+```json
+{"actions":[[0,"a","express","fear"],[0,"a","moveTo",[[-9,2]],{"style":"run"}],[0.1,"a","overlay","panicArms"]],"shots":[{"t":0,"type":"push","subject":[-4.5,0,1],"framing":"wide","az":0.1,"el":0.12,"push":0.1,"dist":30}]}
+```
+
+## Índice por id
+
+### motions
+
+| id | hoja | posición | nota |
+|---|---|---|---|
+| `idle` | motions_idle.jpg | fila 1 | Neutral standing loop. Breathing/sway are procedural (Animator), so this only holds a relaxed silhouette: arms |
+| `idleBouncy` | motions_idle.jpg | fila 2 | Excited idle: rhythmic knee bounce, arms swing slightly. Use for happy/hyped characters. |
+| `idleNervous` | motions_idle.jpg | fila 3 | Anxious idle: hunched, hands together, weight shifts side to side. |
+| `hang` | motions_idle.jpg | fila 4 | Hanging from a bar (reference v1 "grabbed onto its branch"). Arms overhead, legs swing as a damped pendulum, t |
+| `sit` | motions_idle.jpg | fila 5 | Seated on a chair/sofa of seat height ≈ 2 studs (place root at the seat front edge). |
+| `idleSad` | motions_idle.jpg | fila 6 | Slumped idle (pairs with the sad expression). |
+| `sitGround` | motions_idle.jpg | fila 7 | Sitting on the ground after a fall. |
+| `jump` | motions_locomotion.jpg | fila 1 | Vertical jump. Anticipation crouch 0.2 s (arms swing back) → launch 0.12 s (stretch, arms swing through) → bal |
+| `jumpForward` | motions_locomotion.jpg | fila 2 | Jump travelling 3.5 studs forward; horizontal travel is linear only while airborne (ballistic), eased on take- |
+| `turnAround` | motions_locomotion.jpg | fila 3 | 180° turn in place. Reference does this in 8 frames as a rigid whip; here: 2-frame counter-turn anticipation,  |
+| `walk` | motions_locomotion.jpg |  | Procedural gait (anim/Gait.js) – animator.moveTo(points, {style:"walk"}). 4.8 studs/s, cycle 0.92 s. |
+| `run` | motions_locomotion.jpg |  | Procedural gait – style "run". 14 studs/s, cycle ≈ 0.64 s (reference measured 0.68 s). |
+| `sneak` | motions_locomotion.jpg |  | Procedural gait – style "sneak". Crouched, slow, minimal arm swing. |
+| `stop` | motions_locomotion.jpg |  | Automatic: constant-deceleration arrival v=√(2ad) + inertial over-lean that settles (SecondOrder ζ=0.42). |
+| `turn` | motions_locomotion.jpg |  | Automatic: heading spring (half-life 0.09–0.13 s) + bank into the curve ∝ yaw-rate × speed; speed drops in sha |
+| `lookAt` | motions_locomotion.jpg |  | animator.lookAt(target): eyes lead instantly, head 0.14 s, spine 0.3 s (successive breaking), auto-blink on fa |
+| `wave` | motions_gesture.jpg | fila 1 | Hello wave, right arm. Raise with overshoot (0.28 s), 3 forearm swings at ≈ 3.2 Hz with decreasing amplitude,  |
+| `point` | motions_gesture.jpg | fila 2 | Point forward-up with the right arm. Small wind-up (arm pulls back 80 ms) → strike in 0.14 s (limbStrike) → ov |
+| `pointUp` | motions_gesture.jpg | fila 3 | Point at something above (giant, sky). Head tilts up first (looks), then the arm follows. |
+| `cheer` | motions_gesture.jpg | fila 4 | Both arms up in celebration: down-swing anticipation, explosive raise with overshoot, two pumps, release. |
+| `shrug` | motions_gesture.jpg | fila 5 | "I don't know": forearms out, palms up, head tilt; holds 0.4 s, releases slower than it started. |
+| `headScratch` | motions_gesture.jpg | fila 6 | Confused head scratch, right hand, 3 small scratches. |
+| `facepalm` | motions_gesture.jpg | fila 7 | Hand to face, head drops into the hand (head arrives AFTER the hand – contact), long sigh hold. |
+| `armsCross` | motions_gesture.jpg | fila 8 | Cross arms (use with hold: seconds). Annoyed / waiting. |
+| `talkGesture` | motions_gesture.jpg | fila 9 | Conversational beat gestures: alternating open-hand beats on stressed syllables, never symmetric (avoids twinn |
+| `clap` | motions_gesture.jpg | fila 10 | Clapping loop ≈ 2.4 Hz. Contact (hold) frame then quick release. |
+| `panicArms` | motions_gesture.jpg | fila 11 | Flailing arms overhead while running away (reference v1 "we warn everyone"). Asymmetric phase between arms. |
+| `nod` | motions_gesture.jpg | fila 12 | Yes nod: 2 dips, the second smaller (decay). |
+| `headShake` | motions_gesture.jpg | fila 13 | No shake: 3 swings decaying 100/70/40 %. |
+| `reactShock` | motions_reaction.jpg | fila 1 | Startle: 1-frame pre-flinch, body jolts back and up (0.12 s), arms fly up defensively, hold rigid, then settle |
+| `reactLaugh` | motions_reaction.jpg | fila 2 | Big laugh: lean back, shoulders/torso pump on each "ha" (≈ 4.5 Hz, decaying), then wipe-down. |
+| `reactSad` | motions_reaction.jpg | fila 3 | Deflate: a short sigh-in (chest rises), then everything sinks – head, shoulders, spine. Chains into idleSad. |
+| `lookAround` | motions_reaction.jpg | fila 4 | Searching: head snaps left (eyes lead via face), hold, then a slower sweep right, back to centre. Spine follow |
+| `fallSit` | motions_reaction.jpg | fila 5 | Knocked back onto the bottom: stagger step, hips drop with gravity (quadIn), impact squash + bounce. |
+| `kick` | motions_action.jpg | fila 1 | Right-foot kick (football). Wind-up 0.18 s: plant left foot, right thigh back, knee folded, torso coils (spine |
+| `plant` | motions_action.jpg | fila 2 | Crouch and plant / pat the soil (agriculture). Weight goes down with a weightShift ease (heavy body), right ha |
+| `dig` | motions_action.jpg | fila 3 | Digging / hoeing loop (agriculture, construction). Both hands together on an implied handle: lift high (antici |
+
+### expressions
+
+| id | hoja | posición | nota |
+|---|---|---|---|
+| `neutral` | expressions.jpg | fila 1, col 1 | Rest face with a faint smile (the default Roblox-style face). |
+| `happy` | expressions.jpg | fila 1, col 2 | Warm smile, cheeks push the lower lid (Duchenne squint). |
+| `joy` | expressions.jpg | fila 1, col 3 | Laughing out loud – head tips back (reference: dragonfly rider "bro"). |
+| `sad` | expressions.jpg | fila 1, col 4 | Frown, worried brows, gaze and head drop, shoulders sink (reference: "except me"). |
+| `surprise` | expressions.jpg | fila 1, col 5 | O-mouth, brows high, eyes wide, pupils contract; body pulls back (reference: running "O" face). |
+| `shock` | expressions.jpg | fila 1, col 6 | Extreme surprise with a hint of fear. |
+| `angry` | expressions.jpg | fila 1, col 7 | V-brows, gritted teeth, chin down, chest forward. |
+| `fear` | expressions.jpg | fila 2, col 1 | Inner brows up, eyes wide, mouth stretched sideways, body contracts. |
+| `confused` | expressions.jpg | fila 2, col 2 | One brow up, lopsided mouth, head tilt, eyes glance up-side. |
+| `disgust` | expressions.jpg | fila 2, col 3 | Nose-wrinkle squint, asymmetric mouth, head turns away. |
+| `smug` | expressions.jpg | fila 2, col 4 | Half-lidded eyes, one-sided smile, chin up. |
+| `determined` | expressions.jpg | fila 2, col 5 | Focused, slight frown of concentration, closed confident mouth. |
+| `sleepy` | expressions.jpg | fila 2, col 6 | Heavy lids, everything droops. |
+| `love` | expressions.jpg | fila 2, col 7 | Closed happy eyes "^^", strong blush (reference: grandma with hearts). |
+
+### micro
+
+| id | hoja | posición | nota |
+|---|---|---|---|
+| `browFlash` | micro.jpg | fila 1 | Recognition / greeting eyebrow flash. |
+| `wince` | micro.jpg | fila 2 | Pain / cringe. |
+| `doubleTake` | micro.jpg | fila 3 | Eyes pop open for a split second. |
+| `smirkTwitch` | micro.jpg | fila 4 | One corner of the mouth twitches. |
+| `gulp` | micro.jpg | fila 5 | Nervous swallow. |
+
+### characters
+
+| id | hoja | posición | nota |
+|---|---|---|---|
+| `noah` | characters.jpg | fila 1, col 1 | noah · Noah |
+| `pip` | characters.jpg | fila 1, col 2 | pip · Pip |
+| `leo` | characters.jpg | fila 1, col 3 | leo · Leo |
+| `milo` | characters.jpg | fila 1, col 4 | milo · Milo |
+| `granny` | characters.jpg | fila 1, col 5 | granny · Granny |
+| `teacher` | characters.jpg | fila 1, col 6 | teacher · Mr. Reed |
+| `elder` | characters.jpg | fila 1, col 7 | elder · Elder Oak |
+| `buzz` | characters.jpg | fila 1, col 8 | buzz · Buzz |
+| `striker` | characters.jpg | fila 2, col 1 | striker (football) |
+| `teammate` | characters.jpg | fila 2, col 2 | teammate (football) |
+| `keeper` | characters.jpg | fila 2, col 3 | keeper (football) |
+| `coach` | characters.jpg | fila 2, col 4 | coach (football) |
+| `referee` | characters.jpg | fila 2, col 5 | referee (football) |
+| `farmer` | characters.jpg | fila 2, col 6 | farmer (farm) |
+| `farmKid` | characters.jpg | fila 2, col 7 | farmKid (farm) |
+| `grandpa` | characters.jpg | fila 2, col 8 | grandpa (farm) |
+| `mom` | characters.jpg | fila 3, col 1 | mom (común) |
+| `dad` | characters.jpg | fila 3, col 2 | dad (común) |
+
+### camera
+
+| id | hoja | posición | nota |
+|---|---|---|---|
+| `framing:extremeClose` | camera.jpg | fila 1, col 1 | Eyes/face only – reaction beats. |
+| `framing:close` | camera.jpg | fila 1, col 2 | Head and shoulders – dialogue, expressions. |
+| `framing:medium` | camera.jpg | fila 1, col 3 | Waist up – gestures (most common in the references). |
+| `framing:cowboy` | camera.jpg | fila 1, col 4 | Mid-thigh up. |
+| `framing:full` | camera.jpg | fila 1, col 5 | Whole body with headroom – actions, jumps. |
+| `framing:wide` | camera.jpg | fila 1, col 6 | Characters in their environment. |
+| `framing:extremeWide` | camera.jpg | fila 1, col 7 | Establishing shot of the set. |
+| `angle:eye` | camera.jpg | fila 2, col 1 |  |
+| `angle:lowHero` | camera.jpg | fila 2, col 2 |  |
+| `angle:low` | camera.jpg | fila 2, col 3 |  |
+| `angle:high` | camera.jpg | fila 2, col 4 |  |
+| `angle:birdsEye` | camera.jpg | fila 2, col 5 |  |
+| `angle:wormsEye` | camera.jpg | fila 2, col 6 |  |
+| `shot:push` | camera.jpg | fila 3 | Slow dolly-in (dominant reference move). |
+| `shot:pull` | camera.jpg | fila 4 | Dolly-out revealing the set. |
+| `shot:static` | camera.jpg | fila 5 | Locked-off with a breath of handheld. |
+| `shot:orbit` | camera.jpg | fila 6 | Arc around the subject. |
+| `shot:crane` | camera.jpg | fila 7 | Camera rises/tilts down (reveal). |
+| `shot:truck` | camera.jpg | fila 8 | Lateral slide parallel to the subject. |
+| `shot:crashZoom` | camera.jpg | fila 9 | Accelerating zoom into a detail, ends on a cut. |
+| `shot:whip` | camera.jpg | fila 10 | Fast whip-pan between subjects. |
+| `shot:dutchPush` | camera.jpg | fila 11 | Push with a slow dutch roll (tension). |
+| `shot:follow` | camera.jpg | fila 12 | Tracks a moving subject with a critically damped lag. |
+
+### textures
+
+| id | hoja | posición | nota |
+|---|---|---|---|
+| `plastic` | textures.jpg | fila 1, col 1 |  |
+| `fabric` | textures.jpg | fila 1, col 2 |  |
+| `knit` | textures.jpg | fila 1, col 3 |  |
+| `wood` | textures.jpg | fila 1, col 4 |  |
+| `stone` | textures.jpg | fila 1, col 5 |  |
+| `grass` | textures.jpg | fila 1, col 6 |  |
+| `turf` | textures.jpg | fila 2, col 1 |  |
+| `soil` | textures.jpg | fila 2, col 2 |  |
+| `asphalt` | textures.jpg | fila 2, col 3 |  |
+| `bark` | textures.jpg | fila 2, col 4 |  |
+| `metal` | textures.jpg | fila 2, col 5 |  |
+
+### lighting
+
+| id | hoja | posición | nota |
+|---|---|---|---|
+| `sunny` | palette.jpg | fila 4 | Outdoor midday (v1 meadow, v3 city). Warm sun from upper-left, blue sky fill. |
+| `goldenHour` | palette.jpg | fila 4 | Low warm sun, long shadows (v1 ancestors flashback). |
+| `warmInterior` | palette.jpg | fila 4 | Inside the giant tree (v2): warm amber bounce, green canopy light from above. |
+| `softIndoor` | palette.jpg | fila 4 | Classroom / living room (v3): soft, almost shadowless, bright pastel. |
+| `nightGlow` | palette.jpg | fila 4 | Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light. |
+
+### recipes
+
+| id | hoja | posición | nota |
+|---|---|---|---|
+| `greetWave` | recipes.jpg | fila 1 | Happy greeting to camera: browFlash → smile → wave overlay while talking. |
+| `walkAndWave` | recipes.jpg | fila 2 | Walks in and waves without stopping (overlay on top of the procedural gait). |
+| `shockReaction` | recipes.jpg | fila 3 | Something surprising: doubleTake micro → shock face → reactShock body, camera crash-zooms. |
+| `pointAndLook` | recipes.jpg | fila 4 | a points at something off-screen; b turns head first, then body (successive breaking). |
+| `dialogueBeat` | recipes.jpg | fila 5 | a speaks with talkGesture; b listens, nods and keeps eye contact. |
+| `laughTogether` | recipes.jpg | fila 6 | Shared joke: reactLaugh on a, b joins 0.3 s later (overlap reads as genuine). |
+| `celebrate` | recipes.jpg | fila 7 | Victory: jump straight into a cheer overlay with joy face. |
+| `sadBeat` | recipes.jpg | fila 8 | Disappointment: reactSad then idleSad loop, gaze down. |
+| `runUpKick` | recipes.jpg | fila 9 | Run-up → kick → ball flies (propThrow 0.3 s after the kick starts = foot contact). |
+| `plantSeed` | recipes.jpg | fila 10 | Walk to a mark, kneel and plant, stand up pleased. |
+| `thinkShrug` | recipes.jpg | fila 11 | Doubt: headScratch with confused face, ends in a shrug. |
+| `fleePanic` | recipes.jpg | fila 12 | Fear: panicArms overlay while running away from the threat. |
+
+### props
+
+| id | hoja | posición | nota |
+|---|---|---|---|
+| `tree` | props.jpg | fila 1, col 1 |  |
+| `pine` | props.jpg | fila 1, col 2 |  |
+| `bush` | props.jpg | fila 1, col 3 |  |
+| `grassField` | props.jpg | fila 1, col 4 | Instanced grass field with vertex-shader wind. |
+| `cloud` | props.jpg | fila 1, col 5 |  |
+| `rock` | props.jpg | fila 1, col 6 |  |
+| `floatingIsland` | props.jpg | fila 2, col 1 | Floating island: grassy top, layered rock underside (v1 sky world). |
+| `mushroom` | props.jpg | fila 2, col 2 |  |
+| `mushroomHouse` | props.jpg | fila 2, col 3 | Mushroom house (v2 village). |
+| `building` | props.jpg | fila 2, col 4 |  |
+| `road` | props.jpg | fila 2, col 5 |  |
+| `sidewalk` | props.jpg | fila 2, col 6 |  |
+| `lampPost` | props.jpg | fila 3, col 1 |  |
+| `fountain` | props.jpg | fila 3, col 2 |  |
+| `hydrant` | props.jpg | fila 3, col 3 |  |
+| `car` | props.jpg | fila 3, col 4 |  |
+| `billboard` | props.jpg | fila 3, col 5 |  |
+| `desk` | props.jpg | fila 3, col 6 |  |
+| `chair` | props.jpg | fila 4, col 1 |  |
+| `chalkboard` | props.jpg | fila 4, col 2 |  |
+| `wallClock` | props.jpg | fila 4, col 3 |  |
+| `sofa` | props.jpg | fila 4, col 4 |  |
+| `stripedRug` | props.jpg | fila 4, col 5 |  |
+| `pictureFrame` | props.jpg | fila 4, col 6 |  |
+| `table` | props.jpg | fila 5, col 1 |  |
+| `lantern` | props.jpg | fila 5, col 2 |  |
+| `woodPlatform` | props.jpg | fila 5, col 3 |  |
+| `ropeBridge` | props.jpg | fila 5, col 4 |  |
+| `soccerBall` | props.jpg | fila 5, col 5 | Classic ball: icosphere whose faces nearest the 12 icosahedron vertices are black → pentagons. radius ≈ 0.55 s |
+| `soccerGoal` | props.jpg | fila 5, col 6 | Goal with posts, crossbar and a see-through net (alpha-tested grid texture). Opening faces +X; place with rota |
+| `stands` | props.jpg | fila 6, col 1 | Stadium stand: stepped tiers + an instanced crowd of saturated block-people (toy palette). |
+| `floodlight` | props.jpg | fila 6, col 2 |  |
+| `barn` | props.jpg | fila 6, col 3 | Red barn: walls, white X-braced doors and trim, gabled roof (extruded triangle). Front faces +Z. |
+| `fence` | props.jpg | fila 6, col 4 |  |
+| `hayBale` | props.jpg | fila 6, col 5 |  |
+| `crops` | props.jpg | fila 6, col 6 | Crop field: soil ridges with instanced plants. kind: 'corn' / 'cabbage' / 'sprout'. |
+| `tractor` | props.jpg | fila 7, col 1 |  |
+| `swatch` | props.jpg | fila 7, col 2 | Material sample (visual atlas / look-dev): a rounded slab + sphere carrying one surface kind. |
+
+### environments
+
+| id | hoja | posición | nota |
+|---|---|---|---|
+| `studio` | environments.jpg | fila 1 |  |
+| `meadow` | environments.jpg | fila 2 |  |
+| `skyIslands` | environments.jpg | fila 3 |  |
+| `city` | environments.jpg | fila 4 |  |
+| `classroom` | environments.jpg | fila 5 |  |
+| `livingRoom` | environments.jpg | fila 6 |  |
+| `treeVillage` | environments.jpg | fila 7 |  |
+| `soccerField` | environments.jpg | fila 8 |  |
+| `farm` | environments.jpg | fila 9 |  |

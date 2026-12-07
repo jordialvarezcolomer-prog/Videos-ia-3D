@@ -71,6 +71,12 @@ Los valores válidos de cada campo son estos:
   - `talk: false`: el narrador describe al personaje y este no mueve la boca;
   - `everyone`: todos hacen la acción.
 
+## Biblioteca visual (atlas) y recetas
+
+- `npm run atlas` genera `atlas/*.jpg` con fotogramas etiquetados de cada clip, expresión, personaje, prop, set (con su mapa de spots), plano de cámara, textura, la paleta y las recetas. También genera `atlas/catalog.json` (id → hoja, fila, verbo y duración) y `atlas/README.md`.
+- `src/library/recipes.js` contiene combinaciones ya verificadas (acciones con tiempos relativos y planos). Úsalas como punto de partida de cada beat.
+- `tests/atlas.test.js` falla si el atlas o una receta se quedan desfasados respecto a la biblioteca.
+
 ## Enseñar al cerebro un tema nuevo
 1. Si hace falta, añade el **escenario** en `src/scene/environments.js` y los **props** en `src/scene/props.js`, con los materiales de la biblioteca (`toonMat(..., { surface })`).
 2. Añade la entrada en `THEMES` (`src/brain/themes.js`):
@@ -83,7 +89,7 @@ Los valores válidos de cada campo son estos:
    - `places`.
 3. Copia las coordenadas de los `spots` en `ENV_SPOTS` (`compiler.js`).
 4. Si el tema tiene acciones propias, añade el clip en `motions.js` (pose a pose, con easing por acción) y las palabras en `lexicon.js`.
-5. Ejecuta `npm test` y `node tools/idea.mjs "<idea>" --sheet`, y revisa la hoja de contactos.
+5. Ejecuta `npm run atlas` y revisa la hoja nueva del atlas. Ejecuta `npm test` y `node tools/idea.mjs "<idea>" --sheet`, y revisa la hoja de contactos.
 
 ## Límites honestos
 - El análisis de texto es heurístico (palabras clave). Para ideas con matices, la vía buena es el **guion de beats**: escríbelo o corrígelo y recompila.

@@ -1,0 +1,153 @@
+---
+name: videos-ia
+description: "Videos IA — convierte cualquier idea (de cualquier tema: fútbol, granja, ciudad, colegio, espacio…) en un vídeo vertical 9:16 con el estilo VALIDADO de los vídeos de referencia del proyecto: personajes 3D de bloques tipo juguete, cámara con la gramática medida, expresiones, colores, texturas y subtítulos palabra a palabra. Úsala siempre que el usuario envíe una idea, un guion o una historia para convertir en vídeo, pida rehacer o corregir un vídeo del proyecto, o pida añadir a la biblioteca un personaje, prop, set, movimiento o receta nueva."
+---
+
+# Videos IA
+
+Proceso completo y repetible para crear vídeos con este proyecto. **Objetivo: fidelidad del 100 % a los vídeos de referencia** (`docs/ANALYSIS.md`): mismo lenguaje visual y mismo ritmo, con un movimiento más suave que el de las referencias. El tema de la idea solo cambia el decorado, los roles y los props; **nunca cambia el estilo**.
+
+## Reglas que no se negocian
+
+1. **La biblioteca es la única fuente.** Solo se usan los ids que existen en `src/library` (clips, expresiones, personajes, recetas), `src/scene` (props, sets, texturas, luces) y `src/camera` (planos y encuadres). Si algo no existe, se **añade a la biblioteca** (ver el paso 4), nunca se improvisa en el guion.
+2. **El estilo validado manda**, por este orden:
+   1. `brain/MEMORY.md`: las preferencias del usuario están por encima de todo.
+   2. `brain/STYLE.md` y `src/brain/style.js`: las reglas medidas.
+   3. `docs/ANALYSIS.md`: las referencias.
+
+   No se cambia ningún valor medido (ritmo, mezcla de planos, paleta, captions) sin que el usuario lo pida.
+3. **Antes de combinar, mira.** Abre con Read las hojas del atlas visual (`atlas/*.jpg`) del recurso que vas a usar y comprueba en ellas cómo se ve de verdad.
+4. **Revisión fotograma a fotograma**: no se entrega nada sin haber mirado la hoja de contactos y los fotogramas clave del MP4.
+5. **No se inventa nada de las referencias.** Si algo no se pudo analizar (por ejemplo, los enlaces de TikTok o el artifact inaccesible), se dice.
+
+## El estilo de las referencias, en resumen (medido)
+
+| Aspecto | Regla |
+|---|---|
+| Formato | 9:16, 576×1024, 30 fps; vídeos de 8 a 20 s por idea |
+| Ritmo | plano medio de **1,8 s** (entre 0,6 y 2,9); se habla desde 0,25 s; unas 2,7 palabras/s |
+| Cámara | **~70 % push-in** (+5…35 %), ~15 % pull-out; curva smoothstep con corte en movimiento (trim 0,12); en el shock, crash zoom de 0,7 s seguido de un dutchPush; dutch roll de 25° como máximo |
+| Cara siempre legible | el azimut es relativo, \|az\| ≤ 0,55, del lado al que mira quien habla; nunca la nuca; plano y contraplano sin repetir el mismo plano seguido |
+| Personajes | R6 de bloques (torso 2×2×1, extremidades 1×2×1, cabeza ≈1,25); como máximo 3 colores saturados más la piel; roles nuevos con `variant()` |
+| Cara | ojos ovalados negros con brillo, cejas gruesas, boca granate y rubor en la alegría o el cariño |
+| Color | primarios `#e94b3c #2d63c8 #f3c623 #3fae5a #d457b8 #f27b3d #7b4fd6 #34bfae`; los personajes son siempre lo más saturado del plano |
+| Luz | `sunny`, `goldenHour`, `softIndoor`, `warmInterior` o `nightGlow`, según el ánimo |
+| Texturas | PBR sutil que nunca cambia el color base: plastic en piel y props, fabric/knit en la ropa, el material real en los sets |
+| Subtítulos | una palabra cada vez, amarillo `#ffe14a` con contorno negro, al 72 % de la altura, pop `backOut(2.2)` en 0,15 s, énfasis en ≤40 % de las palabras |
+| Movimiento | solo clips de la biblioteca más el gait procedural; anticipación → acción → overshoot; nunca claves lineales ni poses congeladas |
+
+## Proceso (siempre en este orden)
+
+### 0. Preparar
+```bash
+npm install
+```
+```bash
+npm run build
+```
+Si `atlas/` no existe o la biblioteca cambió, regenera el atlas:
+```bash
+npm run atlas
+```
+
+### 1. Leer el contexto
+- Lee `brain/MEMORY.md` y `brain/STYLE.md`.
+- Lee `atlas/README.md`: tiene el índice de hojas, las reglas de combinación y las recetas en JSON.
+
+### 2. Generar el guion inicial
+```bash
+node tools/idea.mjs "<idea del usuario>"
+```
+Esto escribe `ideas/<slug>.beats.json` y el informe correspondiente. El parser es heurístico, así que el guion siempre se revisa a mano.
+
+### 3. Mejorar el guion a mano, mirando el atlas
+Abre con Read las hojas que vas a usar. Lo mínimo es:
+- `atlas/environments.jpg`: el set y su mapa de spots;
+- `atlas/characters.jpg`;
+- `atlas/expressions.jpg`;
+- la hoja `atlas/motions_*.jpg` de cada clip;
+- `atlas/recipes.jpg`.
+
+Después, en el `.beats.json`:
+- **Quién habla y a quién**: `who` y `to`. Usa `talk: false` cuando el narrador describe a otro personaje.
+- **La emoción exacta** de cada frase: un id de `expressions.jpg`.
+- **Las acciones en orden**, por ejemplo run → kick. Empieza por una **receta** (`src/library/recipes.js`) si alguna encaja: `greetWave`, `walkAndWave`, `shockReaction`, `pointAndLook`, `dialogueBeat`, `laughTogether`, `celebrate`, `sadBeat`, `runUpKick`, `plantSeed`, `thinkShrug` o `fleePanic`.
+- **El sitio**: `place`, a partir de los spots del mapa del escenario. Indica también `everyone`.
+- **El verbo correcto** de cada clip:
+  - los gestos son `overlay` y se suman al cuerpo;
+  - el resto se reproduce con `play`;
+  - para desplazarse se usa `moveTo` con `style` walk, run o sneak.
+  `atlas/catalog.json` dice qué verbo lleva cada clip.
+
+Reglas de combinación comprobadas en el atlas:
+- Un solo `play` a la vez; los `overlay` se apilan encima.
+- `kick` va siempre seguido de un `propThrow` del balón a +0,30 s.
+- `crashZoom` dura 0,7 s y siempre se corta a otro plano.
+- Un brazo levantado (wave, cheer, pointUp) necesita encuadre `full`.
+- Con hierba alta, `el` ≥ −0,15.
+- Nunca una cámara `follow` delante de alguien que corre.
+
+### 4. Si falta algo, añadirlo a la biblioteca
+Sigue `brain/README.md`, sección "Enseñar al cerebro un tema nuevo":
+- **Set**: en `src/scene/environments.js`, con `spots`.
+- **Prop**: en `src/scene/props.js`, usando `toonMat` con `surface` y un `rng` determinista.
+- **Rol**: en `src/brain/themes.js`, con `variant()` y la paleta.
+- **Clip**: en `src/library/motions.js`, con poses clave, una curva por acción y su `description`.
+- **Receta**: en `src/library/recipes.js`.
+
+Después:
+```bash
+npm run atlas
+```
+Mira la hoja nueva. Si no se lee bien, corrige y repite.
+
+### 5. Hoja de contactos y revisión
+```bash
+node tools/idea.mjs ideas/<slug>.beats.json --sheet
+```
+Abre `renders/<id>_sheet.jpg` y comprueba, plano a plano, que:
+- cada cara es legible, sin nucas ni perfiles cerrados;
+- nada tapa a los personajes;
+- la acción se lee entera: la mano, el balón, los pies;
+- no hay dos planos iguales seguidos;
+- la duración de plano y la mezcla push/pull cumplen la tabla de arriba;
+- los colores, la luz y las texturas son los de la paleta y el set.
+
+Si algo falla, corrige el guion (o la biblioteca) y repite.
+
+### 6. Render y verificación fotograma a fotograma
+```bash
+node tools/idea.mjs ideas/<slug>.beats.json --render
+```
+Saca una tira de los momentos clave y revísala:
+```bash
+ffmpeg -ss <t> -t 1.6 -i renders/<id>.mp4 -vf "fps=7.5,scale=192:341,tile=6x2" -frames:v 1 <scratch>/tira.jpg
+```
+Comprueba sobre todo los contactos (el pie con el balón, las manos), las transiciones y los cortes.
+
+### 7. Cerrar
+```bash
+npm test
+```
+Tiene que pasar todo:
+- continuidad C1 y jerk;
+- fidelidad del cerebro;
+- recetas y cobertura del atlas.
+
+Después:
+- Apunta en `brain/MEMORY.md`, con fecha, cada decisión nueva o comentario del usuario.
+- Envía el MP4 al usuario y, si ayuda, también la hoja de contactos.
+- Haz commit en la rama de trabajo, sin PR salvo que el usuario lo pida.
+
+## Mapa rápido
+- `src/library`: clips, expresiones, personajes y **recetas**.
+- `src/scene`: sets, props, texturas y luces.
+- `src/camera`: planos y encuadres.
+- `src/director`: verbos.
+- `src/brain`: estilo, léxico, temas y compilador.
+- `tools/`:
+  - `idea.mjs`: idea → guion → escena → hoja de contactos / MP4;
+  - `atlas.mjs`: atlas visual;
+  - `contact-sheet.mjs`;
+  - `render.mjs`.
+- `atlas/`: hojas visuales, `catalog.json` (id → hoja, fila, verbo y duración) y `README.md`.

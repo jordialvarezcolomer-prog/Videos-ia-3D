@@ -1,0 +1,2402 @@
+{
+ "generated": "2026-12-07",
+ "how": "Each entry points to the sheet (atlas/<sheet>.jpg) and the row/cell where the asset is drawn.",
+ "entries": {
+  "motions": {
+   "idle": {
+    "sheet": "atlas/motions_idle.jpg",
+    "row": 1,
+    "category": "idle",
+    "verb": "play",
+    "duration": 4,
+    "loop": true,
+    "desc": "Neutral standing loop. Breathing/sway are procedural (Animator), so this only holds a relaxed silhouette: arms slightly away from the body, soft elbows."
+   },
+   "idleBouncy": {
+    "sheet": "atlas/motions_idle.jpg",
+    "row": 2,
+    "category": "idle",
+    "verb": "play",
+    "duration": 0.9,
+    "loop": true,
+    "desc": "Excited idle: rhythmic knee bounce, arms swing slightly. Use for happy/hyped characters."
+   },
+   "idleNervous": {
+    "sheet": "atlas/motions_idle.jpg",
+    "row": 3,
+    "category": "idle",
+    "verb": "play",
+    "duration": 3.2,
+    "loop": true,
+    "desc": "Anxious idle: hunched, hands together, weight shifts side to side."
+   },
+   "hang": {
+    "sheet": "atlas/motions_idle.jpg",
+    "row": 4,
+    "category": "idle",
+    "verb": "play",
+    "duration": 1.8,
+    "loop": true,
+    "desc": "Hanging from a bar (reference v1 \"grabbed onto its branch\"). Arms overhead, legs swing as a damped pendulum, the lower legs lag (overlap)."
+   },
+   "sit": {
+    "sheet": "atlas/motions_idle.jpg",
+    "row": 5,
+    "category": "idle",
+    "verb": "play",
+    "duration": 4,
+    "loop": true,
+    "desc": "Seated on a chair/sofa of seat height ≈ 2 studs (place root at the seat front edge)."
+   },
+   "idleSad": {
+    "sheet": "atlas/motions_idle.jpg",
+    "row": 6,
+    "category": "idle",
+    "verb": "play",
+    "duration": 4,
+    "loop": true,
+    "desc": "Slumped idle (pairs with the sad expression)."
+   },
+   "sitGround": {
+    "sheet": "atlas/motions_idle.jpg",
+    "row": 7,
+    "category": "idle",
+    "verb": "play",
+    "duration": 3,
+    "loop": true,
+    "desc": "Sitting on the ground after a fall."
+   },
+   "jump": {
+    "sheet": "atlas/motions_locomotion.jpg",
+    "row": 1,
+    "category": "locomotion",
+    "verb": "play",
+    "duration": 1.25,
+    "loop": false,
+    "desc": "Vertical jump. Anticipation crouch 0.2 s (arms swing back) → launch 0.12 s (stretch, arms swing through) → ballistic rise quadOut / fall quadIn (true parabola) → land squash (2 frames) → settle with one soft bounce."
+   },
+   "jumpForward": {
+    "sheet": "atlas/motions_locomotion.jpg",
+    "row": 2,
+    "category": "locomotion",
+    "verb": "play",
+    "duration": 1.25,
+    "loop": false,
+    "desc": "Jump travelling 3.5 studs forward; horizontal travel is linear only while airborne (ballistic), eased on take-off and landing."
+   },
+   "turnAround": {
+    "sheet": "atlas/motions_locomotion.jpg",
+    "row": 3,
+    "category": "locomotion",
+    "verb": "play",
+    "duration": 0.62,
+    "loop": false,
+    "desc": "180° turn in place. Reference does this in 8 frames as a rigid whip; here: 2-frame counter-turn anticipation, head leads by 60 ms, hips follow, feet step (knee lifts), arms drag behind (overlap)."
+   },
+   "walk": {
+    "sheet": "atlas/motions_locomotion.jpg",
+    "category": "procedural",
+    "verb": "moveTo style 'walk'",
+    "desc": "Procedural gait (anim/Gait.js) – animator.moveTo(points, {style:\"walk\"}). 4.8 studs/s, cycle 0.92 s."
+   },
+   "run": {
+    "sheet": "atlas/motions_locomotion.jpg",
+    "category": "procedural",
+    "verb": "moveTo style 'run'",
+    "desc": "Procedural gait – style \"run\". 14 studs/s, cycle ≈ 0.64 s (reference measured 0.68 s)."
+   },
+   "sneak": {
+    "sheet": "atlas/motions_locomotion.jpg",
+    "category": "procedural",
+    "verb": "moveTo style 'sneak'",
+    "desc": "Procedural gait – style \"sneak\". Crouched, slow, minimal arm swing."
+   },
+   "stop": {
+    "sheet": "atlas/motions_locomotion.jpg",
+    "category": "procedural",
+    "verb": "automatic",
+    "desc": "Automatic: constant-deceleration arrival v=√(2ad) + inertial over-lean that settles (SecondOrder ζ=0.42)."
+   },
+   "turn": {
+    "sheet": "atlas/motions_locomotion.jpg",
+    "category": "procedural",
+    "verb": "automatic",
+    "desc": "Automatic: heading spring (half-life 0.09–0.13 s) + bank into the curve ∝ yaw-rate × speed; speed drops in sharp turns."
+   },
+   "lookAt": {
+    "sheet": "atlas/motions_locomotion.jpg",
+    "category": "procedural",
+    "verb": "lookAt",
+    "desc": "animator.lookAt(target): eyes lead instantly, head 0.14 s, spine 0.3 s (successive breaking), auto-blink on fast turns."
+   },
+   "wave": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 1,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 1.9,
+    "loop": false,
+    "desc": "Hello wave, right arm. Raise with overshoot (0.28 s), 3 forearm swings at ≈ 3.2 Hz with decreasing amplitude, lower with drag."
+   },
+   "point": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 2,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 1.6,
+    "loop": false,
+    "desc": "Point forward-up with the right arm. Small wind-up (arm pulls back 80 ms) → strike in 0.14 s (limbStrike) → overshoot 6° → hold with micro-drift → lower."
+   },
+   "pointUp": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 3,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 1.6,
+    "loop": false,
+    "desc": "Point at something above (giant, sky). Head tilts up first (looks), then the arm follows."
+   },
+   "cheer": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 4,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 1.4,
+    "loop": false,
+    "desc": "Both arms up in celebration: down-swing anticipation, explosive raise with overshoot, two pumps, release."
+   },
+   "shrug": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 5,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 1.2,
+    "loop": false,
+    "desc": "\"I don't know\": forearms out, palms up, head tilt; holds 0.4 s, releases slower than it started."
+   },
+   "headScratch": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 6,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 1.8,
+    "loop": false,
+    "desc": "Confused head scratch, right hand, 3 small scratches."
+   },
+   "facepalm": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 7,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 1.7,
+    "loop": false,
+    "desc": "Hand to face, head drops into the hand (head arrives AFTER the hand – contact), long sigh hold."
+   },
+   "armsCross": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 8,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 0.5,
+    "loop": false,
+    "desc": "Cross arms (use with hold: seconds). Annoyed / waiting."
+   },
+   "talkGesture": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 9,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 2.4,
+    "loop": true,
+    "desc": "Conversational beat gestures: alternating open-hand beats on stressed syllables, never symmetric (avoids twinning)."
+   },
+   "clap": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 10,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 0.42,
+    "loop": true,
+    "desc": "Clapping loop ≈ 2.4 Hz. Contact (hold) frame then quick release."
+   },
+   "panicArms": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 11,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 0.5,
+    "loop": true,
+    "desc": "Flailing arms overhead while running away (reference v1 \"we warn everyone\"). Asymmetric phase between arms."
+   },
+   "nod": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 12,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 0.9,
+    "loop": false,
+    "desc": "Yes nod: 2 dips, the second smaller (decay)."
+   },
+   "headShake": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 13,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 1,
+    "loop": false,
+    "desc": "No shake: 3 swings decaying 100/70/40 %."
+   },
+   "reactShock": {
+    "sheet": "atlas/motions_reaction.jpg",
+    "row": 1,
+    "category": "reaction",
+    "verb": "play",
+    "duration": 1.5,
+    "loop": false,
+    "desc": "Startle: 1-frame pre-flinch, body jolts back and up (0.12 s), arms fly up defensively, hold rigid, then settle and stay alert."
+   },
+   "reactLaugh": {
+    "sheet": "atlas/motions_reaction.jpg",
+    "row": 2,
+    "category": "reaction",
+    "verb": "play",
+    "duration": 2,
+    "loop": false,
+    "desc": "Big laugh: lean back, shoulders/torso pump on each \"ha\" (≈ 4.5 Hz, decaying), then wipe-down."
+   },
+   "reactSad": {
+    "sheet": "atlas/motions_reaction.jpg",
+    "row": 3,
+    "category": "reaction",
+    "verb": "play",
+    "duration": 1.6,
+    "loop": false,
+    "desc": "Deflate: a short sigh-in (chest rises), then everything sinks – head, shoulders, spine. Chains into idleSad."
+   },
+   "lookAround": {
+    "sheet": "atlas/motions_reaction.jpg",
+    "row": 4,
+    "category": "reaction",
+    "verb": "play",
+    "duration": 2.6,
+    "loop": false,
+    "desc": "Searching: head snaps left (eyes lead via face), hold, then a slower sweep right, back to centre. Spine follows 25 % with lag."
+   },
+   "fallSit": {
+    "sheet": "atlas/motions_reaction.jpg",
+    "row": 5,
+    "category": "reaction",
+    "verb": "play",
+    "duration": 1.4,
+    "loop": false,
+    "desc": "Knocked back onto the bottom: stagger step, hips drop with gravity (quadIn), impact squash + bounce."
+   },
+   "kick": {
+    "sheet": "atlas/motions_action.jpg",
+    "row": 1,
+    "category": "action",
+    "verb": "play",
+    "duration": 1.05,
+    "loop": false,
+    "desc": "Right-foot kick (football). Wind-up 0.18 s: plant left foot, right thigh back, knee folded, torso coils (spine.ry) and opens the left arm for balance → strike in 0.12 s with limbStrike (fast-out, soft-in) → follow-through past the ball, torso uncoils, arms counter-swing → step down and settle. Ball contact at t≈0.30 s: schedule the ball 0.3 s after play()."
+   },
+   "plant": {
+    "sheet": "atlas/motions_action.jpg",
+    "row": 2,
+    "category": "action",
+    "verb": "play",
+    "duration": 1.7,
+    "loop": false,
+    "desc": "Crouch and plant / pat the soil (agriculture). Weight goes down with a weightShift ease (heavy body), right hand reaches the ground, two pats (second one smaller: decay), then the body rises leading with the hips, head last (overlap)."
+   },
+   "dig": {
+    "sheet": "atlas/motions_action.jpg",
+    "row": 3,
+    "category": "action",
+    "verb": "play",
+    "duration": 1.1,
+    "loop": true,
+    "desc": "Digging / hoeing loop (agriculture, construction). Both hands together on an implied handle: lift high (anticipation, slow-in) → strike down fast (limbStrike) with knees giving → pull back. Hands meet in front so a held tool prop can be added later."
+   }
+  },
+  "expressions": {
+   "neutral": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 1,
+    "col": 1,
+    "desc": "Rest face with a faint smile (the default Roblox-style face)."
+   },
+   "happy": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 1,
+    "col": 2,
+    "desc": "Warm smile, cheeks push the lower lid (Duchenne squint)."
+   },
+   "joy": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 1,
+    "col": 3,
+    "desc": "Laughing out loud – head tips back (reference: dragonfly rider \"bro\")."
+   },
+   "sad": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 1,
+    "col": 4,
+    "desc": "Frown, worried brows, gaze and head drop, shoulders sink (reference: \"except me\")."
+   },
+   "surprise": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 1,
+    "col": 5,
+    "desc": "O-mouth, brows high, eyes wide, pupils contract; body pulls back (reference: running \"O\" face)."
+   },
+   "shock": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 1,
+    "col": 6,
+    "desc": "Extreme surprise with a hint of fear."
+   },
+   "angry": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 1,
+    "col": 7,
+    "desc": "V-brows, gritted teeth, chin down, chest forward."
+   },
+   "fear": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 2,
+    "col": 1,
+    "desc": "Inner brows up, eyes wide, mouth stretched sideways, body contracts."
+   },
+   "confused": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 2,
+    "col": 2,
+    "desc": "One brow up, lopsided mouth, head tilt, eyes glance up-side."
+   },
+   "disgust": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 2,
+    "col": 3,
+    "desc": "Nose-wrinkle squint, asymmetric mouth, head turns away."
+   },
+   "smug": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 2,
+    "col": 4,
+    "desc": "Half-lidded eyes, one-sided smile, chin up."
+   },
+   "determined": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 2,
+    "col": 5,
+    "desc": "Focused, slight frown of concentration, closed confident mouth."
+   },
+   "sleepy": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 2,
+    "col": 6,
+    "desc": "Heavy lids, everything droops."
+   },
+   "love": {
+    "sheet": "atlas/expressions.jpg",
+    "row": 2,
+    "col": 7,
+    "desc": "Closed happy eyes \"^^\", strong blush (reference: grandma with hearts)."
+   }
+  },
+  "micro": {
+   "browFlash": {
+    "sheet": "atlas/micro.jpg",
+    "row": 1,
+    "duration": 0.35,
+    "desc": "Recognition / greeting eyebrow flash."
+   },
+   "wince": {
+    "sheet": "atlas/micro.jpg",
+    "row": 2,
+    "duration": 0.3,
+    "desc": "Pain / cringe."
+   },
+   "doubleTake": {
+    "sheet": "atlas/micro.jpg",
+    "row": 3,
+    "duration": 0.25,
+    "desc": "Eyes pop open for a split second."
+   },
+   "smirkTwitch": {
+    "sheet": "atlas/micro.jpg",
+    "row": 4,
+    "duration": 0.3,
+    "desc": "One corner of the mouth twitches."
+   },
+   "gulp": {
+    "sheet": "atlas/micro.jpg",
+    "row": 5,
+    "duration": 0.4,
+    "desc": "Nervous swallow."
+   }
+  },
+  "characters": {
+   "noah": {
+    "sheet": "atlas/characters.jpg",
+    "row": 1,
+    "col": 1,
+    "label": "noah · Noah",
+    "kind": "preset",
+    "ref": "v1"
+   },
+   "pip": {
+    "sheet": "atlas/characters.jpg",
+    "row": 1,
+    "col": 2,
+    "label": "pip · Pip",
+    "kind": "preset",
+    "ref": "v1"
+   },
+   "leo": {
+    "sheet": "atlas/characters.jpg",
+    "row": 1,
+    "col": 3,
+    "label": "leo · Leo",
+    "kind": "preset",
+    "ref": "v3"
+   },
+   "milo": {
+    "sheet": "atlas/characters.jpg",
+    "row": 1,
+    "col": 4,
+    "label": "milo · Milo",
+    "kind": "preset",
+    "ref": "v3"
+   },
+   "granny": {
+    "sheet": "atlas/characters.jpg",
+    "row": 1,
+    "col": 5,
+    "label": "granny · Granny",
+    "kind": "preset",
+    "ref": "v3"
+   },
+   "teacher": {
+    "sheet": "atlas/characters.jpg",
+    "row": 1,
+    "col": 6,
+    "label": "teacher · Mr. Reed",
+    "kind": "preset",
+    "ref": "v3"
+   },
+   "elder": {
+    "sheet": "atlas/characters.jpg",
+    "row": 1,
+    "col": 7,
+    "label": "elder · Elder Oak",
+    "kind": "preset",
+    "ref": "v2"
+   },
+   "buzz": {
+    "sheet": "atlas/characters.jpg",
+    "row": 1,
+    "col": 8,
+    "label": "buzz · Buzz",
+    "kind": "preset",
+    "ref": "v2"
+   },
+   "striker": {
+    "sheet": "atlas/characters.jpg",
+    "row": 2,
+    "col": 1,
+    "label": "striker (football)",
+    "kind": "role",
+    "theme": "football",
+    "role": "striker"
+   },
+   "teammate": {
+    "sheet": "atlas/characters.jpg",
+    "row": 2,
+    "col": 2,
+    "label": "teammate (football)",
+    "kind": "role",
+    "theme": "football",
+    "role": "teammate"
+   },
+   "keeper": {
+    "sheet": "atlas/characters.jpg",
+    "row": 2,
+    "col": 3,
+    "label": "keeper (football)",
+    "kind": "role",
+    "theme": "football",
+    "role": "keeper"
+   },
+   "coach": {
+    "sheet": "atlas/characters.jpg",
+    "row": 2,
+    "col": 4,
+    "label": "coach (football)",
+    "kind": "role",
+    "theme": "football",
+    "role": "coach"
+   },
+   "referee": {
+    "sheet": "atlas/characters.jpg",
+    "row": 2,
+    "col": 5,
+    "label": "referee (football)",
+    "kind": "role",
+    "theme": "football",
+    "role": "referee"
+   },
+   "farmer": {
+    "sheet": "atlas/characters.jpg",
+    "row": 2,
+    "col": 6,
+    "label": "farmer (farm)",
+    "kind": "role",
+    "theme": "farm",
+    "role": "farmer"
+   },
+   "farmKid": {
+    "sheet": "atlas/characters.jpg",
+    "row": 2,
+    "col": 7,
+    "label": "farmKid (farm)",
+    "kind": "role",
+    "theme": "farm",
+    "role": "farmKid"
+   },
+   "grandpa": {
+    "sheet": "atlas/characters.jpg",
+    "row": 2,
+    "col": 8,
+    "label": "grandpa (farm)",
+    "kind": "role",
+    "theme": "farm",
+    "role": "grandpa"
+   },
+   "mom": {
+    "sheet": "atlas/characters.jpg",
+    "row": 3,
+    "col": 1,
+    "label": "mom (común)",
+    "kind": "role",
+    "role": "mom"
+   },
+   "dad": {
+    "sheet": "atlas/characters.jpg",
+    "row": 3,
+    "col": 2,
+    "label": "dad (común)",
+    "kind": "role",
+    "role": "dad"
+   }
+  },
+  "camera": {
+   "framing:extremeClose": {
+    "sheet": "atlas/camera.jpg",
+    "row": 1,
+    "col": 1,
+    "desc": "Eyes/face only – reaction beats."
+   },
+   "framing:close": {
+    "sheet": "atlas/camera.jpg",
+    "row": 1,
+    "col": 2,
+    "desc": "Head and shoulders – dialogue, expressions."
+   },
+   "framing:medium": {
+    "sheet": "atlas/camera.jpg",
+    "row": 1,
+    "col": 3,
+    "desc": "Waist up – gestures (most common in the references)."
+   },
+   "framing:cowboy": {
+    "sheet": "atlas/camera.jpg",
+    "row": 1,
+    "col": 4,
+    "desc": "Mid-thigh up."
+   },
+   "framing:full": {
+    "sheet": "atlas/camera.jpg",
+    "row": 1,
+    "col": 5,
+    "desc": "Whole body with headroom – actions, jumps."
+   },
+   "framing:wide": {
+    "sheet": "atlas/camera.jpg",
+    "row": 1,
+    "col": 6,
+    "desc": "Characters in their environment."
+   },
+   "framing:extremeWide": {
+    "sheet": "atlas/camera.jpg",
+    "row": 1,
+    "col": 7,
+    "desc": "Establishing shot of the set."
+   },
+   "angle:eye": {
+    "sheet": "atlas/camera.jpg",
+    "row": 2,
+    "col": 1,
+    "el": 0.04
+   },
+   "angle:lowHero": {
+    "sheet": "atlas/camera.jpg",
+    "row": 2,
+    "col": 2,
+    "el": -0.32
+   },
+   "angle:low": {
+    "sheet": "atlas/camera.jpg",
+    "row": 2,
+    "col": 3,
+    "el": -0.15
+   },
+   "angle:high": {
+    "sheet": "atlas/camera.jpg",
+    "row": 2,
+    "col": 4,
+    "el": 0.35
+   },
+   "angle:birdsEye": {
+    "sheet": "atlas/camera.jpg",
+    "row": 2,
+    "col": 5,
+    "el": 1.25
+   },
+   "angle:wormsEye": {
+    "sheet": "atlas/camera.jpg",
+    "row": 2,
+    "col": 6,
+    "el": -0.6
+   },
+   "shot:push": {
+    "sheet": "atlas/camera.jpg",
+    "row": 3,
+    "desc": "Slow dolly-in (dominant reference move)."
+   },
+   "shot:pull": {
+    "sheet": "atlas/camera.jpg",
+    "row": 4,
+    "desc": "Dolly-out revealing the set."
+   },
+   "shot:static": {
+    "sheet": "atlas/camera.jpg",
+    "row": 5,
+    "desc": "Locked-off with a breath of handheld."
+   },
+   "shot:orbit": {
+    "sheet": "atlas/camera.jpg",
+    "row": 6,
+    "desc": "Arc around the subject."
+   },
+   "shot:crane": {
+    "sheet": "atlas/camera.jpg",
+    "row": 7,
+    "desc": "Camera rises/tilts down (reveal)."
+   },
+   "shot:truck": {
+    "sheet": "atlas/camera.jpg",
+    "row": 8,
+    "desc": "Lateral slide parallel to the subject."
+   },
+   "shot:crashZoom": {
+    "sheet": "atlas/camera.jpg",
+    "row": 9,
+    "desc": "Accelerating zoom into a detail, ends on a cut."
+   },
+   "shot:whip": {
+    "sheet": "atlas/camera.jpg",
+    "row": 10,
+    "desc": "Fast whip-pan between subjects."
+   },
+   "shot:dutchPush": {
+    "sheet": "atlas/camera.jpg",
+    "row": 11,
+    "desc": "Push with a slow dutch roll (tension)."
+   },
+   "shot:follow": {
+    "sheet": "atlas/camera.jpg",
+    "row": 12,
+    "desc": "Tracks a moving subject with a critically damped lag."
+   }
+  },
+  "textures": {
+   "plastic": {
+    "sheet": "atlas/textures.jpg",
+    "row": 1,
+    "col": 1
+   },
+   "fabric": {
+    "sheet": "atlas/textures.jpg",
+    "row": 1,
+    "col": 2
+   },
+   "knit": {
+    "sheet": "atlas/textures.jpg",
+    "row": 1,
+    "col": 3
+   },
+   "wood": {
+    "sheet": "atlas/textures.jpg",
+    "row": 1,
+    "col": 4
+   },
+   "stone": {
+    "sheet": "atlas/textures.jpg",
+    "row": 1,
+    "col": 5
+   },
+   "grass": {
+    "sheet": "atlas/textures.jpg",
+    "row": 1,
+    "col": 6
+   },
+   "turf": {
+    "sheet": "atlas/textures.jpg",
+    "row": 2,
+    "col": 1
+   },
+   "soil": {
+    "sheet": "atlas/textures.jpg",
+    "row": 2,
+    "col": 2
+   },
+   "asphalt": {
+    "sheet": "atlas/textures.jpg",
+    "row": 2,
+    "col": 3
+   },
+   "bark": {
+    "sheet": "atlas/textures.jpg",
+    "row": 2,
+    "col": 4
+   },
+   "metal": {
+    "sheet": "atlas/textures.jpg",
+    "row": 2,
+    "col": 5
+   }
+  },
+  "lighting": {
+   "sunny": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Outdoor midday (v1 meadow, v3 city). Warm sun from upper-left, blue sky fill."
+   },
+   "goldenHour": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Low warm sun, long shadows (v1 ancestors flashback)."
+   },
+   "warmInterior": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Inside the giant tree (v2): warm amber bounce, green canopy light from above."
+   },
+   "softIndoor": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Classroom / living room (v3): soft, almost shadowless, bright pastel."
+   },
+   "nightGlow": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light."
+   }
+  },
+  "recipes": {
+   "greetWave": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 1,
+    "desc": "Happy greeting to camera: browFlash → smile → wave overlay while talking.",
+    "when": "hola / hello / presenting oneself; first beat of a video.",
+    "duration": 2.4,
+    "actions": [
+     [
+      0,
+      "a",
+      "lookAt",
+      "camera"
+     ],
+     [
+      0,
+      "a",
+      "micro",
+      "browFlash"
+     ],
+     [
+      0.1,
+      "a",
+      "express",
+      "happy"
+     ],
+     [
+      0.2,
+      "a",
+      "overlay",
+      "wave"
+     ],
+     [
+      0.3,
+      "a",
+      "talk",
+      1.8
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "push",
+      "subject": "a",
+      "framing": "full",
+      "az": 0.3,
+      "el": 0.03,
+      "push": 0.15
+     }
+    ],
+    "notes": "framing full/wide only: the raised hand leaves a cowboy or medium frame. wave is an OVERLAY (arms+head) so the idle body keeps breathing; never play() it."
+   },
+   "walkAndWave": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 2,
+    "desc": "Walks in and waves without stopping (overlay on top of the procedural gait).",
+    "when": "arriving somewhere, meeting someone on the way.",
+    "duration": 3.2,
+    "actions": [
+     [
+      0,
+      "a",
+      "moveTo",
+      [
+       [
+        0,
+        9
+       ]
+      ],
+      {
+       "style": "walk"
+      }
+     ],
+     [
+      0,
+      "a",
+      "express",
+      "happy"
+     ],
+     [
+      0.8,
+      "a",
+      "overlay",
+      "wave"
+     ],
+     [
+      0.8,
+      "a",
+      "lookAt",
+      "camera"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "follow",
+      "subject": "a",
+      "framing": "full",
+      "az": 0.7,
+      "el": 0.06
+     }
+    ],
+    "notes": "moveTo first, overlay after ≥0.5 s so the gait is established."
+   },
+   "shockReaction": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 3,
+    "desc": "Something surprising: doubleTake micro → shock face → reactShock body, camera crash-zooms.",
+    "when": "¡! sentences, discoveries, scares.",
+    "duration": 1.8,
+    "actions": [
+     [
+      0,
+      "a",
+      "micro",
+      "doubleTake"
+     ],
+     [
+      0.08,
+      "a",
+      "express",
+      "shock"
+     ],
+     [
+      0.1,
+      "a",
+      "play",
+      "reactShock"
+     ],
+     [
+      0.1,
+      "a",
+      "lookAt",
+      "camera"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "crashZoom",
+      "subject": "a",
+      "framing": "medium",
+      "az": 0.25,
+      "el": -0.1,
+      "duration": 0.7
+     },
+     {
+      "t": 0.7,
+      "type": "dutchPush",
+      "subject": "a",
+      "framing": "medium",
+      "az": 0.35,
+      "el": -0.12,
+      "push": 0.12
+     }
+    ],
+    "notes": "crashZoom lasts 0.7 s then cut to a dutchPush on the same face (reaction grammar)."
+   },
+   "pointAndLook": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 4,
+    "desc": "a points at something off-screen; b turns head first, then body (successive breaking).",
+    "when": "mira / look / allí — directing attention.",
+    "duration": 2.6,
+    "actions": [
+     [
+      0,
+      "a",
+      "lookAt",
+      [
+       6,
+       6,
+       -14
+      ]
+     ],
+     [
+      0.15,
+      "a",
+      "overlay",
+      "point"
+     ],
+     [
+      0.1,
+      "a",
+      "express",
+      "surprise"
+     ],
+     [
+      0.2,
+      "a",
+      "talk",
+      1.2
+     ],
+     [
+      0.5,
+      "b",
+      "lookAt",
+      [
+       6,
+       6,
+       -14
+      ]
+     ],
+     [
+      0.9,
+      "b",
+      "faceTo",
+      [
+       6,
+       0,
+       -14
+      ]
+     ],
+     [
+      0.9,
+      "b",
+      "express",
+      "confused"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "push",
+      "between": [
+       "a",
+       "b"
+      ],
+      "framing": "full",
+      "az": 0.35,
+      "el": 0.05,
+      "push": 0.12
+     }
+    ],
+    "notes": "the look target is a world point; keep it in front of the camera half-space so faces stay readable."
+   },
+   "dialogueBeat": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 5,
+    "desc": "a speaks with talkGesture; b listens, nods and keeps eye contact.",
+    "when": "any spoken sentence between two characters.",
+    "duration": 3,
+    "actions": [
+     [
+      0,
+      "a",
+      "lookAt",
+      "b"
+     ],
+     [
+      0,
+      "b",
+      "lookAt",
+      "a"
+     ],
+     [
+      0,
+      "a",
+      "express",
+      "happy"
+     ],
+     [
+      0.1,
+      "a",
+      "overlay",
+      "talkGesture"
+     ],
+     [
+      0.1,
+      "a",
+      "talk",
+      2.4
+     ],
+     [
+      1.4,
+      "b",
+      "play",
+      "nod"
+     ],
+     [
+      1.4,
+      "b",
+      "express",
+      "happy",
+      0.6
+     ],
+     [
+      2.6,
+      "a",
+      "stopOverlay",
+      "talkGesture"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "push",
+      "subject": "a",
+      "framing": "cowboy",
+      "az": 0.5,
+      "el": 0.03,
+      "push": 0.15
+     },
+     {
+      "t": 1.4,
+      "type": "push",
+      "subject": "b",
+      "framing": "cowboy",
+      "az": -0.5,
+      "el": 0.03,
+      "push": 0.12
+     }
+    ],
+    "notes": "camera azimuth toward the LISTENER side (azToward) so the speaker is 3/4, never in profile."
+   },
+   "laughTogether": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 6,
+    "desc": "Shared joke: reactLaugh on a, b joins 0.3 s later (overlap reads as genuine).",
+    "when": "jaja / funny / broma.",
+    "duration": 2.4,
+    "actions": [
+     [
+      0,
+      "a",
+      "express",
+      "joy"
+     ],
+     [
+      0,
+      "a",
+      "play",
+      "reactLaugh"
+     ],
+     [
+      0.3,
+      "b",
+      "express",
+      "joy"
+     ],
+     [
+      0.3,
+      "b",
+      "play",
+      "reactLaugh"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "push",
+      "between": [
+       "a",
+       "b"
+      ],
+      "framing": "cowboy",
+      "az": 0.2,
+      "el": 0.02,
+      "push": 0.15
+     }
+    ],
+    "notes": ""
+   },
+   "celebrate": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 7,
+    "desc": "Victory: jump straight into a cheer overlay with joy face.",
+    "when": "ganar / gol / lo conseguí / yes!",
+    "duration": 2.4,
+    "actions": [
+     [
+      0,
+      "a",
+      "express",
+      "joy"
+     ],
+     [
+      0,
+      "a",
+      "play",
+      "jump"
+     ],
+     [
+      0.9,
+      "a",
+      "overlay",
+      "cheer"
+     ],
+     [
+      0.9,
+      "a",
+      "lookAt",
+      "camera"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "push",
+      "subject": "a",
+      "framing": "full",
+      "az": 0.3,
+      "el": -0.12,
+      "push": 0.08,
+      "offset": [
+       0,
+       1.4,
+       0
+      ],
+      "dist": 15
+     }
+    ],
+    "notes": "low hero angle (el < 0) for triumph."
+   },
+   "sadBeat": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 8,
+    "desc": "Disappointment: reactSad then idleSad loop, gaze down.",
+    "when": "perder / triste / sad / no puede ser.",
+    "duration": 3,
+    "actions": [
+     [
+      0,
+      "a",
+      "express",
+      "sad"
+     ],
+     [
+      0,
+      "a",
+      "play",
+      "reactSad",
+      {
+       "next": "idleSad"
+      }
+     ],
+     [
+      0.2,
+      "a",
+      "lookAt",
+      [
+       0,
+       2.6,
+       6
+      ]
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "push",
+      "subject": "a",
+      "framing": "cowboy",
+      "az": 0.25,
+      "el": 0.1,
+      "push": 0.15
+     }
+    ],
+    "notes": "slightly high angle makes the character small; gaze only a little down so the face stays readable."
+   },
+   "runUpKick": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 9,
+    "desc": "Run-up → kick → ball flies (propThrow 0.3 s after the kick starts = foot contact).",
+    "when": "chutar / kick / tirar a puerta.",
+    "duration": 3,
+    "actions": [
+     [
+      0,
+      "a",
+      "setPosition",
+      -6,
+      0,
+      1.5707963267948966
+     ],
+     [
+      0,
+      "a",
+      "express",
+      "determined"
+     ],
+     [
+      0,
+      "a",
+      "moveTo",
+      [
+       [
+        0,
+        0
+       ]
+      ],
+      {
+       "style": "run"
+      }
+     ],
+     [
+      0.95,
+      "a",
+      "play",
+      "kick"
+     ],
+     [
+      1.25,
+      null,
+      "propThrow",
+      "ball",
+      [
+       16,
+       -6
+      ],
+      {
+       "duration": 0.8,
+       "height": 2.2,
+       "bounces": 1,
+       "roll": 0.6
+      }
+     ],
+     [
+      2,
+      "a",
+      "express",
+      "joy"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "follow",
+      "subject": "a",
+      "framing": "wide",
+      "az": 0.9,
+      "el": 0.05
+     },
+     {
+      "t": 1.6,
+      "type": "push",
+      "subject": "a",
+      "framing": "full",
+      "az": 0.6,
+      "el": -0.08,
+      "push": 0.15
+     }
+    ],
+    "props": {
+     "ball": {
+      "type": "soccerBall",
+      "at": [
+       1.35,
+       0
+      ]
+     }
+    },
+    "notes": "ball sits 1.35 studs in front of the kicking foot at the end of the run (swing arc). Never play kick without the propThrow at +0.30 s."
+   },
+   "plantSeed": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 10,
+    "desc": "Walk to a mark, kneel and plant, stand up pleased.",
+    "when": "plantar / sembrar / plant / sow.",
+    "duration": 3.2,
+    "actions": [
+     [
+      0,
+      "a",
+      "moveTo",
+      [
+       [
+        0,
+        3
+       ]
+      ],
+      {
+       "style": "walk"
+      }
+     ],
+     [
+      0.9,
+      "a",
+      "play",
+      "plant"
+     ],
+     [
+      0.9,
+      "a",
+      "lookAt",
+      [
+       0,
+       0,
+       5
+      ]
+     ],
+     [
+      2.6,
+      "a",
+      "express",
+      "happy"
+     ],
+     [
+      2.6,
+      "a",
+      "lookAt",
+      "camera"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "push",
+      "subject": [
+       0,
+       0,
+       3
+      ],
+      "framing": "full",
+      "az": 1,
+      "el": 0.03,
+      "push": 0.1
+     }
+    ],
+    "notes": "plant reads best in 3/4 profile at eye level (az ≈ 1)."
+   },
+   "thinkShrug": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 11,
+    "desc": "Doubt: headScratch with confused face, ends in a shrug.",
+    "when": "no sé / hmm / ¿qué? / I don’t know.",
+    "duration": 3,
+    "actions": [
+     [
+      0,
+      "a",
+      "express",
+      "confused"
+     ],
+     [
+      0,
+      "a",
+      "overlay",
+      "headScratch"
+     ],
+     [
+      0.2,
+      "a",
+      "lookAt",
+      [
+       2,
+       6,
+       3
+      ]
+     ],
+     [
+      1.8,
+      "a",
+      "overlay",
+      "shrug"
+     ],
+     [
+      1.8,
+      "a",
+      "lookAt",
+      "camera"
+     ],
+     [
+      1.9,
+      "a",
+      "talk",
+      0.8
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "push",
+      "subject": "a",
+      "framing": "cowboy",
+      "az": 0.3,
+      "el": 0.03,
+      "push": 0.15
+     }
+    ],
+    "notes": ""
+   },
+   "fleePanic": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 12,
+    "desc": "Fear: panicArms overlay while running away from the threat.",
+    "when": "¡corre! / huir / run away / monster.",
+    "duration": 2.4,
+    "actions": [
+     [
+      0,
+      "a",
+      "express",
+      "fear"
+     ],
+     [
+      0,
+      "a",
+      "moveTo",
+      [
+       [
+        -9,
+        2
+       ]
+      ],
+      {
+       "style": "run"
+      }
+     ],
+     [
+      0.1,
+      "a",
+      "overlay",
+      "panicArms"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "push",
+      "subject": [
+       -4.5,
+       0,
+       1
+      ],
+      "framing": "wide",
+      "az": 0.1,
+      "el": 0.12,
+      "push": 0.1,
+      "dist": 30
+     }
+    ],
+    "notes": "a fixed wide shot that lets the character cross the frame; never put a follow camera in front of a runner."
+   }
+  },
+  "props": {
+   "tree": {
+    "sheet": "atlas/props.jpg",
+    "row": 1,
+    "col": 1,
+    "size": [
+     8.98,
+     14.08,
+     10.22
+    ],
+    "desc": ""
+   },
+   "pine": {
+    "sheet": "atlas/props.jpg",
+    "row": 1,
+    "col": 2,
+    "size": [
+     3.86,
+     6.32,
+     3.8
+    ],
+    "desc": ""
+   },
+   "bush": {
+    "sheet": "atlas/props.jpg",
+    "row": 1,
+    "col": 3,
+    "size": [
+     3.89,
+     2.55,
+     2.88
+    ],
+    "desc": ""
+   },
+   "grassField": {
+    "sheet": "atlas/props.jpg",
+    "row": 1,
+    "col": 4,
+    "size": [
+     16,
+     1.58,
+     16
+    ],
+    "opts": {
+     "atlasOpts": {
+      "width": 10,
+      "depth": 10,
+      "count": 2500,
+      "flowers": 40
+     }
+    },
+    "desc": "Instanced grass field with vertex-shader wind."
+   },
+   "cloud": {
+    "sheet": "atlas/props.jpg",
+    "row": 1,
+    "col": 5,
+    "size": [
+     16.18,
+     8.08,
+     9.24
+    ],
+    "desc": ""
+   },
+   "rock": {
+    "sheet": "atlas/props.jpg",
+    "row": 1,
+    "col": 6,
+    "size": [
+     4.41,
+     3.89,
+     4.54
+    ],
+    "desc": ""
+   },
+   "floatingIsland": {
+    "sheet": "atlas/props.jpg",
+    "row": 2,
+    "col": 1,
+    "size": [
+     12.54,
+     20.29,
+     12.47
+    ],
+    "opts": {
+     "atlasOpts": {
+      "radius": 6,
+      "depth": 7,
+      "trees": 2
+     }
+    },
+    "desc": "Floating island: grassy top, layered rock underside (v1 sky world)."
+   },
+   "mushroom": {
+    "sheet": "atlas/props.jpg",
+    "row": 2,
+    "col": 2,
+    "size": [
+     3.38,
+     4.07,
+     3.3
+    ],
+    "desc": ""
+   },
+   "mushroomHouse": {
+    "sheet": "atlas/props.jpg",
+    "row": 2,
+    "col": 3,
+    "size": [
+     6,
+     5.55,
+     6
+    ],
+    "desc": "Mushroom house (v2 village)."
+   },
+   "building": {
+    "sheet": "atlas/props.jpg",
+    "row": 2,
+    "col": 4,
+    "size": [
+     10.6,
+     22.4,
+     10.6
+    ],
+    "desc": ""
+   },
+   "road": {
+    "sheet": "atlas/props.jpg",
+    "row": 2,
+    "col": 5,
+    "size": [
+     14,
+     0.02,
+     25.5
+    ],
+    "opts": {
+     "atlasOpts": {
+      "length": 24
+     }
+    },
+    "desc": ""
+   },
+   "sidewalk": {
+    "sheet": "atlas/props.jpg",
+    "row": 2,
+    "col": 6,
+    "size": [
+     8,
+     0.4,
+     24
+    ],
+    "opts": {
+     "atlasOpts": {
+      "length": 24
+     }
+    },
+    "desc": ""
+   },
+   "lampPost": {
+    "sheet": "atlas/props.jpg",
+    "row": 3,
+    "col": 1,
+    "size": [
+     0.6,
+     9.15,
+     2.37
+    ],
+    "desc": ""
+   },
+   "fountain": {
+    "sheet": "atlas/props.jpg",
+    "row": 3,
+    "col": 2,
+    "size": [
+     10.5,
+     3.9,
+     10.5
+    ],
+    "desc": ""
+   },
+   "hydrant": {
+    "sheet": "atlas/props.jpg",
+    "row": 3,
+    "col": 3,
+    "size": [
+     1.6,
+     2.05,
+     1
+    ],
+    "desc": ""
+   },
+   "car": {
+    "sheet": "atlas/props.jpg",
+    "row": 3,
+    "col": 4,
+    "size": [
+     4.2,
+     3.14,
+     8
+    ],
+    "desc": ""
+   },
+   "billboard": {
+    "sheet": "atlas/props.jpg",
+    "row": 3,
+    "col": 5,
+    "size": [
+     6.6,
+     9.6,
+     0.61
+    ],
+    "desc": ""
+   },
+   "desk": {
+    "sheet": "atlas/props.jpg",
+    "row": 3,
+    "col": 6,
+    "size": [
+     4.4,
+     2.25,
+     2.8
+    ],
+    "desc": ""
+   },
+   "chair": {
+    "sheet": "atlas/props.jpg",
+    "row": 4,
+    "col": 1,
+    "size": [
+     2.2,
+     3.21,
+     2.25
+    ],
+    "desc": ""
+   },
+   "chalkboard": {
+    "sheet": "atlas/props.jpg",
+    "row": 4,
+    "col": 2,
+    "size": [
+     16.8,
+     6.8,
+     0.31
+    ],
+    "desc": ""
+   },
+   "wallClock": {
+    "sheet": "atlas/props.jpg",
+    "row": 4,
+    "col": 3,
+    "size": [
+     2.2,
+     2.2,
+     0.28
+    ],
+    "desc": ""
+   },
+   "sofa": {
+    "sheet": "atlas/props.jpg",
+    "row": 4,
+    "col": 4,
+    "size": [
+     8.9,
+     3.6,
+     3.35
+    ],
+    "desc": ""
+   },
+   "stripedRug": {
+    "sheet": "atlas/props.jpg",
+    "row": 4,
+    "col": 5,
+    "size": [
+     14,
+     0,
+     10
+    ],
+    "desc": ""
+   },
+   "pictureFrame": {
+    "sheet": "atlas/props.jpg",
+    "row": 4,
+    "col": 6,
+    "size": [
+     3.4,
+     2.6,
+     0.21
+    ],
+    "desc": ""
+   },
+   "table": {
+    "sheet": "atlas/props.jpg",
+    "row": 5,
+    "col": 1,
+    "size": [
+     4.8,
+     2.53,
+     4.8
+    ],
+    "desc": ""
+   },
+   "lantern": {
+    "sheet": "atlas/props.jpg",
+    "row": 5,
+    "col": 2,
+    "size": [
+     6,
+     8.4,
+     5.71
+    ],
+    "desc": ""
+   },
+   "woodPlatform": {
+    "sheet": "atlas/props.jpg",
+    "row": 5,
+    "col": 3,
+    "size": [
+     20,
+     2.93,
+     20
+    ],
+    "desc": ""
+   },
+   "ropeBridge": {
+    "sheet": "atlas/props.jpg",
+    "row": 5,
+    "col": 4,
+    "size": [
+     3.16,
+     2.42,
+     12.7
+    ],
+    "opts": {
+     "atlasOpts": {
+      "length": 12
+     }
+    },
+    "desc": ""
+   },
+   "soccerBall": {
+    "sheet": "atlas/props.jpg",
+    "row": 5,
+    "col": 5,
+    "size": [
+     1.1,
+     1.1,
+     1.1
+    ],
+    "desc": "Classic ball: icosphere whose faces nearest the 12 icosahedron vertices are black → pentagons. radius ≈ 0.55 studs (toy scale: ~¼ of a head height × 2)."
+   },
+   "soccerGoal": {
+    "sheet": "atlas/props.jpg",
+    "row": 5,
+    "col": 6,
+    "size": [
+     3.72,
+     5.22,
+     14.44
+    ],
+    "desc": "Goal with posts, crossbar and a see-through net (alpha-tested grid texture). Opening faces +X; place with rotation.y."
+   },
+   "stands": {
+    "sheet": "atlas/props.jpg",
+    "row": 6,
+    "col": 1,
+    "size": [
+     18,
+     7.19,
+     8.8
+    ],
+    "opts": {
+     "atlasOpts": {
+      "length": 18,
+      "rows": 4
+     }
+    },
+    "desc": "Stadium stand: stepped tiers + an instanced crowd of saturated block-people (toy palette)."
+   },
+   "floodlight": {
+    "sheet": "atlas/props.jpg",
+    "row": 6,
+    "col": 2,
+    "size": [
+     5,
+     24.5,
+     1.1
+    ],
+    "desc": ""
+   },
+   "barn": {
+    "sheet": "atlas/props.jpg",
+    "row": 6,
+    "col": 3,
+    "size": [
+     15.43,
+     14.66,
+     13.2
+    ],
+    "desc": "Red barn: walls, white X-braced doors and trim, gabled roof (extruded triangle). Front faces +Z."
+   },
+   "fence": {
+    "sheet": "atlas/props.jpg",
+    "row": 6,
+    "col": 4,
+    "size": [
+     10.3,
+     1.9,
+     0.33
+    ],
+    "opts": {
+     "atlasOpts": {
+      "length": 10
+     }
+    },
+    "desc": ""
+   },
+   "hayBale": {
+    "sheet": "atlas/props.jpg",
+    "row": 6,
+    "col": 5,
+    "size": [
+     1.8,
+     2.5,
+     2.5
+    ],
+    "desc": ""
+   },
+   "crops": {
+    "sheet": "atlas/props.jpg",
+    "row": 6,
+    "col": 6,
+    "size": [
+     10.52,
+     1.68,
+     6.73
+    ],
+    "opts": {
+     "atlasOpts": {
+      "rows": 3,
+      "length": 10
+     }
+    },
+    "desc": "Crop field: soil ridges with instanced plants. kind: 'corn' | 'cabbage' | 'sprout'."
+   },
+   "tractor": {
+    "sheet": "atlas/props.jpg",
+    "row": 7,
+    "col": 1,
+    "size": [
+     5.49,
+     5.73,
+     7
+    ],
+    "desc": ""
+   },
+   "swatch": {
+    "sheet": "atlas/props.jpg",
+    "row": 7,
+    "col": 2,
+    "size": [
+     3.2,
+     2.8,
+     3.2
+    ],
+    "desc": "Material sample (visual atlas / look-dev): a rounded slab + sphere carrying one surface kind."
+   }
+  },
+  "environments": {
+   "studio": {
+    "sheet": "atlas/environments.jpg",
+    "row": 1,
+    "theme": null,
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "left": [
+      -4,
+      0
+     ],
+     "right": [
+      4,
+      0
+     ],
+     "back": [
+      0,
+      -8
+     ],
+     "front": [
+      0,
+      6
+     ]
+    },
+    "stage": null,
+    "establishAz": 0
+   },
+   "meadow": {
+    "sheet": "atlas/environments.jpg",
+    "row": 2,
+    "theme": "meadow",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "left": [
+      -3.5,
+      0.5
+     ],
+     "right": [
+      3.5,
+      0
+     ],
+     "back": [
+      0,
+      -12
+     ],
+     "treeL": [
+      -12,
+      -14
+     ],
+     "farL": [
+      -20,
+      -20
+     ],
+     "farR": [
+      18,
+      -16
+     ]
+    },
+    "stage": {
+     "a": [
+      -2.5,
+      0.5
+     ],
+     "b": [
+      2.5,
+      0
+     ]
+    },
+    "establishAz": 0
+   },
+   "skyIslands": {
+    "sheet": "atlas/environments.jpg",
+    "row": 3,
+    "theme": "sky",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "edge": [
+      0,
+      16
+     ],
+     "left": [
+      -6,
+      4
+     ],
+     "right": [
+      6,
+      4
+     ]
+    },
+    "stage": {
+     "a": [
+      -2.5,
+      2
+     ],
+     "b": [
+      2.5,
+      1.5
+     ]
+    },
+    "establishAz": 0
+   },
+   "city": {
+    "sheet": "atlas/environments.jpg",
+    "row": 4,
+    "theme": "city",
+    "spots": {
+     "walkStart": [
+      11,
+      20
+     ],
+     "walkEnd": [
+      11,
+      -10
+     ],
+     "sidewalkR": [
+      11,
+      4
+     ],
+     "sidewalkL": [
+      -11,
+      4
+     ],
+     "roadCenter": [
+      0,
+      0
+     ],
+     "plaza": [
+      0,
+      -84
+     ]
+    },
+    "stage": {
+     "a": [
+      9.2,
+      4
+     ],
+     "b": [
+      12.8,
+      3.4
+     ]
+    },
+    "establishAz": 0
+   },
+   "classroom": {
+    "sheet": "atlas/environments.jpg",
+    "row": 5,
+    "theme": "school",
+    "spots": {
+     "board": [
+      0,
+      -13
+     ],
+     "teacherDesk": [
+      12,
+      -13.5
+     ],
+     "seat1": [
+      -10,
+      -1.5
+     ],
+     "seat2": [
+      0,
+      -1.5
+     ],
+     "seat3": [
+      10,
+      -1.5
+     ],
+     "aisle": [
+      -5,
+      4
+     ]
+    },
+    "stage": {
+     "a": [
+      -6.2,
+      -8.4
+     ],
+     "b": [
+      -2.6,
+      -9.3
+     ]
+    },
+    "establishAz": 0
+   },
+   "livingRoom": {
+    "sheet": "atlas/environments.jpg",
+    "row": 6,
+    "theme": "home",
+    "spots": {
+     "sofa": [
+      0.6,
+      -8.7
+     ],
+     "sofaR": [
+      2.5,
+      -8.7
+     ],
+     "rug": [
+      0,
+      3
+     ],
+     "door": [
+      12,
+      8
+     ]
+    },
+    "stage": {
+     "a": [
+      -3,
+      2
+     ],
+     "b": [
+      3,
+      1.4
+     ]
+    },
+    "establishAz": 0
+   },
+   "treeVillage": {
+    "sheet": "atlas/environments.jpg",
+    "row": 7,
+    "theme": "fantasy",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "front": [
+      0,
+      8
+     ],
+     "left": [
+      -6,
+      4
+     ],
+     "right": [
+      6,
+      4
+     ],
+     "back": [
+      0,
+      -8
+     ]
+    },
+    "stage": {
+     "a": [
+      -2.6,
+      3
+     ],
+     "b": [
+      2.6,
+      3.4
+     ]
+    },
+    "establishAz": 0
+   },
+   "soccerField": {
+    "sheet": "atlas/environments.jpg",
+    "row": 8,
+    "theme": "football",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "kickoff": [
+      0,
+      0
+     ],
+     "left": [
+      -3.5,
+      1
+     ],
+     "right": [
+      3.5,
+      0
+     ],
+     "penaltyR": [
+      19,
+      0
+     ],
+     "penaltyL": [
+      -19,
+      0
+     ],
+     "goalR": [
+      27,
+      0
+     ],
+     "goalL": [
+      -27,
+      0
+     ],
+     "keeperR": [
+      28.6,
+      0
+     ],
+     "keeperL": [
+      -28.6,
+      0
+     ],
+     "wingL": [
+      -8,
+      8
+     ],
+     "wingR": [
+      8,
+      8
+     ],
+     "bench": [
+      -6,
+      14
+     ]
+    },
+    "stage": {
+     "a": [
+      17,
+      3.5
+     ],
+     "b": [
+      13.5,
+      5
+     ]
+    },
+    "establishAz": -0.35
+   },
+   "farm": {
+    "sheet": "atlas/environments.jpg",
+    "row": 9,
+    "theme": "farm",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "left": [
+      -3.5,
+      0.5
+     ],
+     "right": [
+      3.5,
+      0
+     ],
+     "field": [
+      2,
+      -7.5
+     ],
+     "path": [
+      -6,
+      -2
+     ],
+     "barnDoor": [
+      -18,
+      -22
+     ],
+     "tractor": [
+      15,
+      -9
+     ],
+     "hay": [
+      -9,
+      -8
+     ],
+     "fence": [
+      10,
+      -3.5
+     ]
+    },
+    "stage": {
+     "a": [
+      -2.8,
+      -3
+     ],
+     "b": [
+      2.8,
+      -2.2
+     ]
+    },
+    "establishAz": 0.55
+   }
+  }
+ }
+}

@@ -3,6 +3,8 @@
 Proyecto: una biblioteca de animación 3D (Three.js) más un **cerebro local** que convierte cualquier idea en un vídeo vertical con el estilo de las referencias (personajes de bloques tipo juguete, cámara medida y captions palabra a palabra).
 
 ## Cuando el usuario envía una IDEA (de cualquier tema)
+> El proceso completo está guardado como la skill **Videos IA** (`.claude/skills/videos-ia/SKILL.md`): úsala siempre. Antes de combinar recursos, **mira el atlas visual** (`atlas/README.md` y las hojas `atlas/*.jpg`; se regenera con `npm run atlas`) y empieza por las recetas de `src/library/recipes.js`.
+
 1. Lee `brain/STYLE.md` y `brain/MEMORY.md`. Las preferencias del usuario mandan.
 2. Ejecuta `node tools/idea.mjs "<idea>"` para obtener el guion de beats inicial en `ideas/<slug>.beats.json`.
 3. **Mejora el guion a mano**, porque el parser es heurístico:
@@ -26,7 +28,8 @@ Proyecto: una biblioteca de animación 3D (Three.js) más un **cerebro local** q
 - `src/core`: easing, springs, curvas Hermite C1.
 - `src/rig`: personaje R6 y cara.
 - `src/anim`: Animator (inercialización, gait, look-at) y FaceAnimator.
-- `src/library`: clips, expresiones y presets de personaje. **Es la fuente de verdad.**
+- `src/library`: clips, expresiones, presets de personaje y recetas (combinaciones probadas). **Es la fuente de verdad.**
+- `atlas/`: biblioteca visual generada desde el código (hojas etiquetadas + `catalog.json`).
 - `src/scene`: Stage, props, environments y textures (PBR procedural).
 - `src/camera`: CameraRig, con SHOT_TYPES y FRAMING.
 - `src/director`: ejecuta guiones (verbos de cast y de escena: fx, propSet, propThrow, propPath).
