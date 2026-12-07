@@ -182,8 +182,8 @@ export const SEGMENTS = [
   // ═══ 32–34 · night lights · town, night ═══
   segment('E_night', 'floatTown', 32, 34, (c) => {
     c.S.lighting = 'nightGlow';
-    // jars hang under the lamp heads of floatTown (env.lamps): x ±6.2, y 7.4, z 10/−10/−30/−50
-    for (const [i, [x, z]] of [[-6.2, 10], [6.2, 10], [-6.2, -10], [6.2, -10], [-6.2, -30], [6.2, -30], [-6.2, -50], [6.2, -50]].entries()) c.prop('jar' + i, { type: 'fireflyJar', at: [x, 7.4, z], opts: { seed: i + 3 } });
+    // jars hang under the lamp heads of floatTown (env.lamps): x ±6.2, y 7.8 (lamp on the 0.4 sidewalk), z 10/−10/−30/−50
+    for (const [i, [x, z]] of [[-6.2, 10], [6.2, 10], [-6.2, -10], [6.2, -10], [-6.2, -30], [6.2, -30], [-6.2, -50], [6.2, -50]].entries()) c.prop('jar' + i, { type: 'fireflyJar', at: [x, 7.8, z], opts: { seed: i + 3 } });
     c.cast('me', { ...ME, at: [-3, -4], heading: 0.2 }); c.prop('myJar', { type: 'fireflyJar', hidden: true, opts: { h: 0.8 } });
     c.t0('me', 'hold', 'myJar', 'handR', [0, -0.1, 0.05], [Math.PI, 0, 0]); c.t0('me', 'express', 'happy'); c.t0('me', 'lookAt', 'camera');
     c.shot(32, { type: 'push', subject: [-2, 0, -8], framing: 'wide', az: 0.3, el: 0.1, push: 0.15, dist: 18 });
@@ -366,7 +366,7 @@ export function buildScenes() {
       return a;
     }).filter(Boolean);
     const words = W.filter((w) => w.t >= start - 1e-6 && w.t < end - 1e-6);
-    const captions = words.map((w, k) => ({ t: loc(w.t), w: w.w.replace(/[,]$/, ''), end: loc(words[k + 1]?.t ?? Math.min(end, w.end + 0.25)), emph: EMPH.has(key(w.w)) }));
+    const captions = words.map((w, k) => ({ t: loc(w.t), w: w.w.replace(/[,]$/, ''), end: loc(words[k + 1]?.t ?? Math.min(end, w.end + 0.25)), emph: EMPH.has(key(w.w)), line: w.line }));
     out.push({
       lines: S.shots.map((s) => ({ line: s.line, t: loc(s.t) })),
       id: 'itt_' + S.id, title: 'In this town · ' + S.id, description: `lines ${S.first}-${S.last}`, environment: S.environment, lighting: S.lighting,

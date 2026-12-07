@@ -28,7 +28,7 @@ import * as PROPS from '../scene/props.js';
 import { Track } from '../core/curves.js';
 import { Character } from '../rig/Character.js';
 import { Animator } from '../anim/Animator.js';
-import { CameraRig } from '../camera/CameraRig.js';
+import { CameraRig, lensFov } from '../camera/CameraRig.js';
 import { Captions } from '../fx/Captions.js';
 import { Particles } from '../fx/Particles.js';
 import { CHARACTERS } from '../library/characters.js';
@@ -80,7 +80,9 @@ export class Director {
       a.update(1e-4); // settle the rest pose before the first camera cut
       if (c.idle) { a.idleClip = c.idle; a.play(c.idle, { blend: 0 }); }
       if (c.expression) a.face.set(c.expression);
-      if (c.lift) a.groundY += c.lift;                       // standing on something (anvil boots, a box…)
+      a._lift = c.lift || 0;                                 // standing on something (anvil boots, a box…)
+      if (this.env.heightAt) a.groundY = this.env.heightAt(x, z); // kerbs / sidewalks: feet on the real surface
+      a.groundY += a._lift;
       if (c.float) { a._float.h.set(c.float); a._float.goal = c.float; } // already floating at the first frame
       if (c.hidden) ch.root.visible = false;                 // enters later with [t, who, 'show']
       this.cast[key] = ch; this.anim[key] = a;
@@ -256,7 +258,8 @@ export class Director {
     let changed = false;
     while (this._si + 1 < this.shots.length && this.shots[this._si + 1].t <= this.time + 1e-9) { this._si++; changed = true; }
     if (changed) {
-      const s = this.shots[this._si];
+      const s = { ...this.shots[this._si] };
+      if (s.fov === undefined) s.fov = lensFov(this.env.lens, s.framing); // exteriors: epic wide lens
       const subject = typeof s.subject === 'string' ? (this.cast[s.subject] || (this.props[s.subject] && { pos: this.props[s.subject].position.clone(), height: 1.2 })) : s.subject;
       const pair = s.between ? s.between.map((k) => this.cast[k]) : null;
       let subj = subject;
@@ -285,6 +288,10 @@ export class Director {
       this.time += h;
       this._applyDue();
       this._cutIfDue();
+      if (this.env.heightAt) { // step up onto the sidewalk / down onto the road (fast ease, no pop)
+        const kk = 1 - Math.pow(0.5, h / 0.04);
+        for (const k in this.anim) { const a = this.anim[k]; if (this._ride[k]) continue; a.groundY += (this.env.heightAt(a.loco.x, a.loco.z) + a._lift - a.groundY) * kk; }
+      }
       for (const k in this.anim) this.anim[k].update(h);
       for (const k in this._propMotion) {
         const o = this.props[k], p = this._propMotion[k](this.time), dx = p[0] - o.position.x, dz = p[2] - o.position.z;

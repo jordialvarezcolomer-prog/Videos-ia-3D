@@ -151,7 +151,9 @@ Comprueba sobre todo los contactos (el pie con el balón, las manos), las transi
 ### 7. Cerrar
 ```bash
 npm test
+npm run audit
 ```
+`npm run audit` revisa cada set y tiene que dar 0 en todo: solapes entre objetos, cuerdas que atraviesan sólidos, muebles flotando y z-fighting. Si añades props a un set, vuelve a pasarlo.
 Tiene que pasar todo:
 - continuidad C1 y jerk;
 - fidelidad del cerebro;
@@ -161,6 +163,13 @@ Después:
 - Apunta en `brain/MEMORY.md`, con fecha, cada decisión nueva o comentario del usuario.
 - Envía el MP4 al usuario y, si ayuda, también la hoja de contactos.
 - Haz commit en la rama de trabajo, sin PR salvo que el usuario lo pida.
+
+## Calidad visual y sonora (obligatoria)
+- Exteriores con `lens: 'epic'` (FOV de 65–72°), FogExp2 #cce6ff, horizonte de rascacielos, colinas, nubes en tres capas, pájaros y polen.
+- Luz de tres puntos: sol #fff5e4 a 2,2 con sombras de 4096; hemisférica #87ceeb / #5c4d3c a 0,8; IBL del cielo. Sin luz ambiente plana.
+- Materiales PBR procedurales: ladrillo y estuco en fachadas, hormigón en aceras, asfalto granuloso, madera con vetas, `GLASS()` en ventanas y `METAL()` en piezas metálicas.
+- Subtítulos de `CAPTION_STYLE`: contorno de 6 px, sombra, blanco en las palabras inactivas y #FFD600 a ×1,08 en la activa.
+- Música pizzicato a 120 BPM (`tools/audio/score.py`), mezclada a −23 dB respecto a la voz.
 
 ## Mapa rápido
 - `src/library`: clips, expresiones, personajes y **recetas**.

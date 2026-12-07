@@ -15,20 +15,30 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
+/**
+ * Lighting preset fields:
+ *   sun {color, intensity, pos}  key light (casts the only shadows; 4096² map, bias −0.0005)
+ *   hemi {sky, ground, intensity} sky/ground bounce
+ *   sky {top, mid, bottom, sunGlow, sunDir} gradient sky dome
+ *   fog {color, near, far} linear, or {color, density} exponential (FogExp2: real aerial perspective)
+ *   exposure, fill (camera-attached soft fill), rim (back light from behind the subject),
+ *   env (intensity of the sky reflection map: glass, metal and every PBR surface), bloom
+ */
+
 export const LIGHTING = {
   sunny: {
-    desc: 'Outdoor midday (v1 meadow, v3 city). Warm sun from upper-left, blue sky fill.',
-    sun: { color: 0xfff1d6, intensity: 3.2, pos: [-30, 55, 35] },
-    hemi: { sky: 0xbfe0ff, ground: 0x7aa05a, intensity: 1.25 },
-    sky: { top: 0x2f86e8, mid: 0x9fd0ff, bottom: 0xffe9c4, sunGlow: 0xfff2c8, sunDir: [-0.45, 0.35, -0.8] },
-    fog: { color: 0xcfe6ff, near: 60, far: 260 }, exposure: 1.05,
+    desc: 'Outdoor midday (v1 meadow, v3 city), cinematic: warm key sun #fff5e4, sky-blue/earth bounce, rim light, sky reflections, exponential sky-blue haze.',
+    sun: { color: 0xfff5e4, intensity: 2.2, pos: [-30, 55, 35] },
+    hemi: { sky: 0x87ceeb, ground: 0x5c4d3c, intensity: 0.8 },
+    sky: { top: 0x2f86e8, mid: 0x9fd0ff, bottom: 0xe6f2ff, sunGlow: 0xfff2c8, sunDir: [-0.45, 0.35, -0.8] },
+    fog: { color: 0xcce6ff, density: 0.005 }, exposure: 1.3, fill: 0.55, rim: 1.0, env: 0.55,
   },
   brightDay: {
-    desc: 'High-key toy town (v3 city, v1 meadow): bright warm sun, strong sky bounce, hazy warm horizon, soft bloom on sky and highlights.',
-    sun: { color: 0xfff0d2, intensity: 3.4, pos: [-35, 60, 40] },
-    hemi: { sky: 0xd2eaff, ground: 0x9fc27a, intensity: 1.6 },
-    sky: { top: 0x3b93f0, mid: 0xa9d8ff, bottom: 0xfff0d0, sunGlow: 0xfff6d8, sunDir: [-0.45, 0.3, -0.85] },
-    fog: { color: 0xd8ecff, near: 70, far: 330 }, exposure: 1.12, fill: 0.8,
+    desc: 'Cinematic exterior (high-budget Blender look): warm key sun with crisp 4K shadows, blue sky/brown bounce hemisphere, sky reflections (IBL), back rim light, exponential sky-blue haze for colossal depth.',
+    sun: { color: 0xfff5e4, intensity: 2.2, pos: [-35, 60, 40] },
+    hemi: { sky: 0x87ceeb, ground: 0x5c4d3c, intensity: 0.8 },
+    sky: { top: 0x3b93f0, mid: 0xa9d8ff, bottom: 0xe6f2ff, sunGlow: 0xfff6d8, sunDir: [-0.45, 0.3, -0.85] },
+    fog: { color: 0xcce6ff, density: 0.0042 }, exposure: 1.3, fill: 0.55, rim: 1.1, env: 0.55,
     bloom: { strength: 0.22, radius: 0.45, threshold: 2.2 },
   },
   goldenHour: {
@@ -47,11 +57,11 @@ export const LIGHTING = {
     fog: { color: 0xc9b47a, near: 30, far: 140 }, exposure: 1.1,
   },
   softIndoor: {
-    desc: 'Classroom / living room (v3): soft, almost shadowless, bright pastel.',
-    sun: { color: 0xffffff, intensity: 1.6, pos: [10, 30, 20] },
-    hemi: { sky: 0xffffff, ground: 0xe8dcc8, intensity: 2.0 },
+    desc: 'Classroom / living room (v3), cinematic: warm window key with real soft shadows, gentle sky bounce (no flat wash), back rim, soft reflections on wood and glass.',
+    sun: { color: 0xfff1dc, intensity: 2.4, pos: [14, 30, 22] },
+    hemi: { sky: 0xeaf4ff, ground: 0xc9a27a, intensity: 1.1 },
     sky: { top: 0xbfe6ff, mid: 0xdff2ff, bottom: 0xffffff, sunGlow: 0xffffff, sunDir: [0, 1, 0] },
-    fog: { color: 0xf4f0e8, near: 60, far: 200 }, exposure: 1.05,
+    fog: { color: 0xf4f0e8, near: 60, far: 200 }, exposure: 1.12, fill: 0.6, rim: 0.55, env: 0.45,
   },
   nightGlow: {
     desc: 'Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light.',
@@ -104,8 +114,8 @@ export class Stage {
 
     this.sun = new THREE.DirectionalLight(0xffffff, 3);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
-    this.sun.shadow.bias = -0.0004;
+    this.sun.shadow.mapSize.set(4096, 4096);
+    this.sun.shadow.bias = -0.0005;
     this.sun.shadow.normalBias = 0.03;
     this.sun.shadow.radius = 4;
     const sc = this.sun.shadow.camera; sc.left = -40; sc.right = 40; sc.top = 40; sc.bottom = -40; sc.near = 1; sc.far = 200;
@@ -117,7 +127,12 @@ export class Stage {
     this.fill = new THREE.DirectionalLight(0xffffff, 0.6);
     this.fill.position.set(0.4, 0.6, 1);
     this.camera.add(this.fill); this.camera.add(this.fill.target); this.fill.target.position.set(0, 0, -1);
+    // rim / back light: comes from behind the subject towards the lens (third point of the 3-point setup)
+    this.rim = new THREE.DirectionalLight(0xfff2dc, 0);
+    this.rim.position.set(-0.6, 0.9, -1.2);
+    this.camera.add(this.rim); this.camera.add(this.rim.target); this.rim.target.position.set(0, 0, 0.5);
     this.scene.add(this.camera);
+    this.pmrem = new THREE.PMREMGenerator(this.renderer);
 
     this.skyMat = new THREE.ShaderMaterial({
       vertexShader: skyVert, fragmentShader: skyFrag, side: THREE.BackSide, depthWrite: false,
@@ -139,10 +154,34 @@ export class Stage {
     this.hemi.color.set(L.hemi.sky); this.hemi.groundColor.set(L.hemi.ground); this.hemi.intensity = L.hemi.intensity;
     const u = this.skyMat.uniforms;
     u.top.value.set(L.sky.top); u.mid.value.set(L.sky.mid); u.bottom.value.set(L.sky.bottom); u.glow.value.set(L.sky.sunGlow); u.sunDir.value.set(...L.sky.sunDir);
-    this.scene.fog.color.set(L.fog.color); this.scene.fog.near = L.fog.near; this.scene.fog.far = L.fog.far;
+    if (L.fog.density) this.scene.fog = new THREE.FogExp2(L.fog.color, L.fog.density);
+    else { this.scene.fog = new THREE.Fog(L.fog.color, L.fog.near, L.fog.far); }
     this.renderer.toneMappingExposure = L.exposure;
     this.fill.intensity = L.fill ?? 0.7;
+    this.rim.intensity = L.rim ?? 0;
+    this.rim.color.set(L.sun.color);
+    this._setEnvironment(L);
     this._setBloom(L.bloom);
+  }
+
+  /**
+   * Image-based lighting from this preset's own sky: glass and metal reflect the sky, and every PBR
+   * surface gets a soft directional ambient (instead of a flat ambient light).
+   */
+  _setEnvironment(L) {
+    if (this._envRT) { this._envRT.dispose(); this._envRT = null; }
+    if (!L.env) { this.scene.environment = null; return; }
+    const sc = new THREE.Scene();
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({ vertexShader: skyVert, fragmentShader: skyFrag, side: THREE.BackSide, depthWrite: false, uniforms: THREE.UniformsUtils.clone(this.skyMat.uniforms) }));
+    for (const k of Object.keys(this.skyMat.uniforms)) dome.material.uniforms[k].value.copy(this.skyMat.uniforms[k].value);
+    sc.add(dome);
+    // ground half: the bounce colour, so reflections of the lower hemisphere are not sky
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 32), new THREE.MeshBasicMaterial({ color: L.hemi.ground }));
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -2; sc.add(ground);
+    this._envRT = this.pmrem.fromScene(sc, 0.02, 0.1, 300);
+    this.scene.environment = this._envRT.texture;
+    this.scene.environmentIntensity = L.env;
+    dome.geometry.dispose(); dome.material.dispose(); ground.geometry.dispose(); ground.material.dispose();
   }
 
   /**

@@ -9,7 +9,12 @@
  * as defined in the library.
  *
  * Usage: toonMat(color, rough, { surface: 'fabric' })   or   applySurface(material, 'wood', repeat)
- * Kinds: plastic, fabric, knit, wood, stone, grass, turf, soil, asphalt, bark, metal
+ * Kinds: plastic, fabric, knit, wood, stone, grass, turf, soil, asphalt, bark, metal,
+ *        brick, stucco, concrete, paint (worn road markings)
+ *
+ * Kinds with `albedo: [lo, hi]` also get a grayscale DETAIL map (material.map, multiplied by the
+ * material colour): wood grain, single bricks, asphalt grains, worn paint. The range stays close to
+ * 1, so the library palette is kept and only the material reads (high-budget Blender look).
  */
 import * as THREE from 'three';
 
@@ -44,7 +49,19 @@ const KINDS = {
   asphalt: { h: (() => { const m = fbm(81, 64, 2); return (u, v) => m(u, v); })(), strength: 3.0, rough: [0.1, 0.15], normalScale: 0.4 },
   bark: { h: (() => { const n = fbm(91, 4, 4); return (u, v) => 0.5 + 0.5 * Math.sin((u * 10 + n(u, v * 0.5) * 2.5) * Math.PI * 2); })(), strength: 3.5, rough: [0.1, 0.1], normalScale: 0.8 },
   metal: { h: (() => { const m = fbm(97, 128, 1); return (u, v) => m(u, v * 0.05); })(), strength: 0.8, rough: [-0.1, 0.1], normalScale: 0.15 },
+  // running-bond brick, 8 courses per tile: mortar joints are low (and rougher), every brick has its own tone
+  brick: { h: (() => { const n = fbm(111, 32, 2); return (u, v) => { const row = Math.floor(v * 8), x = u * 4 + (row % 2) * 0.5, fx = x - Math.floor(x), fy = v * 8 - row; const m = fx < 0.04 || fx > 0.96 || fy < 0.08 || fy > 0.92 ? 0 : 1; return m * (0.75 + 0.25 * n(u, v)); }; })(), strength: 2.2, rough: [0.05, 0.2], normalScale: 0.35,
+    albedo: [0.8, 1.0], tone: (() => { const n = fbm(113, 64, 2); return (u, v) => { const row = Math.floor(v * 8), x = u * 4 + (row % 2) * 0.5, id = Math.floor(x) * 7 + row * 13; const m = (x % 1 < 0.04 || x % 1 > 0.96 || (v * 8) % 1 < 0.08 || (v * 8) % 1 > 0.92); return m ? 1 : 0.55 + 0.3 * (((id * 2654435761) >>> 0) % 997) / 997 + 0.15 * n(u, v); }; })() },
+  stucco: { h: (() => { const n = fbm(121, 32, 4); return (u, v) => n(u, v); })(), strength: 2.0, rough: [0.08, 0.12], normalScale: 0.17, albedo: [0.9, 1.0] },
+  // poured slabs with expansion joints every tile + fine aggregate
+  concrete: { h: (() => { const n = fbm(131, 16, 3), m = fbm(133, 128, 1); return (u, v) => { const j = u < 0.015 || u > 0.985 || v < 0.015 || v > 0.985 ? 0 : 1; return j * (0.6 + 0.25 * n(u, v) + 0.15 * m(u, v)); }; })(), strength: 2.0, rough: [0.05, 0.15], normalScale: 0.3, albedo: [0.82, 1.0] },
+  paint: { h: (() => { const n = fbm(141, 8, 4); return (u, v) => n(u, v); })(), strength: 1.0, rough: [0.0, 0.2], normalScale: 0.2, albedo: [0.45, 1.0], tone: (() => { const n = fbm(143, 8, 5), m = fbm(147, 64, 2); return (u, v) => Math.min(1, Math.max(0, (n(u, v) - 0.32) * 3.2)) * (0.7 + 0.3 * m(u, v)); })() },
 };
+// detail (albedo) tone per kind: defaults to the height field (wood grain, asphalt grain, stucco)
+KINDS.wood.albedo = [0.78, 1.0];
+KINDS.asphalt.albedo = [0.7, 1.0]; KINDS.asphalt.tone = (() => { const g = fbm(83, 128, 1), p = fbm(87, 4, 3); return (u, v) => 0.55 * g(u, v) + 0.45 * p(u, v); })();
+KINDS.bark.albedo = [0.7, 1.0];
+KINDS.stone.albedo = [0.85, 1.0];
 export const SURFACES = Object.keys(KINDS);
 
 /** Build (once) and return { normalMap, roughnessMap, normalScale, rough } for a kind. Null outside a browser. */
@@ -70,8 +87,14 @@ export function surface(kind) {
     rd.data[i] = rd.data[i + 1] = rd.data[i + 2] = rv * 255; rd.data[i + 3] = 255;
   }
   nc.getContext('2d').putImageData(nd, 0, 0); rc.getContext('2d').putImageData(rd, 0, 0);
-  const tex = (c) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; return t; };
+  const tex = (c, cs = THREE.NoColorSpace) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = cs; return t; };
   const out = { normalMap: tex(nc), roughnessMap: tex(rc), normalScale: K.normalScale };
+  if (K.albedo) { // grayscale detail map (sRGB so the multiplier is perceptual), multiplied by the material colour
+    const ac = mk(), ad = ac.getContext('2d').createImageData(SIZE, SIZE), [lo, hi] = K.albedo, tone = K.tone || ((u, v) => at(Math.round(u * SIZE), Math.round(v * SIZE)));
+    for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) { const a = (lo + (hi - lo) * Math.max(0, Math.min(1, tone(x / SIZE, y / SIZE)))) * 255, i = (y * SIZE + x) * 4; ad.data[i] = ad.data[i + 1] = ad.data[i + 2] = a; ad.data[i + 3] = 255; }
+    ac.getContext('2d').putImageData(ad, 0, 0);
+    out.map = tex(ac, THREE.SRGBColorSpace);
+  }
   cache.set(kind, out);
   return out;
 }
@@ -82,6 +105,7 @@ export function applySurface(mat, kind, repeat = 1, scale = 1) {
   if (!s || !mat) return mat;
   const clone = (t) => { if (repeat === 1) return t; const c = t.clone(); c.repeat.set(repeat, repeat); c.needsUpdate = true; return c; };
   mat.normalMap = clone(s.normalMap);
+  if (s.map && !mat.map) mat.map = clone(s.map);
   mat.roughnessMap = clone(s.roughnessMap);
   mat.normalScale = new THREE.Vector2(s.normalScale * scale, s.normalScale * scale);
   mat.roughness = Math.min(1, mat.roughness / 0.8); // the map is centred on 0.8 → keep the authored mean

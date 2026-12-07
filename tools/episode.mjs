@@ -65,8 +65,8 @@ if (args.includes('--sheet')) {
 
 /**
  * Final soundtrack: the voice (cleaned: rumble high-pass, gentle compression, −16 LUFS, peaks ≤ −1.5 dBTP)
- * over the episode's procedural score, which ducks under the voice (sidechain) and sits ≈ 18 dB below it after ducking.
- * --music-db <dB> moves the music level (default −11 before ducking).
+ * over the episode's quirky-pizzicato score (tools/audio/score.py), normalised to the voice level + --music-db
+ * (default −23 dB: the music accompanies without tiring the ear). --duck adds a gentle sidechain dip under speech.
  */
 function mixAudio() {
   const dir = `${out}/${name}_parts`; mkdirSync(dir, { recursive: true });
@@ -76,10 +76,11 @@ function mixAudio() {
   const cues = `${dir}/music_cues.json`, music = `${dir}/music.wav`, mixed = `${dir}/mix.wav`;
   writeFileSync(cues, JSON.stringify(EP.MUSIC));
   execFileSync('python3', ['tools/audio/score.py', cues, music], { stdio: 'inherit' });
-  const db = +opt('music-db', -11);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', voice, '-i', music, '-filter_complex',
-    `[1:a]loudnorm=I=${-16 + db}:TP=-6,volume=0dB[m];[0:a]asplit[v][key];[m][key]sidechaincompress=threshold=0.03:ratio=4:attack=30:release=400[md];[v][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`,
-    '-map', '[a]', '-ar', '48000', mixed]);
+  const db = +opt('music-db', -23), duck = args.includes('--duck');
+  const chain = duck
+    ? `[1:a]loudnorm=I=${-16 + db}:TP=-12:LRA=11[m];[0:a]asplit[v][key];[m][key]sidechaincompress=threshold=0.05:ratio=2:attack=40:release=500[md];[v][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`
+    : `[1:a]loudnorm=I=${-16 + db}:TP=-12:LRA=11[m];[0:a][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', voice, '-i', music, '-filter_complex', chain, '-map', '[a]', '-ar', '48000', mixed]);
   return mixed;
 }
 

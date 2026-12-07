@@ -33,6 +33,18 @@ export const FRAMING = {
   extremeWide:  { cover: 40, aim: 0.4, desc: 'Establishing shot of the set.' },
 };
 
+/**
+ * Lenses (vertical FOV in degrees per framing). 'normal' is the classic 40° of the studio sets.
+ * 'epic' is the dynamic wide angle of high-budget exteriors: 65–72°. The camera gets closer
+ * for the same framing, so perspective stretches and buildings, sky and props read as colossal.
+ * Close framings use the narrow end (65°) so faces are not distorted.
+ */
+export const LENSES = {
+  normal: { extremeClose: 40, close: 40, medium: 40, cowboy: 40, full: 40, wide: 40, extremeWide: 40 },
+  epic: { extremeClose: 65, close: 65, medium: 67, cowboy: 68, full: 70, wide: 72, extremeWide: 72 },
+};
+export const lensFov = (lens, framing = 'medium') => (LENSES[lens] || LENSES.normal)[framing] ?? 40;
+
 export const ANGLES = {
   eye: 0.04, lowHero: -0.32, low: -0.15, high: 0.35, birdsEye: 1.25, wormsEye: -0.6,
 };

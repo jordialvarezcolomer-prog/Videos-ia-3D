@@ -13,6 +13,7 @@ export { gaitPose, GAIT } from './anim/Gait.js';
 export { CHARACTERS, variant } from './library/characters.js';
 export { CLIPS, MOTION_CATEGORIES, PROCEDURAL_MOTIONS, posed, crouch } from './library/motions.js';
 export { RECIPES } from './library/recipes.js';
+export { auditEnvironment } from './scene/audit.js';
 export { EXPRESSIONS, MICRO, FEATURE_DYNAMICS } from './library/expressions.js';
 export { Stage, LIGHTING } from './scene/Stage.js';
 export * as Props from './scene/props.js';

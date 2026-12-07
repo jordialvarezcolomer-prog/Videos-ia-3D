@@ -1,27 +1,46 @@
 /**
- * WORD-BY-WORD CAPTIONS (reference style)
+ * WORD-BY-WORD CAPTIONS – high-contrast karaoke style
  * ---------------------------------------------------------------------------
- * Observed in all three videos (frame-level):
- *   - one word at a time, centred, at ≈ 72 % of the frame height
- *   - heavy rounded sans, yellow fill (#f4f03a-ish), thick black outline + soft shadow
- *   - each word POPS: frame 1 small (≈ 60 %), frame 2 overshoot (≈ 120 %), settles by
- *     frame 4–5 → here backOut(2.2) over 0.15 s, plus a tiny 0→1 alpha in 2 frames
- *   - emphasised words (nouns/verbs of the beat) are shown ≈ 25 % larger
+ * Timing comes from the references (one beat per word, pop-in) and the look is high contrast:
+ *   - a short PHRASE (≤ 3 words, broken at punctuation / long pauses / a new line) is shown
+ *     centred at ≈ 72 % of the frame height; the phrase pops in (backOut 0.15 s)
+ *   - inactive words: pure white #FFFFFF; the ACTIVE word: vibrant yellow #FFD600, scaled 1.08
+ *   - thick black outline (CSS: -webkit-text-stroke 6px black; paint-order: stroke fill) and a
+ *     drop shadow (CSS: text-shadow 0 4px 10px rgba(0,0,0,.9)); sizes are given for a 1080-wide
+ *     frame and scaled to the canvas, so it reads on white walls and bright sky alike
  * Drawn on a 2D canvas layered over the WebGL canvas (also captured by the renderer).
  */
 import { backOut } from '../core/easing.js';
 
 const pop = backOut(2.2);
+export const CAPTION_STYLE = {
+  y: 0.72, size: 0.085, maxWords: 3, gap: 0.9,
+  fill: '#FFFFFF', active: '#FFD600', activeScale: 1.08,
+  stroke: '#000000', strokePx: 6, shadow: { color: 'rgba(0,0,0,0.9)', x: 0, y: 4, blur: 10 }, ref: 1080,
+  font: '900 {px}px "Arial Black", "Arial Rounded MT Bold", "DejaVu Sans", sans-serif',
+};
 
 export class Captions {
-  constructor(canvas, { y = 0.72, size = 0.085, fill = '#f6f23c', stroke = '#121212', font = '900 {px}px "Arial Black", "Arial Rounded MT Bold", "DejaVu Sans", sans-serif' } = {}) {
+  constructor(canvas, opts = {}) {
     this.c = canvas; this.x = canvas.getContext('2d');
-    this.o = { y, size, fill, stroke, font };
-    this.words = []; // [{t, end, w, emph}]
+    this.o = { ...CAPTION_STYLE, ...opts };
+    this.words = []; // [{t, end, w, emph, line?}]
+    this.groups = [];
   }
 
-  /** words: [{t, w, emph?}] or a sentence + start + words-per-second */
-  set(words) { this.words = words.slice().sort((a, b) => a.t - b.t); for (let i = 0; i < this.words.length; i++) this.words[i].end ??= this.words[i + 1]?.t ?? this.words[i].t + 0.6; }
+  /** words: [{t, w, emph?, line?}] or a sentence + start + words-per-second */
+  set(words) {
+    this.words = words.slice().sort((a, b) => a.t - b.t);
+    for (let i = 0; i < this.words.length; i++) this.words[i].end ??= this.words[i + 1]?.t ?? this.words[i].t + 0.6;
+    // phrases: ≤ maxWords, broken after punctuation, at a pause, or where the script line changes
+    this.groups = []; let cur = [];
+    this.words.forEach((w, i) => {
+      const prev = this.words[i - 1];
+      if (cur.length && (cur.length >= this.o.maxWords || /[.!?,…:;]$/.test(prev.w) || w.t - prev.t > this.o.gap || (w.line !== undefined && w.line !== prev.line))) { this.groups.push(cur); cur = []; }
+      cur.push(i); w.g = this.groups.length;
+    });
+    if (cur.length) this.groups.push(cur);
+  }
 
   static fromText(text, start, wps = 2.6) {
     const out = []; let t = start;
@@ -37,22 +56,41 @@ export class Captions {
   draw(t) {
     const { c, x, o } = this;
     x.clearRect(0, 0, c.width, c.height);
-    const cur = this.words.find((w) => t >= w.t && t < w.end);
-    if (!cur) return;
-    const age = t - cur.t;
-    const s = 0.55 + 0.45 * pop(Math.min(1, age / 0.15));
-    const px = Math.round(c.width * o.size * (cur.emph ? 1.25 : 1));
+    const ci = this.words.findIndex((w) => t >= w.t && t < w.end);
+    if (ci < 0) return;
+    const cur = this.words[ci], group = this.groups[cur.g].map((k) => this.words[k]);
+    const k = c.width / o.ref;
+    const age = t - group[0].t, s = 0.55 + 0.45 * pop(Math.min(1, age / 0.15));
+    let px = Math.round(c.width * o.size * (group.length === 1 && cur.emph ? 1.25 : 1));
+    x.font = o.font.replace('{px}', px);
+    const space = x.measureText(' ').width;
+    let widths = group.map((w) => x.measureText(w.w).width), total = widths.reduce((a, b) => a + b, 0) + space * (group.length - 1);
+    const maxW = c.width * 0.9 / o.activeScale;
+    if (total > maxW) { const f = maxW / total; px = Math.floor(px * f); x.font = o.font.replace('{px}', px); widths = widths.map((w) => w * f); total *= f; }
+    const sp = space * (px / Math.round(c.width * o.size * (group.length === 1 && cur.emph ? 1.25 : 1)));
     x.save();
     x.translate(c.width / 2, c.height * o.y);
     x.scale(s, s);
     x.globalAlpha = Math.min(1, age / 0.06);
-    x.font = o.font.replace('{px}', px);
-    x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.lineJoin = 'round';
-    x.shadowColor = 'rgba(0,0,0,0.45)'; x.shadowBlur = px * 0.18; x.shadowOffsetY = px * 0.06;
-    x.lineWidth = px * 0.2; x.strokeStyle = o.stroke; x.strokeText(cur.w, 0, 0);
-    x.shadowColor = 'transparent';
-    x.fillStyle = o.fill; x.fillText(cur.w, 0, 0);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.miterLimit = 2;
+    // layout with the active word's 1.08 scale included, so it never touches its neighbours
+    const scale = (w) => (w === cur ? 1 + (o.activeScale - 1) * Math.min(1, (t - w.t) / 0.06) : 1);
+    const ws = group.map((w, i) => widths[i] * scale(w)), tot = ws.reduce((a, b) => a + b, 0) + sp * 1.25 * (group.length - 1);
+    let cx = -tot / 2;
+    const items = group.map((w, i) => { const mid = cx + ws[i] / 2; cx += ws[i] + sp * 1.25; return { w, mid, on: w === cur }; });
+    const paint = (it, pass) => {
+      const sc = scale(it.w);
+      x.save(); x.translate(it.mid, 0); x.scale(sc, sc);
+      if (pass === 'stroke') {
+        x.shadowColor = o.shadow.color; x.shadowBlur = o.shadow.blur * k; x.shadowOffsetX = o.shadow.x * k; x.shadowOffsetY = o.shadow.y * k;
+        x.lineWidth = Math.max(2, o.strokePx * 2 * k * (px / (c.width * o.size))); x.strokeStyle = o.stroke; x.strokeText(it.w.w, 0, 0);
+      } else { x.shadowColor = 'transparent'; x.fillStyle = it.on ? o.active : o.fill; x.fillText(it.w.w, 0, 0); }
+      x.restore();
+    };
+    // paint-order: stroke (with its shadow) under every fill; the active word last so its 1.08 scale sits on top
+    const order = items.filter((i) => !i.on).concat(items.filter((i) => i.on));
+    for (const it of order) paint(it, 'stroke');
+    for (const it of order) paint(it, 'fill');
     x.restore();
   }
 }

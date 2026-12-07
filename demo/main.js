@@ -7,13 +7,14 @@
  *  - easing preset viewer (curve + velocity)
  * URL params: ?scene=meadowAlarm&legacy=1&render=1 (render = headless capture mode)
  */
-import { Director, SIM_HZ, SCENES, CHANNELS, Easing, ideaToScene, compile, validate } from '../src/index.js';
+import { Director, SIM_HZ, SCENES, CHANNELS, Easing, ideaToScene, compile, validate, auditEnvironment, buildEnvironment, ENVIRONMENTS } from '../src/index.js';
 
 const qs = new URLSearchParams(location.search);
 const $ = (s) => document.querySelector(s);
 const canvas = $('#gl'), overlay = $('#ov');
 const director = new Director({ canvas, overlay, width: 576, height: 1024 });
 window.director = director;
+window.auditEnvironment = auditEnvironment; window.buildEnvironment = buildEnvironment; window.ENV_NAMES = Object.keys(ENVIRONMENTS); // tools/audit.mjs
 
 // ─────────────── recorder for the graph inspector ───────────────
 const rec = {

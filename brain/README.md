@@ -81,7 +81,10 @@ Cuando la historia pasa por varios sets, no se compila con el parser: se escribe
 ### Escala, detalle y oclusión
 - Los sets exteriores son **gigantes** (referencias): casas de 11–16 de alto, una calle de 14, edificios y skyline detrás. Un personaje mide ~5.
 - Todo `tree` y `lampPost` lleva `userData.occluder`. El Director llama a `stage.clearLineOfSight(aim)` en cada fotograma y oculta los que tapan al sujeto o llenan el objetivo. Si un prop nuevo es atrezo delgado de primer plano, márcalo igual.
-- Música: `MUSIC = { duration, sections: [{ t, mood }] }` en el episodio. `tools/episode.mjs --render` genera `music.wav` con `tools/audio/score.py` y la mezcla con ducking. `--mix-only` rehace solo el audio.
+- Música: `MUSIC = { duration, sections: [{ t, mood }] }` en el episodio. `tools/episode.mjs --render` genera `music.wav` con `tools/audio/score.py` y la mezcla a −23 dB respecto a la voz, sin ducking (`--music-db`, `--duck`). `--mix-only` rehace solo el audio.
+
+- Lente: `lens: 'epic'` en exteriores (65–72°, según el encuadre). Suelo variable: `heightAt(x,z)` en el entorno (aceras a 0,4).
+- Antes de renderizar, `npm run audit`: 0 solapes, 0 cuerdas que atraviesan, 0 muebles flotando y 0 z-fighting. Para colocar props nuevos en floatTown, usa `reserve`/`free`/`stake`. Excepciones explícitas: `userData.groundCover`, `shell`, `hollow`, `terrain`, `attachedTo`.
 
 ## Biblioteca visual (atlas) y recetas
 
