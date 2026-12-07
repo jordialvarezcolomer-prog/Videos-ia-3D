@@ -31,7 +31,7 @@ const rec = {
 director.recorders.push(rec);
 
 let playing = !qs.has('render');
-let sceneId = qs.get('scene') || 'meadowAlarm';
+let sceneId = SCENES[qs.get('scene')] ? qs.get('scene') : 'meadowAlarm';
 let legacy = qs.get('legacy') === '1';
 
 function load(id) {

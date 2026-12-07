@@ -238,12 +238,12 @@ export function compile(sheet) {
       const goal = T.ballTarget || [32, 0, 0];
       const p = pos[speaker], g = [goal[0], goal[2] ?? goal[1]];
       const dx = g[0] - p[0], dz = g[1] - p[1], L = Math.hypot(dx, dz);
-      const ball = [r2(p[0] + (dx / L) * 1.0), r2(p[1] + (dz / L) * 1.0)];
+      const ball = [r2(p[0] + (dx / L) * 1.35), r2(p[1] + (dz / L) * 1.35)]; // at the end of the swing arc (leg 2 studs × sin 1.15 rad ≈ 1.6)
       const t0 = cursor - 0.2;
       A(t0, speaker, 'lookAt', null);
       A(t0, speaker, 'faceTo', [goal[0], 0, g[1]]);
       A(travel ? travel.start : t0, null, 'propSet', 'ball', ball);
-      const tk = t0 + 0.45, contact = tk + 0.3, flight = 0.8, land = contact + flight;
+      const tk = t0 + (travel ? 0.28 : 0.45), contact = tk + 0.3, flight = 0.8, land = contact + flight; // after a run-up the kick flows straight out of the deceleration
       A(tk, speaker, 'play', 'kick');
       A(contact, null, 'propThrow', 'ball', [goal[0], g[1]], { duration: flight, height: 2.2, bounces: 1, roll: 0.6 });
       const keeper = castKeys.find((k) => k !== speaker && castDef[k]?.role === 'keeper');
