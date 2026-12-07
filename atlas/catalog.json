@@ -803,6 +803,11 @@
     "sheet": "atlas/palette.jpg",
     "row": 4,
     "desc": "Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light."
+   },
+   "storm": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Ominous night: something blocks the moon. Cold low key, deep blue-violet sky, dense fog; faces still readable through the camera fill."
    }
   },
   "recipes": {
@@ -1814,8 +1819,8 @@
     "col": 5,
     "size": [
      14,
-     0,
-     10
+     10,
+     0
     ],
     "desc": ""
    },
@@ -2005,6 +2010,204 @@
      3.2
     ],
     "desc": "Material sample (visual atlas / look-dev): a rounded slab + sphere carrying one surface kind."
+   },
+   "house": {
+    "sheet": "atlas/props.jpg",
+    "row": 7,
+    "col": 3,
+    "size": [
+     14.34,
+     9.27,
+     14.34
+    ],
+    "desc": "Toy house: 2 floors, pitched roof, door + windows. Faces +Z. opts.float = studs above ground (bobs)."
+   },
+   "cow": {
+    "sheet": "atlas/props.jpg",
+    "row": 7,
+    "col": 4,
+    "size": [
+     2.3,
+     4.1,
+     4.87
+    ],
+    "desc": "Black-and-white blocky cow (faces +Z)."
+   },
+   "dog": {
+    "sheet": "atlas/props.jpg",
+    "row": 7,
+    "col": 5,
+    "size": [
+     1.18,
+     1.95,
+     2.73
+    ],
+    "desc": "Small blocky dog (faces +Z)."
+   },
+   "pigeon": {
+    "sheet": "atlas/props.jpg",
+    "row": 7,
+    "col": 6,
+    "size": [
+     7.5,
+     5.4,
+     6.24
+    ],
+    "desc": "Giant grey pigeon (faces +Z), wings flap; opts.saddle adds a leather seat, tiny blanket and juice box."
+   },
+   "anvil": {
+    "sheet": "atlas/props.jpg",
+    "row": 8,
+    "col": 1,
+    "size": [
+     0.95,
+     1.08,
+     1.95
+    ],
+    "desc": "Cartoon anvil (dark iron). Horn points +Z."
+   },
+   "brick": {
+    "sheet": "atlas/props.jpg",
+    "row": 8,
+    "col": 2,
+    "size": [
+     1.15,
+     0.59,
+     1.6
+    ],
+    "desc": "A brick used as a shoe. color 0xffffff + 'stone' = marble shoe for fancy people."
+   },
+   "leafBlower": {
+    "sheet": "atlas/props.jpg",
+    "row": 8,
+    "col": 3,
+    "size": [
+     2.12,
+     3.99,
+     1.05
+    ],
+    "desc": "Backpack leaf blower: engine pack + long tube pointing -Y/back (thrust)."
+   },
+   "soupBubble": {
+    "sheet": "atlas/props.jpg",
+    "row": 8,
+    "col": 4,
+    "size": [
+     1.24,
+     1.2,
+     1.24
+    ],
+    "desc": "Floating ball of soup with noodles + a carrot cube inside."
+   },
+   "butterflyNet": {
+    "sheet": "atlas/props.jpg",
+    "row": 8,
+    "col": 5,
+    "size": [
+     1.3,
+     4.25,
+     1.06
+    ],
+    "desc": "Butterfly net: pole along +Y, hoop + translucent net at the top."
+   },
+   "fireflyJar": {
+    "sheet": "atlas/props.jpg",
+    "row": 8,
+    "col": 6,
+    "size": [
+     0.8,
+     1.14,
+     0.8
+    ],
+    "desc": "Glass jar full of fireflies (emissive, they swirl) – the town's light bulbs."
+   },
+   "lightBulb": {
+    "sheet": "atlas/props.jpg",
+    "row": 9,
+    "col": 1,
+    "size": [
+     0.71,
+     0.9,
+     0.7
+    ],
+    "desc": "Floating light bulb (escaped from its socket)."
+   },
+   "bed": {
+    "sheet": "atlas/props.jpg",
+    "row": 9,
+    "col": 2,
+    "size": [
+     3.4,
+     2.2,
+     5.77
+    ],
+    "desc": "Bed with pillow, blanket and a seatbelt strap across the mattress (faces +Z: foot of the bed)."
+   },
+   "stairs": {
+    "sheet": "atlas/props.jpg",
+    "row": 9,
+    "col": 3,
+    "size": [
+     3,
+     3.85,
+     5.6
+    ],
+    "desc": "Simple staircase (rises towards -Z)."
+   },
+   "pedestal": {
+    "sheet": "atlas/props.jpg",
+    "row": 9,
+    "col": 4,
+    "size": [
+     3.46,
+     1.24,
+     3.46
+    ],
+    "desc": "Display pedestal that slowly turns (showroom), with a glossy top."
+   },
+   "cerealBowl": {
+    "sheet": "atlas/props.jpg",
+    "row": 9,
+    "col": 5,
+    "size": [
+     1.2,
+     3.14,
+     1.2
+    ],
+    "desc": "Bowl with cereal rings escaping upwards."
+   },
+   "hammer": {
+    "sheet": "atlas/props.jpg",
+    "row": 9,
+    "col": 6,
+    "size": [
+     0.6,
+     1.38,
+     0.25
+    ],
+    "desc": "Hammer (handle along +Y, head on top)."
+   },
+   "giantShadow": {
+    "sheet": "atlas/props.jpg",
+    "row": 10,
+    "col": 1,
+    "size": [
+     101.52,
+     24.5,
+     78.01
+    ],
+    "desc": "Something gigantic hidden above the clouds: a dark, slowly moving mass whose shadow covers the town. Never fully shown."
+   },
+   "scissors": {
+    "sheet": "atlas/props.jpg",
+    "row": 10,
+    "col": 2,
+    "size": [
+     0.86,
+     1.54,
+     0.12
+    ],
+    "desc": "Big cartoon scissors (blades along +Y, open)."
    }
   },
   "environments": {
@@ -2396,6 +2599,63 @@
      ]
     },
     "establishAz": 0.55
+   },
+   "floatTown": {
+    "sheet": "atlas/environments.jpg",
+    "row": 10,
+    "theme": null,
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "street": [
+      0,
+      8
+     ],
+     "streetFar": [
+      0,
+      -30
+     ],
+     "sidewalkL": [
+      -6.5,
+      0
+     ],
+     "sidewalkR": [
+      6.5,
+      0
+     ],
+     "houseL": [
+      -11,
+      -6
+     ],
+     "houseR": [
+      11,
+      -6
+     ],
+     "rockL": [
+      -13.5,
+      -0.8
+     ],
+     "plaza": [
+      0,
+      -58
+     ],
+     "bench": [
+      -9,
+      -57
+     ],
+     "cowSpot": [
+      -26,
+      -14
+     ],
+     "front": [
+      0,
+      16
+     ]
+    },
+    "stage": null,
+    "establishAz": 0
    }
   }
  }

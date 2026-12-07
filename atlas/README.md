@@ -297,6 +297,7 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 | `warmInterior` | palette.jpg | fila 4 | Inside the giant tree (v2): warm amber bounce, green canopy light from above. |
 | `softIndoor` | palette.jpg | fila 4 | Classroom / living room (v3): soft, almost shadowless, bright pastel. |
 | `nightGlow` | palette.jpg | fila 4 | Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light. |
+| `storm` | palette.jpg | fila 4 | Ominous night: something blocks the moon. Cold low key, deep blue-violet sky, dense fog; faces still readable  |
 
 ### recipes
 
@@ -357,6 +358,24 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 | `crops` | props.jpg | fila 6, col 6 | Crop field: soil ridges with instanced plants. kind: 'corn' / 'cabbage' / 'sprout'. |
 | `tractor` | props.jpg | fila 7, col 1 |  |
 | `swatch` | props.jpg | fila 7, col 2 | Material sample (visual atlas / look-dev): a rounded slab + sphere carrying one surface kind. |
+| `house` | props.jpg | fila 7, col 3 | Toy house: 2 floors, pitched roof, door + windows. Faces +Z. opts.float = studs above ground (bobs). |
+| `cow` | props.jpg | fila 7, col 4 | Black-and-white blocky cow (faces +Z). |
+| `dog` | props.jpg | fila 7, col 5 | Small blocky dog (faces +Z). |
+| `pigeon` | props.jpg | fila 7, col 6 | Giant grey pigeon (faces +Z), wings flap; opts.saddle adds a leather seat, tiny blanket and juice box. |
+| `anvil` | props.jpg | fila 8, col 1 | Cartoon anvil (dark iron). Horn points +Z. |
+| `brick` | props.jpg | fila 8, col 2 | A brick used as a shoe. color 0xffffff + 'stone' = marble shoe for fancy people. |
+| `leafBlower` | props.jpg | fila 8, col 3 | Backpack leaf blower: engine pack + long tube pointing -Y/back (thrust). |
+| `soupBubble` | props.jpg | fila 8, col 4 | Floating ball of soup with noodles + a carrot cube inside. |
+| `butterflyNet` | props.jpg | fila 8, col 5 | Butterfly net: pole along +Y, hoop + translucent net at the top. |
+| `fireflyJar` | props.jpg | fila 8, col 6 | Glass jar full of fireflies (emissive, they swirl) – the town's light bulbs. |
+| `lightBulb` | props.jpg | fila 9, col 1 | Floating light bulb (escaped from its socket). |
+| `bed` | props.jpg | fila 9, col 2 | Bed with pillow, blanket and a seatbelt strap across the mattress (faces +Z: foot of the bed). |
+| `stairs` | props.jpg | fila 9, col 3 | Simple staircase (rises towards -Z). |
+| `pedestal` | props.jpg | fila 9, col 4 | Display pedestal that slowly turns (showroom), with a glossy top. |
+| `cerealBowl` | props.jpg | fila 9, col 5 | Bowl with cereal rings escaping upwards. |
+| `hammer` | props.jpg | fila 9, col 6 | Hammer (handle along +Y, head on top). |
+| `giantShadow` | props.jpg | fila 10, col 1 | Something gigantic hidden above the clouds: a dark, slowly moving mass whose shadow covers the town. Never ful |
+| `scissors` | props.jpg | fila 10, col 2 | Big cartoon scissors (blades along +Y, open). |
 
 ### environments
 
@@ -371,3 +390,4 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 | `treeVillage` | environments.jpg | fila 7 |  |
 | `soccerField` | environments.jpg | fila 8 |  |
 | `farm` | environments.jpg | fila 9 |  |
+| `floatTown` | environments.jpg | fila 10 |  |
