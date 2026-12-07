@@ -78,8 +78,8 @@ function mixAudio() {
   execFileSync('python3', ['tools/audio/score.py', cues, music], { stdio: 'inherit' });
   const db = +opt('music-db', -23), duck = args.includes('--duck');
   const chain = duck
-    ? `[1:a]loudnorm=I=${-16 + db}:TP=-12:LRA=11[m];[0:a]asplit[v][key];[m][key]sidechaincompress=threshold=0.05:ratio=2:attack=40:release=500[md];[v][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`
-    : `[1:a]loudnorm=I=${-16 + db}:TP=-12:LRA=11[m];[0:a][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`;
+    ? `[1:a]loudnorm=I=${-16 + db}:TP=-9:LRA=11[m];[0:a]asplit[v][key];[m][key]sidechaincompress=threshold=0.05:ratio=2:attack=40:release=500[md];[v][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`
+    : `[1:a]loudnorm=I=${-16 + db}:TP=-9:LRA=11[m];[0:a][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`;
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', voice, '-i', music, '-filter_complex', chain, '-map', '[a]', '-ar', '48000', mixed]);
   return mixed;
 }
