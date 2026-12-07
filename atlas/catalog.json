@@ -776,18 +776,38 @@
     "sheet": "atlas/textures.jpg",
     "row": 2,
     "col": 5
+   },
+   "brick": {
+    "sheet": "atlas/textures.jpg",
+    "row": 2,
+    "col": 6
+   },
+   "stucco": {
+    "sheet": "atlas/textures.jpg",
+    "row": 3,
+    "col": 1
+   },
+   "concrete": {
+    "sheet": "atlas/textures.jpg",
+    "row": 3,
+    "col": 2
+   },
+   "paint": {
+    "sheet": "atlas/textures.jpg",
+    "row": 3,
+    "col": 3
    }
   },
   "lighting": {
    "sunny": {
     "sheet": "atlas/palette.jpg",
     "row": 4,
-    "desc": "Outdoor midday (v1 meadow, v3 city). Warm sun from upper-left, blue sky fill."
+    "desc": "Outdoor midday (v1 meadow, v3 city), cinematic: warm key sun #fff5e4, sky-blue/earth bounce, rim light, sky reflections, exponential sky-blue haze."
    },
    "brightDay": {
     "sheet": "atlas/palette.jpg",
     "row": 4,
-    "desc": "High-key toy town (v3 city, v1 meadow): bright warm sun, strong sky bounce, hazy warm horizon, soft bloom on sky and highlights."
+    "desc": "Cinematic exterior (high-budget Blender look): warm key sun with crisp 4K shadows, blue sky/brown bounce hemisphere, sky reflections (IBL), back rim light, exponential sky-blue haze for colossal depth."
    },
    "goldenHour": {
     "sheet": "atlas/palette.jpg",
@@ -802,7 +822,7 @@
    "softIndoor": {
     "sheet": "atlas/palette.jpg",
     "row": 4,
-    "desc": "Classroom / living room (v3): soft, almost shadowless, bright pastel."
+    "desc": "Classroom / living room (v3), cinematic: warm window key with real soft shadows, gentle sky bounce (no flat wash), back rim, soft reflections on wood and glass."
    },
    "nightGlow": {
     "sheet": "atlas/palette.jpg",
@@ -1608,15 +1628,81 @@
     "row": 1,
     "col": 5,
     "size": [
-     16.18,
-     8.08,
-     9.24
+     17.71,
+     6.63,
+     9.89
     ],
-    "desc": ""
+    "desc": "Volumetric-looking cloud: a dense cluster of puffs with a FLAT, shaded base (vertex colours: bright crowns, blue-grey belly) and an inner glow, like the sculpted Eevee clouds of the references. kind 'cumulus' = tall puffy (low/mid layer), 'stratus' = long, thin, very high layer. /"
+   },
+   "birdFlock": {
+    "sheet": "atlas/props.jpg",
+    "row": 1,
+    "col": 6,
+    "size": [
+     7.99,
+     4.49,
+     7.36
+    ],
+    "desc": "Distant flock: little V-shaped birds that flap and glide on a slow circle (deterministic tick)."
+   },
+   "pollen": {
+    "sheet": "atlas/props.jpg",
+    "row": 2,
+    "col": 1,
+    "size": [
+     -2000000000,
+     -2000000000,
+     -2000000000
+    ],
+    "desc": "Floating dust / pollen motes in the sunlight: soft round points drifting on a slow C∞ path."
+   },
+   "hill": {
+    "sheet": "atlas/props.jpg",
+    "row": 2,
+    "col": 2,
+    "size": [
+     122.11,
+     30,
+     119.15
+    ],
+    "desc": "Soft rolling hill / mountain for the horizon (aerial haze does the rest)."
+   },
+   "skyscraper": {
+    "sheet": "atlas/props.jpg",
+    "row": 2,
+    "col": 3,
+    "size": [
+     20,
+     148.8,
+     20
+    ],
+    "desc": "Glass skyscraper for the far horizon: mirror curtain wall (sky reflections) + crown."
+   },
+   "bench": {
+    "sheet": "atlas/props.jpg",
+    "row": 2,
+    "col": 4,
+    "size": [
+     5,
+     2,
+     1.27
+    ],
+    "desc": "Park bench: wooden slats on cast-iron legs (rests on y = 0)."
+   },
+   "curb": {
+    "sheet": "atlas/props.jpg",
+    "row": 2,
+    "col": 5,
+    "size": [
+     0.5,
+     0.45,
+     100
+    ],
+    "desc": "Raised granite kerb along a sidewalk edge (the step between road and pavement)."
    },
    "rock": {
     "sheet": "atlas/props.jpg",
-    "row": 1,
+    "row": 2,
     "col": 6,
     "size": [
      4.41,
@@ -1627,7 +1713,7 @@
    },
    "floatingIsland": {
     "sheet": "atlas/props.jpg",
-    "row": 2,
+    "row": 3,
     "col": 1,
     "size": [
      12.54,
@@ -1645,7 +1731,7 @@
    },
    "mushroom": {
     "sheet": "atlas/props.jpg",
-    "row": 2,
+    "row": 3,
     "col": 2,
     "size": [
      3.38,
@@ -1656,7 +1742,7 @@
    },
    "mushroomHouse": {
     "sheet": "atlas/props.jpg",
-    "row": 2,
+    "row": 3,
     "col": 3,
     "size": [
      6,
@@ -1667,7 +1753,7 @@
    },
    "building": {
     "sheet": "atlas/props.jpg",
-    "row": 2,
+    "row": 3,
     "col": 4,
     "size": [
      10.6,
@@ -1678,7 +1764,7 @@
    },
    "road": {
     "sheet": "atlas/props.jpg",
-    "row": 2,
+    "row": 3,
     "col": 5,
     "size": [
      14,
@@ -1694,7 +1780,7 @@
    },
    "sidewalk": {
     "sheet": "atlas/props.jpg",
-    "row": 2,
+    "row": 3,
     "col": 6,
     "size": [
      8,
@@ -1710,7 +1796,7 @@
    },
    "lampPost": {
     "sheet": "atlas/props.jpg",
-    "row": 3,
+    "row": 4,
     "col": 1,
     "size": [
      0.6,
@@ -1721,7 +1807,7 @@
    },
    "fountain": {
     "sheet": "atlas/props.jpg",
-    "row": 3,
+    "row": 4,
     "col": 2,
     "size": [
      10.5,
@@ -1732,7 +1818,7 @@
    },
    "hydrant": {
     "sheet": "atlas/props.jpg",
-    "row": 3,
+    "row": 4,
     "col": 3,
     "size": [
      1.6,
@@ -1743,7 +1829,7 @@
    },
    "car": {
     "sheet": "atlas/props.jpg",
-    "row": 3,
+    "row": 4,
     "col": 4,
     "size": [
      4.2,
@@ -1754,7 +1840,7 @@
    },
    "billboard": {
     "sheet": "atlas/props.jpg",
-    "row": 3,
+    "row": 4,
     "col": 5,
     "size": [
      6.6,
@@ -1765,7 +1851,7 @@
    },
    "desk": {
     "sheet": "atlas/props.jpg",
-    "row": 3,
+    "row": 4,
     "col": 6,
     "size": [
      4.4,
@@ -1776,7 +1862,7 @@
    },
    "chair": {
     "sheet": "atlas/props.jpg",
-    "row": 4,
+    "row": 5,
     "col": 1,
     "size": [
      2.2,
@@ -1787,7 +1873,7 @@
    },
    "chalkboard": {
     "sheet": "atlas/props.jpg",
-    "row": 4,
+    "row": 5,
     "col": 2,
     "size": [
      16.8,
@@ -1798,7 +1884,7 @@
    },
    "wallClock": {
     "sheet": "atlas/props.jpg",
-    "row": 4,
+    "row": 5,
     "col": 3,
     "size": [
      2.2,
@@ -1809,7 +1895,7 @@
    },
    "sofa": {
     "sheet": "atlas/props.jpg",
-    "row": 4,
+    "row": 5,
     "col": 4,
     "size": [
      8.9,
@@ -1820,18 +1906,18 @@
    },
    "stripedRug": {
     "sheet": "atlas/props.jpg",
-    "row": 4,
+    "row": 5,
     "col": 5,
     "size": [
      14,
-     10,
-     0
+     0,
+     10
     ],
     "desc": ""
    },
    "pictureFrame": {
     "sheet": "atlas/props.jpg",
-    "row": 4,
+    "row": 5,
     "col": 6,
     "size": [
      3.4,
@@ -1842,7 +1928,7 @@
    },
    "table": {
     "sheet": "atlas/props.jpg",
-    "row": 5,
+    "row": 6,
     "col": 1,
     "size": [
      4.8,
@@ -1853,7 +1939,7 @@
    },
    "lantern": {
     "sheet": "atlas/props.jpg",
-    "row": 5,
+    "row": 6,
     "col": 2,
     "size": [
      6,
@@ -1864,7 +1950,7 @@
    },
    "woodPlatform": {
     "sheet": "atlas/props.jpg",
-    "row": 5,
+    "row": 6,
     "col": 3,
     "size": [
      20,
@@ -1875,7 +1961,7 @@
    },
    "ropeBridge": {
     "sheet": "atlas/props.jpg",
-    "row": 5,
+    "row": 6,
     "col": 4,
     "size": [
      3.16,
@@ -1891,7 +1977,7 @@
    },
    "soccerBall": {
     "sheet": "atlas/props.jpg",
-    "row": 5,
+    "row": 6,
     "col": 5,
     "size": [
      1.1,
@@ -1902,7 +1988,7 @@
    },
    "soccerGoal": {
     "sheet": "atlas/props.jpg",
-    "row": 5,
+    "row": 6,
     "col": 6,
     "size": [
      3.72,
@@ -1913,7 +1999,7 @@
    },
    "stands": {
     "sheet": "atlas/props.jpg",
-    "row": 6,
+    "row": 7,
     "col": 1,
     "size": [
      18,
@@ -1930,7 +2016,7 @@
    },
    "floodlight": {
     "sheet": "atlas/props.jpg",
-    "row": 6,
+    "row": 7,
     "col": 2,
     "size": [
      5,
@@ -1941,7 +2027,7 @@
    },
    "barn": {
     "sheet": "atlas/props.jpg",
-    "row": 6,
+    "row": 7,
     "col": 3,
     "size": [
      15.43,
@@ -1952,7 +2038,7 @@
    },
    "fence": {
     "sheet": "atlas/props.jpg",
-    "row": 6,
+    "row": 7,
     "col": 4,
     "size": [
      10.3,
@@ -1968,7 +2054,7 @@
    },
    "hayBale": {
     "sheet": "atlas/props.jpg",
-    "row": 6,
+    "row": 7,
     "col": 5,
     "size": [
      1.8,
@@ -1979,7 +2065,7 @@
    },
    "crops": {
     "sheet": "atlas/props.jpg",
-    "row": 6,
+    "row": 7,
     "col": 6,
     "size": [
      10.52,
@@ -1996,7 +2082,7 @@
    },
    "tractor": {
     "sheet": "atlas/props.jpg",
-    "row": 7,
+    "row": 8,
     "col": 1,
     "size": [
      5.49,
@@ -2007,7 +2093,7 @@
    },
    "swatch": {
     "sheet": "atlas/props.jpg",
-    "row": 7,
+    "row": 8,
     "col": 2,
     "size": [
      3.2,
@@ -2018,18 +2104,18 @@
    },
    "house": {
     "sheet": "atlas/props.jpg",
-    "row": 7,
+    "row": 8,
     "col": 3,
     "size": [
      14.34,
      9.27,
      14.34
     ],
-    "desc": "Toy house: 2 floors, pitched roof, door + windows. Faces +Z. opts.float = studs above ground (bobs)."
+    "desc": "House. float > 0 lifts it (bobbing) above its lot; foundation ('earth' | 'slab' | null) is what hangs under a house that is not on the ground: a thick concrete slab on steel beams with four anchor rings (where the ropes are tied: g.userData.anchors, Object3D markers that move with the house), and for 'earth' the chunk of soil the house was pulled out with, roots hanging. Never a hollow box from below. /"
    },
    "townsperson": {
     "sheet": "atlas/props.jpg",
-    "row": 7,
+    "row": 8,
     "col": 4,
     "size": [
      6.69,
@@ -2040,7 +2126,7 @@
    },
    "bunting": {
     "sheet": "atlas/props.jpg",
-    "row": 7,
+    "row": 8,
     "col": 5,
     "size": [
      16.03,
@@ -2051,7 +2137,7 @@
    },
    "flowerBed": {
     "sheet": "atlas/props.jpg",
-    "row": 7,
+    "row": 8,
     "col": 6,
     "size": [
      1.5,
@@ -2062,7 +2148,7 @@
    },
    "hedge": {
     "sheet": "atlas/props.jpg",
-    "row": 8,
+    "row": 9,
     "col": 1,
     "size": [
      1.4,
@@ -2073,7 +2159,7 @@
    },
    "mailbox": {
     "sheet": "atlas/props.jpg",
-    "row": 8,
+    "row": 9,
     "col": 2,
     "size": [
      0.98,
@@ -2084,7 +2170,7 @@
    },
    "cow": {
     "sheet": "atlas/props.jpg",
-    "row": 8,
+    "row": 9,
     "col": 3,
     "size": [
      2.3,
@@ -2095,7 +2181,7 @@
    },
    "dog": {
     "sheet": "atlas/props.jpg",
-    "row": 8,
+    "row": 9,
     "col": 4,
     "size": [
      1.18,
@@ -2106,7 +2192,7 @@
    },
    "pigeon": {
     "sheet": "atlas/props.jpg",
-    "row": 8,
+    "row": 9,
     "col": 5,
     "size": [
      7.5,
@@ -2117,7 +2203,7 @@
    },
    "anvil": {
     "sheet": "atlas/props.jpg",
-    "row": 8,
+    "row": 9,
     "col": 6,
     "size": [
      0.95,
@@ -2128,7 +2214,7 @@
    },
    "brick": {
     "sheet": "atlas/props.jpg",
-    "row": 9,
+    "row": 10,
     "col": 1,
     "size": [
      1.15,
@@ -2139,7 +2225,7 @@
    },
    "leafBlower": {
     "sheet": "atlas/props.jpg",
-    "row": 9,
+    "row": 10,
     "col": 2,
     "size": [
      2.12,
@@ -2150,7 +2236,7 @@
    },
    "soupBubble": {
     "sheet": "atlas/props.jpg",
-    "row": 9,
+    "row": 10,
     "col": 3,
     "size": [
      1.24,
@@ -2161,7 +2247,7 @@
    },
    "butterflyNet": {
     "sheet": "atlas/props.jpg",
-    "row": 9,
+    "row": 10,
     "col": 4,
     "size": [
      1.3,
@@ -2172,7 +2258,7 @@
    },
    "fireflyJar": {
     "sheet": "atlas/props.jpg",
-    "row": 9,
+    "row": 10,
     "col": 5,
     "size": [
      0.8,
@@ -2183,7 +2269,7 @@
    },
    "lightBulb": {
     "sheet": "atlas/props.jpg",
-    "row": 9,
+    "row": 10,
     "col": 6,
     "size": [
      0.71,
@@ -2194,18 +2280,18 @@
    },
    "bed": {
     "sheet": "atlas/props.jpg",
-    "row": 10,
+    "row": 11,
     "col": 1,
     "size": [
      3.4,
-     2.2,
+     2.5,
      5.77
     ],
     "desc": "Bed with pillow, blanket and a seatbelt strap across the mattress (faces +Z: foot of the bed)."
    },
    "stairs": {
     "sheet": "atlas/props.jpg",
-    "row": 10,
+    "row": 11,
     "col": 2,
     "size": [
      3,
@@ -2216,7 +2302,7 @@
    },
    "pedestal": {
     "sheet": "atlas/props.jpg",
-    "row": 10,
+    "row": 11,
     "col": 3,
     "size": [
      3.46,
@@ -2227,7 +2313,7 @@
    },
    "cerealBowl": {
     "sheet": "atlas/props.jpg",
-    "row": 10,
+    "row": 11,
     "col": 4,
     "size": [
      1.2,
@@ -2238,7 +2324,7 @@
    },
    "hammer": {
     "sheet": "atlas/props.jpg",
-    "row": 10,
+    "row": 11,
     "col": 5,
     "size": [
      0.6,
@@ -2249,7 +2335,7 @@
    },
    "giantShadow": {
     "sheet": "atlas/props.jpg",
-    "row": 10,
+    "row": 11,
     "col": 6,
     "size": [
      101.52,
@@ -2260,7 +2346,7 @@
    },
    "scissors": {
     "sheet": "atlas/props.jpg",
-    "row": 11,
+    "row": 12,
     "col": 1,
     "size": [
      0.86,
@@ -2694,7 +2780,7 @@
       -6
      ],
      "rockL": [
-      -13.6,
+      -14.4,
       -0.8
      ],
      "plaza": [
