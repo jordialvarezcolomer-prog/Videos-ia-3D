@@ -74,7 +74,7 @@ export const SEGMENTS = [
     c.cast('gran', { preset: 'granny', at: [-7, -6], heading: 0.4, float: 9 });
     c.prop('cowNear', { type: 'cow', at: [-3, 13, -6], ry: 0.9, bob: [0.45, 0.22] });
     c.t0('me', 'lookAt', 'camera'); c.t0('me', 'express', 'neutral');
-    c.shot(1, { type: 'push', subject: [0, 10, -30], framing: 'extremeWide', az: 0.25, el: 0.3, push: 0.12, dist: 72 });
+    c.shot(1, { type: 'push', subject: [0, 30, -45], framing: 'extremeWide', az: 0.12, el: -0.3, push: 0.12, dist: 62 }); // hook: looking UP the street at a floating city
     c.at(2, 0.05, 'me', 'float', 2.4, 0.35); c.at(2, 0.1, 'me', 'micro', 'browFlash');
     c.shot(2, { type: 'push', subject: 'me', framing: 'wide', az: 0.35, el: -0.1, push: 0.1 });
     c.at(3, 0, 'me', 'express', 'smug', 0.7); c.at(3, 0.05, 'me', 'overlay', 'armsCross', { hold: 2.5 });
