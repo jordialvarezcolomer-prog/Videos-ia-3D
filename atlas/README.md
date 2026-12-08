@@ -1,6 +1,6 @@
 # Atlas visual de la biblioteca
 
-> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-07.
+> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-08.
 
 El atlas existe para que la IA **vea** cada recurso antes de combinarlo. Antes de escribir o corregir un guion de beats:
 
@@ -337,61 +337,64 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 | `bench` | props.jpg | fila 2, col 4 | Park bench: wooden slats on cast-iron legs (rests on y = 0). |
 | `curb` | props.jpg | fila 2, col 5 | Raised granite kerb along a sidewalk edge (the step between road and pavement). |
 | `rock` | props.jpg | fila 2, col 6 |  |
-| `floatingIsland` | props.jpg | fila 3, col 1 | Floating island: grassy top, layered rock underside (v1 sky world). |
-| `mushroom` | props.jpg | fila 3, col 2 |  |
-| `mushroomHouse` | props.jpg | fila 3, col 3 | Mushroom house (v2 village). |
-| `building` | props.jpg | fila 3, col 4 |  |
-| `road` | props.jpg | fila 3, col 5 |  |
-| `sidewalk` | props.jpg | fila 3, col 6 |  |
-| `lampPost` | props.jpg | fila 4, col 1 |  |
-| `fountain` | props.jpg | fila 4, col 2 |  |
-| `hydrant` | props.jpg | fila 4, col 3 |  |
-| `car` | props.jpg | fila 4, col 4 |  |
-| `billboard` | props.jpg | fila 4, col 5 |  |
-| `desk` | props.jpg | fila 4, col 6 |  |
-| `chair` | props.jpg | fila 5, col 1 |  |
-| `chalkboard` | props.jpg | fila 5, col 2 |  |
-| `wallClock` | props.jpg | fila 5, col 3 |  |
-| `sofa` | props.jpg | fila 5, col 4 |  |
-| `stripedRug` | props.jpg | fila 5, col 5 |  |
-| `pictureFrame` | props.jpg | fila 5, col 6 |  |
-| `table` | props.jpg | fila 6, col 1 |  |
-| `lantern` | props.jpg | fila 6, col 2 |  |
-| `woodPlatform` | props.jpg | fila 6, col 3 |  |
-| `ropeBridge` | props.jpg | fila 6, col 4 |  |
-| `soccerBall` | props.jpg | fila 6, col 5 | Classic ball: icosphere whose faces nearest the 12 icosahedron vertices are black → pentagons. radius ≈ 0.55 s |
-| `soccerGoal` | props.jpg | fila 6, col 6 | Goal with posts, crossbar and a see-through net (alpha-tested grid texture). Opening faces +X; place with rota |
-| `stands` | props.jpg | fila 7, col 1 | Stadium stand: stepped tiers + an instanced crowd of saturated block-people (toy palette). |
-| `floodlight` | props.jpg | fila 7, col 2 |  |
-| `barn` | props.jpg | fila 7, col 3 | Red barn: walls, white X-braced doors and trim, gabled roof (extruded triangle). Front faces +Z. |
-| `fence` | props.jpg | fila 7, col 4 |  |
-| `hayBale` | props.jpg | fila 7, col 5 |  |
-| `crops` | props.jpg | fila 7, col 6 | Crop field: soil ridges with instanced plants. kind: 'corn' / 'cabbage' / 'sprout'. |
-| `tractor` | props.jpg | fila 8, col 1 |  |
-| `swatch` | props.jpg | fila 8, col 2 | Material sample (visual atlas / look-dev): a rounded slab + sphere carrying one surface kind. |
-| `house` | props.jpg | fila 8, col 3 | House. float > 0 lifts it (bobbing) above its lot; foundation ('earth' / 'slab' / null) is what hangs under a  |
-| `townsperson` | props.jpg | fila 8, col 4 | Cheap background townsperson (block R6 silhouette, ~6 studs, faces +Z): crowds in wide shots, not for acting. |
-| `bunting` | props.jpg | fila 8, col 5 | String of triangular party flags between two points (v2 bunting). |
-| `flowerBed` | props.jpg | fila 8, col 6 | Flower bed / planter strip. |
-| `hedge` | props.jpg | fila 9, col 1 | Trimmed hedge. |
-| `mailbox` | props.jpg | fila 9, col 2 | Mailbox on a post. |
-| `cow` | props.jpg | fila 9, col 3 | Black-and-white blocky cow (faces +Z). |
-| `dog` | props.jpg | fila 9, col 4 | Small blocky dog (faces +Z). |
-| `pigeon` | props.jpg | fila 9, col 5 | Giant grey pigeon (faces +Z), wings flap; opts.saddle adds a leather seat, tiny blanket and juice box. |
-| `anvil` | props.jpg | fila 9, col 6 | Cartoon anvil (dark iron). Horn points +Z. |
-| `brick` | props.jpg | fila 10, col 1 | A brick used as a shoe. color 0xffffff + 'stone' = marble shoe for fancy people. |
-| `leafBlower` | props.jpg | fila 10, col 2 | Backpack leaf blower: engine pack + long tube pointing -Y/back (thrust). |
-| `soupBubble` | props.jpg | fila 10, col 3 | Floating ball of soup with noodles + a carrot cube inside. |
-| `butterflyNet` | props.jpg | fila 10, col 4 | Butterfly net: pole along +Y, hoop + translucent net at the top. |
-| `fireflyJar` | props.jpg | fila 10, col 5 | Glass jar full of fireflies (emissive, they swirl) – the town's light bulbs. |
-| `lightBulb` | props.jpg | fila 10, col 6 | Floating light bulb (escaped from its socket). |
-| `bed` | props.jpg | fila 11, col 1 | Bed with pillow, blanket and a seatbelt strap across the mattress (faces +Z: foot of the bed). |
-| `stairs` | props.jpg | fila 11, col 2 | Simple staircase (rises towards -Z). |
-| `pedestal` | props.jpg | fila 11, col 3 | Display pedestal that slowly turns (showroom), with a glossy top. |
-| `cerealBowl` | props.jpg | fila 11, col 4 | Bowl with cereal rings escaping upwards. |
-| `hammer` | props.jpg | fila 11, col 5 | Hammer (handle along +Y, head on top). |
-| `giantShadow` | props.jpg | fila 11, col 6 | Something gigantic hidden above the clouds: a dark, slowly moving mass whose shadow covers the town. Never ful |
-| `scissors` | props.jpg | fila 12, col 1 | Big cartoon scissors (blades along +Y, open). |
+| `bicycle` | props.jpg | fila 3, col 1 | Little bicycle (faces +Z, 3.4 long, 2.3 tall). |
+| `crate` | props.jpg | fila 3, col 2 | Wooden crate with steel corners (1.8 cube). |
+| `grassRock` | props.jpg | fila 3, col 3 | A boulder with a grass cap, a few tufts and dangling roots: a piece of the ground that left. |
+| `floatingIsland` | props.jpg | fila 3, col 4 | Floating island: grassy top, layered rock underside (v1 sky world). |
+| `mushroom` | props.jpg | fila 3, col 5 |  |
+| `mushroomHouse` | props.jpg | fila 3, col 6 | Mushroom house (v2 village). |
+| `building` | props.jpg | fila 4, col 1 |  |
+| `road` | props.jpg | fila 4, col 2 |  |
+| `sidewalk` | props.jpg | fila 4, col 3 |  |
+| `lampPost` | props.jpg | fila 4, col 4 |  |
+| `fountain` | props.jpg | fila 4, col 5 |  |
+| `hydrant` | props.jpg | fila 4, col 6 |  |
+| `car` | props.jpg | fila 5, col 1 |  |
+| `billboard` | props.jpg | fila 5, col 2 |  |
+| `desk` | props.jpg | fila 5, col 3 |  |
+| `chair` | props.jpg | fila 5, col 4 |  |
+| `chalkboard` | props.jpg | fila 5, col 5 |  |
+| `wallClock` | props.jpg | fila 5, col 6 |  |
+| `sofa` | props.jpg | fila 6, col 1 |  |
+| `stripedRug` | props.jpg | fila 6, col 2 |  |
+| `pictureFrame` | props.jpg | fila 6, col 3 |  |
+| `table` | props.jpg | fila 6, col 4 |  |
+| `lantern` | props.jpg | fila 6, col 5 |  |
+| `woodPlatform` | props.jpg | fila 6, col 6 |  |
+| `ropeBridge` | props.jpg | fila 7, col 1 |  |
+| `soccerBall` | props.jpg | fila 7, col 2 | Classic ball: icosphere whose faces nearest the 12 icosahedron vertices are black → pentagons. radius ≈ 0.55 s |
+| `soccerGoal` | props.jpg | fila 7, col 3 | Goal with posts, crossbar and a see-through net (alpha-tested grid texture). Opening faces +X; place with rota |
+| `stands` | props.jpg | fila 7, col 4 | Stadium stand: stepped tiers + an instanced crowd of saturated block-people (toy palette). |
+| `floodlight` | props.jpg | fila 7, col 5 |  |
+| `barn` | props.jpg | fila 7, col 6 | Red barn: walls, white X-braced doors and trim, gabled roof (extruded triangle). Front faces +Z. |
+| `fence` | props.jpg | fila 8, col 1 |  |
+| `hayBale` | props.jpg | fila 8, col 2 |  |
+| `crops` | props.jpg | fila 8, col 3 | Crop field: soil ridges with instanced plants. kind: 'corn' / 'cabbage' / 'sprout'. |
+| `tractor` | props.jpg | fila 8, col 4 |  |
+| `swatch` | props.jpg | fila 8, col 5 | Material sample (visual atlas / look-dev): a rounded slab + sphere carrying one surface kind. |
+| `house` | props.jpg | fila 8, col 6 | House. float > 0 lifts it (bobbing) above its lot; foundation ('earth' / 'slab' / null) is what hangs under a  |
+| `townsperson` | props.jpg | fila 9, col 1 | Cheap background townsperson (block R6 silhouette, ~6 studs, faces +Z): crowds in wide shots, not for acting. |
+| `bunting` | props.jpg | fila 9, col 2 | String of triangular party flags between two points (v2 bunting). |
+| `flowerBed` | props.jpg | fila 9, col 3 | Flower bed / planter strip. |
+| `hedge` | props.jpg | fila 9, col 4 | Trimmed hedge. |
+| `mailbox` | props.jpg | fila 9, col 5 | Mailbox on a post. |
+| `cow` | props.jpg | fila 9, col 6 | Black-and-white blocky cow (faces +Z). |
+| `dog` | props.jpg | fila 10, col 1 | Small blocky dog (faces +Z). |
+| `pigeon` | props.jpg | fila 10, col 2 | Giant grey pigeon (faces +Z), wings flap; opts.saddle adds a leather seat, tiny blanket and juice box. |
+| `anvil` | props.jpg | fila 10, col 3 | Cartoon anvil (dark iron). Horn points +Z. |
+| `brick` | props.jpg | fila 10, col 4 | A brick used as a shoe. color 0xffffff + 'stone' = marble shoe for fancy people. |
+| `leafBlower` | props.jpg | fila 10, col 5 | Backpack leaf blower: engine pack + long tube pointing -Y/back (thrust). |
+| `soupBubble` | props.jpg | fila 10, col 6 | Floating ball of soup with noodles + a carrot cube inside. |
+| `butterflyNet` | props.jpg | fila 11, col 1 | Butterfly net: pole along +Y, hoop + translucent net at the top. |
+| `fireflyJar` | props.jpg | fila 11, col 2 | Glass jar full of fireflies (emissive, they swirl) – the town's light bulbs. |
+| `lightBulb` | props.jpg | fila 11, col 3 | Floating light bulb (escaped from its socket). |
+| `bed` | props.jpg | fila 11, col 4 | Bed with pillow, blanket and a seatbelt strap across the mattress (faces +Z: foot of the bed). |
+| `stairs` | props.jpg | fila 11, col 5 | Simple staircase (rises towards -Z). |
+| `pedestal` | props.jpg | fila 11, col 6 | Display pedestal that slowly turns (showroom), with a glossy top. |
+| `cerealBowl` | props.jpg | fila 12, col 1 | Bowl with cereal rings escaping upwards. |
+| `hammer` | props.jpg | fila 12, col 2 | Hammer (handle along +Y, head on top). |
+| `giantShadow` | props.jpg | fila 12, col 3 | Something gigantic hidden above the clouds: a dark, slowly moving mass whose shadow covers the town. Never ful |
+| `scissors` | props.jpg | fila 12, col 4 | Big cartoon scissors (blades along +Y, open). |
 
 ### environments
 
