@@ -291,6 +291,7 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 | `stucco` | textures.jpg | fila 3, col 1 |  |
 | `concrete` | textures.jpg | fila 3, col 2 |  |
 | `paint` | textures.jpg | fila 3, col 3 |  |
+| `foliage` | textures.jpg | fila 3, col 4 |  |
 
 ### lighting
 
