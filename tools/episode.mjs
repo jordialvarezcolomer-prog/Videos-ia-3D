@@ -67,7 +67,7 @@ if (args.includes('--sheet')) {
  * Final soundtrack: the voice (cleaned: rumble high-pass, gentle compression, −16 LUFS, peaks ≤ −1.5 dBTP, gain 1.0)
  * over the background track:
  *   · EP.MUSIC_FILE (the user's fixed song): looped from 0 s, trimmed dead on the last frame (no fade-out) and
- *     gained so its integrated loudness sits --music-db below the voice (default −22 dB). Never re-synthesised.
+ *     gained so its integrated loudness sits --music-db below the voice (default −18 dB). Never re-synthesised.
  *   · otherwise the episode's synthesised score (tools/audio/score.py).
  * --duck adds a gentle sidechain dip under speech (off by default: the track must stay present).
  */
@@ -81,7 +81,7 @@ function mixAudio() {
   const voice = `${dir}/voice_master.wav`;
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', EP.AUDIO, '-af', 'highpass=f=75,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=9', '-ar', '48000', '-ac', '2', voice]);
   if (!EP.MUSIC && !EP.MUSIC_FILE) return voice;
-  const mixed = `${dir}/mix.wav`, db = +opt('music-db', -22), duck = args.includes('--duck');
+  const mixed = `${dir}/mix.wav`, db = +opt('music-db', -18), duck = args.includes('--duck');
   const dur = scenes.reduce((a, s) => a + s.duration, 0); // video length: the soundtrack ends exactly on its last frame
   let input, prep;
   if (EP.MUSIC_FILE) {

@@ -17,7 +17,7 @@ const meshBoxes = (o) => { const out = []; o.traverse((m) => { if ((m.isMesh || 
 export function auditEnvironment(env, { times = [0, 3.1, 7.7], maxSize = 160, interior = null, tol = 0.03 } = {}) {
   const pieces = env.group.children.filter((o) => o.visible && !o.isLight && !o.userData.groundCover && !o.userData.shell); // grass and room/trunk shells contain everything
   const kind = (o) => {
-    let ropeLike = false, cloud = false; o.traverse((m) => { if (m.geometry?.type === 'TubeGeometry' && o.isMesh) ropeLike = true; if (m.material?.vertexColors) cloud = true; });
+    let ropeLike = false, cloud = false; o.traverse((m) => { if (m.geometry?.type === 'TubeGeometry' && o.isMesh) ropeLike = true; if (m.material?.vertexColors && !o.userData.occluder) cloud = true; });
     if (o.isPoints) return 'fx';
     if (ropeLike) return 'rope';
     if (cloud) return 'cloud';

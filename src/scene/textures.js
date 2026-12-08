@@ -10,7 +10,7 @@
  *
  * Usage: toonMat(color, rough, { surface: 'fabric' })   or   applySurface(material, 'wood', repeat)
  * Kinds: plastic, fabric, knit, wood, stone, grass, turf, soil, asphalt, bark, metal,
- *        brick, stucco, concrete, paint (worn road markings)
+ *        brick, stucco, concrete, paint (worn road markings), foliage (leaf clusters)
  *
  * Kinds with `albedo: [lo, hi]` also get a grayscale DETAIL map (material.map, multiplied by the
  * material colour): wood grain, single bricks, asphalt grains, worn paint. The range stays close to
@@ -47,7 +47,8 @@ const KINDS = {
   turf: { h: (() => { const m = fbm(61, 64, 2); return (u, v) => m(u, v); })(), strength: 2.5, rough: [0.1, 0.1], normalScale: 0.45 },
   soil: { h: (() => { const n = fbm(71, 8, 5); return (u, v) => n(u, v); })(), strength: 3.5, rough: [0.15, 0.1], normalScale: 0.7 },
   asphalt: { h: (() => { const m = fbm(81, 64, 2); return (u, v) => m(u, v); })(), strength: 3.0, rough: [0.1, 0.15], normalScale: 0.4 },
-  bark: { h: (() => { const n = fbm(91, 4, 4); return (u, v) => 0.5 + 0.5 * Math.sin((u * 10 + n(u, v * 0.5) * 2.5) * Math.PI * 2); })(), strength: 3.5, rough: [0.1, 0.1], normalScale: 0.8 },
+  // deep vertical fissures (ridged sine, wobbling with noise) crossed by sparse cracks
+  bark: { h: (() => { const n = fbm(91, 4, 4), m = fbm(93, 24, 2); return (u, v) => { const rdg = 1 - Math.abs(Math.sin((u * 7 + n(u, v) * 1.6) * Math.PI)); return Math.pow(rdg, 1.6) * 0.75 + m(u, v) * 0.25; }; })(), strength: 4.2, rough: [0.1, 0.12], normalScale: 0.9 },
   metal: { h: (() => { const m = fbm(97, 128, 1); return (u, v) => m(u, v * 0.05); })(), strength: 0.8, rough: [-0.1, 0.1], normalScale: 0.15 },
   // running-bond brick, 8 courses per tile: mortar joints are low (and rougher), every brick has its own tone
   brick: { h: (() => { const n = fbm(111, 32, 2); return (u, v) => { const row = Math.floor(v * 8), x = u * 4 + (row % 2) * 0.5, fx = x - Math.floor(x), fy = v * 8 - row; const m = fx < 0.04 || fx > 0.96 || fy < 0.08 || fy > 0.92 ? 0 : 1; return m * (0.75 + 0.25 * n(u, v)); }; })(), strength: 2.2, rough: [0.05, 0.2], normalScale: 0.35,
@@ -60,7 +61,27 @@ const KINDS = {
 // detail (albedo) tone per kind: defaults to the height field (wood grain, asphalt grain, stucco)
 KINDS.wood.albedo = [0.78, 1.0];
 KINDS.asphalt.albedo = [0.7, 1.0]; KINDS.asphalt.tone = (() => { const g = fbm(83, 128, 1), p = fbm(87, 4, 3); return (u, v) => 0.55 * g(u, v) + 0.45 * p(u, v); })();
-KINDS.bark.albedo = [0.7, 1.0];
+KINDS.bark.albedo = [0.68, 1.0];
+// leaf mass: tileable cellular puffs (each "leaf cluster" its own tint and a dark gap between them) + fine veins
+KINDS.foliage = (() => {
+  const P = 11, pts = []; let sd = 7;
+  const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (let j = 0; j < P; j++) for (let i = 0; i < P; i++) pts.push([0.15 + rnd() * 0.7, 0.15 + rnd() * 0.7, rnd()]); // feature offset inside its cell + tint
+  const cell = (u, v) => { // [distance to the nearest feature (0 = centre), tint of that cell]; indices wrap, so it tiles
+    const x = u * P, y = v * P, xi = Math.floor(x), yi = Math.floor(y); let best = 9, tint = 0.5;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const a = xi + di, b = yi + dj, q = pts[((b % P + P) % P) * P + ((a % P + P) % P)], dd = Math.hypot(a + q[0] - x, b + q[1] - y);
+      if (dd < best) { best = dd; tint = q[2]; }
+    }
+    return [best, tint];
+  };
+  const fine = fbm(171, 64, 2);
+  return {
+    h: (u, v) => { const [d] = cell(u, v); const puff = Math.max(0, 1 - d * 1.55), vein = 0.5 + 0.5 * Math.sin(v * Math.PI * 2 * 44 + u * 9); return puff * 0.8 + vein * 0.08 * puff + fine(u, v) * 0.12; },
+    strength: 3.0, rough: [0.05, 0.12], normalScale: 0.7, albedo: [0.55, 1.0],
+    tone: (u, v) => { const [d, t] = cell(u, v); const puff = Math.max(0, 1 - d * 1.35); return Math.min(1, 0.25 + puff * 0.55 + t * 0.22 + fine(u, v) * 0.12); },
+  };
+})();
 KINDS.stone.albedo = [0.85, 1.0];
 export const SURFACES = Object.keys(KINDS);
 

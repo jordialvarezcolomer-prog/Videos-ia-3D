@@ -41,33 +41,53 @@ function windify(mat, strength = 0.15) {
 }
 
 // ─────────────────────────────── NATURE ───────────────────────────────
+const LEAF = new Map(); // one leaf material per colour, shared by every tree
 export function tree({ height = 9, crown = 3.6, trunkColor = 0x7a4a26, leaf = [0x3f9e32, 0x5cbf3a, 0x7fd64a], seed = 1, curve = 0.6 } = {}) {
   const r = rng(seed), g = new THREE.Group();
   g.userData.occluder = true; // the camera hides it when it blocks the subject (Stage.clearLineOfSight)
   const path = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(curve * 0.3, height * 0.35, 0), new THREE.Vector3(-curve * 0.4, height * 0.7, curve * 0.2), new THREE.Vector3(curve * 0.2, height, 0)]);
-  const trunk = new THREE.Mesh(new THREE.TubeGeometry(path, 16, height * 0.06, 8, false), M(trunkColor, 0.9, { surface: 'bark', repeat: 2 }));
-  g.add(trunk);
-  // taper: scale tube radius manually via a cone at the base for root flare
-  g.add(mesh(new THREE.ConeGeometry(height * 0.11, height * 0.18, 8), M(trunkColor, 0.9, { surface: 'bark' }), 0, height * 0.07, 0));
-  const top = path.getPoint(1);
-  const n = 7 + Math.floor(r() * 4);
+  // bark: the fissures must run ALONG the trunk (the tube's u axis is its length, so the texture is turned 90°)
+  const bark = (rep) => { const m = M(trunkColor, 0.9, { surface: 'bark', repeat: rep }); return m; };
+  const turned = (m) => { for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) { m[k].center.set(0.5, 0.5); m[k].rotation = Math.PI / 2; } return m; };
+  const trunkMat = new THREE.MeshStandardMaterial({ color: trunkColor, roughness: 0.9 }); applySurface(trunkMat, 'bark', 2); turned(trunkMat);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(path, 24, height * 0.06, 10, false), trunkMat));
+  // root flare: a cone plus four buttress roots
+  g.add(mesh(new THREE.ConeGeometry(height * 0.11, height * 0.18, 9), bark(1), 0, height * 0.07, 0));
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + r(), root = mesh(new THREE.ConeGeometry(height * 0.035, height * 0.2, 6), bark(1), Math.cos(a) * height * 0.09, height * 0.1, Math.sin(a) * height * 0.09); root.rotation.set(Math.sin(a) * 0.8, 0, -Math.cos(a) * 0.8); g.add(root); }
+  const top = path.getPoint(1), fork = path.getPoint(0.62);
+  const n = 8 + Math.floor(r() * 4), leafMats = leaf.map((c) => { if (!LEAF.has(c)) LEAF.set(c, applySurface(windify(new THREE.MeshStandardMaterial({ color: c, roughness: 0.78, flatShading: true, vertexColors: true }), 0.006), 'foliage', 2.2)); return LEAF.get(c); });
+  const blobs = [];
   for (let i = 0; i < n; i++) {
-    const s = crown * (0.45 + r() * 0.4);
-    const c = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 1), windify(new THREE.MeshStandardMaterial({ color: leaf[i % leaf.length], roughness: 0.8, flatShading: true }), 0.006));
+    const s = crown * (0.45 + r() * 0.4), geo = new THREE.IcosahedronGeometry(s, 1);
+    const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), warm = new THREE.Color(0xfff2a0);
+    for (let v = 0; v < pos.count; v++) { // light from the sky, ambient occlusion in the underside: dark belly, bright warm crown
+      const t = THREE.MathUtils.clamp((pos.getY(v) / s + 1) / 2, 0, 1), k = 0.55 + 0.6 * t, c = new THREE.Color(1, 1, 1).multiplyScalar(k).lerp(warm, Math.max(0, t - 0.7) * 0.35);
+      col.set([c.r, c.g, c.b], v * 3);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const c = new THREE.Mesh(geo, leafMats[i % leafMats.length]);
     const a = r() * Math.PI * 2, d = crown * 0.55 * r();
     c.position.set(top.x + Math.cos(a) * d, top.y + (r() - 0.3) * crown * 0.6, top.z + Math.sin(a) * d);
     c.rotation.set(r() * 3, r() * 3, r() * 3);
-    g.add(c);
+    g.add(c); blobs.push(c.position);
+  }
+  // two limbs fork from the trunk into the crown (the crown no longer floats on a bare stick)
+  for (let i = 0; i < 2; i++) {
+    const to = blobs[i * 3 % blobs.length], A = fork, mid = new THREE.Vector3((A.x + to.x) / 2 + (i ? 0.4 : -0.4), (A.y + to.y) / 2, (A.z + to.z) / 2 + 0.2);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([A.clone(), mid, to.clone().multiplyScalar(0.92).add(top.clone().multiplyScalar(0.08))]), 10, height * 0.028, 6, false), bark(1)));
   }
   return shadowed(g);
 }
 
 export function pine({ height = 7, color = 0x2f7a3a, seed = 1 } = {}) {
   const g = new THREE.Group();
-  g.add(mesh(new THREE.CylinderGeometry(0.25, 0.35, height * 0.3, 8), M(0x6a4024, 0.75, { surface: 'bark' }), 0, height * 0.15, 0));
+  g.add(mesh(new THREE.CylinderGeometry(0.25, 0.35, height * 0.3, 10), M(0x6a4024, 0.75, { surface: 'bark' }), 0, height * 0.15, 0));
   for (let i = 0; i < 3; i++) {
-    const s = 1 - i * 0.25;
-    g.add(mesh(new THREE.ConeGeometry(height * 0.28 * s, height * 0.45 * s, 9), M(color, 0.85, { flatShading: true }), 0, height * (0.35 + i * 0.22), 0));
+    const s = 1 - i * 0.25, cone = new THREE.ConeGeometry(height * 0.28 * s, height * 0.45 * s, 11), pos = cone.attributes.position, col = new Float32Array(pos.count * 3);
+    for (let v = 0; v < pos.count; v++) { const t = THREE.MathUtils.clamp(pos.getY(v) / (height * 0.45 * s) + 0.5, 0, 1), k = 0.6 + 0.5 * t; col.set([k, k, k], v * 3); }
+    cone.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const needles = applySurface(new THREE.MeshStandardMaterial({ color, roughness: 0.82, flatShading: true, vertexColors: true }), 'foliage', 2.5);
+    g.add(mesh(cone, needles, 0, height * (0.35 + i * 0.22), 0));
   }
   return shadowed(g);
 }

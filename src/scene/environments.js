@@ -377,7 +377,7 @@ export const ENVIRONMENTS = {
     const drifters = [], r2 = rng(404);
     const flyer = (o, x, y, z, ry, amp, f, ph, rz = 0, { tilt = 0.12, spin = 0.05 } = {}) => {
       o.rotation.z = rz; place(g, o, x, y, z, ry); g.updateMatrixWorld(true);
-      const bb = new THREE.Box3().setFromObject(o, true), c = bb.getCenter(new THREE.Vector3()), R = bb.getSize(new THREE.Vector3()).length() / 2 + 0.4;
+      const bb = new THREE.Box3().setFromObject(o, true), c = bb.getCenter(new THREE.Vector3()), R = bb.getSize(new THREE.Vector3()).length() / 2 + 1.2; // margin: the old crowd reserved only ±1.8 around arms that reach ±2.6
       const bx = box(c.x - R, c.y - R - amp, c.z - R, c.x + R, c.y + R + amp, c.z + R);
       if (!free(bx)) { g.remove(o); return null; }
       solids.push(bx);
@@ -393,13 +393,26 @@ export const ENVIRONMENTS = {
     // standing neighbours on the sidewalks (wearing brick shoes, of course)
     const shirts = [0xe94b3c, 0xf3c623, 0x3fae5a, 0x2d63c8, 0xd457b8, 0xf27b3d, 0x34bfae, 0x7b4fd6, 0xffffff], pants = [0x34384a, 0x2d63c8, 0x6b4a2a, 0x2b2523, 0x3fae5a], skins = [0xf2c9a0, 0xd9a577, 0xa8714a, 0xf6d7b8], hairs = [0x5a3a22, 0x2b2523, 0xe0b050, 0xb5452f, 0xdddddd];
     [22, 12, -12, -20, -32, -40, -52, -54].forEach((z, i) => place(g, P.townsperson({ shirt: shirts[(i * 3) % shirts.length], pants: pants[i % pants.length], skin: skins[(i + 1) % skins.length], hair: hairs[i % hairs.length], pose: 'stand', seed: 60 + i }), (i % 2 ? 1 : -1) * (10.4 + r()), 0.25, z, (i % 2 ? -1 : 1) * 1.2)); // never next to the rock close-up at z≈0
+    const crowd0 = [];
     // floating crowd: only where free (never inside a house, a tree, an island, or the street corridor below 11)
     for (let i = 0, n = 0; n < 46 && i < 400; i++) {
       const x = (r() - 0.5) * 90, z = 24 - r() * 110, y = 2 + r() * 34, amp = 0.4 + r() * 0.5;
       if (!free(box(x - 1.8, y - amp - 0.3, z - 1.8, x + 1.8, y + 6.8 + amp, z + 1.8))) continue;
       const p = keep(place(g, P.townsperson({ shirt: shirts[n % shirts.length], pants: pants[n % pants.length], skin: skins[n % skins.length], hair: hairs[n % hairs.length], seed: n + 3 }), x, y, z, Math.atan2(-x, 30 - z) + (r() - 0.5) * 0.8));
-      sky(p, amp, 0.15 + r() * 0.12, r() * 6); solids.push(box(x - 1.8, y - amp, z - 1.8, x + 1.8, y + 6.8 + amp, z + 1.8)); n++;
+      sky(p, amp, 0.15 + r() * 0.12, r() * 6); solids.push(box(x - 1.8, y - amp, z - 1.8, x + 1.8, y + 6.8 + amp, z + 1.8)); crowd0.push([x, y, z, amp]); n++;
     }
+    // arms reach ±3.7 and the first crowd only booked ±1.8: pad them for everything placed from here on (the first crowd itself is unchanged)
+    for (const [x, y, z, a] of crowd0) solids.push(box(x - 3.8, y - a, z - 3.8, x + 3.8, y + a + 7, z + 3.8));
+    // ── the hook: a gigantic floating CITY of people. Over the street, over the yards and far into the distance, ~150 more
+    //    townspeople rise and sink on their own slow, large sines (2.5–6 studs, 5–9 s per cycle). Each one books its
+    //    whole vertical column, so nobody ever touches a house, a tree, a rope, an island or another person.
+    { const r3 = rng(555), colX = (x, y, z, a) => box(x - 4.0, y - a - 0.3, z - 4.0, x + 4.0, y + a + 7, z + 4.0); // arms and tilt reach ±3.7
+      for (let i = 0, n = 0; n < 150 && i < 4000; i++) {
+        const lane = r3(), x = lane < 0.42 ? (r3() - 0.5) * 22 : (r3() < 0.5 ? -1 : 1) * (12 + r3() * 52), z = 42 - r3() * 175, amp = 2.5 + r3() * 3.5, y = 12 + amp + r3() * (lane < 0.42 ? 38 : 52);
+        if (!free(colX(x, y, z, amp))) continue;
+        const k = n + 80, p = keep(place(g, P.townsperson({ shirt: shirts[k % shirts.length], pants: pants[(k * 2) % pants.length], skin: skins[(k * 3) % skins.length], hair: hairs[(k * 5) % hairs.length], seed: k }), x, y, z, Math.atan2(-x, 30 - z) + (r3() - 0.5) * 1.2));
+        p.rotation.z = (r3() - 0.5) * 0.3; sky(p, amp, 0.11 + r3() * 0.11, r3() * 6.28); solids.push(colX(x, y, z, amp)); n++;
+      } }
     // the sky is full of lost things: cars, benches, street lamps, bicycles, grassy rocks, crates, little trees and pets,
     // in the mid-distance and far behind, each one rejected if its tumbling sphere would touch anything already placed
     const lost = [

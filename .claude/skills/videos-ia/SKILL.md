@@ -169,7 +169,7 @@ Después:
 - Luz de tres puntos: sol #fff4e0 a 2,4 con sombras de 2048; hemisférica #87ceeb / #4a5568 a 0,85; IBL del cielo. Sin luz ambiente plana.
 - Materiales PBR procedurales: ladrillo y estuco en fachadas, hormigón en aceras, asfalto granuloso, madera con vetas, `GLASS()` en ventanas y `METAL()` en piezas metálicas.
 - Subtítulos de `CAPTION_STYLE`: contorno de 6 px, sombra, blanco en las palabras inactivas y #FFD600 a ×1,08 en la activa.
-- Música: la canción fija del usuario (`MUSIC_FILE` del episodio, p. ej. `episodes/in-this-town/music.mp3`), en bucle desde 0 s, corte seco al final, a −22 dB respecto a la voz. No se sintetiza otra. Si el episodio no tiene `MUSIC_FILE`, `tools/audio/score.py` hace de alternativa.
+- Música: la canción fija del usuario (`MUSIC_FILE` del episodio, p. ej. `episodes/in-this-town/music.mp3`), en bucle desde 0 s, corte seco al final, a −18 dB respecto a la voz. No se sintetiza otra. Si el episodio no tiene `MUSIC_FILE`, `tools/audio/score.py` hace de alternativa.
 - Cámara tranquila: 1 de cada 3 planos se mueve (dolly ≤ 7 %), el resto fijo o con paneo lateral lento. Lente exterior de 68° con la cámara más lejos (`LENS_SCALE`). En exteriores, los `wide` alternan vista general y contrapicado de 17°–25°.
 - Objetos secundarios flotando con vida propia (seno desfasado + giro lento en 3 ejes, esfera reservada: cero colisiones).
 
