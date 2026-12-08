@@ -8,7 +8,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const args = process.argv.slice(2);
@@ -64,23 +64,42 @@ if (args.includes('--sheet')) {
 }
 
 /**
- * Final soundtrack: the voice (cleaned: rumble high-pass, gentle compression, −16 LUFS, peaks ≤ −1.5 dBTP)
- * over the episode's quirky-pizzicato score (tools/audio/score.py), normalised to the voice level + --music-db
- * (default −23 dB: the music accompanies without tiring the ear). --duck adds a gentle sidechain dip under speech.
+ * Final soundtrack: the voice (cleaned: rumble high-pass, gentle compression, −16 LUFS, peaks ≤ −1.5 dBTP, gain 1.0)
+ * over the background track:
+ *   · EP.MUSIC_FILE (the user's fixed song): looped from 0 s, trimmed dead on the last frame (no fade-out) and
+ *     gained so its integrated loudness sits --music-db below the voice (default −22 dB). Never re-synthesised.
+ *   · otherwise the episode's synthesised score (tools/audio/score.py).
+ * --duck adds a gentle sidechain dip under speech (off by default: the track must stay present).
  */
+function lufs(file) {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' });
+  const m = [...(r.stderr || '').matchAll(/^\s+I:\s+(-?[\d.]+) LUFS/gm)].pop();
+  return m ? +m[1] : -16;
+}
 function mixAudio() {
   const dir = `${out}/${name}_parts`; mkdirSync(dir, { recursive: true });
   const voice = `${dir}/voice_master.wav`;
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', EP.AUDIO, '-af', 'highpass=f=75,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=9', '-ar', '48000', '-ac', '2', voice]);
-  if (!EP.MUSIC) return voice;
-  const cues = `${dir}/music_cues.json`, music = `${dir}/music.wav`, mixed = `${dir}/mix.wav`;
-  writeFileSync(cues, JSON.stringify(EP.MUSIC));
-  execFileSync('python3', ['tools/audio/score.py', cues, music], { stdio: 'inherit' });
-  const db = +opt('music-db', -23), duck = args.includes('--duck');
+  if (!EP.MUSIC && !EP.MUSIC_FILE) return voice;
+  const mixed = `${dir}/mix.wav`, db = +opt('music-db', -22), duck = args.includes('--duck');
+  const dur = scenes.reduce((a, s) => a + s.duration, 0); // video length: the soundtrack ends exactly on its last frame
+  let input, prep;
+  if (EP.MUSIC_FILE) {
+    const gain = (lufs(voice) + db) - lufs(EP.MUSIC_FILE); // dB to land the track at voice + db LUFS
+    console.log(`music → ${EP.MUSIC_FILE}  gain ${gain.toFixed(1)} dB (${db} dB under the voice), looped, cut at ${dur.toFixed(3)} s`);
+    input = ['-stream_loop', '-1', '-i', EP.MUSIC_FILE];
+    prep = `[1:a]aresample=48000,volume=${gain.toFixed(2)}dB,atrim=duration=${dur.toFixed(4)},asetpts=PTS-STARTPTS[m]`;
+  } else {
+    const cues = `${dir}/music_cues.json`, music = `${dir}/music.wav`;
+    writeFileSync(cues, JSON.stringify(EP.MUSIC));
+    execFileSync('python3', ['tools/audio/score.py', cues, music], { stdio: 'inherit' });
+    input = ['-i', music];
+    prep = `[1:a]loudnorm=I=${-16 + db}:TP=-9:LRA=11[m]`;
+  }
   const chain = duck
-    ? `[1:a]loudnorm=I=${-16 + db}:TP=-9:LRA=11[m];[0:a]asplit[v][key];[m][key]sidechaincompress=threshold=0.05:ratio=2:attack=40:release=500[md];[v][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`
-    : `[1:a]loudnorm=I=${-16 + db}:TP=-9:LRA=11[m];[0:a][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`;
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', voice, '-i', music, '-filter_complex', chain, '-map', '[a]', '-ar', '48000', mixed]);
+    ? `${prep};[0:a]apad=whole_dur=${dur.toFixed(4)},asplit[v][key];[m][key]sidechaincompress=threshold=0.05:ratio=2:attack=40:release=500[md];[v][md]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]`
+    : `${prep};[0:a]apad=whole_dur=${dur.toFixed(4)}[v];[v][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]`;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', voice, ...input, '-filter_complex', chain, '-map', '[a]', '-ar', '48000', '-t', dur.toFixed(4), mixed]);
   return mixed;
 }
 

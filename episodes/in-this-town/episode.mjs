@@ -10,9 +10,12 @@
 import { readFileSync } from 'node:fs';
 import { roleSpec } from '../../src/brain/themes.js';
 import { variant } from '../../src/library/characters.js';
+import { FRAMING, SHOT_TYPES, lensFov, lensScale } from '../../src/camera/CameraRig.js';
 
 const ALIGN = JSON.parse(readFileSync(new URL('./align.json', import.meta.url)));
 export const AUDIO = new URL('./voice.flac', import.meta.url).pathname;
+// fixed background track chosen by the user (looped from 0 s, cut dead on the last frame, no fade-out)
+export const MUSIC_FILE = new URL('./music.mp3', import.meta.url).pathname;
 export const DURATION = ALIGN.duration;
 const W = ALIGN.words;
 const T = (n) => W.find((w) => w.line === n).t;              // first word of line n
@@ -82,7 +85,7 @@ export const SEGMENTS = [
     for (const p of ['noah', 'pip', 'milo', 'elder', 'teacher', 'buzz', 'gran']) c.at(5, 0.1, p, 'lookAt', 'camera');
     c.at(5, 0.2, 'noah', 'overlay', 'wave'); c.at(5, 0.35, 'pip', 'overlay', 'wave'); c.at(5, 0.5, 'gran', 'overlay', 'wave');
     c.shot(5, { type: 'pull', subject: [0, 6, -10], framing: 'extremeWide', az: -0.2, el: 0.12, push: -0.18, dist: 44 });
-    c.shot(6, { type: 'push', subject: 'cowNear', framing: 'full', az: 0.3, el: -0.35, push: 0.2 });
+    c.shot(6, { type: 'push', subject: 'cowNear', framing: 'full', az: 0.3, el: -0.35, push: 0.2, dist: 10 });
     c.shot(7, { type: 'push', subject: [-20, 2, -3], framing: 'wide', az: 1.0, el: 0.12, push: 0.15, dist: 26 });
     c.shot(8, { type: 'push', subject: [-25, 13, -26], framing: 'wide', az: 0.6, el: -0.35, push: 0.15, dist: 34 });
     c.shot(9, { type: 'push', subject: [-25, 6, -26], framing: 'wide', az: 0.85, el: -0.05, push: 0.12, dist: 36 });
@@ -351,15 +354,53 @@ export const SEGMENTS = [
   }),
 ];
 
+
+// ─────────────── camera direction pass (applied to every authored shot) ───────────────
+// 1. Calm camera: only 1 shot in 3 moves, and then with a dolly of ≤ 7 %. The other two are locked off
+//    or slide sideways very slowly, so each scene breathes and reads.
+// 2. Grandeur: in the exteriors the wide shots alternate between "whole town" general views and
+//    low-angle (contrapicado) shots, 17°–25° up from near the ground, so towers and floating things loom.
+// 3. Nothing cut by the frame: the epic lens (68°) also pulls the camera back (lensScale, see Director).
+const LOW_ANGLES = [0.30, 0.38, 0.34, 0.43, 0.27, 0.40]; // rad ≈ 17°–25°
+const OPEN = { extremeClose: 'cowboy', close: 'cowboy', medium: 'full', cowboy: 'full' }; // exteriors: never crop a body at the frame edge
+const dir = { n: 0, wide: 0, low: 0 };
+function direct(S) {
+  const ext = S.environment === 'floatTown';
+  return S.shots.map((s0) => {
+    const s = { ...s0 }, k = dir.n++;
+    if (ext && OPEN[s.framing] && !s.between) s.framing = OPEN[s.framing];
+    // wide shots of the exteriors alternate: general view (as authored) / low-angle
+    if (ext && s.framing === 'wide' && s.type !== 'follow' && !s.between && dir.wide++ % 2 === 1) {
+      const el = -LOW_ANGLES[dir.low++ % LOW_ANGLES.length]; s.el = el;
+      if (Array.isArray(s.subject)) { // point subject: raise the aim so the camera sits ~1.4 studs above the road looking up
+        const d = (s.dist ?? (FRAMING.wide.cover / 2) / Math.tan((lensFov('epic', 'wide') * Math.PI) / 360)) * lensScale('epic');
+        const aimY = s.subject[1] + 5 * FRAMING.wide.aim + (s.aimOffset || 0);
+        s.aimOffset = (s.aimOffset || 0) + Math.max(0, 1.4 + d * Math.sin(-el) - aimY);
+      }
+    }
+    if (s.type === 'follow') return s; // tracking a mover is not a zoom
+    if (s.type === 'crashZoom') return { ...s, type: 'dutchPush', push: 0.07, roll: s.roll ?? 0.08 }; // cliffhanger: no crash zoom either
+    if (k % 3 === 0) { // the one moving shot in three: subtle dolly / arc
+      const base = s.push ?? SHOT_TYPES[s.type]?.push ?? 0.06;
+      s.push = Math.sign(base || 1) * Math.min(Math.abs(base) || 0.06, 0.07);
+      if (s.orbit) s.orbit = Math.min(s.orbit, 0.12);
+    } else if (s.type === 'dutchPush') { s.push = 0; }
+    else if (k % 3 === 1) { Object.assign(s, { type: 'truck', truck: k % 2 ? 0.06 : -0.06, push: 0 }); delete s.orbit; } // slow lateral pan
+    else { Object.assign(s, { type: 'static', push: 0 }); delete s.orbit; }                                              // locked off
+    return s;
+  });
+}
+
 /** Build library scene JSONs (local clocks) for every segment, with captions from the real word times. */
 export function buildScenes() {
   const out = [];
+  Object.assign(dir, { n: 0, wide: 0, low: 0 });
   SEGMENTS.forEach((S, i) => {
     const snap = (t) => Math.round(t * 30) / 30; // segment cuts on the 30 fps frame grid so the joined video never drifts from the voice
     const start = i === 0 ? 0 : snap(T(S.first)), end = i === SEGMENTS.length - 1 ? snap(DURATION + 0.6) : snap(T(SEGMENTS[i + 1].first));
     const loc = (t) => +Math.max(0, t - start).toFixed(3);
     // shots: one per line, lines < 0.6 s merge into the next line's shot (already authored that way when skipped)
-    const shots = S.shots.map(({ line, t, ...s }) => ({ ...s, t: loc(t) })).sort((a, b) => a.t - b.t);
+    const shots = direct(S).map(({ line, t, ...s }) => ({ ...s, t: loc(t) })).sort((a, b) => a.t - b.t);
     if (shots[0].t > 0) shots[0].t = 0;
     const actions = S.actions.map(([t, ...a]) => [t < 0 ? 0 : loc(t), ...a]).map((a) => {
       if (a[2] === 'call' && typeof a[3] === 'string' && a[3].startsWith('faceAlongPath:')) return null; // handled by the pigeon's own heading below

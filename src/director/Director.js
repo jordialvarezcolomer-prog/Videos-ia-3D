@@ -28,7 +28,7 @@ import * as PROPS from '../scene/props.js';
 import { Track } from '../core/curves.js';
 import { Character } from '../rig/Character.js';
 import { Animator } from '../anim/Animator.js';
-import { CameraRig, lensFov } from '../camera/CameraRig.js';
+import { CameraRig, lensFov, lensScale } from '../camera/CameraRig.js';
 import { Captions } from '../fx/Captions.js';
 import { Particles } from '../fx/Particles.js';
 import { CHARACTERS } from '../library/characters.js';
@@ -275,6 +275,8 @@ export class Director {
         if (s.dist === undefined) fit.dist = Math.max(needH, 6) / 2 / Math.tan(vfov / 2);
       }
       this.rig.minY = (this.env.ground || 0) + 0.6;
+      this.rig.bounds = this.env.cameraBounds || null;
+      s.distScale = s.distScale ?? lensScale(this.env.lens); // epic exteriors: camera pulled back, nothing cut by the edges
       this.rig.cut({ ...s, ...fit, subject: subj, duration: s.duration ?? ((this.shots[this._si + 1]?.t ?? this.script.duration) - s.t) });
     }
   }

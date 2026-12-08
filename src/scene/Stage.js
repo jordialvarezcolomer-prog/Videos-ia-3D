@@ -17,7 +17,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 /**
  * Lighting preset fields:
- *   sun {color, intensity, pos}  key light (casts the only shadows; 4096² map, bias −0.0005)
+ *   sun {color, intensity, pos}  key light (casts the only shadows; 2048² map, bias −0.0005)
  *   hemi {sky, ground, intensity} sky/ground bounce
  *   sky {top, mid, bottom, sunGlow, sunDir} gradient sky dome
  *   fog {color, near, far} linear, or {color, density} exponential (FogExp2: real aerial perspective)
@@ -28,17 +28,17 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 export const LIGHTING = {
   sunny: {
     desc: 'Outdoor midday (v1 meadow, v3 city), cinematic: warm key sun #fff5e4, sky-blue/earth bounce, rim light, sky reflections, exponential sky-blue haze.',
-    sun: { color: 0xfff5e4, intensity: 2.2, pos: [-30, 55, 35] },
-    hemi: { sky: 0x87ceeb, ground: 0x5c4d3c, intensity: 0.8 },
+    sun: { color: 0xfff4e0, intensity: 2.4, pos: [-50, 36, 44] },
+    hemi: { sky: 0x87ceeb, ground: 0x4a5568, intensity: 0.85 },
     sky: { top: 0x2f86e8, mid: 0x9fd0ff, bottom: 0xe6f2ff, sunGlow: 0xfff2c8, sunDir: [-0.45, 0.35, -0.8] },
-    fog: { color: 0xcce6ff, density: 0.005 }, exposure: 1.3, fill: 0.55, rim: 1.0, env: 0.55,
+    fog: { color: 0xcbe5ff, density: 0.004 }, exposure: 1.1, fill: 0.55, rim: 1.0, env: 0.55,
   },
   brightDay: {
     desc: 'Cinematic exterior (high-budget Blender look): warm key sun with crisp 4K shadows, blue sky/brown bounce hemisphere, sky reflections (IBL), back rim light, exponential sky-blue haze for colossal depth.',
-    sun: { color: 0xfff5e4, intensity: 2.2, pos: [-35, 60, 40] },
-    hemi: { sky: 0x87ceeb, ground: 0x5c4d3c, intensity: 0.8 },
+    sun: { color: 0xfff4e0, intensity: 2.4, pos: [-52, 38, 46] },
+    hemi: { sky: 0x87ceeb, ground: 0x4a5568, intensity: 0.85 },
     sky: { top: 0x3b93f0, mid: 0xa9d8ff, bottom: 0xe6f2ff, sunGlow: 0xfff6d8, sunDir: [-0.45, 0.3, -0.85] },
-    fog: { color: 0xcce6ff, density: 0.0042 }, exposure: 1.3, fill: 0.55, rim: 1.1, env: 0.55,
+    fog: { color: 0xcbe5ff, density: 0.004 }, exposure: 1.1, fill: 0.55, rim: 1.1, env: 0.55,
     bloom: { strength: 0.22, radius: 0.45, threshold: 2.2 },
   },
   goldenHour: {
@@ -114,7 +114,7 @@ export class Stage {
 
     this.sun = new THREE.DirectionalLight(0xffffff, 3);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(4096, 4096);
+    this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.0005;
     this.sun.shadow.normalBias = 0.03;
     this.sun.shadow.radius = 4;

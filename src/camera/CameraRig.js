@@ -35,14 +35,17 @@ export const FRAMING = {
 
 /**
  * Lenses (vertical FOV in degrees per framing). 'normal' is the classic 40° of the studio sets.
- * 'epic' is the dynamic wide angle of high-budget exteriors: 65–72°. The camera gets closer
+ * 'epic' is the dynamic wide angle of high-budget exteriors: a fixed 68°. The camera gets closer
  * for the same framing, so perspective stretches and buildings, sky and props read as colossal.
- * Close framings use the narrow end (65°) so faces are not distorted.
+ * 
  */
 export const LENSES = {
   normal: { extremeClose: 40, close: 40, medium: 40, cowboy: 40, full: 40, wide: 40, extremeWide: 40 },
-  epic: { extremeClose: 65, close: 65, medium: 67, cowboy: 68, full: 70, wide: 72, extremeWide: 72 },
+  epic: { extremeClose: 68, close: 68, medium: 68, cowboy: 68, full: 68, wide: 68, extremeWide: 68 },
 };
+/** Distance multiplier per lens: the epic exteriors pull the camera back so nothing touches the frame edges. */
+export const LENS_SCALE = { normal: 1, epic: 1.25 };
+export const lensScale = (lens) => LENS_SCALE[lens] ?? 1;
 export const lensFov = (lens, framing = 'medium') => (LENSES[lens] || LENSES.normal)[framing] ?? 40;
 
 export const ANGLES = {
@@ -76,7 +79,7 @@ export class CameraRig {
   }
 
   /** Camera state framing a subject. subject: Character | {pos:Vector3, height}. */
-  frame(subject, { framing = 'medium', az = 0, el = ANGLES.eye, fov = 40, dist, offset = [0, 0, 0], aimOffset = 0, relative = false } = {}) {
+  frame(subject, { framing = 'medium', az = 0, el = ANGLES.eye, fov = 40, dist, offset = [0, 0, 0], aimOffset = 0, relative = false, distScale = 1 } = {}) {
     const F = FRAMING[framing] || FRAMING.medium;
     let base, height, heading = 0;
     if (subject?.root) {
@@ -87,7 +90,7 @@ export class CameraRig {
     else { base = new THREE.Vector3(...(subject || [0, 0, 0])); height = 5; }
     const target = base.clone().add(new THREE.Vector3(0, height * F.aim + aimOffset, 0)).add(new THREE.Vector3(...offset));
     const vfov = THREE.MathUtils.degToRad(fov);
-    const d = dist ?? (F.cover / 2) / Math.tan(vfov / 2);
+    const d = (dist ?? (F.cover / 2) / Math.tan(vfov / 2)) * distScale;
     const a = heading + az;
     const pos = new THREE.Vector3(target.x + Math.sin(a) * Math.cos(el) * d, target.y + Math.sin(el) * d, target.z + Math.cos(a) * Math.cos(el) * d);
     return { pos, target, fov, roll: 0 };
@@ -153,6 +156,7 @@ export class CameraRig {
       tmp.x += this.noise(t * 0.7 + 20, 2) * hh * 1.5;
       tmp.y += this.noise(t * 0.6 + 30, 2) * hh * 1.5;
     }
+    if (this.bounds?.x) cam.position.x = Math.min(this.bounds.x[1], Math.max(this.bounds.x[0], cam.position.x)); // the camera never leaves the street (no flying into a house wall)
     cam.fov = s.from.fov + (s.to.fov - s.from.fov) * p;
     cam.updateProjectionMatrix();
     cam.up.set(0, 1, 0);

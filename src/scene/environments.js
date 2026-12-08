@@ -364,7 +364,27 @@ export const ENVIRONMENTS = {
       reserve(place(g, P.skyscraper({ w, h: hgt, d: dd, color: [0xcfe8f5, 0xbfe0ff, 0xe8e0f7, 0xd8f2e4][n % 4], seed: 50 + n }), x, 0, z, r() * 3), 0.5); n++;
     }
     for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + r() * 0.2, d = 350 + r() * 20, big = i % 3 === 0; { const hl = P.hill({ radius: 55 + r() * 30, height: big ? 95 + r() * 40 : 35 + r() * 30, color: [0x6fa860, 0x7fb56a, 0x5f9a5a][i % 3], snow: big, seed: 70 + i }); hl.userData.terrain = true; place(g, hl, Math.sin(a) * d, -2, Math.cos(a) * d - 20); } }
-    const flyer = (o, x, y, z, ry, amp, f, ph, rz = 0) => { o.rotation.z = rz; place(g, o, x, y, z, ry); g.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(o, true); bx.min.y -= amp; bx.max.y += amp; if (!free(bx)) { g.remove(o); return null; } solids.push(bx.expandByScalar(0.3)); return sky(o, amp, f, ph); };
+    // ── megastructures and a far range of snowy mountains: dim silhouettes deep in the haze (kilometres of distance)
+    { const rr = rng(777); for (let i = 0, n = 0; n < 7 && i < 40; i++) {
+      const a = (n / 7) * Math.PI * 2 + 0.3 + rr() * 0.25, d = 275 + rr() * 60, w = 30 + rr() * 16, hgt = 240 + rr() * 120, x = Math.sin(a) * d, z = Math.cos(a) * d - 20;
+      if (!free(box(x - w * 0.8, 0, z - w * 0.8, x + w * 0.8, hgt * 1.2, z + w * 0.8))) continue;
+      reserve(place(g, P.skyscraper({ w, h: hgt, d: w * 0.8, color: [0xc9def0, 0xd6e6f5, 0xcbd9ee, 0xdbe9f3][n % 4], seed: 150 + n }), x, 0, z, rr() * 3), 0.5); n++;
+    }
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + 0.2 + rr() * 0.3, d = 395 + rr() * 25, hl = P.hill({ radius: 80 + rr() * 30, height: 150 + rr() * 90, color: 0x7d9bb0, snow: true, seed: 170 + i }); hl.userData.terrain = true; place(g, hl, Math.sin(a) * d, -2, Math.cos(a) * d - 20); } }
+    // ── secondary things with a life of their own: each floats on its own phase-shifted sine (height) and tumbles
+    //    very slowly on all three axes around its centre. Its whole tumbling sphere is booked in `solids`, so a
+    //    drifting car, bench or rock can never touch a house, a tree, a rope, the crowd or another drifter.
+    const drifters = [], r2 = rng(404);
+    const flyer = (o, x, y, z, ry, amp, f, ph, rz = 0, { tilt = 0.12, spin = 0.05 } = {}) => {
+      o.rotation.z = rz; place(g, o, x, y, z, ry); g.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(o, true), c = bb.getCenter(new THREE.Vector3()), R = bb.getSize(new THREE.Vector3()).length() / 2 + 0.4;
+      const bx = box(c.x - R, c.y - R - amp, c.z - R, c.x + R, c.y + R + amp, c.z + R);
+      if (!free(bx)) { g.remove(o); return null; }
+      solids.push(bx);
+      g.remove(o); o.position.sub(c); const pv = new THREE.Group(); pv.position.copy(c); pv.add(o); g.add(pv); // pivot = the object's centre
+      drifters.push({ pv, y0: c.y, amp, f, ph, tilt, spin, f2: f * (1.3 + r2() * 0.5), f3: f * (0.8 + r2() * 0.5), ph2: r2() * 6.28, ph3: r2() * 6.28 });
+      return pv;
+    };
     flyer(P.cow({}), -30, 12, -16, 0.8, 0.5, 0.18, 0);
     flyer(P.cow({ seed: 7 }), 34, 18, -34, -1.2, 0.6, 0.15, 2, 0.25);
     flyer(P.cow({ seed: 9 }), -20, 30, -60, 2.2, 0.7, 0.12, 4);
@@ -380,18 +400,41 @@ export const ENVIRONMENTS = {
       const p = keep(place(g, P.townsperson({ shirt: shirts[n % shirts.length], pants: pants[n % pants.length], skin: skins[n % skins.length], hair: hairs[n % hairs.length], seed: n + 3 }), x, y, z, Math.atan2(-x, 30 - z) + (r() - 0.5) * 0.8));
       sky(p, amp, 0.15 + r() * 0.12, r() * 6); solids.push(box(x - 1.8, y - amp, z - 1.8, x + 1.8, y + 6.8 + amp, z + 1.8)); n++;
     }
+    // the sky is full of lost things: cars, benches, street lamps, bicycles, grassy rocks, crates, little trees and pets,
+    // in the mid-distance and far behind, each one rejected if its tumbling sphere would touch anything already placed
+    const lost = [
+      [() => P.car({ color: [0xe94b3c, 0x2d63c8, 0xf27b3d, 0x7b4fd6][Math.floor(r2() * 4)] }), 4, 1],
+      [() => P.bench({}), 4, 1],
+      [() => P.lampPost({ height: 9 }), 3, 1],
+      [() => P.bicycle({ color: [0xe94b3c, 0x34bfae, 0xf3c623][Math.floor(r2() * 3)] }), 5, 1],
+      [() => P.grassRock({ size: 1.8 + r2() * 1.6, seed: Math.floor(r2() * 99) }), 6, 1],
+      [() => P.crate({ size: 1.4 + r2() * 0.9 }), 7, 1],
+      [() => P.tree({ height: 4.2, crown: 1.9, seed: Math.floor(r2() * 99) }), 5, 1],
+      [() => P.dog({ color: [0xc8894a, 0xe8d9b8, 0x5a3a22][Math.floor(r2() * 3)] }), 4, 1],
+      [() => P.cow({ seed: Math.floor(r2() * 90) }), 2, 1],
+    ];
+    for (const [make, count] of lost) {
+      for (let n = 0, tries = 0; n < count && tries < 80; tries++) {
+        const far = r2() < 0.45, x = (r2() < 0.5 ? -1 : 1) * (far ? 26 + r2() * 46 : 14 + r2() * 18), z = 30 - r2() * (far ? 150 : 110), y = (far ? 8 : 15) + r2() * (far ? 40 : 22);
+        const ok = flyer(make(), x, y, z, r2() * 6.28, 0.45 + r2() * 0.5, 0.1 + r2() * 0.12, r2() * 6.28, (r2() - 0.5) * 0.4, { tilt: 0.1 + r2() * 0.14, spin: (r2() < 0.5 ? -1 : 1) * (0.04 + r2() * 0.05) });
+        if (ok) n++;
+      }
+    }
     // clouds in three layers: low puffs among the floating houses, mid cumulus, very high thin stratus
     cloudsRing(g, r, { count: 14, radius: 95, y: 30, size: 11, seed: 34 });
     cloudsRing(g, r, { count: 26, radius: 150, y: 58, size: 18, seed: 12 });
     for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + r() * 0.3, d = 170 + r() * 80; place(g, P.cloud({ size: 26 + r() * 14, kind: 'stratus', seed: 300 + i }), Math.cos(a) * d, 175 + r() * 45, Math.sin(a) * d - 40, r() * 3); }
     const update = (t) => {
       for (const [o, a, f, ph] of bobbers) { o.userData.y0 ??= o.position.y; o.position.y = o.userData.y0 + Math.sin(t * f * 2 * Math.PI + ph) * a; }
+      const W = 2 * Math.PI; // drifters: Math.sin(t·speed + offset)·amplitude in height, tilt on x and z, a slow turn on y (all deterministic in t)
+      for (const d of drifters) d.pv.position.y = d.y0 + Math.sin(t * d.f * W + d.ph) * d.amp, d.pv.rotation.set(Math.sin(t * d.f2 * W + d.ph2) * d.tilt, d.ph + t * d.spin, Math.sin(t * d.f3 * W + d.ph3) * d.tilt);
       for (const o of tickers) o.userData.tick(t);
       const B = new THREE.Vector3();
       for (const R of ropes) { R.obj.getWorldPosition(B); if (B.distanceToSquared(R.last) > 1e-5) { R.m.geometry.dispose(); R.m.geometry = ropeGeo(R.A, B, R.sag); R.last.copy(B); } }
     };
     return {
       group: g, lighting: 'brightDay', lens: 'epic', ground: 0, update, lamps,
+      cameraBounds: { x: [-11.4, 11.4] }, // the pulled-back epic lens must not push the camera into the front-row houses
       heightAt: (x, z) => (Math.abs(x) > 6.9 && Math.abs(x) < 12 && z > -52 && z < 60 ? 0.4 : 0), // sidewalks are 0.4 above the road
       spots: { center: [0, 0], street: [0, 8], streetFar: [0, -30], sidewalkL: [-9.5, 0], sidewalkR: [9.5, 0], houseL: [-15, -6], houseR: [15, -6], rockL: [-14.4, -0.8], plaza: [0, -58], bench: [-9, -57], cowSpot: [-30, -16], front: [0, 16] },
     };

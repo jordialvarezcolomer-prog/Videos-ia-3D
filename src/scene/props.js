@@ -231,6 +231,36 @@ export function rock({ size = 2, color = 0xa89070, seed = 1 } = {}) {
   return shadowed(mesh(geo, M(color, 0.95, { flatShading: true, surface: 'stone' })));
 }
 
+/** Little bicycle (faces +Z, 3.4 long, 2.3 tall). */
+export function bicycle({ color = 0xe94b3c } = {}) {
+  const g = new THREE.Group(), F = METAL(color, 0.35), T = M(0x22252c, 0.7);
+  for (const z of [-1.3, 1.3]) { const w = mesh(new THREE.TorusGeometry(0.72, 0.09, 8, 28), T, 0, 0.82, z); w.rotation.y = Math.PI / 2; g.add(w); g.add(mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.22, 10).rotateZ(Math.PI / 2), F, 0, 0.82, z)); }
+  const tube = (a, b, r = 0.07) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 8), F); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); g.add(m); };
+  tube([0, 0.82, -1.3], [0, 1.55, -0.45]); tube([0, 1.55, -0.45], [0, 1.6, 0.7]); tube([0, 0.82, -1.3], [0, 0.95, 0.05]); tube([0, 0.95, 0.05], [0, 1.55, -0.45]);
+  tube([0, 0.95, 0.05], [0, 0.82, 1.3]); tube([0, 1.6, 0.7], [0, 0.82, 1.3]); tube([0, 1.6, 0.7], [0, 2.05, 0.75]);
+  g.add(mesh(rbox(0.9, 0.08, 0.1, 0.03), F, 0, 2.08, 0.75));      // handlebar
+  g.add(mesh(rbox(0.34, 0.12, 0.7, 0.05), T, 0, 1.72, -0.55));    // saddle
+  return shadowed(g);
+}
+
+/** Wooden crate with steel corners (1.8 cube). */
+export function crate({ size = 1.8, color = 0xc4975a } = {}) {
+  const g = new THREE.Group(), W = M(color, 0.8, { surface: 'wood' }), S = METAL(0x4a5160, 0.45);
+  g.add(mesh(rbox(size, size, size, 0.06), W, 0, size / 2, 0));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(rbox(0.14, size * 1.02, 0.14, 0.03), S, sx * size * 0.47, size / 2, sz * size * 0.47));
+  for (const y of [0.1, size - 0.1]) g.add(mesh(rbox(size * 1.02, 0.12, size * 1.02, 0.03), S, 0, y, 0));
+  return shadowed(g);
+}
+
+/** A boulder with a grass cap, a few tufts and dangling roots: a piece of the ground that left. */
+export function grassRock({ size = 2.4, seed = 1 } = {}) {
+  const g = new THREE.Group(), r = rng(seed), rk = rock({ size, seed: seed + 5 }); rk.position.y = size * 0.78; g.add(rk);
+  const cap = mesh(new THREE.CylinderGeometry(size * 0.92, size * 0.78, size * 0.3, 14), M(0x5cbf3a, 0.85, { surface: 'grass' }), 0, size * 1.38, 0); cap.scale.set(1, 1, 0.9); g.add(cap);
+  for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = r() * size * 0.7, t = mesh(new THREE.ConeGeometry(0.1, 0.5 + r() * 0.4, 5), M([0x3e8f28, 0x6cc63a, 0x86d64a][i % 3], 0.9), Math.cos(a) * d, size * 1.55 + 0.1, Math.sin(a) * d * 0.9); g.add(t); }
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.28 + r(), l = size * (0.5 + r() * 0.5), t = mesh(new THREE.CylinderGeometry(0.03, 0.09, l, 6), M(0x5a3a22, 0.9), Math.cos(a) * size * 0.45, size * 0.2 - l / 2, Math.sin(a) * size * 0.4); g.add(t); }
+  return shadowed(g);
+}
+
 /** Floating island: grassy top, layered rock underside (v1 sky world). */
 export function floatingIsland({ radius = 10, depth = 12, seed = 2, trees = 3 } = {}) {
   const r = rng(seed), g = new THREE.Group();
