@@ -56,7 +56,7 @@ export const SEGMENTS = [
   // ═══ 1–5 · HOOK: the whole league, far away, rushing in through the clouds ═══
   segment('A_hook', 'skyLeague', 1, 5, (c) => {
     // a city made only of football fields: aerial swoop over the sea of pitches to the colossal stadium, then a low shot on a rooftop pitch with its stands and floodlights
-    c.shot(1, { hook: true, type: 'push', subject: [0, 20, -150], framing: 'extremeWide', az: 0.2, el: 0.42, dist: 330, push: 0.45, ease: 'weightShift', trim: [0, 0] });
+    c.shot(1, { hook: true, type: 'push', subject: [0, 20, -150], framing: 'extremeWide', az: 0.2, el: 0.36, dist: 270, push: 0.4, ease: 'weightShift', trim: [0, 0] });
     c.shot(4, { type: 'static', subject: [20, 15, -60], framing: 'extremeWide', az: -0.55, el: 0.42, dist: 170 });   // from above: pitch on pitch on pitch, linked by walkways, floodlight beams
     c.shot(5, { type: 'static', subject: [-2, 27, 29], framing: 'wide', az: 0.35, el: 0.1, dist: 58 });                // down on a roof: turf stripes, goal, crowd jumping, masts
   }),
@@ -255,7 +255,7 @@ export const SEGMENTS = [
     c.at(71, 0, 'ref', 'express', 'sad'); c.at(71, 0.05, 'ref', 'overlay', 'shrug');
     c.shot(71, { type: 'static', subject: 'ref', framing: 'full', az: 0.3, el: -0.1, dist: 11 });
     c.at(72, 0, 'g9', 'express', 'smug'); c.at(72, 0.1, 'g10', 'express', 'smug');
-    c.shot(72, { type: 'static', subject: [-5, 2, 0], framing: 'wide', az: 0.4, el: -0.18, dist: 22 });
+    c.shot(72, { type: 'static', subject: 'g10', framing: 'full', az: -1.45, el: -0.04, dist: 10 });   // MESSI 10 from behind
   }),
 
   // ═══ 73–79 · NETHERLANDS · windmills, bikes, the tall ones ═══
@@ -318,7 +318,7 @@ export const SEGMENTS = [
     c.at(95, 0, 'bs', 'setPosition', 13.5, 0, P / 2); c.at(95, 0, 'jk', 'setPosition', 28.6, 0, -P / 2);
     c.shot(95, { type: 'static', subject: [21, 2, 0], framing: 'wide', az: 1.15, el: 0.0, dist: 32 });
     c.at(96, 0, 'bs', 'express', 'fear'); c.at(96, 0.2, 'bs', 'lookAt', [27, 1.5, 0]);
-    c.shot(96, { type: 'static', subject: 'bs', framing: 'full', az: 0.55, el: -0.02, dist: 11 });
+    c.shot(96, { type: 'static', subject: 'bs', framing: 'full', az: -1.3, el: -0.02, dist: 10 });   // from behind: VINICIUS 7 faces the goal
     c.shot(97, { type: 'static', subject: 'ball', framing: 'close', az: 0.5, el: -0.05, dist: 5 });
     c.at(98, 0.05, 'bk', 'express', 'shock'); c.at(98, 0.05, 'bk', 'play', 'jump');
     c.shot(98, { type: 'static', subject: 'bk', framing: 'full', az: 0.35, el: -0.1, dist: 11 });
