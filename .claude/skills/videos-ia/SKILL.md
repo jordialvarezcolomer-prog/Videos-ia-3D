@@ -48,7 +48,10 @@ Proceso completo y repetible para crear vídeos con este proyecto. **Objetivo: f
    - los bloques de archivos (01_HOOK…);
    - la historia en 3 líneas;
    - las líneas numeradas `N. [color; dirección] [duración s] texto`, con escenas de 1–1,5 s; solo las cifras clave van más lentas.
-   - **Siempre largo:** apunta a ≥80 s reales. La voz del usuario va a ≈3,3 palabras/s, así que hacen falta **≥260 palabras** (unas 74 líneas de 3–4 palabras). Pide unas 150 ppm "not rushed" y "at least 75 seconds". Cuenta las palabras antes de entregar.
+   - **Siempre empieza por "In this town, …"**: es la fórmula de apertura del usuario en todos sus vídeos (`In this town, <regla rara del mundo>`), sea cual sea el tema. La línea 1 es "In this town," y la 2 dice la regla.
+   - **Narrador rápido:** pide ~200 ppm ("fast, energetic, every word clear", ~0,2 s entre líneas), no 150.
+   - **Siempre largo (el usuario quiere vídeos largos):** apunta a **110–130 s**, es decir **≥380 palabras** (unas 105–115 líneas de 3–4 palabras). Antes se decía ≥80 s.
+   - (Antiguo, para referencia) ≥80 s reales. La voz del usuario va a ≈3,3 palabras/s, así que hacen falta **≥260 palabras** (unas 74 líneas de 3–4 palabras). Pide unas 150 ppm "not rushed" y "at least 75 seconds". Cuenta las palabras antes de entregar.
 3. **El usuario genera la voz** y la sube.
 4. **Render sincronizado con el audio real** (ejemplo completo: `episodes/in-this-town/`):
    - descomprime el audio en el scratchpad, une los archivos **originales a 48 kHz** en el orden de los bloques (01_HOOK…) y guárdalo sin pérdida como `episodes/<nombre>/voice.flac`. Las copias a 16 kHz solo sirven para alinear: si se usan como máster, la voz suena "rara";
