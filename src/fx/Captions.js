@@ -11,6 +11,7 @@
  * Drawn on a 2D canvas layered over the WebGL canvas (also captured by the renderer).
  */
 import { backOut } from '../core/easing.js';
+import './captionFont.js';
 
 const pop = backOut(2.2);
 export const CAPTION_STYLE = {
@@ -20,12 +21,32 @@ export const CAPTION_STYLE = {
   font: '900 {px}px "Arial Black", "Arial Rounded MT Bold", "DejaVu Sans", sans-serif',
 };
 
+/** "pop1": the reference style (maze video): ONE word at a time, lower-case, chunky rounded font, lime-yellow fill,
+ *  black outline + hard drop shadow, quick scale pop (×0.7 → overshoot 1.1 → 1 in ≈ 0.14 s) at 60 % of the frame height */
+export const POP1_STYLE = { mode: 'word', y: 0.6, size: 0.098, lower: true, fill: '#F4EE1C', stroke: '#0a0804', strokePx: 7, font: '800 {px}px "Baloo2Caption", "Arial Rounded MT Bold", "DejaVu Sans", sans-serif' };
+const popWord = backOut(3.2);
+
 export class Captions {
   constructor(canvas, opts = {}) {
     this.c = canvas; this.x = canvas.getContext('2d');
     this.o = { ...CAPTION_STYLE, ...opts };
     this.words = []; // [{t, end, w, emph, line?}]
     this.groups = [];
+  }
+
+  setStyle(name) { this.o = { ...CAPTION_STYLE, ...(name === 'pop1' ? POP1_STYLE : {}) }; this.groups = []; this.set(this.words); }
+
+  drawWord(cur, t) {
+    const { c, x, o } = this, k = c.width / o.ref, age = t - cur.t, sc = 0.7 + 0.3 * popWord(Math.min(1, age / 0.14));
+    const txt = o.lower ? cur.w.toLowerCase() : cur.w, px = Math.round(c.width * o.size * (cur.emph ? 1.12 : 1));
+    x.save(); x.translate(c.width / 2, c.height * o.y); x.scale(sc, sc);
+    x.globalAlpha = Math.min(1, age / 0.04);
+    x.font = o.font.replace('{px}', px); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.miterLimit = 2;
+    const lw = Math.max(3, o.strokePx * 2 * k * (px / (c.width * 0.085)) * 0.5);
+    x.lineWidth = lw; x.strokeStyle = o.stroke; x.fillStyle = o.stroke; x.shadowColor = 'transparent';
+    const d = px * 0.05; x.strokeText(txt, d, d * 1.2); x.fillText(txt, d, d * 1.2);        // hard drop shadow
+    x.strokeText(txt, 0, 0); x.fillStyle = o.fill; x.fillText(txt, 0, 0);
+    x.restore();
   }
 
   /** words: [{t, w, emph?, line?}] or a sentence + start + words-per-second */
@@ -58,6 +79,7 @@ export class Captions {
     x.clearRect(0, 0, c.width, c.height);
     const ci = this.words.findIndex((w) => t >= w.t && t < w.end);
     if (ci < 0) return;
+    if (o.mode === 'word') return this.drawWord(this.words[ci], t);
     const cur = this.words[ci], group = this.groups[cur.g].map((k) => this.words[k]);
     const k = c.width / o.ref;
     const age = t - group[0].t, s = 0.55 + 0.45 * pop(Math.min(1, age / 0.15));

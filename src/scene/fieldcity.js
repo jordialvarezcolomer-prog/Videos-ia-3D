@@ -70,7 +70,7 @@ const palettes = (c) => { if (!TEAMS[c] && COUNTRY_COLORS[c]) { const [a, b] = C
 
 // ─────────────────────────────── crowd (instanced, jumps) ───────────────────────────────
 /** rows of people on stepped tiers; `ring` (a, b semi-axes) puts them round an oval instead of a straight stand */
-function crowdMesh(spots, colors, seed, tick) {
+export function crowdMesh(spots, colors, seed, tick) {
   const { body, head, bodyGeo, headGeo } = res(), R = rng(seed), n = spots.length;
   const bm = new THREE.InstancedMesh(bodyGeo, body, n), hm = new THREE.InstancedMesh(headGeo, res().headMats, n), col = new THREE.Color();
   const ph = spots.map(() => R() * 6.28), sp = spots.map(() => 3 + R() * 3), hop = spots.map(() => R() < 0.6 ? 0.5 + R() * 0.8 : 0.12);

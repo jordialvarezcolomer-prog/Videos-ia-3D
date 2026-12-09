@@ -64,6 +64,7 @@ export class Director {
     this.stage._occ = null; // new set → re-collect occluders
     this.env = buildEnvironment(script.environment);
     this.world.add(this.env.group);
+    this.stage.camera.far = this.env.far || 800; this.stage.camera.near = this.env.far ? 1 : 0.1; this.stage.camera.updateProjectionMatrix();   // huge sets (the sky island) need a long view
     this.stage.setLighting(script.lighting || this.env.lighting);
     this.cast = {};
     this.anim = {};
@@ -114,6 +115,7 @@ export class Director {
     for (const [kind, opts] of script.fx || []) this.particles[kind](this._resolveOpts(opts || {}));
     this.actions = (script.actions || []).slice().sort((a, b) => a[0] - b[0]);
     this.shots = (script.shots || []).slice().sort((a, b) => a.t - b.t);
+    this.captions.setStyle(script.captionStyle);
     this.captions.set(script.captions || []);
     this.time = 0; this._ai = 0; this._si = -1;
     this._acc = 0;

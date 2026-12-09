@@ -28,16 +28,42 @@ export function fieldCityLayout() {
 
 
 // ───────────────────────── v4 · the floating island: 32 plots, one per country ─────────────────────────
-/** 6 × 6 grid minus its four corners = 32 plots; the island (ellipse) is centred on the origin, front (the open edge) at +z */
-export const ISLAND = { step: [64, 56], a: 238, b: 214, cols: 6, rows: 6 };
+/** v5: an elliptic island (a × b, city cells of `cell` studs, odd repeat counts so the street texture is centred on a cell)
+ *  with a racetrack-shaped STADIUM in the middle that holds the 32 pitches in an 8 × 4 grid separated by stone walls. Front = +z. */
+export const ISLAND = { a: 561, b: 357, cell: 34 };
+export const STADIUM = { half: [232, 140], r: 64, cols: 8, rows: 4, step: 46, stand: 32 };
 export const ISLAND_COUNTRIES = ['brazil', 'argentina', 'spain', 'france', 'england', 'germany', 'portugal', 'netherlands', 'italy', 'belgium', 'croatia', 'usa', 'mexico', 'canada', 'colombia', 'uruguay', 'japan', 'southkorea', 'morocco', 'senegal', 'egypt', 'nigeria', 'ghana', 'cameroon', 'ivorycoast', 'sweden', 'norway', 'denmark', 'switzerland', 'poland', 'chile', 'peru'];
 /** shirt, secondary colours of the fans of countries that have no kit in kits.js */
 export const COUNTRY_COLORS = { germany: [0xffffff, 0x111111], belgium: [0xd8202e, 0xfdda24], croatia: [0xf5f5f5, 0xd8202e], usa: [0x1f3a8a, 0xffffff], mexico: [0x0a7a48, 0xd8202e], canada: [0xd8202e, 0xffffff], colombia: [0xfcd116, 0x0a3a9a], uruguay: [0x6cb4e8, 0xffffff], southkorea: [0xd8202e, 0x111111], morocco: [0xc1272d, 0x006233], senegal: [0x00853f, 0xfdef42], nigeria: [0x008751, 0xffffff], ghana: [0xfcd116, 0xce1126], cameroon: [0x007a5e, 0xce1126], ivorycoast: [0xf77f00, 0x009e60], sweden: [0xfecc00, 0x006aa7], denmark: [0xc8102e, 0xffffff], switzerland: [0xd52b1e, 0xffffff], poland: [0xffffff, 0xdc143c], chile: [0xd52b1e, 0x0039a6], peru: [0xffffff, 0xd91023] };
 export function islandLayout() {
-  const [sx, sz] = ISLAND.step, plots = []; let k = 0;
-  for (let j = ISLAND.rows - 1; j >= 0; j--) for (let i = 0; i < ISLAND.cols; i++) {
-    if ((i === 0 || i === ISLAND.cols - 1) && (j === 0 || j === ISLAND.rows - 1)) continue;
-    plots.push({ i, j, x: (i - (ISLAND.cols - 1) / 2) * sx, z: (j - (ISLAND.rows - 1) / 2) * sz, country: ISLAND_COUNTRIES[k++] });
-  }
+  const { cols, rows, step } = STADIUM, plots = []; let k = 0;
+  for (let j = rows - 1; j >= 0; j--) for (let i = 0; i < cols; i++) plots.push({ i, j, x: (i - (cols - 1) / 2) * step, z: (j - (rows - 1) / 2) * step, country: ISLAND_COUNTRIES[k++] });
   return plots;
+}
+/** closed racetrack path (rounded rectangle) offset by `off` studs: [{x, z, nx, nz}] with outward normals */
+export function racetrack(off = 0, n = 480) {
+  const [hx, hz] = STADIUM.half, r = STADIUM.r, ax = hx - r, az = hz - r, pts = [];
+  // perimeter parametrisation: 4 straights + 4 quarter arcs
+  const sx = 2 * ax, sz = 2 * az, arc = Math.PI * r / 2, L = 2 * sx + 2 * sz + 4 * arc;
+  for (let i = 0; i < n; i++) {
+    let d = (i / n) * L, x, z, nx, nz;
+    const seg = [[sx, 'T'], [arc, 'C1'], [sz, 'R'], [arc, 'C2'], [sx, 'B'], [arc, 'C3'], [sz, 'L'], [arc, 'C4']];
+    for (const [len, id] of seg) {
+      if (d > len) { d -= len; continue; }
+      const u = d / len, a = u * Math.PI / 2;
+      if (id === 'T') { x = -ax + u * sx; z = -hz; nx = 0; nz = -1; }
+      else if (id === 'R') { x = hx; z = -az + u * sz; nx = 1; nz = 0; }
+      else if (id === 'B') { x = ax - u * sx; z = hz; nx = 0; nz = 1; }
+      else if (id === 'L') { x = -hx; z = az - u * sz; nx = -1; nz = 0; }
+      else { const c = { C1: [ax, -az, -Math.PI / 2], C2: [ax, az, 0], C3: [-ax, az, Math.PI / 2], C4: [-ax, -az, Math.PI] }[id]; const th = c[2] + a; nx = Math.cos(th); nz = Math.sin(th); x = c[0] + nx * r; z = c[1] + nz * r; }
+      break;
+    }
+    pts.push({ x: x + nx * off, z: z + nz * off, nx, nz });
+  }
+  return pts;
+}
+/** is (x, z) inside the racetrack grown by `m` studs? */
+export function inStadium(x, z, m = 0) {
+  const [hx, hz] = STADIUM.half, r = STADIUM.r + m, ax = hx - STADIUM.r, az = hz - STADIUM.r, qx = Math.max(Math.abs(x) - ax, 0), qz = Math.max(Math.abs(z) - az, 0);
+  return Math.hypot(qx, qz) <= r;
 }
