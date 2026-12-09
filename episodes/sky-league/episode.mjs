@@ -375,9 +375,9 @@ export function buildScenes() {
     if (shots[0].t > 0) shots[0].t = 0;
     const actions = S.actions.map(([t, ...a]) => [t < 0 ? 0 : loc(t), ...a]);
     const words = W.filter((w) => w.t >= start - 1e-6 && w.t < end - 1e-6);
-    const captions = words.map((w, k) => ({ t: loc(w.t), w: w.w.replace(/[,]$/, ''), end: loc(words[k + 1]?.t ?? Math.min(end, w.end + 0.25)), emph: EMPH.has(key(w.w)), line: w.line }));
+    const captions = words.map((w, k) => ({ t: loc(w.t), w: w.w.replace(/[.,!?]$/, ''), end: loc(words[k + 1]?.t ?? Math.min(end, w.end + 0.25)), emph: EMPH.has(key(w.w)), line: w.line }));
     out.push({
-      lines: S.shots.map((s) => ({ line: s.line, t: loc(s.t) })),
+      captionStyle: 'pop1', lines: S.shots.map((s) => ({ line: s.line, t: loc(s.t) })),
       id: 'sky_' + S.id, title: 'Sky League · ' + S.id, description: `lines ${S.first}-${S.last}`, environment: S.environment, lighting: S.lighting,
       duration: +(end - start).toFixed(3), start: +start.toFixed(3), cast: S.cast, props: S.props, ropes: S.ropes, actions, shots, captions, fx: S.fx,
     });

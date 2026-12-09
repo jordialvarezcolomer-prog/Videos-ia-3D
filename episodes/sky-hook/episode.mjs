@@ -33,18 +33,15 @@ function build() {
   // 1–5: the island, the stadium, the pitches, the flags, the fans
   shot(1, { hook: true, type: 'push', subject: [0, -40, 40], framing: 'extremeWide', az: 0.1, el: 0.5, dist: 1000, push: 0.3, ease: 'weightShift' });
   shot(2, { type: 'truck', subject: [0, 10, 0], framing: 'extremeWide', az: 0.1, el: 0.62, dist: 520, truck: 0.1 });
-  shot(3, { type: 'static', subject: [0, -140, 40], framing: 'extremeWide', az: 0.7, el: 0.0, dist: 760 });
+  shot(3, { type: 'crane', subject: [0, -150, 40], framing: 'extremeWide', az: 0.9, el: -0.12, dist: 640, rise: 0.5, orbit: -0.55, push: 0.12 });   // rises through the clouds, orbiting the rock, to reveal the island
   shot(4, { type: 'static', subject: [0, 0, 0], framing: 'extremeWide', az: 0.0, el: 1.2, dist: 400 });
   shot(5, { type: 'push', subject: [-117, 9, 92], framing: 'wide', az: P - 0.12, el: 0.06, dist: 20, push: 0.06 });
   // 6–10: the referee
   shot(6, { type: 'static', subject: 'ref', framing: 'wide', az: 0.0, el: -0.22, dist: 15 });
-  shot(7, { type: 'static', subject: [1.5, 2.5, RZ + 1.5], framing: 'wide', az: 0.5, el: 0.06, dist: 13 });
+  shot(7, { type: 'truck', subject: [0, -90, 400], framing: 'extremeWide', az: 0.5, el: 0.35, dist: 200, truck: 0.14 });   // over the edge: the balls that were kicked out tumble into the clouds
   shot(8, { type: 'static', subject: 'ref', framing: 'cowboy', az: 0.0, el: 0.0, dist: 9 });
   at(8, 0, 'ref', 'express', 'determined');
-  at(9, 0.05, 'ref', 'express', 'smug'); at(9, 0.1, 'ref', 'play', 'kick');
-  at(9, 0.4, null, 'propThrow', 'ball', [0, RZ + 60], { duration: 0.9, height: 2.4, bounces: 0 });
-  at(9, 1.3, null, 'propPath', 'ball', [[0, 0, 1, RZ + 60], [0.7, 0, -10, RZ + 100], [1.8, 0, -120, RZ + 135]]);
-  shot(9, { type: 'static', subject: [0, -6, RZ + 70], framing: 'wide', az: 0.5, el: 0.1, dist: 58 });
+  shot(9, { type: 'crane', subject: [0, -1800, 330], framing: 'extremeWide', az: 0.0, el: 1.35, dist: 1500, rise: 0.1, push: 0.07 });   // looking straight down: clouds, tumbling balls, the ground far, far below
   shot(10, { type: 'static', subject: 'ref', framing: 'cowboy', az: -0.15, el: -0.12, dist: 8 });
   at(10, 0.0, 'ref', 'express', 'smug');
   return S;

@@ -112,3 +112,8 @@ Para cualquier deporte por países/equipos: `TEAMS[id]` guarda colores reales (c
 ## Límites honestos
 - El análisis de texto es heurístico (palabras clave). Para ideas con matices, la vía buena es el **guion de beats**: escríbelo o corrígelo y recompila.
 - Lo que la biblioteca no tiene no aparece: si la idea dice "gallinas" o "astronauta", el narrador lo cuenta en las captions, pero no hay modelo. En ese caso hay que añadir el prop o el rol siguiendo el paso anterior.
+
+## Sky League v5 (isla flotante)
+- Entorno `skyIsland` (`skyleague.js`): `islandRock`/`cumulus` (`skyrock.js`), `stadium` (`skystadium.js`), `town` (`skytown.js`), layout en `skyleague_layout.js` (`ISLAND`, `STADIUM`, `islandLayout`, `racetrack`, `inStadium`). 32 banderas en `props_league.js` (`flagTexture`, con caché). Preset de luz `celestial` (Stage.js). El entorno puede pedir `far` (Director amplía la cámara).
+- Captions `pop1`: `Captions.setStyle('pop1')` vía `captionStyle` de la escena; fuente en `src/fx/captionFont.js`.
+- Episodio de ejemplo: `episodes/sky-hook/episode.mjs` (un plano por frase; el árbitro en la plaza z≈238).

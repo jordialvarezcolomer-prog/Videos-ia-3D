@@ -39,8 +39,9 @@ export const STYLE = {
   },
 
   captions: {
-    // yellow fill, black outline, one word at a time, pop backOut(2.2) over 0.15 s, at 72 % of the height
-    fill: '#ffe14a', stroke: '#000000', y: 0.72, pop: 'backOut(2.2)', popDuration: 0.15,
+    // 'pop1' (reference of the maze video): ONE lower-case word, Baloo 2 ExtraBold, lime-yellow fill, black outline + hard shadow,
+    // soft pop (0.86 → slight overshoot → 1 in 0.24 s) at 70 % of the height
+    style: 'pop1', fill: '#F4EE1C', stroke: '#0a0804', y: 0.7, pop: 'backOut(1.25)', popDuration: 0.24,
     emphasisMinLength: 7,
   },
 

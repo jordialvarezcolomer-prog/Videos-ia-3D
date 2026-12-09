@@ -73,10 +73,28 @@ export function town({ seed = 8, tick = [] } = {}) {
   const fin = (m, n) => { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = true; m.receiveShadow = true; g.add(m); };
   fin(walk, nw); fin(park, np); fin(roofs, nr); fin(houses, nh); fin(hroof, nh); fin(trunks, nt); fin(crowns, nt); towers.flat().forEach((t) => fin(t.m, t.n));
   // cars on the avenues and ring
-  const cars = new THREE.InstancedMesh(new THREE.BoxGeometry(5, 2, 2.4), toonMat(0xffffff, 0.5, { surface: 'plastic' }), 64), lanes = [];
-  for (let q = 0; q < 64; q++) { const alongX = q % 2 === 0, line = (Math.floor(R() * 9) - 4) * cell + (R() < 0.5 ? -3 : 3) + (alongX ? 0 : 0), dir = R() < 0.5 ? 1 : -1; lanes.push({ alongX, line: alongX ? line + cell / 2 : line + cell / 2, dir, ph: R() * 600, sp: 10 + R() * 8 }); cars.setColorAt(q, new THREE.Color([0xe23b3b, 0xf2c21a, 0x2c62d0, 0xffffff, 0x1f9e57, 0x222222][q % 6])); }
+  const cars = new THREE.InstancedMesh(new THREE.BoxGeometry(5, 2, 2.4), toonMat(0xffffff, 0.5, { surface: 'plastic' }), 110), lanes = [];
+  for (let q = 0; q < 110; q++) { const alongX = q % 2 === 0, line = (Math.floor(R() * 9) - 4) * cell + (R() < 0.5 ? -3 : 3) + (alongX ? 0 : 0), dir = R() < 0.5 ? 1 : -1; lanes.push({ alongX, line: alongX ? line + cell / 2 : line + cell / 2, dir, ph: R() * 600, sp: 10 + R() * 8 }); cars.setColorAt(q, new THREE.Color([0xe23b3b, 0xf2c21a, 0x2c62d0, 0xffffff, 0x1f9e57, 0x222222][q % 6])); }
   const lim = (v) => { const L = 330; return ((v + L) % (2 * L) + 2 * L) % (2 * L) - L; };
-  const upd = (t) => { for (let q = 0; q < 64; q++) { const l = lanes[q], p = lim(l.ph + l.dir * l.sp * t); let x = l.alongX ? p : l.line, z = l.alongX ? l.line : p; if (inStadium(x, z, 40) || (x / a) ** 2 + (z / b) ** 2 > 0.8 ** 2) { o.position.set(0, -200, 0); } else o.position.set(x, 1.4, z); o.rotation.set(0, l.alongX ? (l.dir > 0 ? 0 : Math.PI) : (l.dir > 0 ? -Math.PI / 2 : Math.PI / 2), 0); o.scale.set(1, 1, 1); o.updateMatrix(); cars.setMatrixAt(q, o.matrix); } cars.instanceMatrix.needsUpdate = true; };
+  const upd = (t) => { for (let q = 0; q < 110; q++) { const l = lanes[q], p = lim(l.ph + l.dir * l.sp * t); let x = l.alongX ? p : l.line, z = l.alongX ? l.line : p; if (inStadium(x, z, 40) || (x / a) ** 2 + (z / b) ** 2 > 0.8 ** 2) { o.position.set(0, -200, 0); } else o.position.set(x, 1.4, z); o.rotation.set(0, l.alongX ? (l.dir > 0 ? 0 : Math.PI) : (l.dir > 0 ? -Math.PI / 2 : Math.PI / 2), 0); o.scale.set(1, 1, 1); o.updateMatrix(); cars.setMatrixAt(q, o.matrix); } cars.instanceMatrix.needsUpdate = true; };
   upd(0); cars.frustumCulled = false; g.add(cars); tick.push({ userData: { tick: upd } });
+  // pedestrians (simple blocks) strolling the sidewalks and the plaza: they only matter in the wide shots
+  const NP = 190, pb = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1, 2.0, 0.8), toonMat(0xffffff, 0.8, { surface: 'fabric' }), NP), ph = new THREE.InstancedMesh(new THREE.BoxGeometry(0.85, 0.8, 0.8), toonMat(0xf2c59b, 0.7), NP), walkers = [];
+  for (let q = 0; q < NP; q++) {
+    const plazaWalker = q < 50, alongX = R() < 0.5, k = Math.floor(R() * 13) - 6, side = R() < 0.5 ? -12 : 12;
+    walkers.push({ plazaWalker, alongX, line: plazaWalker ? 0 : k * cell + side, ph: R() * 700, sp: 1.6 + R() * 1.2, dir: R() < 0.5 ? 1 : -1, cx: (R() < 0.5 ? -1 : 1) * (52 + R() * 24), cz: 200 + R() * 80, rr: 4 + R() * 10 });
+    pb.setColorAt(q, new THREE.Color([0xe23b3b, 0x2c62d0, 0xf2c21a, 0x1f9e57, 0xffffff, 0xf08a24, 0x7ec8ff][q % 7])); ph.setColorAt(q, new THREE.Color([0xf2c59b, 0xe0a878, 0xb07a4a, 0x8a5a36][q % 4]));
+  }
+  const updP = (t) => {
+    for (let q = 0; q < NP; q++) {
+      const w = walkers[q]; let x, z, yaw;
+      if (w.plazaWalker) { const an = w.ph + w.dir * w.sp * t / w.rr * 3; x = w.cx + Math.cos(an) * w.rr; z = w.cz + Math.sin(an) * w.rr * 0.8; yaw = -an + (w.dir > 0 ? 0 : Math.PI); }
+      else { const L = 320, p = ((w.ph + w.dir * w.sp * t + L) % (2 * L) + 2 * L) % (2 * L) - L; x = w.alongX ? p : w.line; z = w.alongX ? w.line : p; yaw = w.alongX ? (w.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (w.dir > 0 ? 0 : Math.PI); }
+      const hide = !w.plazaWalker && (inStadium(x, z, 30) || (x / a) ** 2 + (z / b) ** 2 > 0.78 ** 2), bob = Math.abs(Math.sin(t * 6 + w.ph)) * 0.25;
+      o.position.set(hide ? 0 : x, hide ? -300 : 1.7 + bob, hide ? 0 : z); o.rotation.set(0, yaw, 0); o.scale.set(1, 1, 1); o.updateMatrix(); pb.setMatrixAt(q, o.matrix); o.position.y += 1.4; o.updateMatrix(); ph.setMatrixAt(q, o.matrix);
+    }
+    pb.instanceMatrix.needsUpdate = ph.instanceMatrix.needsUpdate = true;
+  };
+  updP(0); pb.frustumCulled = ph.frustumCulled = false; g.add(pb, ph); tick.push({ userData: { tick: updP } });
   return g;
 }

@@ -62,13 +62,25 @@ Este documento es la parte del "cerebro" que se puede leer. La versión que ejec
 - Mapas PBR sutiles (normal y roughness) que **nunca cambian el color base**.
 - Asignación: `plastic` en piel, pelo y props; `fabric`/`knit` en la ropa; material real en los sets (`turf`, `soil`, `wood`, `bark`, `asphalt`, `stone`, `metal`).
 
-## 8. Captions
-- Relleno amarillo `#ffe14a`, contorno negro, al 72 % de la altura.
-- Pop `backOut(2.2)` en 0,15 s.
-- Énfasis (`*palabra`) en el vocabulario emocional o de acción, en las palabras largas y en las exclamaciones, en como mucho el 40 % de las palabras.
+## 8. Captions (estilo "pop1", validado con la referencia del laberinto)
+- **UNA sola palabra en pantalla**, en minúsculas, sin puntuación. Nunca frases ni subtítulos convencionales.
+- Tipografía redondeada y contundente: **Baloo 2 ExtraBold** (embebida en `src/fx/captionFont.js`). Relleno amarillo-lima `#F4EE1C`, contorno negro grueso y sombra dura abajo-derecha.
+- Posición: **70 % de la altura** del encuadre (más abajo que antes, para no tapar la acción).
+- Animación: pop **suave** (escala 0,86 → ligero rebote → 1 en 0,24 s, fade-in 0,07 s). Nada de rebotes bruscos.
+- Se activa con `captionStyle: 'pop1'` en la escena (`Captions.setStyle`); el compilador y los episodios lo ponen por defecto.
+- Énfasis (`*palabra`): un poco más grande (×1,12), en como mucho el 40 % de las palabras.
 
 ## 9. Lo que NO se hace
 - Inventar assets fuera de la biblioteca: `validate()` lo rechaza.
 - Fondos más saturados que los personajes, texturas con dibujo en la ropa o colores planos sin luz.
 - Un plano de más de unos 3 s sin corte, o la cámara detrás de quien habla.
 - Movimiento lineal, poses congeladas o giros instantáneos (los fallos que se midieron en las referencias).
+
+## 10. Mundos flotantes (Sky League, reglas del hook v5)
+- **Isla**: UNA isla elíptica grande; por debajo una roca profunda **marrón oscuro y tierra** (estratos, repisas, estalactitas, raíces, cristales, cascadas): `islandRock`. Nunca una losa plana. Nada de baldosas de color: la roca se lee como roca.
+- **Nubes**: siempre **3D con volumen** (`cumulus`: ~40 bultos sombreados, base plana, vientre azulado y corona blanca), un mar denso debajo, bancos alrededor y una capa fina con huecos; muy al fondo se entrevé el suelo. Cielo azul intenso (`celestial`). Nunca nubes planas.
+- **Ciudad legible**: calles con marcas, manzanas con ventanas, casas con tejado, parques, coches y peatones (bloques simples) que se mueven; se ven en los planos generales (`town`). Nunca un conjunto de campos sueltos sin estructura.
+- **Recinto-estadio**: los campos van dentro de un gran estadio en pista (fachada con arcos, gradas llenas de aficionados **con cara**, cubierta, focos); muros de piedra con césped entre campos (el laberinto); **cada campo = un país con su bandera gigante** (32 banderas en `props_league.js`).
+- **Balones**: ninguno se queda quieto. Los balones que "salieron" caen para siempre en bucle por fuera del borde (`fallingBalls` en `skyIsland`).
+- **Cámara**: nada de planos estáticos en una imagen vacía: el contrapicado bajo la isla sube entre las nubes orbitando (`crane`); el plano de "fuera es solo cielo" mira hacia abajo desde muy alto (nubes, balones cayendo, suelo lejanísimo). `far` del entorno = 9000 y la distancia efectiva es dist × 1,25 (lente epic).
+- Los personajes no se rediseñan (el usuario los aprobó).

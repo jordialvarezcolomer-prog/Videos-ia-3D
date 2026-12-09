@@ -199,7 +199,10 @@ Si algo choca con una orden concreta del usuario en el mismo encargo, manda la o
 
 
 ## Equipos, países y torneos (Sky League)
-- Para ideas con **equipos o países** usa `src/library/kits.js` (colores reales, dorsal, portero, árbitro) y los escenarios `sky*` (`src/scene/skyleague.js`). Los escenarios son UNA ciudad flotante (`src/scene/skycity.js`): en el hook los campos van dentro de la ciudad y cada escenario de país lleva detrás el skyline de esa misma ciudad (`cityBackdrop`); ningún balón se queda quieto en el aire (`floatBall`). Nombres: país + mote del equipo; jugadores solo con dorsal (no personas reales, salvo que el usuario los pida).
+- Para ideas con **equipos o países** usa `src/library/kits.js` (colores reales, dorsal, portero, árbitro) y los escenarios `sky*` (`src/scene/skyleague.js`). El hook es el entorno `skyIsland` (v5): UNA isla elíptica con roca marrón profunda (`skyrock.js`), nubes 3D, un estadio en pista con los 32 campos-país y su bandera (`skystadium.js`) y la ciudad con calles, edificios, coches y peatones (`skytown.js`); los balones que salieron caen en bucle por fuera del borde. Reglas completas en `brain/STYLE.md` §10. Ningún balón se queda quieto en el aire (`floatBall`). Nombres: país + mote del equipo; jugadores solo con dorsal (no personas reales, salvo que el usuario los pida).
 - **Audio del usuario en bloques** (un archivo por bloque del guion): `python3 tools/audio/align.py episodes/<n>/script.md episodes/<n>/align.json <audios en orden>` y `ffmpeg concat` de los originales a 48 kHz para `voice.flac`. Si el narrador va rápido las líneas < 0,6 s comparten plano.
 - **Hook de escala** (plano lejano que se acerca): un solo plano largo con `ease: 'weightShift'`, `trim: [0,0]`, `dist` grande y `push` 0,4–0,5; sin nubes en el camino (`HOOK_CLEAR`). Es la excepción a la regla anti-zoom.
 - Gags de "fuera = cae": receta `ballFallsOffEdge` (patada + `propThrow` + `propPath` por el borde z > 36) y `ballComesBack`.
+
+## Subtítulos (regla general, `brain/STYLE.md` §8)
+Estilo **pop1**: UNA palabra en minúsculas, Baloo 2 ExtraBold amarillo-lima `#F4EE1C` con contorno negro y sombra dura, al 70 % de la altura, con un pop suave de 0,24 s. Pon `captionStyle: 'pop1'` en cada escena (el compilador y los episodios ya lo hacen).
