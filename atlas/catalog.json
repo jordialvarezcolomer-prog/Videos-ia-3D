@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08",
+ "generated": "2026-12-09",
  "how": "Each entry points to the sheet (atlas/<sheet>.jpg) and the row/cell where the asset is drawn.",
  "entries": {
   "motions": {
@@ -574,18 +574,360 @@
     "theme": "farm",
     "role": "grandpa"
    },
-   "mom": {
+   "brazil_9": {
     "sheet": "atlas/characters.jpg",
     "row": 3,
     "col": 1,
+    "label": "striker (skyLeague)",
+    "kind": "role",
+    "theme": "skyLeague",
+    "role": "striker"
+   },
+   "brazil_10": {
+    "sheet": "atlas/characters.jpg",
+    "row": 3,
+    "col": 2,
+    "label": "teammate (skyLeague)",
+    "kind": "role",
+    "theme": "skyLeague",
+    "role": "teammate"
+   },
+   "brazil_keeper": {
+    "sheet": "atlas/characters.jpg",
+    "row": 3,
+    "col": 3,
+    "label": "keeper (skyLeague)",
+    "kind": "role",
+    "theme": "skyLeague",
+    "role": "keeper"
+   },
+   "brazil_coach": {
+    "sheet": "atlas/characters.jpg",
+    "row": 3,
+    "col": 4,
+    "label": "coach (skyLeague)",
+    "kind": "role",
+    "theme": "skyLeague",
+    "role": "coach"
+   },
+   "ref": {
+    "sheet": "atlas/characters.jpg",
+    "row": 3,
+    "col": 5,
+    "label": "referee (skyLeague)",
+    "kind": "role",
+    "theme": "skyLeague",
+    "role": "referee"
+   },
+   "brazil_fan0": {
+    "sheet": "atlas/characters.jpg",
+    "row": 3,
+    "col": 6,
+    "label": "fan (skyLeague)",
+    "kind": "role",
+    "theme": "skyLeague",
+    "role": "fan"
+   },
+   "japan_9": {
+    "sheet": "atlas/characters.jpg",
+    "row": 3,
+    "col": 7,
+    "label": "striker (skyJapan)",
+    "kind": "role",
+    "theme": "skyJapan",
+    "role": "striker"
+   },
+   "japan_10": {
+    "sheet": "atlas/characters.jpg",
+    "row": 3,
+    "col": 8,
+    "label": "teammate (skyJapan)",
+    "kind": "role",
+    "theme": "skyJapan",
+    "role": "teammate"
+   },
+   "japan_keeper": {
+    "sheet": "atlas/characters.jpg",
+    "row": 4,
+    "col": 1,
+    "label": "keeper (skyJapan)",
+    "kind": "role",
+    "theme": "skyJapan",
+    "role": "keeper"
+   },
+   "japan_coach": {
+    "sheet": "atlas/characters.jpg",
+    "row": 4,
+    "col": 2,
+    "label": "coach (skyJapan)",
+    "kind": "role",
+    "theme": "skyJapan",
+    "role": "coach"
+   },
+   "japan_fan0": {
+    "sheet": "atlas/characters.jpg",
+    "row": 4,
+    "col": 3,
+    "label": "fan (skyJapan)",
+    "kind": "role",
+    "theme": "skyJapan",
+    "role": "fan"
+   },
+   "italy_9": {
+    "sheet": "atlas/characters.jpg",
+    "row": 4,
+    "col": 4,
+    "label": "striker (skyItaly)",
+    "kind": "role",
+    "theme": "skyItaly",
+    "role": "striker"
+   },
+   "italy_10": {
+    "sheet": "atlas/characters.jpg",
+    "row": 4,
+    "col": 5,
+    "label": "teammate (skyItaly)",
+    "kind": "role",
+    "theme": "skyItaly",
+    "role": "teammate"
+   },
+   "italy_keeper": {
+    "sheet": "atlas/characters.jpg",
+    "row": 4,
+    "col": 6,
+    "label": "keeper (skyItaly)",
+    "kind": "role",
+    "theme": "skyItaly",
+    "role": "keeper"
+   },
+   "italy_coach": {
+    "sheet": "atlas/characters.jpg",
+    "row": 4,
+    "col": 7,
+    "label": "coach (skyItaly)",
+    "kind": "role",
+    "theme": "skyItaly",
+    "role": "coach"
+   },
+   "italy_fan0": {
+    "sheet": "atlas/characters.jpg",
+    "row": 4,
+    "col": 8,
+    "label": "fan (skyItaly)",
+    "kind": "role",
+    "theme": "skyItaly",
+    "role": "fan"
+   },
+   "england_9": {
+    "sheet": "atlas/characters.jpg",
+    "row": 5,
+    "col": 1,
+    "label": "striker (skyEngland)",
+    "kind": "role",
+    "theme": "skyEngland",
+    "role": "striker"
+   },
+   "england_10": {
+    "sheet": "atlas/characters.jpg",
+    "row": 5,
+    "col": 2,
+    "label": "teammate (skyEngland)",
+    "kind": "role",
+    "theme": "skyEngland",
+    "role": "teammate"
+   },
+   "england_keeper": {
+    "sheet": "atlas/characters.jpg",
+    "row": 5,
+    "col": 3,
+    "label": "keeper (skyEngland)",
+    "kind": "role",
+    "theme": "skyEngland",
+    "role": "keeper"
+   },
+   "england_coach": {
+    "sheet": "atlas/characters.jpg",
+    "row": 5,
+    "col": 4,
+    "label": "coach (skyEngland)",
+    "kind": "role",
+    "theme": "skyEngland",
+    "role": "coach"
+   },
+   "england_fan0": {
+    "sheet": "atlas/characters.jpg",
+    "row": 5,
+    "col": 5,
+    "label": "fan (skyEngland)",
+    "kind": "role",
+    "theme": "skyEngland",
+    "role": "fan"
+   },
+   "argentina_9": {
+    "sheet": "atlas/characters.jpg",
+    "row": 5,
+    "col": 6,
+    "label": "striker (skyArgentina)",
+    "kind": "role",
+    "theme": "skyArgentina",
+    "role": "striker"
+   },
+   "argentina_10": {
+    "sheet": "atlas/characters.jpg",
+    "row": 5,
+    "col": 7,
+    "label": "teammate (skyArgentina)",
+    "kind": "role",
+    "theme": "skyArgentina",
+    "role": "teammate"
+   },
+   "argentina_keeper": {
+    "sheet": "atlas/characters.jpg",
+    "row": 5,
+    "col": 8,
+    "label": "keeper (skyArgentina)",
+    "kind": "role",
+    "theme": "skyArgentina",
+    "role": "keeper"
+   },
+   "argentina_coach": {
+    "sheet": "atlas/characters.jpg",
+    "row": 6,
+    "col": 1,
+    "label": "coach (skyArgentina)",
+    "kind": "role",
+    "theme": "skyArgentina",
+    "role": "coach"
+   },
+   "argentina_fan0": {
+    "sheet": "atlas/characters.jpg",
+    "row": 6,
+    "col": 2,
+    "label": "fan (skyArgentina)",
+    "kind": "role",
+    "theme": "skyArgentina",
+    "role": "fan"
+   },
+   "netherlands_9": {
+    "sheet": "atlas/characters.jpg",
+    "row": 6,
+    "col": 3,
+    "label": "striker (skyNetherlands)",
+    "kind": "role",
+    "theme": "skyNetherlands",
+    "role": "striker"
+   },
+   "netherlands_10": {
+    "sheet": "atlas/characters.jpg",
+    "row": 6,
+    "col": 4,
+    "label": "teammate (skyNetherlands)",
+    "kind": "role",
+    "theme": "skyNetherlands",
+    "role": "teammate"
+   },
+   "netherlands_keeper": {
+    "sheet": "atlas/characters.jpg",
+    "row": 6,
+    "col": 5,
+    "label": "keeper (skyNetherlands)",
+    "kind": "role",
+    "theme": "skyNetherlands",
+    "role": "keeper"
+   },
+   "netherlands_coach": {
+    "sheet": "atlas/characters.jpg",
+    "row": 6,
+    "col": 6,
+    "label": "coach (skyNetherlands)",
+    "kind": "role",
+    "theme": "skyNetherlands",
+    "role": "coach"
+   },
+   "netherlands_fan0": {
+    "sheet": "atlas/characters.jpg",
+    "row": 6,
+    "col": 7,
+    "label": "fan (skyNetherlands)",
+    "kind": "role",
+    "theme": "skyNetherlands",
+    "role": "fan"
+   },
+   "egypt_9": {
+    "sheet": "atlas/characters.jpg",
+    "row": 6,
+    "col": 8,
+    "label": "striker (skyEgypt)",
+    "kind": "role",
+    "theme": "skyEgypt",
+    "role": "striker"
+   },
+   "egypt_10": {
+    "sheet": "atlas/characters.jpg",
+    "row": 7,
+    "col": 1,
+    "label": "teammate (skyEgypt)",
+    "kind": "role",
+    "theme": "skyEgypt",
+    "role": "teammate"
+   },
+   "egypt_keeper": {
+    "sheet": "atlas/characters.jpg",
+    "row": 7,
+    "col": 2,
+    "label": "keeper (skyEgypt)",
+    "kind": "role",
+    "theme": "skyEgypt",
+    "role": "keeper"
+   },
+   "egypt_coach": {
+    "sheet": "atlas/characters.jpg",
+    "row": 7,
+    "col": 3,
+    "label": "coach (skyEgypt)",
+    "kind": "role",
+    "theme": "skyEgypt",
+    "role": "coach"
+   },
+   "egypt_fan0": {
+    "sheet": "atlas/characters.jpg",
+    "row": 7,
+    "col": 4,
+    "label": "fan (skyEgypt)",
+    "kind": "role",
+    "theme": "skyEgypt",
+    "role": "fan"
+   },
+   "japan_11": {
+    "sheet": "atlas/characters.jpg",
+    "row": 7,
+    "col": 5,
+    "label": "jstriker (skyFinal)",
+    "kind": "role",
+    "theme": "skyFinal",
+    "role": "jstriker"
+   },
+   "japan_7": {
+    "sheet": "atlas/characters.jpg",
+    "row": 7,
+    "col": 6,
+    "label": "jteammate (skyFinal)",
+    "kind": "role",
+    "theme": "skyFinal",
+    "role": "jteammate"
+   },
+   "mom": {
+    "sheet": "atlas/characters.jpg",
+    "row": 7,
+    "col": 7,
     "label": "mom (común)",
     "kind": "role",
     "role": "mom"
    },
    "dad": {
     "sheet": "atlas/characters.jpg",
-    "row": 3,
-    "col": 2,
+    "row": 7,
+    "col": 8,
     "label": "dad (común)",
     "kind": "role",
     "role": "dad"
@@ -813,6 +1155,16 @@
     "sheet": "atlas/palette.jpg",
     "row": 4,
     "desc": "Cinematic exterior (high-budget Blender look): warm key sun with crisp 4K shadows, blue sky/brown bounce hemisphere, sky reflections (IBL), back rim light, exponential sky-blue haze for colossal depth."
+   },
+   "cityDay": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Sky City hook: brightDay with a thinner haze (density 0.0009) so a city 500 studs wide is still readable from far away."
+   },
+   "overcast": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Grey English afternoon (Sky League · England): soft cool key, silver sky, light haze; still readable and PBR-rich, never gloomy."
    },
    "goldenHour": {
     "sheet": "atlas/palette.jpg",
@@ -1573,6 +1925,485 @@
      }
     ],
     "notes": "a fixed wide shot that lets the character cross the frame; never put a follow camera in front of a runner."
+   },
+   "ballFallsOffEdge": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 13,
+    "desc": "The ball leaves the pitch: kick, the ball sails past the edge and falls into the clouds; the kicker freezes with a gulp.",
+    "when": "ball out / se va fuera / no se puede echar el balón fuera / lost ball.",
+    "duration": 3.6,
+    "actions": [
+     [
+      0,
+      "a",
+      "setPosition",
+      -6,
+      0,
+      1.5707963267948966
+     ],
+     [
+      0,
+      "a",
+      "express",
+      "determined"
+     ],
+     [
+      0,
+      "a",
+      "moveTo",
+      [
+       [
+        0,
+        0
+       ]
+      ],
+      {
+       "style": "run"
+      }
+     ],
+     [
+      0.95,
+      "a",
+      "play",
+      "kick"
+     ],
+     [
+      1.25,
+      null,
+      "propThrow",
+      "ball",
+      [
+       24,
+       0,
+       -2
+      ],
+      {
+       "duration": 0.75,
+       "height": 3.2,
+       "bounces": 0
+      }
+     ],
+     [
+      2,
+      null,
+      "propPath",
+      "ball",
+      [
+       [
+        0,
+        24,
+        0.55,
+        -2
+       ],
+       [
+        0.5,
+        27,
+        -2,
+        -2.5
+       ],
+       [
+        2,
+        31,
+        -90,
+        -4
+       ]
+      ]
+     ],
+     [
+      1.9,
+      "a",
+      "express",
+      "fear"
+     ],
+     [
+      1.9,
+      "a",
+      "lookAt",
+      [
+       30,
+       -10,
+       -3
+      ]
+     ],
+     [
+      2,
+      "a",
+      "micro",
+      "gulp"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "static",
+      "subject": [
+       4,
+       2,
+       0
+      ],
+      "framing": "wide",
+      "az": 0.55,
+      "el": 0.05,
+      "dist": 34
+     },
+     {
+      "t": 1.7,
+      "type": "static",
+      "subject": [
+       26,
+       -4,
+       -3
+      ],
+      "framing": "wide",
+      "az": 0.5,
+      "el": 0.1,
+      "dist": 30
+     }
+    ],
+    "props": {
+     "ball": {
+      "type": "soccerBall",
+      "at": [
+       1.35,
+       0
+      ]
+     }
+    },
+    "notes": "kick + propThrow to the last blade of grass, then propPath takes it over the edge (no ground to bounce on). Cut to the edge shot as it leaves: the fall IS the joke."
+   },
+   "ballComesBack": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 14,
+    "desc": "A ball rises from below the pitch edge and lands back on the grass (someone caught it / kicked it back).",
+    "when": "devuelve el balón / kicks it back / the ball returns / volvió.",
+    "duration": 2.6,
+    "actions": [
+     [
+      0,
+      "a",
+      "express",
+      "surprise"
+     ],
+     [
+      0,
+      "a",
+      "lookAt",
+      [
+       8,
+       -4,
+       -2
+      ]
+     ],
+     [
+      0.1,
+      null,
+      "propPath",
+      "ball",
+      [
+       [
+        0,
+        8,
+        -30,
+        -2
+       ],
+       [
+        0.9,
+        8,
+        6,
+        -1.5
+       ],
+       [
+        1.7,
+        6,
+        0.55,
+        0
+       ]
+      ]
+     ],
+     [
+      1.6,
+      "a",
+      "express",
+      "joy"
+     ],
+     [
+      1.6,
+      "a",
+      "lookAt",
+      "camera"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "static",
+      "subject": [
+       7,
+       1,
+       -1
+      ],
+      "framing": "wide",
+      "az": 0.3,
+      "el": 0.04,
+      "dist": 28
+     }
+    ],
+    "props": {
+     "ball": {
+      "type": "soccerBall",
+      "at": [
+       8,
+       -30,
+       -2
+      ]
+     }
+    },
+    "notes": "pairs with ballFallsOffEdge: same x, the ball comes back up the way it fell."
+   },
+   "keeperSleeps": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 15,
+    "desc": "Goalkeeper asleep: sits (or hangs in the hammock), sleepy face, slow breathing; wakes with a double take.",
+    "when": "portero duerme / keeper sleeps / hammock / never wakes.",
+    "duration": 3.2,
+    "actions": [
+     [
+      0,
+      "a",
+      "express",
+      "sleepy",
+      1
+     ],
+     [
+      0,
+      "a",
+      "lookAt",
+      [
+       0,
+       0,
+       20
+      ]
+     ],
+     [
+      2.3,
+      "a",
+      "micro",
+      "doubleTake"
+     ],
+     [
+      2.4,
+      "a",
+      "express",
+      "shock"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "static",
+      "subject": "a",
+      "framing": "full",
+      "az": 0.45,
+      "el": 0
+     }
+    ],
+    "notes": "cast a with idle:\"sit\" in a hammock/net spot; the awake beat is a recipe of its own for the final."
+   },
+   "penaltyDuel": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 16,
+    "desc": "Penalty: striker (a) and keeper (b) face each other; striker runs, keeper dives; slow-motion feel through a locked wide.",
+    "when": "penalti / penalty / last second / last-minute shot.",
+    "duration": 3.8,
+    "actions": [
+     [
+      0,
+      "a",
+      "setPosition",
+      14,
+      0,
+      1.5707963267948966
+     ],
+     [
+      0,
+      "b",
+      "setPosition",
+      28.2,
+      0,
+      -1.5707963267948966
+     ],
+     [
+      0,
+      "a",
+      "express",
+      "determined"
+     ],
+     [
+      0,
+      "b",
+      "express",
+      "fear"
+     ],
+     [
+      0,
+      "a",
+      "lookAt",
+      [
+       27,
+       1.5,
+       0
+      ]
+     ],
+     [
+      0,
+      "b",
+      "lookAt",
+      [
+       19,
+       1,
+       0
+      ]
+     ],
+     [
+      0.4,
+      "a",
+      "moveTo",
+      [
+       [
+        18,
+        0
+       ]
+      ],
+      {
+       "style": "run"
+      }
+     ],
+     [
+      1.3,
+      "a",
+      "play",
+      "kick"
+     ],
+     [
+      1.6,
+      null,
+      "propThrow",
+      "ball",
+      [
+       33,
+       0,
+       -1
+      ],
+      {
+       "duration": 0.7,
+       "height": 3,
+       "bounces": 0
+      }
+     ],
+     [
+      1.5,
+      "b",
+      "play",
+      "jump"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "static",
+      "subject": [
+       21,
+       2,
+       0
+      ],
+      "framing": "wide",
+      "az": 1.1,
+      "el": 0,
+      "dist": 30
+     },
+     {
+      "t": 1.4,
+      "type": "static",
+      "subject": [
+       27,
+       2,
+       0
+      ],
+      "framing": "wide",
+      "az": 0.7,
+      "el": 0.05,
+      "dist": 26
+     }
+    ],
+    "props": {
+     "ball": {
+      "type": "goldenBall",
+      "at": [
+       19.2,
+       0
+      ]
+     }
+    },
+    "notes": "aim the throw OUTSIDE the goal (z beyond the post, x past the goal line) for the Sky League final: the kick that goes out."
+   },
+   "teamCelebrate": {
+    "sheet": "atlas/recipes.jpg",
+    "row": 17,
+    "desc": "Team goal celebration: cheer + joy, arms up, everybody turns to camera.",
+    "when": "gol / goal / scores / celebrate.",
+    "duration": 2.6,
+    "actions": [
+     [
+      0,
+      "a",
+      "express",
+      "joy"
+     ],
+     [
+      0,
+      "b",
+      "express",
+      "joy"
+     ],
+     [
+      0,
+      "a",
+      "play",
+      "cheer"
+     ],
+     [
+      0.15,
+      "b",
+      "play",
+      "cheer"
+     ],
+     [
+      0.4,
+      "a",
+      "lookAt",
+      "camera"
+     ],
+     [
+      0.4,
+      "b",
+      "lookAt",
+      "camera"
+     ]
+    ],
+    "shots": [
+     {
+      "t": 0,
+      "type": "static",
+      "between": [
+       "a",
+       "b"
+      ],
+      "framing": "full",
+      "az": 0.2,
+      "el": -0.18
+     }
+    ],
+    "notes": "low angle (el < 0) so the raised arms and the stands behind them fill the frame."
    }
   },
   "props": {
@@ -2392,6 +3223,341 @@
      0.12
     ],
     "desc": "Big cartoon scissors (blades along +Y, open)."
+   },
+   "flag": {
+    "sheet": "atlas/props.jpg",
+    "row": 12,
+    "col": 5,
+    "size": [
+     3.36,
+     5.36,
+     0.52
+    ],
+    "opts": {
+     "atlasOpts": {
+      "size": 3,
+      "pole": 5
+     }
+    },
+    "desc": "Flag on a pole; the cloth ripples (tick). `size` = cloth width."
+   },
+   "banner": {
+    "sheet": "atlas/props.jpg",
+    "row": 12,
+    "col": 6,
+    "size": [
+     8.5,
+     2.5,
+     0.52
+    ],
+    "opts": {
+     "atlasOpts": {
+      "w": 8,
+      "h": 2,
+      "text": "BRAZIL",
+      "colors": [
+       "#0a8f3c",
+       "#ffd51a"
+      ]
+     }
+    },
+    "desc": "Wide banner with a country name over its flag colours (replaces the old text-on-pink billboard for names)."
+   },
+   "scoreboard": {
+    "sheet": "atlas/props.jpg",
+    "row": 13,
+    "col": 1,
+    "size": [
+     10.4,
+     6.9,
+     0.56
+    ],
+    "opts": {
+     "atlasOpts": {
+      "home": "BRA",
+      "away": "JPN"
+     }
+    },
+    "desc": "LED scoreboard on two legs: `home 1 - 0 away`."
+   },
+   "trophy": {
+    "sheet": "atlas/props.jpg",
+    "row": 13,
+    "col": 2,
+    "size": [
+     2.42,
+     2.46,
+     1.83
+    ],
+    "opts": {
+     "atlasOpts": {
+      "s": 0.8
+     }
+    },
+    "desc": "Golden trophy (cup) on a base; spins slowly."
+   },
+   "goldenBall": {
+    "sheet": "atlas/props.jpg",
+    "row": 13,
+    "col": 3,
+    "size": [
+     1.92,
+     1.92,
+     1.89
+    ],
+    "desc": "Golden match ball with an emissive glint."
+   },
+   "palm": {
+    "sheet": "atlas/props.jpg",
+    "row": 13,
+    "col": 4,
+    "size": [
+     11.29,
+     10.26,
+     12.24
+    ],
+    "opts": {
+     "atlasOpts": {
+      "height": 7
+     }
+    },
+    "desc": ""
+   },
+   "drum": {
+    "sheet": "atlas/props.jpg",
+    "row": 13,
+    "col": 5,
+    "size": [
+     1.86,
+     1.89,
+     1.86
+    ],
+    "desc": ""
+   },
+   "hammock": {
+    "sheet": "atlas/props.jpg",
+    "row": 13,
+    "col": 6,
+    "size": [
+     5.6,
+     5.25,
+     2.4
+    ],
+    "opts": {
+     "atlasOpts": {
+      "w": 5
+     }
+    },
+    "desc": ""
+   },
+   "sakura": {
+    "sheet": "atlas/props.jpg",
+    "row": 14,
+    "col": 1,
+    "size": [
+     7.28,
+     7.95,
+     7.05
+    ],
+    "opts": {
+     "atlasOpts": {
+      "height": 6,
+      "crown": 3
+     }
+    },
+    "desc": ""
+   },
+   "torii": {
+    "sheet": "atlas/props.jpg",
+    "row": 14,
+    "col": 2,
+    "size": [
+     9.41,
+     6.11,
+     1.16
+    ],
+    "opts": {
+     "atlasOpts": {
+      "w": 6,
+      "h": 5
+     }
+    },
+    "desc": ""
+   },
+   "paperLantern": {
+    "sheet": "atlas/props.jpg",
+    "row": 14,
+    "col": 3,
+    "size": [
+     1.81,
+     4.25,
+     1.8
+    ],
+    "desc": ""
+   },
+   "robotBall": {
+    "sheet": "atlas/props.jpg",
+    "row": 14,
+    "col": 4,
+    "size": [
+     2.33,
+     1.5,
+     1.57
+    ],
+    "desc": "The robot ball: round body, glowing eyes, little propellers; apologises (tick spins the propellers)."
+   },
+   "colosseum": {
+    "sheet": "atlas/props.jpg",
+    "row": 14,
+    "col": 5,
+    "size": [
+     15.54,
+     8.06,
+     5.42
+    ],
+    "opts": {
+     "atlasOpts": {
+      "radius": 12,
+      "arc": 1.2,
+      "tiers": 2,
+      "h": 4
+     }
+    },
+    "desc": "Colosseum-style stands: two rings of arches, a curved wall that wraps a quarter circle behind the pitch."
+   },
+   "pasta": {
+    "sheet": "atlas/props.jpg",
+    "row": 14,
+    "col": 6,
+    "size": [
+     1.77,
+     1.35,
+     1.8
+    ],
+    "desc": ""
+   },
+   "umbrella": {
+    "sheet": "atlas/props.jpg",
+    "row": 15,
+    "col": 1,
+    "size": [
+     2.91,
+     3.52,
+     2.91
+    ],
+    "desc": ""
+   },
+   "rainCloud": {
+    "sheet": "atlas/props.jpg",
+    "row": 15,
+    "col": 2,
+    "size": [
+     5.51,
+     3.25,
+     3.97
+    ],
+    "opts": {
+     "atlasOpts": {
+      "size": 2.4,
+      "fall": 6
+     }
+    },
+    "desc": "Private rain cloud: dark cumulus + animated rain streaks falling `fall` studs. Follows its owner (the scene moves it)."
+   },
+   "teaSet": {
+    "sheet": "atlas/props.jpg",
+    "row": 15,
+    "col": 3,
+    "size": [
+     2.95,
+     2.9,
+     3
+    ],
+    "desc": ""
+   },
+   "parrilla": {
+    "sheet": "atlas/props.jpg",
+    "row": 15,
+    "col": 4,
+    "size": [
+     4.15,
+     9.49,
+     2.73
+    ],
+    "opts": {
+     "atlasOpts": {
+      "w": 3.5
+     }
+    },
+    "desc": "Parrilla (asado grill): brick base, grate with sausages and steaks, glowing coals and rising smoke."
+   },
+   "windmill": {
+    "sheet": "atlas/props.jpg",
+    "row": 15,
+    "col": 5,
+    "size": [
+     9.44,
+     12.46,
+     5.4
+    ],
+    "opts": {
+     "atlasOpts": {
+      "h": 9
+     }
+    },
+    "desc": "Dutch windmill: tapered brick tower, cap, four sails that turn (`spin` rad/s)."
+   },
+   "tulips": {
+    "sheet": "atlas/props.jpg",
+    "row": 15,
+    "col": 6,
+    "size": [
+     4.04,
+     2,
+     2.2
+    ],
+    "opts": {
+     "atlasOpts": {
+      "length": 4,
+      "rows": 2
+     }
+    },
+    "desc": ""
+   },
+   "pyramid": {
+    "sheet": "atlas/props.jpg",
+    "row": 16,
+    "col": 1,
+    "size": [
+     10,
+     7.11,
+     10.1
+    ],
+    "opts": {
+     "atlasOpts": {
+      "w": 10,
+      "h": 7
+     }
+    },
+    "desc": "Stepped-smooth pyramid with sandstone texture and a darker entrance; `count` makes a family."
+   },
+   "skySlab": {
+    "sheet": "atlas/props.jpg",
+    "row": 16,
+    "col": 2,
+    "size": [
+     17.2,
+     13.92,
+     13.2
+    ],
+    "opts": {
+     "atlasOpts": {
+      "w": 16,
+      "d": 12,
+      "depth": 9
+     }
+    },
+    "desc": "The rock slab a pitch floats on: grass-edged top plate + a rocky inverted cone with hanging stalactites, vines and glowing crystals."
    }
   },
   "environments": {
@@ -2840,6 +4006,688 @@
     },
     "stage": null,
     "establishAz": 0
+   },
+   "skyLeague": {
+    "sheet": "atlas/environments.jpg",
+    "row": 11,
+    "theme": "skyLeague",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "tower": [
+      0,
+      -150
+     ]
+    },
+    "stage": {
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      3,
+      0
+     ]
+    },
+    "establishAz": -0.35
+   },
+   "skyBrazil": {
+    "sheet": "atlas/environments.jpg",
+    "row": 12,
+    "theme": "skyBrazil",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "kickoff": [
+      0,
+      0
+     ],
+     "left": [
+      -3.5,
+      1
+     ],
+     "right": [
+      3.5,
+      0
+     ],
+     "penaltyR": [
+      19,
+      0
+     ],
+     "penaltyL": [
+      -19,
+      0
+     ],
+     "goalR": [
+      27,
+      0
+     ],
+     "goalL": [
+      -27,
+      0
+     ],
+     "keeperR": [
+      28.6,
+      0
+     ],
+     "keeperL": [
+      -28.6,
+      0
+     ],
+     "wingL": [
+      -8,
+      8
+     ],
+     "wingR": [
+      8,
+      8
+     ],
+     "bench": [
+      -6,
+      14
+     ],
+     "edge": [
+      0,
+      21
+     ],
+     "edgeR": [
+      29,
+      20
+     ],
+     "stand": [
+      0,
+      -22
+     ]
+    },
+    "stage": {
+     "a": [
+      17,
+      3.5
+     ],
+     "b": [
+      13.5,
+      5
+     ]
+    },
+    "establishAz": -0.35
+   },
+   "skyJapan": {
+    "sheet": "atlas/environments.jpg",
+    "row": 13,
+    "theme": "skyJapan",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "kickoff": [
+      0,
+      0
+     ],
+     "left": [
+      -3.5,
+      1
+     ],
+     "right": [
+      3.5,
+      0
+     ],
+     "penaltyR": [
+      19,
+      0
+     ],
+     "penaltyL": [
+      -19,
+      0
+     ],
+     "goalR": [
+      27,
+      0
+     ],
+     "goalL": [
+      -27,
+      0
+     ],
+     "keeperR": [
+      28.6,
+      0
+     ],
+     "keeperL": [
+      -28.6,
+      0
+     ],
+     "wingL": [
+      -8,
+      8
+     ],
+     "wingR": [
+      8,
+      8
+     ],
+     "bench": [
+      -6,
+      14
+     ],
+     "edge": [
+      0,
+      21
+     ],
+     "edgeR": [
+      29,
+      20
+     ],
+     "stand": [
+      0,
+      -22
+     ]
+    },
+    "stage": {
+     "a": [
+      17,
+      3.5
+     ],
+     "b": [
+      13.5,
+      5
+     ]
+    },
+    "establishAz": -0.35
+   },
+   "skyItaly": {
+    "sheet": "atlas/environments.jpg",
+    "row": 14,
+    "theme": "skyItaly",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "kickoff": [
+      0,
+      0
+     ],
+     "left": [
+      -3.5,
+      1
+     ],
+     "right": [
+      3.5,
+      0
+     ],
+     "penaltyR": [
+      19,
+      0
+     ],
+     "penaltyL": [
+      -19,
+      0
+     ],
+     "goalR": [
+      27,
+      0
+     ],
+     "goalL": [
+      -27,
+      0
+     ],
+     "keeperR": [
+      28.6,
+      0
+     ],
+     "keeperL": [
+      -28.6,
+      0
+     ],
+     "wingL": [
+      -8,
+      8
+     ],
+     "wingR": [
+      8,
+      8
+     ],
+     "bench": [
+      -6,
+      14
+     ],
+     "edge": [
+      0,
+      21
+     ],
+     "edgeR": [
+      29,
+      20
+     ],
+     "stand": [
+      0,
+      -22
+     ]
+    },
+    "stage": {
+     "a": [
+      17,
+      3.5
+     ],
+     "b": [
+      13.5,
+      5
+     ]
+    },
+    "establishAz": -0.35
+   },
+   "skyEngland": {
+    "sheet": "atlas/environments.jpg",
+    "row": 15,
+    "theme": "skyEngland",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "kickoff": [
+      0,
+      0
+     ],
+     "left": [
+      -3.5,
+      1
+     ],
+     "right": [
+      3.5,
+      0
+     ],
+     "penaltyR": [
+      19,
+      0
+     ],
+     "penaltyL": [
+      -19,
+      0
+     ],
+     "goalR": [
+      27,
+      0
+     ],
+     "goalL": [
+      -27,
+      0
+     ],
+     "keeperR": [
+      28.6,
+      0
+     ],
+     "keeperL": [
+      -28.6,
+      0
+     ],
+     "wingL": [
+      -8,
+      8
+     ],
+     "wingR": [
+      8,
+      8
+     ],
+     "bench": [
+      -6,
+      14
+     ],
+     "edge": [
+      0,
+      21
+     ],
+     "edgeR": [
+      29,
+      20
+     ],
+     "stand": [
+      0,
+      -22
+     ]
+    },
+    "stage": {
+     "a": [
+      17,
+      3.5
+     ],
+     "b": [
+      13.5,
+      5
+     ]
+    },
+    "establishAz": -0.35
+   },
+   "skyArgentina": {
+    "sheet": "atlas/environments.jpg",
+    "row": 16,
+    "theme": "skyArgentina",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "kickoff": [
+      0,
+      0
+     ],
+     "left": [
+      -3.5,
+      1
+     ],
+     "right": [
+      3.5,
+      0
+     ],
+     "penaltyR": [
+      19,
+      0
+     ],
+     "penaltyL": [
+      -19,
+      0
+     ],
+     "goalR": [
+      27,
+      0
+     ],
+     "goalL": [
+      -27,
+      0
+     ],
+     "keeperR": [
+      28.6,
+      0
+     ],
+     "keeperL": [
+      -28.6,
+      0
+     ],
+     "wingL": [
+      -8,
+      8
+     ],
+     "wingR": [
+      8,
+      8
+     ],
+     "bench": [
+      -6,
+      14
+     ],
+     "edge": [
+      0,
+      21
+     ],
+     "edgeR": [
+      29,
+      20
+     ],
+     "stand": [
+      0,
+      -22
+     ]
+    },
+    "stage": {
+     "a": [
+      17,
+      3.5
+     ],
+     "b": [
+      13.5,
+      5
+     ]
+    },
+    "establishAz": -0.35
+   },
+   "skyNetherlands": {
+    "sheet": "atlas/environments.jpg",
+    "row": 17,
+    "theme": "skyNetherlands",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "kickoff": [
+      0,
+      0
+     ],
+     "left": [
+      -3.5,
+      1
+     ],
+     "right": [
+      3.5,
+      0
+     ],
+     "penaltyR": [
+      19,
+      0
+     ],
+     "penaltyL": [
+      -19,
+      0
+     ],
+     "goalR": [
+      27,
+      0
+     ],
+     "goalL": [
+      -27,
+      0
+     ],
+     "keeperR": [
+      28.6,
+      0
+     ],
+     "keeperL": [
+      -28.6,
+      0
+     ],
+     "wingL": [
+      -8,
+      8
+     ],
+     "wingR": [
+      8,
+      8
+     ],
+     "bench": [
+      -6,
+      14
+     ],
+     "edge": [
+      0,
+      21
+     ],
+     "edgeR": [
+      29,
+      20
+     ],
+     "stand": [
+      0,
+      -22
+     ]
+    },
+    "stage": {
+     "a": [
+      17,
+      3.5
+     ],
+     "b": [
+      13.5,
+      5
+     ]
+    },
+    "establishAz": -0.35
+   },
+   "skyEgypt": {
+    "sheet": "atlas/environments.jpg",
+    "row": 18,
+    "theme": "skyEgypt",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "kickoff": [
+      0,
+      0
+     ],
+     "left": [
+      -3.5,
+      1
+     ],
+     "right": [
+      3.5,
+      0
+     ],
+     "penaltyR": [
+      19,
+      0
+     ],
+     "penaltyL": [
+      -19,
+      0
+     ],
+     "goalR": [
+      27,
+      0
+     ],
+     "goalL": [
+      -27,
+      0
+     ],
+     "keeperR": [
+      28.6,
+      0
+     ],
+     "keeperL": [
+      -28.6,
+      0
+     ],
+     "wingL": [
+      -8,
+      8
+     ],
+     "wingR": [
+      8,
+      8
+     ],
+     "bench": [
+      -6,
+      14
+     ],
+     "edge": [
+      0,
+      21
+     ],
+     "edgeR": [
+      29,
+      20
+     ],
+     "stand": [
+      0,
+      -22
+     ]
+    },
+    "stage": {
+     "a": [
+      17,
+      3.5
+     ],
+     "b": [
+      13.5,
+      5
+     ]
+    },
+    "establishAz": -0.35
+   },
+   "skyFinal": {
+    "sheet": "atlas/environments.jpg",
+    "row": 19,
+    "theme": "skyFinal",
+    "spots": {
+     "center": [
+      0,
+      0
+     ],
+     "kickoff": [
+      0,
+      0
+     ],
+     "left": [
+      -3.5,
+      1
+     ],
+     "right": [
+      3.5,
+      0
+     ],
+     "penaltyR": [
+      19,
+      0
+     ],
+     "penaltyL": [
+      -19,
+      0
+     ],
+     "goalR": [
+      27,
+      0
+     ],
+     "goalL": [
+      -27,
+      0
+     ],
+     "keeperR": [
+      28.6,
+      0
+     ],
+     "keeperL": [
+      -28.6,
+      0
+     ],
+     "wingL": [
+      -8,
+      8
+     ],
+     "wingR": [
+      8,
+      8
+     ],
+     "bench": [
+      -6,
+      14
+     ],
+     "edge": [
+      0,
+      21
+     ],
+     "edgeR": [
+      29,
+      20
+     ],
+     "stand": [
+      0,
+      -22
+     ]
+    },
+    "stage": {
+     "a": [
+      17,
+      3.5
+     ],
+     "b": [
+      13.5,
+      5
+     ]
+    },
+    "establishAz": -0.35
    }
   }
  }

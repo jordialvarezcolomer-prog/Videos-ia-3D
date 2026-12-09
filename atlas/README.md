@@ -1,6 +1,6 @@
 # Atlas visual de la biblioteca
 
-> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-08.
+> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-09.
 
 El atlas existe para que la IA **vea** cada recurso antes de combinarlo. Antes de escribir o corregir un guion de beats:
 
@@ -148,6 +148,46 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 {"actions":[[0,"a","express","fear"],[0,"a","moveTo",[[-9,2]],{"style":"run"}],[0.1,"a","overlay","panicArms"]],"shots":[{"t":0,"type":"push","subject":[-4.5,0,1],"framing":"wide","az":0.1,"el":0.12,"push":0.1,"dist":30}]}
 ```
 
+### ballFallsOffEdge
+
+The ball leaves the pitch: kick, the ball sails past the edge and falls into the clouds; the kicker freezes with a gulp. **Cuándo:** ball out / se va fuera / no se puede echar el balón fuera / lost ball. Duración 3.6 s. _kick + propThrow to the last blade of grass, then propPath takes it over the edge (no ground to bounce on). Cut to the edge shot as it leaves: the fall IS the joke._
+
+```json
+{"actions":[[0,"a","setPosition",-6,0,1.5707963267948966],[0,"a","express","determined"],[0,"a","moveTo",[[0,0]],{"style":"run"}],[0.95,"a","play","kick"],[1.25,null,"propThrow","ball",[24,0,-2],{"duration":0.75,"height":3.2,"bounces":0}],[2,null,"propPath","ball",[[0,24,0.55,-2],[0.5,27,-2,-2.5],[2,31,-90,-4]]],[1.9,"a","express","fear"],[1.9,"a","lookAt",[30,-10,-3]],[2,"a","micro","gulp"]],"shots":[{"t":0,"type":"static","subject":[4,2,0],"framing":"wide","az":0.55,"el":0.05,"dist":34},{"t":1.7,"type":"static","subject":[26,-4,-3],"framing":"wide","az":0.5,"el":0.1,"dist":30}],"props":{"ball":{"type":"soccerBall","at":[1.35,0]}}}
+```
+
+### ballComesBack
+
+A ball rises from below the pitch edge and lands back on the grass (someone caught it / kicked it back). **Cuándo:** devuelve el balón / kicks it back / the ball returns / volvió. Duración 2.6 s. _pairs with ballFallsOffEdge: same x, the ball comes back up the way it fell._
+
+```json
+{"actions":[[0,"a","express","surprise"],[0,"a","lookAt",[8,-4,-2]],[0.1,null,"propPath","ball",[[0,8,-30,-2],[0.9,8,6,-1.5],[1.7,6,0.55,0]]],[1.6,"a","express","joy"],[1.6,"a","lookAt","camera"]],"shots":[{"t":0,"type":"static","subject":[7,1,-1],"framing":"wide","az":0.3,"el":0.04,"dist":28}],"props":{"ball":{"type":"soccerBall","at":[8,-30,-2]}}}
+```
+
+### keeperSleeps
+
+Goalkeeper asleep: sits (or hangs in the hammock), sleepy face, slow breathing; wakes with a double take. **Cuándo:** portero duerme / keeper sleeps / hammock / never wakes. Duración 3.2 s. _cast a with idle:"sit" in a hammock/net spot; the awake beat is a recipe of its own for the final._
+
+```json
+{"actions":[[0,"a","express","sleepy",1],[0,"a","lookAt",[0,0,20]],[2.3,"a","micro","doubleTake"],[2.4,"a","express","shock"]],"shots":[{"t":0,"type":"static","subject":"a","framing":"full","az":0.45,"el":0}]}
+```
+
+### penaltyDuel
+
+Penalty: striker (a) and keeper (b) face each other; striker runs, keeper dives; slow-motion feel through a locked wide. **Cuándo:** penalti / penalty / last second / last-minute shot. Duración 3.8 s. _aim the throw OUTSIDE the goal (z beyond the post, x past the goal line) for the Sky League final: the kick that goes out._
+
+```json
+{"actions":[[0,"a","setPosition",14,0,1.5707963267948966],[0,"b","setPosition",28.2,0,-1.5707963267948966],[0,"a","express","determined"],[0,"b","express","fear"],[0,"a","lookAt",[27,1.5,0]],[0,"b","lookAt",[19,1,0]],[0.4,"a","moveTo",[[18,0]],{"style":"run"}],[1.3,"a","play","kick"],[1.6,null,"propThrow","ball",[33,0,-1],{"duration":0.7,"height":3,"bounces":0}],[1.5,"b","play","jump"]],"shots":[{"t":0,"type":"static","subject":[21,2,0],"framing":"wide","az":1.1,"el":0,"dist":30},{"t":1.4,"type":"static","subject":[27,2,0],"framing":"wide","az":0.7,"el":0.05,"dist":26}],"props":{"ball":{"type":"goldenBall","at":[19.2,0]}}}
+```
+
+### teamCelebrate
+
+Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuándo:** gol / goal / scores / celebrate. Duración 2.6 s. _low angle (el < 0) so the raised arms and the stands behind them fill the frame._
+
+```json
+{"actions":[[0,"a","express","joy"],[0,"b","express","joy"],[0,"a","play","cheer"],[0.15,"b","play","cheer"],[0.4,"a","lookAt","camera"],[0.4,"b","lookAt","camera"]],"shots":[{"t":0,"type":"static","between":["a","b"],"framing":"full","az":0.2,"el":-0.18}]}
+```
+
 ## Índice por id
 
 ### motions
@@ -241,8 +281,46 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 | `farmer` | characters.jpg | fila 2, col 6 | farmer (farm) |
 | `farmKid` | characters.jpg | fila 2, col 7 | farmKid (farm) |
 | `grandpa` | characters.jpg | fila 2, col 8 | grandpa (farm) |
-| `mom` | characters.jpg | fila 3, col 1 | mom (común) |
-| `dad` | characters.jpg | fila 3, col 2 | dad (común) |
+| `brazil_9` | characters.jpg | fila 3, col 1 | striker (skyLeague) |
+| `brazil_10` | characters.jpg | fila 3, col 2 | teammate (skyLeague) |
+| `brazil_keeper` | characters.jpg | fila 3, col 3 | keeper (skyLeague) |
+| `brazil_coach` | characters.jpg | fila 3, col 4 | coach (skyLeague) |
+| `ref` | characters.jpg | fila 3, col 5 | referee (skyLeague) |
+| `brazil_fan0` | characters.jpg | fila 3, col 6 | fan (skyLeague) |
+| `japan_9` | characters.jpg | fila 3, col 7 | striker (skyJapan) |
+| `japan_10` | characters.jpg | fila 3, col 8 | teammate (skyJapan) |
+| `japan_keeper` | characters.jpg | fila 4, col 1 | keeper (skyJapan) |
+| `japan_coach` | characters.jpg | fila 4, col 2 | coach (skyJapan) |
+| `japan_fan0` | characters.jpg | fila 4, col 3 | fan (skyJapan) |
+| `italy_9` | characters.jpg | fila 4, col 4 | striker (skyItaly) |
+| `italy_10` | characters.jpg | fila 4, col 5 | teammate (skyItaly) |
+| `italy_keeper` | characters.jpg | fila 4, col 6 | keeper (skyItaly) |
+| `italy_coach` | characters.jpg | fila 4, col 7 | coach (skyItaly) |
+| `italy_fan0` | characters.jpg | fila 4, col 8 | fan (skyItaly) |
+| `england_9` | characters.jpg | fila 5, col 1 | striker (skyEngland) |
+| `england_10` | characters.jpg | fila 5, col 2 | teammate (skyEngland) |
+| `england_keeper` | characters.jpg | fila 5, col 3 | keeper (skyEngland) |
+| `england_coach` | characters.jpg | fila 5, col 4 | coach (skyEngland) |
+| `england_fan0` | characters.jpg | fila 5, col 5 | fan (skyEngland) |
+| `argentina_9` | characters.jpg | fila 5, col 6 | striker (skyArgentina) |
+| `argentina_10` | characters.jpg | fila 5, col 7 | teammate (skyArgentina) |
+| `argentina_keeper` | characters.jpg | fila 5, col 8 | keeper (skyArgentina) |
+| `argentina_coach` | characters.jpg | fila 6, col 1 | coach (skyArgentina) |
+| `argentina_fan0` | characters.jpg | fila 6, col 2 | fan (skyArgentina) |
+| `netherlands_9` | characters.jpg | fila 6, col 3 | striker (skyNetherlands) |
+| `netherlands_10` | characters.jpg | fila 6, col 4 | teammate (skyNetherlands) |
+| `netherlands_keeper` | characters.jpg | fila 6, col 5 | keeper (skyNetherlands) |
+| `netherlands_coach` | characters.jpg | fila 6, col 6 | coach (skyNetherlands) |
+| `netherlands_fan0` | characters.jpg | fila 6, col 7 | fan (skyNetherlands) |
+| `egypt_9` | characters.jpg | fila 6, col 8 | striker (skyEgypt) |
+| `egypt_10` | characters.jpg | fila 7, col 1 | teammate (skyEgypt) |
+| `egypt_keeper` | characters.jpg | fila 7, col 2 | keeper (skyEgypt) |
+| `egypt_coach` | characters.jpg | fila 7, col 3 | coach (skyEgypt) |
+| `egypt_fan0` | characters.jpg | fila 7, col 4 | fan (skyEgypt) |
+| `japan_11` | characters.jpg | fila 7, col 5 | jstriker (skyFinal) |
+| `japan_7` | characters.jpg | fila 7, col 6 | jteammate (skyFinal) |
+| `mom` | characters.jpg | fila 7, col 7 | mom (común) |
+| `dad` | characters.jpg | fila 7, col 8 | dad (común) |
 
 ### camera
 
@@ -299,6 +377,8 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 |---|---|---|---|
 | `sunny` | palette.jpg | fila 4 | Outdoor midday (v1 meadow, v3 city), cinematic: warm key sun #fff5e4, sky-blue/earth bounce, rim light, sky re |
 | `brightDay` | palette.jpg | fila 4 | Cinematic exterior (high-budget Blender look): warm key sun with crisp 4K shadows, blue sky/brown bounce hemis |
+| `cityDay` | palette.jpg | fila 4 | Sky City hook: brightDay with a thinner haze (density 0.0009) so a city 500 studs wide is still readable from  |
+| `overcast` | palette.jpg | fila 4 | Grey English afternoon (Sky League · England): soft cool key, silver sky, light haze; still readable and PBR-r |
 | `goldenHour` | palette.jpg | fila 4 | Low warm sun, long shadows (v1 ancestors flashback). |
 | `warmInterior` | palette.jpg | fila 4 | Inside the giant tree (v2): warm amber bounce, green canopy light from above. |
 | `softIndoor` | palette.jpg | fila 4 | Classroom / living room (v3), cinematic: warm window key with real soft shadows, gentle sky bounce (no flat wa |
@@ -321,6 +401,11 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 | `plantSeed` | recipes.jpg | fila 10 | Walk to a mark, kneel and plant, stand up pleased. |
 | `thinkShrug` | recipes.jpg | fila 11 | Doubt: headScratch with confused face, ends in a shrug. |
 | `fleePanic` | recipes.jpg | fila 12 | Fear: panicArms overlay while running away from the threat. |
+| `ballFallsOffEdge` | recipes.jpg | fila 13 | The ball leaves the pitch: kick, the ball sails past the edge and falls into the clouds; the kicker freezes wi |
+| `ballComesBack` | recipes.jpg | fila 14 | A ball rises from below the pitch edge and lands back on the grass (someone caught it / kicked it back). |
+| `keeperSleeps` | recipes.jpg | fila 15 | Goalkeeper asleep: sits (or hangs in the hammock), sleepy face, slow breathing; wakes with a double take. |
+| `penaltyDuel` | recipes.jpg | fila 16 | Penalty: striker (a) and keeper (b) face each other; striker runs, keeper dives; slow-motion feel through a lo |
+| `teamCelebrate` | recipes.jpg | fila 17 | Team goal celebration: cheer + joy, arms up, everybody turns to camera. |
 
 ### props
 
@@ -396,6 +481,28 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 | `hammer` | props.jpg | fila 12, col 2 | Hammer (handle along +Y, head on top). |
 | `giantShadow` | props.jpg | fila 12, col 3 | Something gigantic hidden above the clouds: a dark, slowly moving mass whose shadow covers the town. Never ful |
 | `scissors` | props.jpg | fila 12, col 4 | Big cartoon scissors (blades along +Y, open). |
+| `flag` | props.jpg | fila 12, col 5 | Flag on a pole; the cloth ripples (tick). `size` = cloth width. |
+| `banner` | props.jpg | fila 12, col 6 | Wide banner with a country name over its flag colours (replaces the old text-on-pink billboard for names). |
+| `scoreboard` | props.jpg | fila 13, col 1 | LED scoreboard on two legs: `home 1 - 0 away`. |
+| `trophy` | props.jpg | fila 13, col 2 | Golden trophy (cup) on a base; spins slowly. |
+| `goldenBall` | props.jpg | fila 13, col 3 | Golden match ball with an emissive glint. |
+| `palm` | props.jpg | fila 13, col 4 |  |
+| `drum` | props.jpg | fila 13, col 5 |  |
+| `hammock` | props.jpg | fila 13, col 6 |  |
+| `sakura` | props.jpg | fila 14, col 1 |  |
+| `torii` | props.jpg | fila 14, col 2 |  |
+| `paperLantern` | props.jpg | fila 14, col 3 |  |
+| `robotBall` | props.jpg | fila 14, col 4 | The robot ball: round body, glowing eyes, little propellers; apologises (tick spins the propellers). |
+| `colosseum` | props.jpg | fila 14, col 5 | Colosseum-style stands: two rings of arches, a curved wall that wraps a quarter circle behind the pitch. |
+| `pasta` | props.jpg | fila 14, col 6 |  |
+| `umbrella` | props.jpg | fila 15, col 1 |  |
+| `rainCloud` | props.jpg | fila 15, col 2 | Private rain cloud: dark cumulus + animated rain streaks falling `fall` studs. Follows its owner (the scene mo |
+| `teaSet` | props.jpg | fila 15, col 3 |  |
+| `parrilla` | props.jpg | fila 15, col 4 | Parrilla (asado grill): brick base, grate with sausages and steaks, glowing coals and rising smoke. |
+| `windmill` | props.jpg | fila 15, col 5 | Dutch windmill: tapered brick tower, cap, four sails that turn (`spin` rad/s). |
+| `tulips` | props.jpg | fila 15, col 6 |  |
+| `pyramid` | props.jpg | fila 16, col 1 | Stepped-smooth pyramid with sandstone texture and a darker entrance; `count` makes a family. |
+| `skySlab` | props.jpg | fila 16, col 2 | The rock slab a pitch floats on: grass-edged top plate + a rocky inverted cone with hanging stalactites, vines |
 
 ### environments
 
@@ -411,3 +518,12 @@ Fear: panicArms overlay while running away from the threat. **Cuándo:** ¡corre
 | `soccerField` | environments.jpg | fila 8 |  |
 | `farm` | environments.jpg | fila 9 |  |
 | `floatTown` | environments.jpg | fila 10 |  |
+| `skyLeague` | environments.jpg | fila 11 |  |
+| `skyBrazil` | environments.jpg | fila 12 |  |
+| `skyJapan` | environments.jpg | fila 13 |  |
+| `skyItaly` | environments.jpg | fila 14 |  |
+| `skyEngland` | environments.jpg | fila 15 |  |
+| `skyArgentina` | environments.jpg | fila 16 |  |
+| `skyNetherlands` | environments.jpg | fila 17 |  |
+| `skyEgypt` | environments.jpg | fila 18 |  |
+| `skyFinal` | environments.jpg | fila 19 |  |
