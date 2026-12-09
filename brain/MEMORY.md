@@ -69,3 +69,20 @@ Lo que el usuario ha pedido explícitamente. Tiene prioridad sobre cualquier val
   - **Música más alta**: pasa de −22 a **−18 dB respecto a la voz** (`--music-db`, por defecto −18). Sigue siendo la canción fija, sin ducking.
   - **Árboles**: textura propia de follaje (`foliage` en `textures.js`: racimos de hojas celulares con tinte propio, huecos oscuros y venas) en copas y pinos, con gradiente de luz por vértice (vientre oscuro, copa cálida). Corteza con fisuras profundas **a lo largo del tronco** (la textura se gira 90° en el tubo), contrafuertes en la base y dos ramas que bifurcan hacia la copa. Los árboles llevan `userData.occluder`, así que el auditor ya no los confunde con nubes (el criterio de nube es vertexColors sin `occluder`).
   - **Hook = una ciudad gigante flotando**: ~150 personas más (≈190 en total) suben y bajan con senos grandes (2,5–6 studs, ciclos de 5–9 s) sobre la calle, los jardines y el fondo. Reservan su columna vertical completa (±4 de ancho: los brazos llegan a ±3,7), así que no tocan casas, árboles, cuerdas ni a otros. La primera multitud queda paddeada a ±3,8 para lo que se coloque después.
+
+## Estándar de producción para los PRÓXIMOS vídeos (indicación del usuario; no cambia "In this town", que queda como está)
+Se aplica solo, sin que el usuario lo recuerde en cada encargo. Prioridad: estética cinematográfica, inmersiva y de alto presupuesto, sin efectos excesivos ni artificiales.
+- **Música y sonido**
+  - La música de fondo tiene que notarse **mucho más** que en la v5 (que iba a −18 dB bajo la voz). Punto de partida para un vídeo nuevo: **−12 a −14 dB** respecto a la voz (`--music-db -13`), y se afina midiendo.
+  - Equilibrio música / efectos / voz: los efectos (whoosh, golpes, chasquidos) van por encima de la música en su momento y la voz por encima de todo. Si la música tapa alguna palabra, se baja o se usa `--duck` suave, nunca se vuelve a la música inaudible.
+  - La narración se entiende siempre; la música no puede pasar desapercibida. Antes de entregar, escuchar (o medir con ebur128) tramo a tramo.
+- **Iluminación y calidad visual**
+  - Luz potente, atractiva y cinematográfica: sol cálido de contraluz o lateral con sombras largas nítidas, relleno azulado, contraluz, IBL del cielo. Contrastes, sombras, profundidad y color trabajados; nada apagado, plano o con luz artificial poco realista.
+  - Interiores incluidos: lámparas con luz real, rayos de luz, viñeteado suave; no luz ambiente plana.
+- **Texturas y realismo**
+  - Todo lleva textura PBR con detalle: árboles y vegetación (foliage, corteza con fisuras), fachadas (ladrillo, estuco, cristal), pavimentos (asfalto, hormigón), maderas, metales, telas. Cero acabados plásticos o genéricos: si un material nuevo no tiene `surface`, se añade a `textures.js` antes de usarlo.
+  - Revisar en una captura de cerca (probe) al menos un árbol, una fachada y el suelo antes de renderizar.
+- **Impacto visual y retención**
+  - Hook en los primeros 2 s con un plano de impacto (escala, multitud, contrapicado). Después, un momento de sorpresa visual cada pocos segundos: revelaciones de escala, contrapicados, rayos de luz, partículas (polen, polvo, luciérnagas), objetos con vida propia.
+  - Cámara con intención: pocos movimientos pero buenos (dolly sutil, paneo lateral lento, contrapicados), transiciones limpias al ritmo de la voz, profundidad con primeros planos desenfocados o elementos en primer plano. La regla anti-zoom del usuario sigue vigente (1 de cada 3 planos se mueve, dolly ≤ 7 %).
+  - Iniciativa creativa: proponer y aplicar detalles que enriquezcan cada escena sin que se pidan.

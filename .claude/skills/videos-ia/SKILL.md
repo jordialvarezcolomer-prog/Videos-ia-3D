@@ -164,6 +164,14 @@ Después:
 - Envía el MP4 al usuario y, si ayuda, también la hoja de contactos.
 - Haz commit en la rama de trabajo, sin PR salvo que el usuario lo pida.
 
+## Estándar de producción (para todos los vídeos NUEVOS, se aplica solo)
+Detalle y cifras en `brain/MEMORY.md`, sección "Estándar de producción para los PRÓXIMOS vídeos". En resumen, antes de entregar cualquier vídeo nuevo:
+1. **Música claramente presente**: empieza en −12/−14 dB bajo la voz (más alta que la v5), efectos equilibrados, voz siempre inteligible.
+2. **Luz cinematográfica**: sol potente con sombras nítidas, contraste y profundidad; nada plano ni apagado, interiores incluidos.
+3. **Texturas prémium**: PBR con detalle en árboles, vegetación, fachadas, suelos y materiales; sin acabados plásticos genéricos. Mira una captura de cerca antes de renderizar.
+4. **Retención**: hook de impacto en los 2 primeros segundos, un momento de sorpresa visual cada pocos segundos, cámara con intención y profundidad. Iniciativa creativa sin que el usuario lo pida.
+Si algo choca con una orden concreta del usuario en el mismo encargo, manda la orden concreta.
+
 ## Calidad visual y sonora (obligatoria)
 - Exteriores con `lens: 'epic'` (FOV de 65–72°), FogExp2 #cbe5ff (0,004), horizonte de rascacielos, colinas, nubes en tres capas, pájaros y polen.
 - Luz de tres puntos: sol #fff4e0 a 2,4 con sombras de 2048; hemisférica #87ceeb / #4a5568 a 0,85; IBL del cielo. Sin luz ambiente plana.
