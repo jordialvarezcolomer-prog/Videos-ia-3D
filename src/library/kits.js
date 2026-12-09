@@ -1,9 +1,9 @@
 /**
- * KITS – national football teams for the Sky League (real colours, no real people).
+ * KITS – national football teams for the Sky League (real colours, iconic shirt names).
  * ---------------------------------------------------------------------------
  * Every team has a home kit (shirt, shorts, socks), a goalkeeper kit and an identity (country, nickname, flag
- * colours). `playerSpec(team, n)` builds a character with the shirt number on the back and chest;
- * `keeperSpec(team)` the keeper. Names are the teams' public nicknames; individual players are only numbers.
+ * colours). `playerSpec(team, n)` builds a character with the shirt name + number on the back and the number on the chest;
+ * `keeperSpec(team)` the keeper. Iconic players (PLAYERS) wear their surname; everybody else wears the country's name.
  *
  *   brazil      Seleção            yellow shirt, green trim, blue shorts, white socks
  *   japan       Blue Samurai       blue shirt, white trim, blue shorts
@@ -60,6 +60,36 @@ export const TEAMS = {
     keeper: { shirt: 0x14181f, shorts: 0x14181f, socks: 0x14181f, gloves: 0xd8202e },
     skins: [0xd9a273, 0xb07a4a, 0xe0a878], hairs: [0x1f1a1c, 0x1f1a1c, 0x2b2220],
   },
+  spain: {
+    id: 'spain', country: 'Spain', nick: 'La Roja', flag: ['#aa151b', '#f1bf00', '#aa151b'],
+    shirt: 0xd8202e, sleeve: 0xd8202e, trim: 0xf1bf00, shorts: 0x14234d, socks: 0xd8202e, number: 0xf1bf00, outline: null,
+    keeper: { shirt: 0x7bd36b, shorts: 0x14232d, socks: 0x7bd36b, gloves: 0xffffff },
+    skins: [0xe8b88f, 0xf2c59b, 0xb07a4a], hairs: [0x1f1a1c, 0x3a2618, 0x1f1a1c],
+  },
+  france: {
+    id: 'france', country: 'France', nick: 'Les Bleus', flag: ['#0055a4', '#ffffff', '#ef4135'],
+    shirt: 0x1a3fa8, sleeve: 0x1a3fa8, trim: 0xef4135, shorts: 0xffffff, socks: 0xef4135, number: 0xffffff, outline: null,
+    keeper: { shirt: 0xf3c623, shorts: 0x14181f, socks: 0xf3c623, gloves: 0x1a3fa8 },
+    skins: [0x8a5a36, 0xb07a4a, 0xf2c59b], hairs: [0x1f1a1c, 0x2b2220, 0x1f1a1c],
+  },
+  portugal: {
+    id: 'portugal', country: 'Portugal', nick: 'A Seleção', flag: ['#006600', '#ff0000', '#ffcc00'],
+    shirt: 0xc8102e, sleeve: 0xc8102e, trim: 0x0a7a3a, shorts: 0x0a7a3a, socks: 0xc8102e, number: 0xffffff, outline: null,
+    keeper: { shirt: 0x14181f, shorts: 0x14181f, socks: 0x14181f, gloves: 0xf3c623 },
+    skins: [0xe8b88f, 0xf2c59b, 0xe0a878], hairs: [0x1f1a1c, 0x3a2618, 0x1f1a1c],
+  },
+  norway: {
+    id: 'norway', country: 'Norway', nick: 'Landslaget', flag: ['#ba0c2f', '#ffffff', '#00205b'],
+    shirt: 0xd8202e, sleeve: 0xd8202e, trim: 0x14234d, shorts: 0x14234d, socks: 0xd8202e, number: 0xffffff, outline: null,
+    keeper: { shirt: 0x2fb8ff, shorts: 0x14181f, socks: 0x2fb8ff, gloves: 0xffffff },
+    skins: [0xf6d2b0, 0xf2c59b], hairs: [0xd9b14a, 0xe6c05a, 0xc9a15a],
+  },
+};
+
+/** Iconic players: "team:number" → shirt name (the rest of the squad wears the country's name on the back). */
+export const PLAYERS = {
+  'argentina:10': 'MESSI', 'spain:19': 'LAMINE', 'spain:8': 'PEDRI', 'portugal:7': 'RONALDO', 'france:9': 'MBAPPÉ',
+  'england:5': 'BELLINGHAM', 'england:9': 'KANE', 'brazil:7': 'VINICIUS', 'brazil:10': 'NEYMAR', 'norway:9': 'HAALAND', 'egypt:11': 'SALAH',
 };
 
 const BASES = ['noah', 'pip', 'leo', 'milo'];
@@ -75,7 +105,7 @@ export function playerSpec(team, n = 9, extra = {}) {
       skin: T.skins[n % T.skins.length], hair: T.hairs[n % T.hairs.length], shirt: T.shirt, sleeve: T.sleeve, cuff: T.sleeve, inner: undefined,
       pants: T.shorts, pantsLower: T.socks, shoes: 0x1c1f26, belt: undefined, buckle: undefined,
     },
-    kit: { stripes: T.stripes, trim: T.trim, number: n, chest: n, numColor: '#' + T.number.toString(16).padStart(6, '0'), numOutline: T.outline },
+    kit: { stripes: T.stripes, trim: T.trim, number: n, chest: n, name: PLAYERS[`${T.id}:${n}`] || T.country.toUpperCase(), numColor: '#' + T.number.toString(16).padStart(6, '0'), numOutline: T.outline },
     ...extra,
   });
 }

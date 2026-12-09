@@ -41,6 +41,14 @@ export const LIGHTING = {
     fog: { color: 0xcbe5ff, density: 0.004 }, exposure: 1.1, fill: 0.55, rim: 1.1, env: 0.55,
     bloom: { strength: 0.22, radius: 0.45, threshold: 2.2 },
   },
+  goldenCity: {
+    desc: 'Golden hour over the field city: warm low sun #ffe4b5 (2.6) from a diagonal for long shadows, vivid sky/turf-green bounce hemisphere (#6ec6ff / #2d5a27, 0.9), sky-blue exponential haze (#bfe3ff, 0.0035), bloom on the floodlights.',
+    sun: { color: 0xffe4b5, intensity: 2.6, pos: [-130, 62, 92] },
+    hemi: { sky: 0x6ec6ff, ground: 0x2d5a27, intensity: 0.9 },
+    sky: { top: 0x2f86e8, mid: 0x9fd0ff, bottom: 0xffe2b8, sunGlow: 0xffe9b8, sunDir: [-0.7, 0.3, -0.7] },
+    fog: { color: 0xbfe3ff, density: 0.0035 }, exposure: 1.12, fill: 0.55, rim: 1.2, env: 0.6,
+    bloom: { strength: 0.32, radius: 0.55, threshold: 1.9 },
+  },
   cityDay: {
     desc: 'Sky City hook: brightDay with a thinner haze (density 0.0009) so a city 500 studs wide is still readable from far away.',
     sun: { color: 0xfff4e0, intensity: 2.5, pos: [-120, 140, 60] },

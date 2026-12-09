@@ -8,7 +8,6 @@
  */
 import { readFileSync } from 'node:fs';
 import { playerSpec, keeperSpec, fanSpec, REFEREE, TEAMS } from '../../src/library/kits.js';
-import { hookLayout } from '../../src/scene/skyleague_layout.js';
 import { FRAMING, SHOT_TYPES, lensFov, lensScale } from '../../src/camera/CameraRig.js';
 
 const ALIGN = JSON.parse(readFileSync(new URL('./align.json', import.meta.url)));
@@ -51,24 +50,22 @@ function kick(c, n, dt, who, from, ballKey, to, o = {}) {
   c.at(n, dt + 0.95, who, 'play', 'kick');
   c.at(n, dt + 1.25, null, 'propThrow', ballKey, to, { duration: o.duration ?? 0.8, height: o.height ?? 2.6, bounces: o.bounces ?? 0, roll: 0.4 });
 }
-const LAY = hookLayout();
-const pitchAz = (i) => LAY[i].ry + 0.35;
 
 // ═══════════════════════════════ SEGMENTS ═══════════════════════════════
 export const SEGMENTS = [
   // ═══ 1–5 · HOOK: the whole league, far away, rushing in through the clouds ═══
   segment('A_hook', 'skyLeague', 1, 5, (c) => {
-    // one city, one swoop: the whole floating metropolis, then down between its towers to the Brazil district
-    c.shot(1, { hook: true, type: 'push', subject: [0, 40, -150], framing: 'extremeWide', az: 0.1, el: 0.2, dist: 470, push: 0.42, ease: 'weightShift', trim: [0, 0] });
-    c.shot(4, { type: 'static', subject: [0, 10, -120], framing: 'extremeWide', az: -0.5, el: 0.42, dist: 250 });   // from above: pitches inside the city, every one in its country's style
-    c.shot(5, { type: 'static', subject: [0, 4, -66], framing: 'wide', az: 0.3, el: 0.1, dist: 44 });                  // Brazil's district: palms, drums, towers behind
+    // a city made only of football fields: aerial swoop over the sea of pitches to the colossal stadium, then a low shot on a rooftop pitch with its stands and floodlights
+    c.shot(1, { hook: true, type: 'push', subject: [0, 20, -150], framing: 'extremeWide', az: 0.2, el: 0.42, dist: 330, push: 0.45, ease: 'weightShift', trim: [0, 0] });
+    c.shot(4, { type: 'static', subject: [20, 15, -60], framing: 'extremeWide', az: -0.55, el: 0.42, dist: 170 });   // from above: pitch on pitch on pitch, linked by walkways, floodlight beams
+    c.shot(5, { type: 'static', subject: [-2, 27, 29], framing: 'wide', az: 0.35, el: 0.1, dist: 58 });                // down on a roof: turf stripes, goal, crowd jumping, masts
   }),
 
   // ═══ 6–10 · THE RULE · final stadium, gold hour: never kick the ball out ═══
   segment('B_rule', 'skyFinal', 6, 10, (c) => {
     ref(c, [2.5, 2], 0.2, 3.2);
     ball(c, 'ball', [9, 1.5]);
-    pl(c, 'br9', 'brazil', 9, [6, 3.5], P / 2, 1.2); pl(c, 'jp9', 'japan', 11, [13, 0.5], -P / 2, 1.0);
+    pl(c, 'br9', 'brazil', 7, [6, 3.5], P / 2, 1.2); pl(c, 'jp9', 'japan', 11, [13, 0.5], -P / 2, 1.0);
     c.t0('br9', 'express', 'determined'); c.t0('jp9', 'express', 'determined');
     c.t0('ref', 'lookAt', 'camera');
     say(c, 6, 0, 1.0); c.at(6, 0.1, 'ref', 'express', 'determined');
@@ -84,7 +81,7 @@ export const SEGMENTS = [
   // ═══ 11–24 · WELCOME TO THE SKY LEAGUE: no walls, the ball falls forever, the cow kept it ═══
   segment('C_league', 'skyFinal', 11, 24, (c) => {
     ref(c, [-4, 4], 0.4, 3.0);
-    pl(c, 'br1', 'brazil', 9, [-14, 3], P / 2, 1.0); pl(c, 'br2', 'brazil', 10, [-10, -4], P / 2, 2.2);
+    pl(c, 'br1', 'brazil', 7, [-14, 3], P / 2, 1.0); pl(c, 'br2', 'brazil', 10, [-10, -4], P / 2, 2.2);
     pl(c, 'jp1', 'japan', 11, [12, 4], -P / 2, 1.8); pl(c, 'jp2', 'japan', 7, [16, -3], -P / 2, 0.8);
     gk(c, 'jpk', 'japan', [27.5, 0], -P / 2, 1.0);
     ball(c, 'ball', [0, 1.5]);
@@ -117,6 +114,11 @@ export const SEGMENTS = [
     c.shot(22, { type: 'static', subject: 'cowBall', framing: 'close', az: 0.35, el: 0.05, dist: 6 });
     c.at(23, 0, 'br1', 'express', 'happy'); c.at(23, 0.1, 'jp2', 'express', 'happy');
     for (const [p, h] of [['br1', 'handR'], ['jp2', 'handL']]) { c.prop('spare' + p, { type: 'soccerBall', at: [0, 0, 0], opts: { r: 0.45 } }); c.t0(p, 'hold', 'spare' + p, h, [0, -0.2, 0.25]); }
+    // guest stars with spare balls, backs to the camera so their names read
+    [['spain', 19, -9], ['spain', 8, -4.5], ['portugal', 7, 0], ['france', 9, 4.5], ['norway', 9, 9]].forEach(([t, n, x], i) => {
+      c.enter(23, -0.1, 'gs' + i, { spec: playerSpec(t, n), at: [x, -7.5], heading: P, float: 1.0 + (i % 2) * 0.4 });
+      c.prop('gsb' + i, { type: 'soccerBall', at: [0, 0, 0], opts: { r: 0.45 }, hidden: true }); c.t0('gs' + i, 'hold', 'gsb' + i, 'handR', [0, -0.2, 0.25]); c.at(23, -0.1, null, 'propShow', 'gsb' + i, true);
+    });
     c.shot(23, { type: 'static', subject: [-2, 2, 2], framing: 'wide', az: -0.25, el: -0.2, dist: 26 });
     c.at(24, 0, 'ref', 'express', 'determined'); c.at(24, 0.1, 'ref', 'overlay', 'point', { hold: 0.7 });
     c.shot(24, { type: 'static', subject: [0, 2, 0], framing: 'wide', az: 0.0, el: -0.28, dist: 30 });
@@ -126,7 +128,7 @@ export const SEGMENTS = [
   segment('D_brazil', 'skyBrazil', 25, 34, (c) => {
     ref(c, [-1, 3], 0.2, 3.0);
     for (const [i, x] of [[0, -8], [1, -5.4], [2, -2.8]]) { c.cast('dr' + i, { spec: fanSpec('brazil', i), at: [x, 15.5], heading: 0.15 * (i - 1), float: 0.6, idle: 'idleBouncy' }); c.t0('dr' + i, 'express', 'joy'); }
-    pl(c, 'b9', 'brazil', 9, [8, 2], P / 2, 1.2, { idle: 'idleBouncy' }); pl(c, 'b10', 'brazil', 10, [-5, -3], P / 2, 1.6, { idle: 'idleBouncy' });
+    pl(c, 'b9', 'brazil', 7, [8, 2], P / 2, 1.2, { idle: 'idleBouncy' }); pl(c, 'b10', 'brazil', 10, [-5, -3], P / 2, 1.6, { idle: 'idleBouncy' });
     pl(c, 'kid', 'brazil', 7, [12.4, 30.5], P, 0.8); pl(c, 'it9', 'italy', 9, [8, 6], 0, 1.2);
     gk(c, 'bk', 'brazil', [-37.5, 9], P / 2, 2.8, { idle: 'sit' }); c.t0('bk', 'express', 'sleepy'); c.t0('bk', 'lookAt', [-20, 3, 14]);
     gk(c, 'itk', 'italy', [27.6, 0], -P / 2, 1.0);
@@ -182,7 +184,7 @@ export const SEGMENTS = [
   segment('F_italy', 'skyItaly', 45, 54, (c) => {
     ref(c, [3, 4], -0.2, 3.0);
     pl(c, 'z9', 'italy', 9, [-3, 1], P / 2, 1.2); pl(c, 'z10', 'italy', 10, [-9, -4], P / 2, 1.0);
-    pl(c, 'e9', 'england', 9, [2, -1], -P / 2, 1.2); pl(c, 'e10', 'england', 10, [8, 4], -P / 2, 1.0);
+    pl(c, 'e9', 'england', 9, [2, -1], -P / 2, 1.2); pl(c, 'e10', 'england', 5, [8, 4], -P / 2, 1.0);
     gk(c, 'zk', 'italy', [-27.6, 0], P / 2, 1.0);
     c.cast('coach', { spec: { ...fanSpec('italy', 2), id: 'coach' }, at: [-6, 17], heading: 0.2, float: 0.8 });
     ball(c, 'ball', [0.5, 1.6]);
@@ -207,7 +209,7 @@ export const SEGMENTS = [
   // ═══ 55–64 · ENGLAND · private rain cloud, umbrellas, tea, "it's coming home" ═══
   segment('G_england', 'skyEngland', 55, 64, (c) => {
     ref(c, [3, 4], -0.2, 3.0);
-    pl(c, 'n9', 'england', 9, [-4, 2], P / 2, 1.1); pl(c, 'n10', 'england', 10, [-8, -4], P / 2, 1.0); pl(c, 'a9', 'argentina', 9, [3, 0], -P / 2, 1.2);
+    pl(c, 'n9', 'england', 9, [-4, 2], P / 2, 1.1); pl(c, 'n10', 'england', 5, [-8, -4], P / 2, 1.0); pl(c, 'a9', 'argentina', 9, [3, 0], -P / 2, 1.2);
     gk(c, 'nk', 'england', [-27.6, 0], P / 2, 1.0);
     for (let i = 0; i < 4; i++) { c.cast('fan' + i, { spec: fanSpec('england', i), at: [-12 + i * 6, 25], heading: 0, float: 0 }); c.prop('umb' + i, { type: 'umbrella', at: [0, 0, 0], opts: { color: [0xd8202e, 0x14234d, 0xffffff, 0xd8202e][i], s: 1.6 } }); c.t0('fan' + i, 'hold', 'umb' + i, 'handR', [0, -0.3, 0.1]); c.t0('fan' + i, 'express', 'sad'); c.t0('fan' + i, 'lookAt', [(i - 1.5) * 4, 14, 0]); }
     c.prop('privCloud', { type: 'rainCloud', at: [-4, 17, 2], opts: { size: 6, fall: 17, seed: 8 } });
@@ -278,7 +280,7 @@ export const SEGMENTS = [
   // ═══ 80–88 · EGYPT · pyramids, the mummy goalkeeper ═══
   segment('J_egypt', 'skyEgypt', 80, 88, (c) => {
     ref(c, [-5, 5], 0.3, 3.0);
-    pl(c, 'h9', 'egypt', 9, [-3, 2], P / 2, 1.2); pl(c, 'h10', 'egypt', 10, [-9, -3], P / 2, 1.0); pl(c, 'i9', 'italy', 9, [3, 1], -P / 2, 1.2);
+    pl(c, 'h9', 'egypt', 9, [-3, 2], P / 2, 1.2); pl(c, 'h10', 'egypt', 11, [-9, -3], P / 2, 1.0); pl(c, 'i9', 'italy', 9, [3, 1], -P / 2, 1.2);
     const MUMMY = { id: 'mummy', name: 'Mummy GK', hair: 'cap', accessories: [], colors: { skin: 0xe8dcc0, hair: 0xe8dcc0, shirt: 0xe8dcc0, sleeve: 0xe8dcc0, cuff: 0xd6c8a4, inner: 0xd6c8a4, pants: 0xe8dcc0, pantsLower: 0xd6c8a4, shoes: 0xd6c8a4, gloves: 0xe8dcc0 }, preset: 'milo' };
     c.cast('mummy', { spec: { ...keeperSpec('egypt'), ...MUMMY, colors: MUMMY.colors, kit: { trim: 0xc2b48c, number: null } }, at: [27.8, 0], heading: -P / 2, float: 1.0 });
     c.t0('mummy', 'express', 'neutral'); c.t0('mummy', 'lookAt', [10, 2, 0]);
@@ -300,7 +302,7 @@ export const SEGMENTS = [
   segment('K_final', 'skyFinal', 89, 108, (c) => {
     c.S.lighting = 'goldenHour';
     ref(c, [0, 3], 0.0, 3.2);
-    pl(c, 'bs', 'brazil', 9, [12, 0.5], P / 2, 1.0); pl(c, 'bt', 'brazil', 10, [4, -5], P / 2, 1.1); pl(c, 'js', 'japan', 11, [22, -3], -P / 2, 1.1);
+    pl(c, 'bs', 'brazil', 7, [12, 0.5], P / 2, 1.0); pl(c, 'bt', 'brazil', 10, [4, -5], P / 2, 1.1); pl(c, 'js', 'japan', 11, [22, -3], -P / 2, 1.1);
     gk(c, 'bk', 'brazil', [-27.6, 0], P / 2, 1.0); gk(c, 'jk', 'japan', [27.6, 0], -P / 2, 1.0);
     c.t0('bk', 'express', 'sleepy'); c.t0('bk', 'lookAt', [-14, 0.5, 6]);
     c.prop('ball', { type: 'goldenBall', at: [19.5, 0.1] });
