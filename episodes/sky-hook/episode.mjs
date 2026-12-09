@@ -44,7 +44,7 @@ function build() {
   at(9, 0.05, 'ref', 'express', 'smug'); at(9, 0.1, 'ref', 'play', 'kick');
   at(9, 0.4, null, 'propThrow', 'ball', [0, RZ + 60], { duration: 0.9, height: 2.4, bounces: 0 });
   at(9, 1.3, null, 'propPath', 'ball', [[0, 0, 1, RZ + 60], [0.7, 0, -10, RZ + 100], [1.8, 0, -120, RZ + 135]]);
-  shot(9, { type: 'static', subject: [0, -8, RZ + 78], framing: 'wide', az: 1.3, el: 0.04, dist: 64 });
+  shot(9, { type: 'static', subject: [0, -6, RZ + 70], framing: 'wide', az: 0.5, el: 0.1, dist: 58 });
   shot(10, { type: 'static', subject: 'ref', framing: 'cowboy', az: -0.15, el: -0.12, dist: 8 });
   at(10, 0.0, 'ref', 'express', 'smug');
   return S;

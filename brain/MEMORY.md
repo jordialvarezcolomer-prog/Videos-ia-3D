@@ -119,3 +119,8 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 - El usuario envía el audio del hook aparte (`episodes/sky-hook/`) y se arregla el hook antes que el resto; detallará después cómo quiere el resto.
 - Hook: UNA isla flotante entre nubes celestiales, sin rascacielos, 32 parcelas (6×6 sin esquinas), un campo por país con bandera gigante (32 banderas en `props_league.js`), cielo muy azul (`celestial`), aficionados con cara (cabeza con ojos y sonrisa en `fieldcity.js`) y fans `fanSpec` cerca de cámara. Personajes sin cambios (le gustan).
 - Entorno `skyIsland` (`skyisland.js`), layout en `islandLayout()`. Ojo: `ground` del entorno debe ser 0 o los personajes flotan bajo la isla; cámara dist se multiplica por 1.25 (lente epic).
+
+## Hook v5 (referencia laberinto)
+- Subtítulos estilo referencia: UNA palabra, minúsculas, Baloo 2 ExtraBold embebida (`src/fx/captionFont.js`), relleno #F4EE1C, contorno negro + sombra dura, pop ×0.7→1.1→1 en 0.14 s, y=60 %. Se activa con `captionStyle: 'pop1'` en la escena (`Captions.setStyle`).
+- Isla: roca marrón profunda (`skyrock.js`), nubes 3D (`cumulus`), estadio en pista con 32 campos 8×4 y muros de piedra con césped (`skystadium.js`), ciudad con calles/edificios/casas/coches (`skytown.js`), plaza delantera para el árbitro. Layout en `skyleague_layout.js` (ISLAND, STADIUM, racetrack).
+- El entorno puede pedir `far` (cámara far/near mayores); sin él, far=800 como siempre. Cámara efectiva = dist × 1.25 (lente epic).
