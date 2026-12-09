@@ -22,10 +22,48 @@ const shadowed = (o, cast = true, recv = true) => { o.traverse((m) => { if (m.is
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
+
+/** 25 more national flags (simplified real designs) so a 32-country league can wave its colours */
+function extraFlag(x, w, h, c) {
+  const band = (cols, vertical, wts) => { const t = wts ? wts.reduce((a, b) => a + b, 0) : cols.length; let o = 0; cols.forEach((col, i) => { const f = (wts ? wts[i] : 1) / t; x.fillStyle = col; vertical ? x.fillRect(o * w, 0, f * w + 1, h) : x.fillRect(0, o * h, w, f * h + 1); o += f; }); };
+  const disc = (px, py, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(px * w, py * h, r * h, 0, 7); x.fill(); };
+  const star = (px, py, r, col, rot = -Math.PI / 2) => { x.fillStyle = col; x.beginPath(); for (let i = 0; i < 10; i++) { const a = rot + i * Math.PI / 5, rr = i % 2 ? r * 0.4 : r; x[i ? 'lineTo' : 'moveTo'](px * w + Math.cos(a) * rr * h, py * h + Math.sin(a) * rr * h); } x.fill(); };
+  const cross = (col, cx, th, col2, th2) => { if (col2) { x.fillStyle = col2; x.fillRect(0, h * (0.5 - th2 / 2), w, h * th2); x.fillRect(w * (cx - th2 * h / w / 2), 0, th2 * h, h); } x.fillStyle = col; x.fillRect(0, h * (0.5 - th / 2), w, h * th); x.fillRect(w * (cx - th * h / w / 2), 0, th * h, h); };
+  switch (c) {
+    case 'spain': band(['#aa151b', '#f1bf00', '#aa151b'], false, [1, 2, 1]); break;
+    case 'france': band(['#0055a4', '#ffffff', '#ef4135'], true); break;
+    case 'portugal': band(['#006600', '#ff0000'], true, [2, 3]); disc(0.4, 0.5, 0.2, '#ffcc00'); disc(0.4, 0.5, 0.11, '#ff0000'); break;
+    case 'germany': band(['#000000', '#dd0000', '#ffce00'], false); break;
+    case 'belgium': band(['#000000', '#fdda24', '#ef3340'], true); break;
+    case 'croatia': band(['#ff0000', '#ffffff', '#171796'], false); x.fillStyle = '#ff0000'; x.fillRect(w * 0.4, h * 0.3, w * 0.2, h * 0.4); x.fillStyle = '#fff'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) x.fillRect(w * (0.4 + i * 0.05), h * (0.3 + j * 0.1), w * 0.05, h * 0.1); break;
+    case 'mexico': band(['#006847', '#ffffff', '#ce1126'], true); disc(0.5, 0.5, 0.13, '#8a5a2a'); break;
+    case 'usa': for (let i = 0; i < 13; i++) { x.fillStyle = i % 2 ? '#ffffff' : '#b22234'; x.fillRect(0, i * h / 13, w, h / 13 + 1); } x.fillStyle = '#3c3b6e'; x.fillRect(0, 0, w * 0.42, h * 7 / 13); x.fillStyle = '#fff'; for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.arc(w * (0.05 + i * 0.078), h * (0.07 + j * 0.12), h * 0.016, 0, 7); x.fill(); } break;
+    case 'canada': band(['#d52b1e', '#ffffff', '#d52b1e'], true, [1, 2, 1]); x.fillStyle = '#d52b1e'; x.beginPath(); [[0.5, 0.2], [0.56, 0.36], [0.64, 0.3], [0.61, 0.5], [0.69, 0.55], [0.54, 0.62], [0.5, 0.78], [0.46, 0.62], [0.31, 0.55], [0.39, 0.5], [0.36, 0.3], [0.44, 0.36]].forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a * w, b * h)); x.fill(); break;
+    case 'colombia': band(['#fcd116', '#003893', '#ce1126'], false, [2, 1, 1]); break;
+    case 'uruguay': for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? '#0038a8' : '#ffffff'; x.fillRect(0, i * h / 9, w, h / 9 + 1); } x.fillStyle = '#fff'; x.fillRect(0, 0, w * 0.4, h * 5 / 9); disc(0.2, 0.28, 0.14, '#fcd116'); break;
+    case 'chile': band(['#ffffff', '#d52b1e'], false); x.fillStyle = '#0039a6'; x.fillRect(0, 0, w * 0.33, h / 2); star(0.165, 0.25, 0.17, '#fff'); break;
+    case 'peru': band(['#d91023', '#ffffff', '#d91023'], true); break;
+    case 'southkorea': x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#cd2e3a'; x.beginPath(); x.arc(w / 2, h / 2, h * 0.24, Math.PI, 0); x.fill(); x.fillStyle = '#0047a0'; x.beginPath(); x.arc(w / 2, h / 2, h * 0.24, 0, Math.PI); x.fill(); x.fillStyle = '#000'; for (const [px, py] of [[0.13, 0.17], [0.87, 0.17], [0.13, 0.83], [0.87, 0.83]]) { x.save(); x.translate(px * w, py * h); x.rotate(px < 0.5 ? (py < 0.5 ? 0.6 : -0.6) : (py < 0.5 ? -0.6 : 0.6)); for (let i = -1; i <= 1; i++) x.fillRect(-w * 0.07, i * h * 0.06 - h * 0.015, w * 0.14, h * 0.03); x.restore(); } break;
+    case 'morocco': x.fillStyle = '#c1272d'; x.fillRect(0, 0, w, h); x.strokeStyle = '#006233'; x.lineWidth = h * 0.03; x.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 4 * Math.PI / 5; x[i ? 'lineTo' : 'moveTo'](w / 2 + Math.cos(a) * h * 0.26, h / 2 + Math.sin(a) * h * 0.26); } x.closePath(); x.stroke(); break;
+    case 'senegal': band(['#00853f', '#fdef42', '#e31b23'], true); star(0.5, 0.5, 0.17, '#00853f'); break;
+    case 'nigeria': band(['#008751', '#ffffff', '#008751'], true); break;
+    case 'ghana': band(['#ce1126', '#fcd116', '#006b3f'], false); star(0.5, 0.5, 0.17, '#000'); break;
+    case 'cameroon': band(['#007a5e', '#ce1126', '#fcd116'], true); star(0.5, 0.5, 0.15, '#fcd116'); break;
+    case 'ivorycoast': band(['#f77f00', '#ffffff', '#009e60'], true); break;
+    case 'sweden': x.fillStyle = '#006aa7'; x.fillRect(0, 0, w, h); cross('#fecc00', 0.36, 0.2); break;
+    case 'norway': x.fillStyle = '#ba0c2f'; x.fillRect(0, 0, w, h); cross('#00205b', 0.34, 0.12, '#ffffff', 0.3); break;
+    case 'denmark': x.fillStyle = '#c8102e'; x.fillRect(0, 0, w, h); cross('#ffffff', 0.34, 0.16); break;
+    case 'switzerland': x.fillStyle = '#d52b1e'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.fillRect(w * 0.44, h * 0.18, w * 0.12, h * 0.64); x.fillRect(w * 0.3, h * 0.44, w * 0.4, h * 0.12); break;
+    case 'poland': band(['#ffffff', '#dc143c'], false); break;
+    default: x.fillStyle = '#888'; x.fillRect(0, 0, w, h);
+  }
+}
+const flagCache = new Map();
 // ─────────────────────────────── IDENTITY ───────────────────────────────
 /** National flag drawn on a canvas (real designs, simplified). */
 function flagTexture(country) {
-  return cv(384, 256, (x, w, h) => {
+  if (flagCache.has(country)) return flagCache.get(country);
+  const tex = cv(384, 256, (x, w, h) => {
     const band = (cols, vertical) => cols.forEach((c, i) => { x.fillStyle = c; vertical ? x.fillRect(i * w / cols.length, 0, w / cols.length + 1, h) : x.fillRect(0, i * h / cols.length, w, h / cols.length + 1); });
     switch (country) {
       case 'brazil': x.fillStyle = '#009c3b'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffdf00'; x.beginPath(); x.moveTo(w / 2, h * 0.1); x.lineTo(w * 0.92, h / 2); x.lineTo(w / 2, h * 0.9); x.lineTo(w * 0.08, h / 2); x.fill();
@@ -36,9 +74,10 @@ function flagTexture(country) {
       case 'argentina': band(['#74acdf', '#ffffff', '#74acdf'], false); x.fillStyle = '#f6b40e'; x.beginPath(); x.arc(w / 2, h / 2, h * 0.11, 0, 7); x.fill(); break;
       case 'netherlands': band(['#ae1c28', '#ffffff', '#21468b'], false); break;
       case 'egypt': band(['#ce1126', '#ffffff', '#000000'], false); x.fillStyle = '#c09300'; x.beginPath(); x.arc(w / 2, h / 2, h * 0.1, 0, 7); x.fill(); break;
-      default: x.fillStyle = '#888'; x.fillRect(0, 0, w, h);
+      default: extraFlag(x, w, h, country);
     }
   });
+  flagCache.set(country, tex); return tex;
 }
 
 /** Flag on a pole; the cloth ripples (tick). `size` = cloth width. */

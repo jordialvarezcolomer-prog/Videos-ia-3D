@@ -18,7 +18,7 @@ import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
 import { applySurface } from './textures.js';
 import { towerMat } from './skycity.js';
-import { FIELD, fieldCityLayout } from './skyleague_layout.js';
+import { FIELD, fieldCityLayout, COUNTRY_COLORS } from './skyleague_layout.js';
 import { TEAMS } from '../library/kits.js';
 
 const [PW, PD] = FIELD.pitch, [WW, WD] = FIELD.pod;
@@ -45,7 +45,11 @@ function res() {
   const netGeo = (() => { const w = 8, h = 2.6, d = 2.2, u = (g, a, b) => { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * a, uv.getY(i) * b); return g; };
     const back = u(new THREE.PlaneGeometry(w, h), w * 1.4, h * 1.4).rotateY(Math.PI / 2).translate(-d, h / 2, 0), top = u(new THREE.PlaneGeometry(d, w), d * 1.4, w * 1.4).rotateX(-Math.PI / 2).translate(-d / 2, h, 0);
     const s1 = u(new THREE.PlaneGeometry(d, h), d * 1.4, h * 1.4).translate(-d / 2, h / 2, -w / 2), s2 = u(new THREE.PlaneGeometry(d, h), d * 1.4, h * 1.4).translate(-d / 2, h / 2, w / 2); return mergeGeometries([back, top, s1, s2]); })();
+  // the fans have FACES (eyes + a grin on the front of the block head), tinted per instance by skin colour
+  const face = cv(64, 64, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#1a1a1a'; x.fillRect(16, 22, 8, 11); x.fillRect(40, 22, 8, 11); x.fillStyle = '#ffffff'; x.fillRect(19, 23, 3, 4); x.fillRect(43, 23, 3, 4); x.fillStyle = '#5a1a1a'; x.beginPath(); x.moveTo(15, 42); x.quadraticCurveTo(32, 62, 49, 42); x.closePath(); x.fill(); x.fillStyle = '#ffffff'; x.fillRect(21, 43, 22, 4); });
+  const faceMat = new THREE.MeshStandardMaterial({ map: face, roughness: 0.7 }), skinMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
   RES = {
+    headMats: [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat],
     turf, avenue, frame, netGeo,
     turfMat: new THREE.MeshStandardMaterial({ map: turf, roughness: 0.92 }),
     frameMat: M(0xffffff, 0.35, { surface: 'metal' }),
@@ -62,13 +66,13 @@ function res() {
   };
   return RES;
 }
-const palettes = (c) => { const T = TEAMS[c] || TEAMS.brazil; return [T.shirt, T.sleeve === T.shirt ? T.trim : T.sleeve, 0xffffff, T.shorts, 0xffd51a]; };
+const palettes = (c) => { if (!TEAMS[c] && COUNTRY_COLORS[c]) { const [a, b] = COUNTRY_COLORS[c]; return [a, b, 0xffffff, b, 0xffd51a]; } const T = TEAMS[c] || TEAMS.brazil; return [T.shirt, T.sleeve === T.shirt ? T.trim : T.sleeve, 0xffffff, T.shorts, 0xffd51a]; };
 
 // ─────────────────────────────── crowd (instanced, jumps) ───────────────────────────────
 /** rows of people on stepped tiers; `ring` (a, b semi-axes) puts them round an oval instead of a straight stand */
 function crowdMesh(spots, colors, seed, tick) {
   const { body, head, bodyGeo, headGeo } = res(), R = rng(seed), n = spots.length;
-  const bm = new THREE.InstancedMesh(bodyGeo, body, n), hm = new THREE.InstancedMesh(headGeo, res().head, n), col = new THREE.Color();
+  const bm = new THREE.InstancedMesh(bodyGeo, body, n), hm = new THREE.InstancedMesh(headGeo, res().headMats, n), col = new THREE.Color();
   const ph = spots.map(() => R() * 6.28), sp = spots.map(() => 3 + R() * 3), hop = spots.map(() => R() < 0.6 ? 0.5 + R() * 0.8 : 0.12);
   spots.forEach((s, i) => { bm.setColorAt(i, col.setHex(colors[Math.floor(R() * colors.length)])); hm.setColorAt(i, col.setHex([0xf2c59b, 0xe0a878, 0xb07a4a, 0x8a5a36][Math.floor(R() * 4)])); });
   const o = new THREE.Object3D(), upd = (t) => { for (let i = 0; i < n; i++) { const s = spots[i], j = Math.max(0, Math.sin(t * sp[i] + ph[i])) * hop[i]; o.position.set(s[0], s[1] + 0.65 + j, s[2]); o.rotation.set(0, s[3], 0); o.updateMatrix(); bm.setMatrixAt(i, o.matrix); o.position.y = s[1] + 1.65 + j; o.updateMatrix(); hm.setMatrixAt(i, o.matrix); } bm.instanceMatrix.needsUpdate = hm.instanceMatrix.needsUpdate = true; };

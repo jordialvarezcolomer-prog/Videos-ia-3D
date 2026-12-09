@@ -25,3 +25,19 @@ export function fieldCityLayout() {
   cells.forEach((c, i) => { c.i = i; c.country = ['brazil', 'japan', 'italy', 'england', 'argentina', 'netherlands', 'egypt', 'spain', 'france', 'portugal'][Math.floor(hash(c.ix + 9, c.iz + 4) * 10)]; });
   return { cells, idx, mega, hash };
 }
+
+
+// ───────────────────────── v4 · the floating island: 32 plots, one per country ─────────────────────────
+/** 6 × 6 grid minus its four corners = 32 plots; the island (ellipse) is centred on the origin, front (the open edge) at +z */
+export const ISLAND = { step: [64, 56], a: 238, b: 214, cols: 6, rows: 6 };
+export const ISLAND_COUNTRIES = ['brazil', 'argentina', 'spain', 'france', 'england', 'germany', 'portugal', 'netherlands', 'italy', 'belgium', 'croatia', 'usa', 'mexico', 'canada', 'colombia', 'uruguay', 'japan', 'southkorea', 'morocco', 'senegal', 'egypt', 'nigeria', 'ghana', 'cameroon', 'ivorycoast', 'sweden', 'norway', 'denmark', 'switzerland', 'poland', 'chile', 'peru'];
+/** shirt, secondary colours of the fans of countries that have no kit in kits.js */
+export const COUNTRY_COLORS = { germany: [0xffffff, 0x111111], belgium: [0xd8202e, 0xfdda24], croatia: [0xf5f5f5, 0xd8202e], usa: [0x1f3a8a, 0xffffff], mexico: [0x0a7a48, 0xd8202e], canada: [0xd8202e, 0xffffff], colombia: [0xfcd116, 0x0a3a9a], uruguay: [0x6cb4e8, 0xffffff], southkorea: [0xd8202e, 0x111111], morocco: [0xc1272d, 0x006233], senegal: [0x00853f, 0xfdef42], nigeria: [0x008751, 0xffffff], ghana: [0xfcd116, 0xce1126], cameroon: [0x007a5e, 0xce1126], ivorycoast: [0xf77f00, 0x009e60], sweden: [0xfecc00, 0x006aa7], denmark: [0xc8102e, 0xffffff], switzerland: [0xd52b1e, 0xffffff], poland: [0xffffff, 0xdc143c], chile: [0xd52b1e, 0x0039a6], peru: [0xffffff, 0xd91023] };
+export function islandLayout() {
+  const [sx, sz] = ISLAND.step, plots = []; let k = 0;
+  for (let j = ISLAND.rows - 1; j >= 0; j--) for (let i = 0; i < ISLAND.cols; i++) {
+    if ((i === 0 || i === ISLAND.cols - 1) && (j === 0 || j === ISLAND.rows - 1)) continue;
+    plots.push({ i, j, x: (i - (ISLAND.cols - 1) / 2) * sx, z: (j - (ISLAND.rows - 1) / 2) * sz, country: ISLAND_COUNTRIES[k++] });
+  }
+  return plots;
+}

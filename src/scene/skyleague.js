@@ -20,6 +20,7 @@ import { HOOK_CENTER, HOOK_CLEAR, FIELD } from './skyleague_layout.js';
 const ISLAND_R = FIELD.R;
 import { floatBall } from './skycity.js';
 import { fieldCity, fieldBackdrop } from './fieldcity.js';
+import { skyIsland } from './skyisland.js';
 
 /** sea of clouds under and around a pitch, a few lost balls drifting in it, birds */
 function sky(g, seed, tick) {
@@ -56,7 +57,17 @@ export const SKY_ENVIRONMENTS = {
   skyEgypt: () => country('egypt'),
   skyFinal: () => country('final'),
 
-  // ───────────────────────── the hook: the whole league inside one floating city ─────────────────────────
+  // ───────────────────────── v4 hook: one floating island, 32 country plots, heavenly clouds ─────────────────────────
+  skyIsland() {
+    const g = new THREE.Group(), tick = [];
+    g.add(skyIsland({ tick }));
+    g.traverse((o) => { if (o.userData.tick && !tick.includes(o)) tick.push(o); });
+    for (const [c, n, s] of [[0xffffff, 900, 7], [0xfff3c4, 500, 3]]) { const dust = P.pollen({ count: n, size: [520, 200, 460], seed: s, color: c }); dust.position.set(0, 60, 80); g.add(dust); tick.push(dust); }
+    const update = (t) => { for (const o of tick) o.userData.tick(t); };
+    return { group: g, lighting: 'celestial', lens: 'epic', ground: 0, update, spots: { center: [0, 0], referee: [0, 180] } };
+  },
+
+  // ───────────────────────── the hook (v3): the whole league inside one floating city ─────────────────────────
   skyLeague() {
     const g = new THREE.Group(), R = rng(70), tick = [], [cx, , cz] = HOOK_CENTER;
     g.add(fieldCity({ seed: 12, tick, centre: HOOK_CENTER }));
