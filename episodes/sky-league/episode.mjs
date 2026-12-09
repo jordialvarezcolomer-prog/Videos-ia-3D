@@ -58,10 +58,10 @@ const pitchAz = (i) => LAY[i].ry + 0.35;
 export const SEGMENTS = [
   // ═══ 1–5 · HOOK: the whole league, far away, rushing in through the clouds ═══
   segment('A_hook', 'skyLeague', 1, 5, (c) => {
-    c.shot(1, { hook: true, type: 'push', subject: [0, 70, -150], framing: 'extremeWide', az: 0.1, el: 0.08, dist: 230, push: 0.42, ease: 'weightShift', trim: [0, 0] });   // slow start, decisive arrival: a swoop that lands outside the city
-    c.shot(4, { type: 'static', subject: [0, 70, -150], framing: 'extremeWide', az: -0.55, el: 0.26, dist: 190 });
-    const L = LAY[22]; // a sunlit pitch (not shaded by the ones above), its country's flag and a ball in the air
-    c.shot(5, { type: 'truck', subject: [L.x, L.y + 3, L.z], framing: 'wide', az: pitchAz(22), el: 0.14, dist: 36, truck: 0.06 });
+    // one city, one swoop: the whole floating metropolis, then down between its towers to the Brazil district
+    c.shot(1, { hook: true, type: 'push', subject: [0, 40, -150], framing: 'extremeWide', az: 0.1, el: 0.2, dist: 470, push: 0.42, ease: 'weightShift', trim: [0, 0] });
+    c.shot(4, { type: 'static', subject: [0, 10, -120], framing: 'extremeWide', az: -0.5, el: 0.42, dist: 250 });   // from above: pitches inside the city, every one in its country's style
+    c.shot(5, { type: 'static', subject: [0, 4, -66], framing: 'wide', az: 0.3, el: 0.1, dist: 44 });                  // Brazil's district: palms, drums, towers behind
   }),
 
   // ═══ 6–10 · THE RULE · final stadium, gold hour: never kick the ball out ═══

@@ -41,6 +41,14 @@ export const LIGHTING = {
     fog: { color: 0xcbe5ff, density: 0.004 }, exposure: 1.1, fill: 0.55, rim: 1.1, env: 0.55,
     bloom: { strength: 0.22, radius: 0.45, threshold: 2.2 },
   },
+  cityDay: {
+    desc: 'Sky City hook: brightDay with a thinner haze (density 0.0009) so a city 500 studs wide is still readable from far away.',
+    sun: { color: 0xfff4e0, intensity: 2.5, pos: [-120, 140, 60] },
+    hemi: { sky: 0x87ceeb, ground: 0x6a7480, intensity: 0.95 },
+    sky: { top: 0x3b93f0, mid: 0xa9d8ff, bottom: 0xeaf4ff, sunGlow: 0xfff6d8, sunDir: [-0.45, 0.3, -0.85] },
+    fog: { color: 0xd3e8ff, density: 0.0007 }, exposure: 1.1, fill: 0.6, rim: 1.1, env: 0.6,
+    bloom: { strength: 0.25, radius: 0.5, threshold: 2.0 },
+  },
   overcast: {
     desc: 'Grey English afternoon (Sky League · England): soft cool key, silver sky, light haze; still readable and PBR-rich, never gloomy.',
     sun: { color: 0xe8eef8, intensity: 1.5, pos: [-40, 40, 40] },
