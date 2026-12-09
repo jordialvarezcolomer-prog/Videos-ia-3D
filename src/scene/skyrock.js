@@ -38,7 +38,7 @@ export function islandRock({ a = 357, b = 289, depth = 250, seed = 5 } = {}) {
   for (let h = 0; h <= H; h++) { const row = []; for (let i = 0; i < A; i++) row.push(point(i, h)); rows.push(row); }
   for (let h = 0; h <= H; h++) for (let i = 0; i < A; i++) {
     const [x, y, z, t, th] = rows[h][i];
-    pos.push(x, y, z); uvs.push(i / A * 90, t * 26);
+    pos.push(x, y, z); uvs.push(i / A * 150, t * 44);
     const n = fbm(x * 0.03, y * 0.03, z * 0.03, 3), band = Math.sin(t * 60 + n * 7) * 0.5 + 0.5;
     let c;
     if (t < 0.018) c = col(PAL.grass[(h + i) % 2]).lerp(col(PAL.soil[0]), t / 0.018 * 0.6);
@@ -49,9 +49,18 @@ export function islandRock({ a = 357, b = 289, depth = 250, seed = 5 } = {}) {
   for (let h = 0; h < H; h++) for (let i = 0; i < A; i++) { const i2 = (i + 1) % A, p = h * A, q = (h + 1) * A; idx.push(p + i, q + i, p + i2, p + i2, q + i, q + i2); }
   let geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); geo.setIndex(idx);
   geo = geo.toNonIndexed(); geo.computeVertexNormals();
-  { const c = geo.attributes.color; for (let f = 0; f < c.count; f += 3) { const k = 0.82 + R() * 0.36; for (let v = 0; v < 3; v++) c.setXYZ(f + v, c.getX(f + v) * k, c.getY(f + v) * k, c.getZ(f + v) * k); } }
+  { const c = geo.attributes.color, nn = geo.attributes.normal, mossC = col(0x4f8a34), clay = col(0x8a4a2a), tan = col(0xb08a5a);
+    for (let f = 0; f < c.count; f += 3) {
+      const k = 0.78 + R() * 0.44, ny = (nn.getY(f) + nn.getY(f + 1) + nn.getY(f + 2)) / 3, tone = R();
+      for (let v = 0; v < 3; v++) {
+        const cc = new THREE.Color(c.getX(f + v), c.getY(f + v), c.getZ(f + v));
+        if (tone < 0.14) cc.lerp(clay, 0.45); else if (tone > 0.9) cc.lerp(tan, 0.4);          // reddish clay and pale sandstone streaks
+        if (ny > 0.5) cc.lerp(mossC, Math.min(0.75, (ny - 0.5) * 1.6));                        // moss on every ledge that faces the sky
+        c.setXYZ(f + v, cc.r * k, cc.g * k, cc.b * k);
+      }
+    } }
   const grain = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#a0a0a0'; x.fillRect(0, 0, 256, 256); for (let k = 0; k < 2600; k++) { const v = 90 + Math.random() * 130; x.fillStyle = `rgba(${v},${v},${v},0.5)`; const w = 2 + Math.random() * 10; x.fillRect(Math.random() * 256, Math.random() * 256, w, 1 + Math.random() * 3); } x.strokeStyle = 'rgba(30,20,12,0.55)'; x.lineWidth = 1.4; for (let k = 0; k < 26; k++) { x.beginPath(); let px = Math.random() * 256, py = Math.random() * 256; x.moveTo(px, py); for (let q = 0; q < 9; q++) { px += (Math.random() - 0.5) * 34; py += Math.random() * 26 - 6; x.lineTo(px, py); } x.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
-  const rock = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: grain, vertexColors: true, flatShading: true, roughness: 0.96, metalness: 0, side: THREE.DoubleSide }));
+  const rock = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: grain, bumpMap: grain, bumpScale: 4.5, vertexColors: true, flatShading: true, roughness: 0.96, metalness: 0, side: THREE.DoubleSide }));
   rock.castShadow = true; rock.receiveShadow = true; g.add(rock);
   // surface point at (angle, layer) for dressing
   const at = (th, t) => { const h = Math.min(H, Math.max(0, Math.round(t * H))), i = Math.round(((th % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * A) % A, p = rows[h][i]; return p; };
@@ -63,7 +72,7 @@ export function islandRock({ a = 357, b = 289, depth = 250, seed = 5 } = {}) {
     gg.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3)); gg.rotateX(Math.PI); gg.computeVertexNormals(); return gg.toNonIndexed();
   };
   for (let n = 0; n < 70; n++) { const th = R() * 6.283, t = 0.12 + R() * 0.6, [x, y, z] = at(th, t), L = 24 + R() * 70 * (1 - t * 0.5), m = new THREE.Mesh(spike(4 + R() * 9, L, n, 0.5 + t * 0.4), rockMat); m.position.set(x * 0.93, y - L * 0.38, z * 0.93); m.castShadow = true; g.add(m); }
-  for (let n = 0; n < 34; n++) { const th = R() * 6.283, t = 0.04 + R() * 0.35, [x, y, z] = at(th, t), r = 7 + R() * 16, ge = new THREE.IcosahedronGeometry(r, 1), p = ge.attributes.position, cc = []; for (let k = 0; k < p.count; k++) { const q = 0.78 + R() * 0.44; p.setXYZ(k, p.getX(k) * q, p.getY(k) * q * 0.8, p.getZ(k) * q); const c = col(PAL.sand[n % 3]).lerp(col(PAL.deep[0]), 0.35).multiplyScalar(0.8 + R() * 0.3); cc.push(c.r, c.g, c.b); } ge.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3)); ge.computeVertexNormals(); const m = new THREE.Mesh(ge.toNonIndexed(), rockMat); m.position.set(x * 1.0, y, z * 1.0); m.castShadow = true; g.add(m); }
+  for (let n = 0; n < 70; n++) { const th = R() * 6.283, t = 0.03 + R() * 0.5, [x, y, z] = at(th, t), r = 7 + R() * 16, ge = new THREE.IcosahedronGeometry(r, 1), p = ge.attributes.position, cc = []; for (let k = 0; k < p.count; k++) { const q = 0.78 + R() * 0.44; p.setXYZ(k, p.getX(k) * q, p.getY(k) * q * 0.8, p.getZ(k) * q); const c = col(PAL.sand[n % 3]).lerp(col(PAL.deep[0]), 0.35).multiplyScalar(0.8 + R() * 0.3); cc.push(c.r, c.g, c.b); } ge.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3)); ge.computeVertexNormals(); const m = new THREE.Mesh(ge.toNonIndexed(), rockMat); m.position.set(x * 1.0, y, z * 1.0); m.castShadow = true; g.add(m); }
   const rootMat = new THREE.MeshStandardMaterial({ color: 0x3a2514, roughness: 1 });
   for (let n = 0; n < 150; n++) { const th = R() * 6.283, [x, y, z] = at(th, 0.015 + R() * 0.03), L = 8 + R() * 30, m = new THREE.Mesh(new THREE.ConeGeometry(0.5 + R() * 0.7, L, 5), rootMat); m.rotation.x = Math.PI; m.position.set(x * 0.985, y - L / 2 + 1, z * 0.985); m.rotation.z = (R() - 0.5) * 0.4; g.add(m); }
   // glowing crystals in the dark

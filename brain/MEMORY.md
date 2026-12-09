@@ -124,3 +124,6 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 - Subtítulos estilo referencia: UNA palabra, minúsculas, Baloo 2 ExtraBold embebida (`src/fx/captionFont.js`), relleno #F4EE1C, contorno negro + sombra dura, pop ×0.7→1.1→1 en 0.14 s, y=60 %. Se activa con `captionStyle: 'pop1'` en la escena (`Captions.setStyle`).
 - Isla: roca marrón profunda (`skyrock.js`), nubes 3D (`cumulus`), estadio en pista con 32 campos 8×4 y muros de piedra con césped (`skystadium.js`), ciudad con calles/edificios/casas/coches (`skytown.js`), plaza delantera para el árbitro. Layout en `skyleague_layout.js` (ISLAND, STADIUM, racetrack).
 - El entorno puede pedir `far` (cámara far/near mayores); sin él, far=800 como siempre. Cámara efectiva = dist × 1.25 (lente epic).
+
+## Hook v7 (comentarios del usuario)
+- Árbitro con rayas negras y blancas; balones que caen solo tras el chut de "never kick the ball out"; "outside is just sky" mira hacia abajo desde muy alto con el suelo lejanísimo; aficionados variados; banderas más legibles; todo el recinto con campos de fútbol; roca de más calidad.

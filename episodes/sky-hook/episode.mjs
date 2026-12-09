@@ -6,7 +6,7 @@
  * the ball falls off the island edge on "Outside is just sky".
  */
 import { readFileSync } from 'node:fs';
-import { fanSpec, REFEREE } from '../../src/library/kits.js';
+import { fanSpec, playerSpec, REFEREE } from '../../src/library/kits.js';
 
 const ALIGN = JSON.parse(readFileSync(new URL('./align.json', import.meta.url)));
 export const AUDIO = new URL('./voice.flac', import.meta.url).pathname;
@@ -34,14 +34,21 @@ function build() {
   shot(1, { hook: true, type: 'push', subject: [0, -40, 40], framing: 'extremeWide', az: 0.1, el: 0.5, dist: 1000, push: 0.3, ease: 'weightShift' });
   shot(2, { type: 'truck', subject: [0, 10, 0], framing: 'extremeWide', az: 0.1, el: 0.62, dist: 520, truck: 0.1 });
   shot(3, { type: 'crane', subject: [0, -150, 40], framing: 'extremeWide', az: 0.9, el: -0.12, dist: 640, rise: 0.5, orbit: -0.55, push: 0.12 });   // rises through the clouds, orbiting the rock, to reveal the island
-  shot(4, { type: 'static', subject: [0, 0, 0], framing: 'extremeWide', az: 0.0, el: 1.2, dist: 400 });
+  shot(4, { type: 'push', subject: [0, 10, 20], framing: 'extremeWide', az: 0.0, el: 0.85, dist: 470, push: 0.08 });   // high 3/4 view: the 32 pitches AND their flags
   shot(5, { type: 'push', subject: [-117, 9, 92], framing: 'wide', az: P - 0.12, el: 0.06, dist: 20, push: 0.06 });
   // 6–10: the referee
   shot(6, { type: 'static', subject: 'ref', framing: 'wide', az: 0.0, el: -0.22, dist: 15 });
-  shot(7, { type: 'truck', subject: [0, -90, 400], framing: 'extremeWide', az: 0.5, el: 0.35, dist: 200, truck: 0.14 });   // over the edge: the balls that were kicked out tumble into the clouds
+  // 7: a footballer runs up and kicks the ball OUT of the island; from then on balls fall for ever (envParams.ballsFrom)
+  S.cast.kicker = { spec: playerSpec('brazil', 7), at: [0, 324], heading: 0, float: 1.0 };
+  S.props.ball2 = { type: 'soccerBall', at: [0, 331.6] };
+  at(7, 0.0, 'kicker', 'setPosition', 0, 324, 0); at(7, 0.0, null, 'propSet', 'ball2', [0, 331.6]);
+  at(7, 0.05, 'kicker', 'moveTo', [[0, 329.6]], { style: 'run' }); at(7, 0.5, 'kicker', 'play', 'kick');
+  at(7, 0.8, null, 'propPath', 'ball2', [[0, 0, 0.8, 331.6], [0.45, 0, 5.5, 347], [0.9, 0, 4, 363], [1.7, 0, -55, 381], [3.5, 0, -520, 412]]);
+  S.envParams = { ballsFrom: T(7) + 1.5 };
+  shot(7, { type: 'truck', subject: 'kicker', framing: 'full', az: P - 0.5, el: 0.1, dist: 15, truck: 0.08 });
   shot(8, { type: 'static', subject: 'ref', framing: 'cowboy', az: 0.0, el: 0.0, dist: 9 });
   at(8, 0, 'ref', 'express', 'determined');
-  shot(9, { type: 'crane', subject: [0, -1800, 330], framing: 'extremeWide', az: 0.0, el: 1.35, dist: 1500, rise: 0.1, push: 0.07 });   // looking straight down: clouds, tumbling balls, the ground far, far below
+  shot(9, { type: 'push', subject: [0, -1200, 1819], framing: 'extremeWide', az: P, el: 0.75, dist: 1500, push: 0.06 });   // from the edge, high above the clouds, looking down and out: clouds, falling balls, the ground far, far below
   shot(10, { type: 'static', subject: 'ref', framing: 'cowboy', az: -0.15, el: -0.12, dist: 8 });
   at(10, 0.0, 'ref', 'express', 'smug');
   return S;
@@ -55,5 +62,5 @@ export function buildScenes() {
   const actions = S.actions.map(([t, ...a]) => [t < 0 ? 0 : loc(t), ...a]);
   const words = W.filter((w) => w.t < end - 1e-6);
   const captions = words.map((w, k) => ({ t: loc(w.t), w: w.w.replace(/[.,!?]$/, ''), end: loc(words[k + 1]?.t ?? Math.min(end, w.end + 0.25)), emph: EMPH.has(key(w.w)), line: w.line }));
-  return [{ captionStyle: 'pop1', lines: S.shots.map((s) => ({ line: s.line, t: loc(s.t) })), id: 'sky_A_hook', title: 'Sky League · Hook v4', description: 'lines 1-10', environment: S.environment, lighting: S.lighting, duration: +(end - start).toFixed(3), start, cast: S.cast, props: S.props, ropes: S.ropes, actions, shots, captions, fx: S.fx }];
+  return [{ envParams: S.envParams, captionStyle: 'pop1', lines: S.shots.map((s) => ({ line: s.line, t: loc(s.t) })), id: 'sky_A_hook', title: 'Sky League · Hook v4', description: 'lines 1-10', environment: S.environment, lighting: S.lighting, duration: +(end - start).toFixed(3), start, cast: S.cast, props: S.props, ropes: S.ropes, actions, shots, captions, fx: S.fx }];
 }

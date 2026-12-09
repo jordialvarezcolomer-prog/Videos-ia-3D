@@ -45,11 +45,17 @@ function res() {
   const netGeo = (() => { const w = 8, h = 2.6, d = 2.2, u = (g, a, b) => { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * a, uv.getY(i) * b); return g; };
     const back = u(new THREE.PlaneGeometry(w, h), w * 1.4, h * 1.4).rotateY(Math.PI / 2).translate(-d, h / 2, 0), top = u(new THREE.PlaneGeometry(d, w), d * 1.4, w * 1.4).rotateX(-Math.PI / 2).translate(-d / 2, h, 0);
     const s1 = u(new THREE.PlaneGeometry(d, h), d * 1.4, h * 1.4).translate(-d / 2, h / 2, -w / 2), s2 = u(new THREE.PlaneGeometry(d, h), d * 1.4, h * 1.4).translate(-d / 2, h / 2, w / 2); return mergeGeometries([back, top, s1, s2]); })();
-  // the fans have FACES (eyes + a grin on the front of the block head), tinted per instance by skin colour
-  const face = cv(64, 64, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#1a1a1a'; x.fillRect(16, 22, 8, 11); x.fillRect(40, 22, 8, 11); x.fillStyle = '#ffffff'; x.fillRect(19, 23, 3, 4); x.fillRect(43, 23, 3, 4); x.fillStyle = '#5a1a1a'; x.beginPath(); x.moveTo(15, 42); x.quadraticCurveTo(32, 62, 49, 42); x.closePath(); x.fill(); x.fillStyle = '#ffffff'; x.fillRect(21, 43, 22, 4); });
-  const faceMat = new THREE.MeshStandardMaterial({ map: face, roughness: 0.7 }), skinMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
+  // the fans have FACES (three different expressions), tinted per instance by skin colour
+  const faceTex = (draw) => cv(64, 64, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); draw(x); });
+  const eyes = (x, y = 22) => { x.fillStyle = '#1a1a1a'; x.fillRect(16, y, 8, 11); x.fillRect(40, y, 8, 11); x.fillStyle = '#ffffff'; x.fillRect(19, y + 1, 3, 4); x.fillRect(43, y + 1, 3, 4); };
+  const faces = [
+    faceTex((x) => { eyes(x); x.fillStyle = '#5a1a1a'; x.beginPath(); x.moveTo(15, 42); x.quadraticCurveTo(32, 62, 49, 42); x.closePath(); x.fill(); x.fillStyle = '#fff'; x.fillRect(21, 43, 22, 4); }),                                          // grin
+    faceTex((x) => { x.strokeStyle = '#1a1a1a'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.arc(20, 30, 6, Math.PI, 0); x.stroke(); x.beginPath(); x.arc(44, 30, 6, Math.PI, 0); x.stroke(); x.fillStyle = '#4a1010'; x.beginPath(); x.ellipse(32, 47, 9, 11, 0, 0, 7); x.fill(); x.fillStyle = '#e0605a'; x.beginPath(); x.ellipse(32, 53, 6, 4, 0, 0, 7); x.fill(); }),    // cheering: happy eyes, open mouth
+    faceTex((x) => { eyes(x, 24); x.fillStyle = '#1a1a1a'; x.fillRect(12, 16, 14, 3); x.fillRect(38, 16, 14, 3); x.strokeStyle = '#5a1a1a'; x.lineWidth = 3; x.beginPath(); x.moveTo(22, 46); x.quadraticCurveTo(32, 52, 42, 46); x.stroke(); }),                                                                                   // calm, brows
+  ];
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 }), faceMats = faces.map((t) => { const fm = new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 }); return [skinMat, skinMat, skinMat, skinMat, fm, skinMat]; });
   RES = {
-    headMats: [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat],
+    faceMats, plain: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }),
     turf, avenue, frame, netGeo,
     turfMat: new THREE.MeshStandardMaterial({ map: turf, roughness: 0.92 }),
     frameMat: M(0xffffff, 0.35, { surface: 'metal' }),
@@ -71,13 +77,36 @@ const palettes = (c) => { if (!TEAMS[c] && COUNTRY_COLORS[c]) { const [a, b] = C
 // ─────────────────────────────── crowd (instanced, jumps) ───────────────────────────────
 /** rows of people on stepped tiers; `ring` (a, b semi-axes) puts them round an oval instead of a straight stand */
 export function crowdMesh(spots, colors, seed, tick) {
-  const { body, head, bodyGeo, headGeo } = res(), R = rng(seed), n = spots.length;
-  const bm = new THREE.InstancedMesh(bodyGeo, body, n), hm = new THREE.InstancedMesh(headGeo, res().headMats, n), col = new THREE.Color();
-  const ph = spots.map(() => R() * 6.28), sp = spots.map(() => 3 + R() * 3), hop = spots.map(() => R() < 0.6 ? 0.5 + R() * 0.8 : 0.12);
-  spots.forEach((s, i) => { bm.setColorAt(i, col.setHex(colors[Math.floor(R() * colors.length)])); hm.setColorAt(i, col.setHex([0xf2c59b, 0xe0a878, 0xb07a4a, 0x8a5a36][Math.floor(R() * 4)])); });
-  const o = new THREE.Object3D(), upd = (t) => { for (let i = 0; i < n; i++) { const s = spots[i], j = Math.max(0, Math.sin(t * sp[i] + ph[i])) * hop[i]; o.position.set(s[0], s[1] + 0.65 + j, s[2]); o.rotation.set(0, s[3], 0); o.updateMatrix(); bm.setMatrixAt(i, o.matrix); o.position.y = s[1] + 1.65 + j; o.updateMatrix(); hm.setMatrixAt(i, o.matrix); } bm.instanceMatrix.needsUpdate = hm.instanceMatrix.needsUpdate = true; };
-  upd(0); bm.frustumCulled = hm.frustumCulled = false; tick.push({ userData: { tick: upd } });
-  const g = new THREE.Group(); g.add(bm, hm); return g;
+  const { body, bodyGeo, headGeo, faceMats, plain } = res(), R = rng(seed), n = spots.length, o = new THREE.Object3D(), col = new THREE.Color();
+  const SKIN = [0xf6d3b0, 0xf2c59b, 0xe0a878, 0xc68a5a, 0xa8693c, 0x8a5a36, 0x5e3b26], HAIR = [0x16110d, 0x2b1b10, 0x4a2f1a, 0x7a5230, 0xc9a24a, 0xa23c1e, 0x8f8f8f, 0xe8d9a0];
+  const F = Array.from({ length: n }, () => ({ s: 0.84 + R() * 0.3, face: Math.floor(R() * 3), hair: R() < 0.2 ? 0 : R() < 0.55 ? 1 : 2, cap: R() < 0.15, arms: R() < 0.55, aph: R() * 6.28, ph: R() * 6.28, sp: 3 + R() * 3, hop: R() < 0.6 ? 0.5 + R() * 0.8 : 0.12, lean: (R() - 0.5) * 0.18 }));
+  const byFace = [[], [], []]; F.forEach((f, i) => byFace[f.face].push(i));
+  const bm = new THREE.InstancedMesh(bodyGeo, body, n), hairTop = new THREE.InstancedMesh(new THREE.BoxGeometry(0.8, 0.26, 0.76), plain, n), hairBack = new THREE.InstancedMesh(new THREE.BoxGeometry(0.8, 0.62, 0.2), plain, n), arms = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 1.0, 0.3), body, n * 2);
+  const heads = byFace.map((idx, k) => new THREE.InstancedMesh(headGeo, faceMats[k], Math.max(1, idx.length)));
+  const slot = new Array(n); byFace.forEach((idx) => idx.forEach((i, k) => { slot[i] = k; }));
+  spots.forEach((s, i) => {
+    const f = F[i], shirt = colors[Math.floor(R() * colors.length)];
+    bm.setColorAt(i, col.setHex(shirt)); arms.setColorAt(i * 2, col.setHex(shirt)); arms.setColorAt(i * 2 + 1, col);
+    hairTop.setColorAt(i, col.setHex(f.cap ? colors[Math.floor(R() * colors.length)] : HAIR[Math.floor(R() * HAIR.length)])); hairBack.setColorAt(i, col.setHex(HAIR[Math.floor(R() * HAIR.length)]));
+    f.skin = SKIN[Math.floor(R() * SKIN.length)]; heads[f.face].setColorAt(slot[i], col.setHex(f.skin));
+  });
+  const upd = (t) => {
+    for (let i = 0; i < n; i++) {
+      const s = spots[i], f = F[i], j = Math.max(0, Math.sin(t * f.sp + f.ph)) * f.hop, y0 = s[1] + j, c = Math.cos(s[3]), sn = Math.sin(s[3]);
+      o.rotation.set(f.lean * 0.5, s[3], 0); o.scale.set(f.s, f.s, f.s);
+      o.position.set(s[0], y0 + 0.65 * f.s, s[2]); o.updateMatrix(); bm.setMatrixAt(i, o.matrix);
+      o.position.y = y0 + 1.65 * f.s; o.updateMatrix(); heads[f.face].setMatrixAt(slot[i], o.matrix);
+      if (f.hair || f.cap) { o.position.y = y0 + (1.65 + 0.4) * f.s; o.updateMatrix(); hairTop.setMatrixAt(i, o.matrix); } else { o.position.y = -500; o.updateMatrix(); hairTop.setMatrixAt(i, o.matrix); }
+      if (f.hair === 2 && !f.cap) { o.position.set(s[0] + sn * -0.3 * f.s, y0 + 1.4 * f.s, s[2] + c * -0.3 * f.s); o.updateMatrix(); hairBack.setMatrixAt(i, o.matrix); } else { o.position.y = -500; o.updateMatrix(); hairBack.setMatrixAt(i, o.matrix); }
+      for (const side of [-1, 1]) {                                                         // arms: down, or waving up
+        const up = f.arms ? 2.5 + Math.sin(t * 7 + f.aph + side) * 0.35 : 0.08;
+        o.rotation.set(0, s[3], -side * up); o.position.set(s[0] + c * side * 0.78 * f.s, y0 + (f.arms ? 1.35 : 0.75) * f.s, s[2] - sn * side * 0.78 * f.s); o.updateMatrix(); arms.setMatrixAt(i * 2 + (side > 0 ? 1 : 0), o.matrix);
+      }
+    }
+    for (const m of [bm, hairTop, hairBack, arms, ...heads]) m.instanceMatrix.needsUpdate = true;
+  };
+  upd(0); for (const m of [bm, hairTop, hairBack, arms, ...heads]) m.frustumCulled = false; tick.push({ userData: { tick: upd } });
+  const g = new THREE.Group(); g.add(bm, hairTop, hairBack, arms, ...heads); return g;
 }
 
 // ─────────────────────────────── one pitch on a roof ───────────────────────────────

@@ -121,8 +121,8 @@ export function keeperSpec(team, n = 1, extra = {}) {
   });
 }
 
-/** The referee of the Sky League: floats badly. */
-export const REFEREE = variant('teacher', { id: 'ref', name: 'The Referee', accessories: [], colors: { shirt: 0x1f1a1c, sleeve: 0x1f1a1c, inner: undefined, pants: 0x1f1a1c, shoes: 0x1f1a1c, cuff: 0xf3c623 }, kit: { trim: 0xf3c623, number: null } });
+/** The referee of the Sky League: floats badly. Classic black-and-white striped shirt. */
+export const REFEREE = variant('teacher', { id: 'ref', name: 'The Referee', accessories: [], colors: { shirt: 0xffffff, sleeve: 0x16161a, inner: undefined, pants: 0x16161a, shoes: 0x16161a, cuff: 0xffffff }, kit: { stripes: { a: '#101014', b: '#ffffff', n: 10 }, trim: 0x101014, number: null } });
 
 /** a fan in the team's colours */
 export const fanSpec = (team, i = 0) => variant(CHARACTERS[BASES[i % 4]], { id: `${team}_fan${i}`, name: 'Fan', accessories: [], colors: { shirt: TEAMS[team].shirt, sleeve: TEAMS[team].sleeve, inner: undefined, pants: 0x34384a, skin: TEAMS[team].skins[i % TEAMS[team].skins.length] } });

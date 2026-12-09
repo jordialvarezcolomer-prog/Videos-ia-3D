@@ -64,6 +64,7 @@ export class Director {
     this.stage._occ = null; // new set → re-collect occluders
     this.env = buildEnvironment(script.environment);
     this.world.add(this.env.group);
+    if (this.env.configure) this.env.configure(script.envParams || {});
     this.stage.camera.far = this.env.far || 800; this.stage.camera.near = this.env.far ? 1 : 0.1; this.stage.camera.updateProjectionMatrix();   // huge sets (the sky island) need a long view
     this.stage.setLighting(script.lighting || this.env.lighting);
     this.cast = {};

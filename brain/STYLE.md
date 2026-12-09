@@ -84,3 +84,10 @@ Este documento es la parte del "cerebro" que se puede leer. La versión que ejec
 - **Balones**: ninguno se queda quieto. Los balones que "salieron" caen para siempre en bucle por fuera del borde (`fallingBalls` en `skyIsland`).
 - **Cámara**: nada de planos estáticos en una imagen vacía: el contrapicado bajo la isla sube entre las nubes orbitando (`crane`); el plano de "fuera es solo cielo" mira hacia abajo desde muy alto (nubes, balones cayendo, suelo lejanísimo). `far` del entorno = 9000 y la distancia efectiva es dist × 1,25 (lente epic).
 - Los personajes no se rediseñan (el usuario los aprobó).
+- **Árbitro**: camiseta de rayas verticales negras y blancas (`REFEREE` en `kits.js`).
+- **Aficionados**: nunca todos iguales: 3 expresiones de cara, peinados (calvo/corto/largo), gorras, 7 tonos de piel, tamaños distintos, brazos que saludan (`crowdMesh`).
+- **Banderas**: gigantes (24 × 16 sobre mástil de 34) en cada campo y la cámara cenital va en picado 3/4 para que se lean.
+- **Todo el recinto es fútbol**: alrededor del estadio, las manzanas son campos de fútbol (con porterías y grada) salpicados de casas, parques y torres-sede (`town`).
+- **Balones fuera**: NO caen siempre. Un jugador chuta el balón fuera de la isla (en "never kick the ball out") y **a partir de ahí** empiezan a caer balones (`envParams.ballsFrom`).
+- **"Outside is just sky"**: plano desde el borde, muy alto, mirando hacia abajo y afuera: nubes 3D, balones cayendo y el suelo (campos y ríos) lejanísimo.
+- **Roca**: bump + musgo en las repisas + vetas de arcilla y arenisca.

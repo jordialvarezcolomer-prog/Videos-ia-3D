@@ -90,7 +90,7 @@ export function stadium({ tick = [], seed = 31 } = {}) {
   const plots = islandLayout();
   for (const p of plots) {
     const f = fieldTop({ seed: 3 + p.i * 7 + p.j, country: p.country, tick, crowd: 1 }); f.position.set(p.x, 0, p.z); g.add(f);
-    const fl = P.flag({ country: p.country, size: 13, pole: 22 }); fl.position.set(p.x - step / 2, 6, p.z + step / 2); g.add(fl); tick.push(fl);
+    const fl = P.flag({ country: p.country, size: 24, pole: 34 }); fl.position.set(p.x - step / 2, 6, p.z + step / 2); g.add(fl); tick.push(fl);
   }
   g.userData.plots = plots; return g;
 }

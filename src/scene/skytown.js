@@ -4,6 +4,7 @@
  * clusters of houses with terracotta roofs, parks with trees, a front plaza kept clear for the referee, cars driving the streets.
  */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
 import { towerMat } from './skycity.js';
@@ -47,20 +48,31 @@ export function town({ seed = 8, tick = [] } = {}) {
   const houses = new THREE.InstancedMesh(houseGeo, toonMat(0xffffff, 0.85, { surface: 'plaster' }), cells.length * 4), hroof = new THREE.InstancedMesh(roofP, toonMat(0xc4573a, 0.8), cells.length * 4); let nh = 0;
   const trunkG = new THREE.CylinderGeometry(0.35, 0.5, 3, 6), crownG = new THREE.IcosahedronGeometry(2.3, 1), trunks = new THREE.InstancedMesh(trunkG, toonMat(0x8a5a36, 0.9), 1600), crowns = new THREE.InstancedMesh(crownG, toonMat(0xffffff, 0.8), 1600); let nt = 0;
   const tree = (x, z, s = 1) => { if (nt >= 1600) return; o.position.set(x, 1.5 * s, z); o.rotation.set(0, 0, 0); o.scale.setScalar(s); o.updateMatrix(); trunks.setMatrixAt(nt, o.matrix); o.position.y = 4.4 * s; o.updateMatrix(); crowns.setMatrixAt(nt, o.matrix); crowns.setColorAt(nt, new THREE.Color([0x3fae55, 0x56c46a, 0x2f9a52, 0x6fcf6e][Math.floor(R() * 4)])); nt++; };
+  // football pitches: the whole precinct is fields (turf stripes, lines, goals, a little stand)
+  const pitchTex = cv(256, 170, (x, w, h) => { for (let i = 0; i < 10; i++) { x.fillStyle = i % 2 ? '#2e8b57' : '#3cb371'; x.fillRect(i * w / 10, 0, w / 10 + 1, h); } x.strokeStyle = '#fff'; x.lineWidth = 3; x.strokeRect(8, 8, w - 16, h - 16); x.beginPath(); x.moveTo(w / 2, 8); x.lineTo(w / 2, h - 8); x.stroke(); x.beginPath(); x.arc(w / 2, h / 2, 22, 0, 7); x.stroke(); x.strokeRect(8, h / 2 - 34, 36, 68); x.strokeRect(w - 44, h / 2 - 34, 36, 68); x.strokeRect(8, h / 2 - 16, 14, 32); x.strokeRect(w - 22, h / 2 - 16, 14, 32); });
+  const pitches = new THREE.InstancedMesh(new THREE.PlaneGeometry(25, 16.6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: pitchTex, roughness: 0.92 }), cells.length); let npi = 0;
+  const goalGeo = (() => { const bx = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z); return mergeGeometries([bx(0.25, 2.2, 0.25, 0, 1.1, -2.6), bx(0.25, 2.2, 0.25, 0, 1.1, 2.6), bx(0.25, 0.25, 5.4, 0, 2.2, 0), bx(1.6, 0.12, 5.2, -0.8, 0.06, 0)]); })();
+  const goals = new THREE.InstancedMesh(goalGeo, toonMat(0xffffff, 0.4), cells.length * 2), standGeo = new THREE.BoxGeometry(22, 1.6, 2.2), stands = new THREE.InstancedMesh(standGeo, toonMat(0xcfd3dc, 0.85), cells.length), flagsPole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.12, 7, 5), toonMat(0xffffff, 0.5), cells.length * 2); let ng = 0, nst = 0, nfp = 0;
   const pastel = [0xf3e3c3, 0xf2c9b0, 0xd8e6f0, 0xf4d8e0, 0xe8efc8, 0xffe9a8];
   for (const c of cells) {
     const outer = c.e > 0.5 ? 1 : 0;
     o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0);
-    if (c.k < 0.14) {                                     // park
+    if (c.k < 0.07) {                                     // park
       o.position.set(c.x, 0.3, c.z); o.updateMatrix(); park.setMatrixAt(np++, o.matrix);
       for (let q = 0; q < 7; q++) tree(c.x + (R() - 0.5) * (cell - 12), c.z + (R() - 0.5) * (cell - 12), 0.9 + R() * 0.8);
       continue;
     }
     o.position.set(c.x, 0.3, c.z); o.updateMatrix(); walk.setMatrixAt(nw++, o.matrix);
-    if (c.k < 0.46 - outer * 0.1) {                       // houses
+    if (c.k >= 0.3) {                                     // a football pitch (the precinct is all fields)
+      const yaw = R() < 0.5 ? 0 : Math.PI / 2, cy = Math.cos(yaw), sy = Math.sin(yaw);
+      o.position.set(c.x, 0.58, c.z); o.rotation.set(0, yaw, 0); o.updateMatrix(); pitches.setMatrixAt(npi++, o.matrix);
+      for (const sgn of [-1, 1]) { o.position.set(c.x + cy * sgn * 12.3, 0.55, c.z - sy * sgn * 12.3); o.rotation.set(0, yaw + (sgn > 0 ? Math.PI : 0), 0); o.updateMatrix(); goals.setMatrixAt(ng++, o.matrix); }
+      o.position.set(c.x - sy * 10.6, 1.35, c.z - cy * 10.6); o.rotation.set(0, yaw, 0); o.updateMatrix(); stands.setMatrixAt(nst++, o.matrix);
+      for (const sgn of [-1, 1]) { o.position.set(c.x + cy * sgn * 12 + sy * 9.5, 4, c.z - sy * sgn * 12 + cy * 9.5); o.rotation.set(0, 0, 0); o.updateMatrix(); flagsPole.setMatrixAt(nfp++, o.matrix); }
+    } else if (c.k < 0.15) {                              // houses
       for (const [dx, dz] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) { const yaw = (R() < 0.5 ? 0 : Math.PI / 2) + (R() - 0.5) * 0.1; o.position.set(c.x + dx, 3, c.z + dz); o.rotation.set(0, yaw, 0); o.updateMatrix(); houses.setMatrixAt(nh, o.matrix); houses.setColorAt(nh, new THREE.Color(pastel[Math.floor(R() * pastel.length)])); o.position.y = 5 + 1.8; o.updateMatrix(); hroof.setMatrixAt(nh, o.matrix); nh++; }
       tree(c.x, c.z, 1);
-    } else {                                              // mid-rise block, taller near the stadium
+    } else {                                              // clubhouse towers, taller near the stadium
       const hi = Math.min(4, Math.max(0, Math.floor((1 - c.e) * 4.2 + R() * 2 - 1))), f = Math.floor(R() * 4), T = towers[hi][f];
       o.position.set(c.x, T.h / 2 + 0.5, c.z); o.rotation.set(0, (Math.floor(R() * 4)) * Math.PI / 2, 0); o.updateMatrix(); T.m.setMatrixAt(T.n++, o.matrix);
       o.position.y = T.h + 1; o.rotation.set(0, 0, 0); o.updateMatrix(); roofs.setMatrixAt(nr++, o.matrix);
@@ -71,7 +83,7 @@ export function town({ seed = 8, tick = [] } = {}) {
   // trees along the plaza
   for (const s of [-1, 1]) for (let q = 0; q < 6; q++) tree(s * 84, 160 + q * 18, 1.1);
   const fin = (m, n) => { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = true; m.receiveShadow = true; g.add(m); };
-  fin(walk, nw); fin(park, np); fin(roofs, nr); fin(houses, nh); fin(hroof, nh); fin(trunks, nt); fin(crowns, nt); towers.flat().forEach((t) => fin(t.m, t.n));
+  fin(walk, nw); fin(park, np); fin(pitches, npi); fin(goals, ng); fin(stands, nst); fin(flagsPole, nfp); fin(roofs, nr); fin(houses, nh); fin(hroof, nh); fin(trunks, nt); fin(crowns, nt); towers.flat().forEach((t) => fin(t.m, t.n));
   // cars on the avenues and ring
   const cars = new THREE.InstancedMesh(new THREE.BoxGeometry(5, 2, 2.4), toonMat(0xffffff, 0.5, { surface: 'plastic' }), 110), lanes = [];
   for (let q = 0; q < 110; q++) { const alongX = q % 2 === 0, line = (Math.floor(R() * 9) - 4) * cell + (R() < 0.5 ? -3 : 3) + (alongX ? 0 : 0), dir = R() < 0.5 ? 1 : -1; lanes.push({ alongX, line: alongX ? line + cell / 2 : line + cell / 2, dir, ph: R() * 600, sp: 10 + R() * 8 }); cars.setColorAt(q, new THREE.Color([0xe23b3b, 0xf2c21a, 0x2c62d0, 0xffffff, 0x1f9e57, 0x222222][q % 6])); }
