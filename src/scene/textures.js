@@ -44,7 +44,7 @@ const KINDS = {
   wood: { h: (() => { const n = fbm(31, 4, 4), m = fbm(37, 32, 2); return (u, v) => { const plank = Math.floor(u * 4); const seam = Math.min(1, Math.abs((u * 4) % 1 - 0.5) * 2 > 0.96 ? 0 : 1); const g = 0.5 + 0.5 * Math.sin((v * 6 + n(u * 0.25 + plank * 0.21, v) * 3) * Math.PI * 2); return seam * (0.55 + 0.3 * g + 0.15 * m(u, v)); }; })(), strength: 2.5, rough: [0.0, 0.18], normalScale: 0.45 },
   stone: { h: fbm(41, 4, 5), strength: 3.0, rough: [0.05, 0.2], normalScale: 0.6 },
   grass: { h: (() => { const n = fbm(51, 16, 3), m = fbm(53, 64, 1); return (u, v) => n(u, v) * 0.6 + m(u, v) * 0.4; })(), strength: 2.0, rough: [0.1, 0.12], normalScale: 0.5 },
-  turf: { h: (() => { const m = fbm(61, 64, 2); return (u, v) => m(u, v); })(), strength: 2.5, rough: [0.1, 0.1], normalScale: 0.45 },
+  turf: { h: (() => { const m = fbm(61, 64, 2); return (u, v) => m(u, v); })(), strength: 1.4, rough: [0.1, 0.1], normalScale: 0.26 },
   soil: { h: (() => { const n = fbm(71, 8, 5); return (u, v) => n(u, v); })(), strength: 3.5, rough: [0.15, 0.1], normalScale: 0.7 },
   asphalt: { h: (() => { const m = fbm(81, 64, 2); return (u, v) => m(u, v); })(), strength: 3.0, rough: [0.1, 0.15], normalScale: 0.4 },
   // deep vertical fissures (ridged sine, wobbling with noise) crossed by sparse cracks
