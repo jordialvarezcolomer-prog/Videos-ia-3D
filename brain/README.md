@@ -106,6 +106,9 @@ Cuando la historia pasa por varios sets, no se compila con el parser: se escribe
 4. Si el tema tiene acciones propias, añade el clip en `motions.js` (pose a pose, con easing por acción) y las palabras en `lexicon.js`.
 5. Ejecuta `npm run atlas` y revisa la hoja nueva del atlas. Ejecuta `npm test` y `node tools/idea.mjs "<idea>" --sheet`, y revisa la hoja de contactos.
 
+## Equipaciones y equipos (`src/library/kits.js`)
+Para cualquier deporte por países/equipos: `TEAMS[id]` guarda colores reales (camiseta, short, medias, ribete, dorsal) y `playerSpec(team, n)` / `keeperSpec(team)` devuelven un personaje con **dorsal** (`spec.kit = { stripes, trim, number, chest, numColor }`, dibujado por `Character._buildKit`). Un tema `sky<País>` (en `themes.js`) los usa como roles `striker`, `teammate`, `keeper`, `coach`, `referee`, `fan`. Para un equipo nuevo: añade la entrada a `TEAMS` (colores reales, sin jugadores reales), un entorno (`SKY_ENVIRONMENTS`) y un tema, y ejecuta `npm run atlas`.
+
 ## Límites honestos
 - El análisis de texto es heurístico (palabras clave). Para ideas con matices, la vía buena es el **guion de beats**: escríbelo o corrígelo y recompila.
 - Lo que la biblioteca no tiene no aparece: si la idea dice "gallinas" o "astronauta", el narrador lo cuenta en las captions, pero no hay modelo. En ese caso hay que añadir el prop o el rol siguiendo el paso anterior.

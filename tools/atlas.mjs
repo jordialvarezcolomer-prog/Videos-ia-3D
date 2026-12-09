@@ -32,15 +32,15 @@ const r2 = (v) => Math.round(v * 100) / 100;
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
 
 // ───────────────────────────── descriptions parsed from the source ─────────────────────────────
-const propSrc = readFileSync('src/scene/props.js', 'utf8');
+const propSrc = readFileSync('src/scene/props.js', 'utf8') + '\n' + readFileSync('src/scene/props_league.js', 'utf8');
 const PROP_NAMES = [...propSrc.matchAll(/export function (\w+)\(/g)].map((m) => m[1]);
 const propDesc = (n) => { const m = propSrc.match(new RegExp('/\\*\\*([^*]|\\*(?!/))*\\*/\\s*export function ' + n + '\\(')); return m ? m[0].replace(/\/\*\*|\*\/|export function.*|\n\s*\*/g, ' ').replace(/\s+/g, ' ').trim() : ''; };
 const PROP_OPTS = { // shrink the set-sized props so they fit one cell (defaults are documented in props.js)
   grassField: { width: 10, depth: 10, count: 2500, flowers: 40 }, road: { length: 24 }, sidewalk: { length: 24 }, stands: { length: 18, rows: 4 },
-  crops: { rows: 3, length: 10 }, fence: { length: 10 }, floatingIsland: { radius: 6, depth: 7, trees: 2 }, ropeBridge: { length: 12 },
+  crops: { rows: 3, length: 10 }, colosseum: { radius: 12, arc: 1.2, tiers: 2, h: 4 }, pyramid: { w: 10, h: 7 }, skySlab: { w: 16, d: 12, depth: 9 }, banner: { w: 8, h: 2, text: 'BRAZIL', colors: ['#0a8f3c', '#ffd51a'] }, windmill: { h: 9 }, flag: { size: 3, pole: 5 }, rainCloud: { size: 2.4, fall: 6 }, tulips: { length: 4, rows: 2 }, palm: { height: 7 }, sakura: { height: 6, crown: 3 }, torii: { w: 6, h: 5 }, scoreboard: { home: 'BRA', away: 'JPN' }, trophy: { s: 0.8 }, parrilla: { w: 3.5 }, hammock: { w: 5 }, fence: { length: 10 }, floatingIsland: { radius: 6, depth: 7, trees: 2 }, ropeBridge: { length: 12 },
 };
 const ENV_THEME = Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [t.environment, k]));
-const ENVS = ['studio', 'meadow', 'skyIslands', 'city', 'classroom', 'livingRoom', 'treeVillage', 'soccerField', 'farm', 'floatTown'];
+const ENVS = ['studio', 'meadow', 'skyIslands', 'city', 'classroom', 'livingRoom', 'treeVillage', 'soccerField', 'farm', 'floatTown', 'skyLeague', 'skyBrazil', 'skyJapan', 'skyItaly', 'skyEngland', 'skyArgentina', 'skyNetherlands', 'skyEgypt', 'skyFinal'];
 
 let sid = 0;
 const scene = (o) => ({ id: 'atlas_' + sid++, title: 'atlas', description: '', duration: 12, environment: 'studio', captions: [], ...o });
@@ -274,7 +274,7 @@ for (const S of SHEETS) {
     const frames = [];
     for (const n of propList) {
       const opts = PROP_OPTS[n] || {};
-      const b = await page.evaluate((s) => window.propBounds(s), scene({ props: { p: { type: n, at: [0, 0], opts } }, shots: [{ t: 0, type: 'static', subject: [0, 0, 0], framing: 'full' }] }));
+      let b; try { b = await page.evaluate((s) => window.propBounds(s), scene({ props: { p: { type: n, at: [0, 0], opts } }, shots: [{ t: 0, type: 'static', subject: [0, 0, 0], framing: 'full' }] })); } catch (e) { console.error('PROP FAIL', n, e.message.split('\n')[0]); throw e; }
       const size = b.mx.map((v, i) => v - b.mn[i]), cen = b.mx.map((v, i) => (v + b.mn[i]) / 2);
       const R = 0.5 * Math.hypot(...size), d = Math.max(4, (R * 1.08) / (Math.tan((20 * Math.PI) / 180) * 0.5625));
       const sc = scene({ props: { p: { type: n, at: [0, 0], opts } }, shots: [{ t: 0, type: 'static', subject: [cen[0], 0, cen[2]], offset: [0, cen[1] - 2.5, 0], framing: 'full', az: 0.6, el: 0.28, handheld: 0, dist: d }] });

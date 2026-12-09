@@ -29,6 +29,8 @@ import { Captions } from '../fx/Captions.js';
 /** spot coordinates of each environment (mirrors scene/environments.js `spots`; kept in sync by tests) */
 export const ENV_SPOTS = {
   soccerField: { center: [0, 0], kickoff: [0, 0], left: [-3.5, 1], right: [3.5, 0], penaltyR: [19, 0], penaltyL: [-19, 0], goalR: [27, 0], goalL: [-27, 0], keeperR: [28.6, 0], keeperL: [-28.6, 0], wingL: [-8, 8], wingR: [8, 8], bench: [-6, 14] },
+  ...Object.fromEntries(['skyBrazil', 'skyJapan', 'skyItaly', 'skyEngland', 'skyArgentina', 'skyNetherlands', 'skyEgypt', 'skyFinal'].map((k) => [k, { center: [0, 0], kickoff: [0, 0], left: [-3.5, 1], right: [3.5, 0], penaltyR: [19, 0], penaltyL: [-19, 0], goalR: [27, 0], goalL: [-27, 0], keeperR: [28.6, 0], keeperL: [-28.6, 0], wingL: [-8, 8], wingR: [8, 8], bench: [-6, 14], edge: [0, 21], edgeR: [29, 20], stand: [0, -22] }])),
+  skyLeague: { center: [0, 0], tower: [0, -150] },
   farm: { center: [0, 0], left: [-3.5, 0.5], right: [3.5, 0], field: [2, -7.5], path: [-6, -2], barnDoor: [-18, -22], tractor: [15, -9], hay: [-9, -8], fence: [10, -3.5] },
   city: { walkStart: [11, 20], walkEnd: [11, -10], sidewalkR: [11, 4], sidewalkL: [-11, 4], roadCenter: [0, 0], plaza: [0, -84] },
   classroom: { front: [0, -8], board: [0, -10] },

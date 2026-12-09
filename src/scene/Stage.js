@@ -41,6 +41,14 @@ export const LIGHTING = {
     fog: { color: 0xcbe5ff, density: 0.004 }, exposure: 1.1, fill: 0.55, rim: 1.1, env: 0.55,
     bloom: { strength: 0.22, radius: 0.45, threshold: 2.2 },
   },
+  overcast: {
+    desc: 'Grey English afternoon (Sky League · England): soft cool key, silver sky, light haze; still readable and PBR-rich, never gloomy.',
+    sun: { color: 0xe8eef8, intensity: 1.5, pos: [-40, 40, 40] },
+    hemi: { sky: 0xb8c6d8, ground: 0x5a6470, intensity: 1.15 },
+    sky: { top: 0x7e8ea4, mid: 0xaab8c8, bottom: 0xd2dae4, sunGlow: 0xe8eef8, sunDir: [-0.4, 0.4, -0.8] },
+    fog: { color: 0xb9c4d2, density: 0.0045 }, exposure: 1.12, fill: 0.7, rim: 0.7, env: 0.5,
+    bloom: { strength: 0.15, radius: 0.4, threshold: 2.2 },
+  },
   goldenHour: {
     desc: 'Low warm sun, long shadows (v1 ancestors flashback).',
     sun: { color: 0xffc58a, intensity: 3.4, pos: [-60, 22, 20] },

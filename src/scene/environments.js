@@ -17,6 +17,7 @@ import * as P from './props.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
 import { applySurface } from './textures.js';
+import { SKY_ENVIRONMENTS } from './skyleague.js';
 
 const M = (c, r = 0.75, e) => toonMat(c, r, e);
 const place = (g, o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); g.add(o); return o; };
@@ -453,6 +454,8 @@ export const ENVIRONMENTS = {
     };
   },
 };
+
+Object.assign(ENVIRONMENTS, SKY_ENVIRONMENTS); // Sky League: skyLeague (hook), skyBrazil … skyEgypt, skyFinal
 
 export function buildEnvironment(name) {
   const f = ENVIRONMENTS[name];

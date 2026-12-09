@@ -1045,3 +1045,4 @@ export function scissors({ open = 0.35 } = {}) {
   g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10), steel, 0, 0, 0)).children.at(-1).rotation.x = Math.PI / 2;
   return shadowed(g);
 }
+export * from './props_league.js';

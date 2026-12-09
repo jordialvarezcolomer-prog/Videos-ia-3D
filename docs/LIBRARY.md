@@ -21,6 +21,15 @@ Rig R6+ (`src/rig/Character.js`): root → hips → spine (squash `sy`) → neck
 
 - **football**: striker (#e94b3c), teammate (#e94b3c), keeper (#3fae5a), coach (#283a7a), referee (#1f1a1c)
 - **farm**: farmer (#c8392f), farmKid (#3fae5a), grandpa (#93582c)
+- **skyLeague**: striker (#ffd51a), teammate (#ffd51a), keeper (#1f9d4d), coach (#ffd51a), referee (#1f1a1c), fan (#ffd51a)
+- **skyBrazil**: striker (#ffd51a), teammate (#ffd51a), keeper (#1f9d4d), coach (#ffd51a), referee (#1f1a1c), fan (#ffd51a)
+- **skyJapan**: striker (#1d4fd8), teammate (#1d4fd8), keeper (#f2eee3), coach (#1d4fd8), referee (#1f1a1c), fan (#1d4fd8)
+- **skyItaly**: striker (#1a6ae0), teammate (#1a6ae0), keeper (#14181f), coach (#1a6ae0), referee (#1f1a1c), fan (#1a6ae0)
+- **skyEngland**: striker (#f6f6f6), teammate (#f6f6f6), keeper (#ffa31a), coach (#f6f6f6), referee (#1f1a1c), fan (#f6f6f6)
+- **skyArgentina**: striker (#74c0f0), teammate (#74c0f0), keeper (#e94b9a), coach (#74c0f0), referee (#1f1a1c), fan (#74c0f0)
+- **skyNetherlands**: striker (#ff7a14), teammate (#ff7a14), keeper (#14181f), coach (#ff7a14), referee (#1f1a1c), fan (#ff7a14)
+- **skyEgypt**: striker (#d8202e), teammate (#d8202e), keeper (#14181f), coach (#d8202e), referee (#1f1a1c), fan (#d8202e)
+- **skyFinal**: striker (#ffd51a), teammate (#ffd51a), keeper (#1f9d4d), coach (#ffd51a), referee (#1f1a1c), fan (#ffd51a), jstriker (#1d4fd8), jkeeper (#f2eee3), jteammate (#1d4fd8)
 
 ## B. Expresiones (`src/library/expressions.js`)
 
@@ -96,6 +105,15 @@ Pose a pose con interpolación Hermite monótona C1, easing por segmento, holds 
 **Escenarios** (`src/scene/environments.js`) y sus spots:
 
 - **soccerField**: center, kickoff, left, right, penaltyR, penaltyL, goalR, goalL, keeperR, keeperL, wingL, wingR, bench
+- **skyBrazil**: center, kickoff, left, right, penaltyR, penaltyL, goalR, goalL, keeperR, keeperL, wingL, wingR, bench, edge, edgeR, stand
+- **skyJapan**: center, kickoff, left, right, penaltyR, penaltyL, goalR, goalL, keeperR, keeperL, wingL, wingR, bench, edge, edgeR, stand
+- **skyItaly**: center, kickoff, left, right, penaltyR, penaltyL, goalR, goalL, keeperR, keeperL, wingL, wingR, bench, edge, edgeR, stand
+- **skyEngland**: center, kickoff, left, right, penaltyR, penaltyL, goalR, goalL, keeperR, keeperL, wingL, wingR, bench, edge, edgeR, stand
+- **skyArgentina**: center, kickoff, left, right, penaltyR, penaltyL, goalR, goalL, keeperR, keeperL, wingL, wingR, bench, edge, edgeR, stand
+- **skyNetherlands**: center, kickoff, left, right, penaltyR, penaltyL, goalR, goalL, keeperR, keeperL, wingL, wingR, bench, edge, edgeR, stand
+- **skyEgypt**: center, kickoff, left, right, penaltyR, penaltyL, goalR, goalL, keeperR, keeperL, wingL, wingR, bench, edge, edgeR, stand
+- **skyFinal**: center, kickoff, left, right, penaltyR, penaltyL, goalR, goalL, keeperR, keeperL, wingL, wingR, bench, edge, edgeR, stand
+- **skyLeague**: center, tower
 - **farm**: center, left, right, field, path, barnDoor, tractor, hay, fence
 - **city**: walkStart, walkEnd, sidewalkR, sidewalkL, roadCenter, plaza
 - **classroom**: front, board
@@ -105,16 +123,19 @@ Pose a pose con interpolación Hermite monótona C1, easing por segmento, holds 
 - **meadow**: center, left, right, back, treeL, farL, farR
 - **studio**: center, left, right, back, front
 
-**Props** (`src/scene/props.js`): barn, billboard, building, bush, car, chair, chalkboard, cloud, crops, desk, fence, floatingIsland, floodlight, fountain, grassField, hayBale, hydrant, lampPost, lantern, mushroom, mushroomHouse, pictureFrame, pine, road, rock, ropeBridge, sidewalk, soccerBall, soccerGoal, sofa, stands, stripedRug, swatch, table, tractor, tree, wallClock, woodPlatform.
+**Props** (`src/scene/props.js`): GLASS, METAL, anvil, banner, barn, bed, bench, bicycle, billboard, birdFlock, brick, building, bunting, bush, butterflyNet, car, cerealBowl, chair, chalkboard, cloud, colosseum, cow, crate, crops, curb, desk, dog, drum, fence, fireflyJar, flag, flagTexture, floatingIsland, floodlight, flowerBed, fountain, giantShadow, goldenBall, grassField, grassRock, hammer, hammock, hayBale, hedge, hill, house, hydrant, lampPost, lantern, leafBlower, lightBulb, mailbox, mushroom, mushroomHouse, palm, paperLantern, parrilla, pasta, pedestal, pictureFrame, pigeon, pine, pollen, pyramid, rainCloud, road, robotBall, rock, ropeBridge, sakura, scissors, scoreboard, sidewalk, skySlab, skyscraper, soccerBall, soccerGoal, sofa, soupBubble, stairs, stands, stripedRug, swatch, table, teaSet, torii, townsperson, tractor, tree, trophy, tulips, umbrella, wallClock, windmill, woodPlatform.
 
-**Superficies PBR** (`src/scene/textures.js`, `toonMat(color, rough, { surface })`): plastic, fabric, knit, wood, stone, grass, turf, soil, asphalt, bark, metal. Modulan la luz (normal y roughness) y nunca cambian el color.
+**Superficies PBR** (`src/scene/textures.js`, `toonMat(color, rough, { surface })`): plastic, fabric, knit, wood, stone, grass, turf, soil, asphalt, bark, metal, brick, stucco, concrete, paint, foliage. Modulan la luz (normal y roughness) y nunca cambian el color.
 
 **Iluminación** (`src/scene/Stage.js`):
-- **sunny**: Outdoor midday (v1 meadow, v3 city). Warm sun from upper-left, blue sky fill.
+- **sunny**: Outdoor midday (v1 meadow, v3 city), cinematic: warm key sun #fff5e4, sky-blue/earth bounce, rim light, sky reflections, exponential sky-blue haze.
+- **brightDay**: Cinematic exterior (high-budget Blender look): warm key sun with crisp 4K shadows, blue sky/brown bounce hemisphere, sky reflections (IBL), back rim light, exponential sky-blue haze for colossal depth.
+- **overcast**: Grey English afternoon (Sky League · England): soft cool key, silver sky, light haze; still readable and PBR-rich, never gloomy.
 - **goldenHour**: Low warm sun, long shadows (v1 ancestors flashback).
 - **warmInterior**: Inside the giant tree (v2): warm amber bounce, green canopy light from above.
-- **softIndoor**: Classroom / living room (v3): soft, almost shadowless, bright pastel.
+- **softIndoor**: Classroom / living room (v3), cinematic: warm window key with real soft shadows, gentle sky bounce (no flat wash), back rim, soft reflections on wood and glass.
 - **nightGlow**: Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light.
+- **storm**: Ominous night: something blocks the moon. Cold low key, deep blue-violet sky, dense fog; faces still readable through the camera fill.
 
 ## E. Recursos técnicos
 

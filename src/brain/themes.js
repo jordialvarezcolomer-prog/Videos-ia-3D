@@ -11,6 +11,7 @@
  * an environment from scene/environments.js, roles and places.
  */
 import { CHARACTERS, variant } from '../library/characters.js';
+import { TEAMS, playerSpec, keeperSpec, REFEREE, fanSpec } from '../library/kits.js';
 
 const C = (base, id, name, colors, extra = {}) => ({ ...variant(base, { id, name, colors, ...extra }) });
 
@@ -99,6 +100,26 @@ export const THEMES = {
     places: { arbol: 'treeL', tree: 'treeL', lejos: 'farL' },
   },
 };
+
+// ─────────────── Sky League: football between the clouds, one themed pitch per country ───────────────
+// Every country is a theme: pitch environment, national kits (library/kits.js), ball and places.
+const SKY_BASE = { lighting: 'brightDay', particles: null, stage: { a: [17, 3.5], b: [13.5, 5] }, establishAz: -0.35, cast: ['striker', 'teammate'], target: 'goalR', ballTarget: [32, 0, 3.4], roleSpots: { keeper: [28.4, 0.4] },
+  props: { ball: { type: 'soccerBall', at: [18.8, 2.4] } },
+  places: { goal: 'goalR', porteria: 'goalR', area: 'penaltyR', centro: 'center', banquillo: 'bench', borde: 'edge', edge: 'edge', grada: 'stand' } };
+const skyCountry = (id, words, env, lighting) => ({
+  ...SKY_BASE, keywords: words, environment: env, ...(lighting ? { lighting } : {}),
+  roles: { striker: playerSpec(id, 9), teammate: playerSpec(id, 10), keeper: keeperSpec(id), coach: C('teacher', id + '_coach', 'Míster', { shirt: TEAMS[id].shirt, sleeve: TEAMS[id].shirt, pants: 0x2b2f3a }, { accessories: [] }), referee: REFEREE, fan: fanSpec(id) },
+});
+THEMES.skyLeague = { ...skyCountry('brazil', ['liga entre nubes', 'sky league', 'liga de las nubes', 'campos flotantes', 'floating pitch', 'league between the clouds'], 'skyBrazil'), environment: 'skyLeague', stage: { a: [0, 0], b: [3, 0] } };
+THEMES.skyBrazil = skyCountry('brazil', ['brasil', 'brazil', 'samba', 'capoeira', 'selecao', 'rio'], 'skyBrazil');
+THEMES.skyJapan = skyCountry('japan', ['japon', 'japan', 'sakura', 'samurai', 'torii', 'tokio', 'tokyo'], 'skyJapan');
+THEMES.skyItaly = skyCountry('italy', ['italia', 'italy', 'azzurri', 'coliseo', 'colosseum', 'pasta', 'roma'], 'skyItaly');
+THEMES.skyEngland = skyCountry('england', ['inglaterra', 'england', 'lluvia inglesa', 'umbrella', 'paraguas', 'londres', 'london', 'three lions'], 'skyEngland', 'overcast');
+THEMES.skyArgentina = skyCountry('argentina', ['argentina', 'asado', 'parrilla', 'albiceleste', 'buenos aires'], 'skyArgentina');
+THEMES.skyNetherlands = skyCountry('netherlands', ['holanda', 'paises bajos', 'netherlands', 'molino', 'windmill', 'oranje', 'tulip'], 'skyNetherlands');
+THEMES.skyEgypt = skyCountry('egypt', ['egipto', 'egypt', 'piramide', 'pyramid', 'momia', 'mummy', 'faraon', 'pharaoh'], 'skyEgypt', 'goldenHour');
+THEMES.skyFinal = { ...skyCountry('brazil', ['final del mundo', 'sky league final', 'gran final', 'balon de oro', 'golden ball'], 'skyFinal', 'goldenHour'),
+  roles: { ...skyCountry('brazil', [], 'skyFinal').roles, jstriker: playerSpec('japan', 11), jkeeper: keeperSpec('japan'), jteammate: playerSpec('japan', 7) }, props: { ball: { type: 'goldenBall', at: [18.8, 2.4] } } };
 
 import { norm } from './lexicon.js';
 export function detectTheme(text) {

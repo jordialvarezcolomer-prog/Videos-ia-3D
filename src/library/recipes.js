@@ -107,4 +107,48 @@ export const RECIPES = {
     shots: [{ t: 0, type: 'push', subject: [-4.5, 0, 1], framing: 'wide', az: 0.1, el: 0.12, push: 0.1, dist: 30 }],
     notes: 'a fixed wide shot that lets the character cross the frame; never put a follow camera in front of a runner.',
   },
+
+  // ───────────── Sky League (football between the clouds): the one rule is "never kick the ball out" ─────────────
+  ballFallsOffEdge: {
+    desc: 'The ball leaves the pitch: kick, the ball sails past the edge and falls into the clouds; the kicker freezes with a gulp.',
+    when: 'ball out / se va fuera / no se puede echar el balón fuera / lost ball.',
+    duration: 3.6, cast: ['a'], props: { ball: { type: 'soccerBall', at: [1.35, 0] } },
+    actions: [[0, 'a', 'setPosition', -6, 0, Math.PI / 2], [0, 'a', 'express', 'determined'], [0, 'a', 'moveTo', [[0, 0]], { style: 'run' }], [0.95, 'a', 'play', 'kick'],
+      [1.25, null, 'propThrow', 'ball', [24, 0, -2], { duration: 0.75, height: 3.2, bounces: 0 }], [2.0, null, 'propPath', 'ball', [[0, 24, 0.55, -2], [0.5, 27, -2, -2.5], [2.0, 31, -90, -4]]], [1.9, 'a', 'express', 'fear'], [1.9, 'a', 'lookAt', [30, -10, -3]], [2.0, 'a', 'micro', 'gulp']],
+    shots: [{ t: 0, type: 'static', subject: [4, 2, 0], framing: 'wide', az: 0.55, el: 0.05, dist: 34 }, { t: 1.7, type: 'static', subject: [26, -4, -3], framing: 'wide', az: 0.5, el: 0.1, dist: 30 }],
+    notes: 'kick + propThrow to the last blade of grass, then propPath takes it over the edge (no ground to bounce on). Cut to the edge shot as it leaves: the fall IS the joke.',
+  },
+  ballComesBack: {
+    desc: 'A ball rises from below the pitch edge and lands back on the grass (someone caught it / kicked it back).',
+    when: 'devuelve el balón / kicks it back / the ball returns / volvió.',
+    duration: 2.6, cast: ['a'], props: { ball: { type: 'soccerBall', at: [8, -30, -2] } },
+    actions: [[0, 'a', 'express', 'surprise'], [0, 'a', 'lookAt', [8, -4, -2]], [0.1, null, 'propPath', 'ball', [[0, 8, -30, -2], [0.9, 8, 6, -1.5], [1.7, 6, 0.55, 0]]], [1.6, 'a', 'express', 'joy'], [1.6, 'a', 'lookAt', 'camera']],
+    shots: [{ t: 0, type: 'static', subject: [7, 1, -1], framing: 'wide', az: 0.3, el: 0.04, dist: 28 }],
+    notes: 'pairs with ballFallsOffEdge: same x, the ball comes back up the way it fell.',
+  },
+  keeperSleeps: {
+    desc: 'Goalkeeper asleep: sits (or hangs in the hammock), sleepy face, slow breathing; wakes with a double take.',
+    when: 'portero duerme / keeper sleeps / hammock / never wakes.',
+    duration: 3.2, cast: ['a'],
+    actions: [[0, 'a', 'express', 'sleepy', 1], [0, 'a', 'lookAt', [0, 0, 20]], [2.3, 'a', 'micro', 'doubleTake'], [2.4, 'a', 'express', 'shock']],
+    shots: [{ t: 0, type: 'static', subject: 'a', framing: 'full', az: 0.45, el: 0.0 }],
+    notes: 'cast a with idle:"sit" in a hammock/net spot; the awake beat is a recipe of its own for the final.',
+  },
+  penaltyDuel: {
+    desc: 'Penalty: striker (a) and keeper (b) face each other; striker runs, keeper dives; slow-motion feel through a locked wide.',
+    when: 'penalti / penalty / last second / last-minute shot.',
+    duration: 3.8, cast: ['a', 'b'], props: { ball: { type: 'goldenBall', at: [19.2, 0] } },
+    actions: [[0, 'a', 'setPosition', 14, 0, Math.PI / 2], [0, 'b', 'setPosition', 28.2, 0, -Math.PI / 2], [0, 'a', 'express', 'determined'], [0, 'b', 'express', 'fear'], [0, 'a', 'lookAt', [27, 1.5, 0]], [0, 'b', 'lookAt', [19, 1, 0]],
+      [0.4, 'a', 'moveTo', [[18, 0]], { style: 'run' }], [1.3, 'a', 'play', 'kick'], [1.6, null, 'propThrow', 'ball', [33, 0, -1], { duration: 0.7, height: 3, bounces: 0 }], [1.5, 'b', 'play', 'jump']],
+    shots: [{ t: 0, type: 'static', subject: [21, 2, 0], framing: 'wide', az: 1.1, el: 0.0, dist: 30 }, { t: 1.4, type: 'static', subject: [27, 2, 0], framing: 'wide', az: 0.7, el: 0.05, dist: 26 }],
+    notes: 'aim the throw OUTSIDE the goal (z beyond the post, x past the goal line) for the Sky League final: the kick that goes out.',
+  },
+  teamCelebrate: {
+    desc: 'Team goal celebration: cheer + joy, arms up, everybody turns to camera.',
+    when: 'gol / goal / scores / celebrate.',
+    duration: 2.6, cast: ['a', 'b'],
+    actions: [[0, 'a', 'express', 'joy'], [0, 'b', 'express', 'joy'], [0, 'a', 'play', 'cheer'], [0.15, 'b', 'play', 'cheer'], [0.4, 'a', 'lookAt', 'camera'], [0.4, 'b', 'lookAt', 'camera']],
+    shots: [{ t: 0, type: 'static', between: ['a', 'b'], framing: 'full', az: 0.2, el: -0.18 }],
+    notes: 'low angle (el < 0) so the raised arms and the stands behind them fill the frame.',
+  },
 };

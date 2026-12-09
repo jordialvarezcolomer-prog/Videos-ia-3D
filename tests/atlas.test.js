@@ -12,7 +12,7 @@ import { SURFACES } from '../src/scene/textures.js';
 
 const CAST_VERBS = ['moveTo', 'play', 'overlay', 'stopOverlay', 'express', 'talk', 'lookAt', 'faceTo', 'setPosition', 'micro', 'blink', 'float', 'land', 'lie', 'hold', 'drop', 'ride', 'unride', 'show', 'hide'];
 const SCENE_VERBS = ['fx', 'propSet', 'propThrow', 'propPath', 'propShow', 'lighting'];
-const propNames = [...readFileSync('src/scene/props.js', 'utf8').matchAll(/export function (\w+)\(/g)].map((m) => m[1]);
+const propNames = [...['src/scene/props.js', 'src/scene/props_league.js'].map((f) => readFileSync(f, 'utf8')).join('\n').matchAll(/export function (\w+)\(/g)].map((m) => m[1]);
 
 test('recipes only use library assets and stay inside their duration', () => {
   for (const [id, R] of Object.entries(RECIPES)) {

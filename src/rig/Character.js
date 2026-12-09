@@ -74,6 +74,18 @@ const mesh = (geo, mat, x = 0, y = 0, z = 0) => {
   return m;
 };
 
+/** canvas for a kit decal: optional stripes + number */
+function kitTexture({ stripes, number, numColor = '#ffffff', numOutline = null, w = 128, h = 128, back = false }) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  if (stripes) { const n = stripes.n || 6; for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? stripes.b : stripes.a; x.fillRect(i * w / n, 0, w / n + 1, h); } }
+  if (number != null) {
+    x.font = `900 ${back ? 74 : 40}px "Arial Black", Impact, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    if (numOutline) { x.lineWidth = back ? 9 : 5; x.strokeStyle = numOutline; x.strokeText(String(number), w / 2, back ? h * 0.52 : h * 0.3); }
+    x.fillStyle = numColor; x.fillText(String(number), w / 2, back ? h * 0.52 : h * 0.3);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
 export class Character {
   /** @param {object} spec  see characters/presets.js */
   constructor(spec) {
@@ -96,6 +108,9 @@ export class Character {
     if (C.inner) this.torsoMesh.add(mesh(rbox(tw * 0.34, torsoH * 0.96, 0.05, 0.02), toonMat(C.inner, 0.62, { surface: 'fabric' }), 0, torsoH / 2, td / 2 + 0.005));
     if (C.belt) this.torsoMesh.add(mesh(rbox(tw * 1.01, 0.18, td * 1.02, 0.05), toonMat(C.belt, 0.5, { surface: 'knit' }), 0, 0.12, 0));
     if (C.buckle) this.torsoMesh.add(mesh(rbox(0.22, 0.16, 0.06, 0.02), toonMat(C.buckle, 0.3, { metalness: 0.6, surface: 'metal' }), 0, 0.12, td / 2 + 0.03));
+
+    // national / club kit: vertical stripes, collar trim, shirt numbers on the back and chest (spec.kit)
+    if (spec.kit && typeof document !== 'undefined') this._buildKit(spec.kit, C, tw, torsoH, td);
 
     // head
     const neck = J('neck', spine, 0, torsoH, 0);
@@ -142,6 +157,28 @@ export class Character {
     this.pose = { ...REST_POSE };
     this.root.traverse((o) => { if (o.isMesh && o.parent !== this.face?.group && !o.geometry?.type?.includes('Shape')) { o.castShadow = true; } });
     this._prevWorld = new Map();
+  }
+
+  /** Kit decals: planes just in front of / behind the torso. kit = { stripes:{a,b,n}, trim, number, numColor, numOutline } */
+  _buildKit(kit, C, tw, torsoH, td) {
+    const decal = (opts, z, ry, tex) => {
+      const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(tw * 0.97, torsoH * 0.97), m);
+      p.position.set(0, torsoH / 2, z); p.rotation.y = ry; p.receiveShadow = true; this.torsoMesh.add(p);
+    };
+    const eps = 0.012;
+    if (kit.stripes) { // stripes wrap the whole shirt: front + back + both sides in one go
+      decal(kit, td / 2 + eps, 0, kitTexture({ stripes: kit.stripes, number: kit.chest ?? null, numColor: kit.numColor, numOutline: kit.numOutline }));
+      decal(kit, -td / 2 - eps, Math.PI, kitTexture({ stripes: kit.stripes, number: kit.number, numColor: kit.numColor, numOutline: kit.numOutline, back: true }));
+    } else {
+      if (kit.chest != null) decal(kit, td / 2 + eps, 0, kitTexture({ number: kit.chest, numColor: kit.numColor, numOutline: kit.numOutline }));
+      if (kit.number != null) decal(kit, -td / 2 - eps, Math.PI, kitTexture({ number: kit.number, numColor: kit.numColor, numOutline: kit.numOutline, back: true }));
+    }
+    if (kit.trim) { // collar band + hem
+      const tm = toonMat(kit.trim, 0.6, { surface: 'fabric' });
+      this.torsoMesh.add(mesh(rbox(tw * 1.02, 0.2, td * 1.03, 0.06), tm, 0, torsoH - 0.1, 0));
+      this.torsoMesh.add(mesh(rbox(tw * 1.02, 0.14, td * 1.03, 0.05), tm, 0, 0.07, 0));
+    }
   }
 
   _faceAnchor(head, hh) {

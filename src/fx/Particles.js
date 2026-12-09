@@ -3,6 +3,7 @@
  *   leaves    v1: small green/yellow leaves drifting diagonally with flutter
  *   hearts    v3: pink hearts rising and swaying above a character (love)
  *   fireflies v2: warm glowing dots wandering in the tree village
+ *   confetti  Sky League: a burst of coloured paper that pops up from a point, tumbles and drifts down (goals, finals)
  *   dust      impacts (landing a jump): radial puff that decelerates and fades
  * All motion is analytic in time (deterministic → frame-exact renders).
  */
@@ -45,6 +46,26 @@ export class Particles {
         p.x = center[0] + ((((p.x - center[0]) / area[0] + 0.5) % 1 + 1) % 1 - 0.5) * area[0];
         e.set(t * 2 * sp + ph, t * 1.3 + ph, Math.sin(t * 3 + ph)); q.setFromEuler(e);
         inst.setMatrixAt(i, m4.compose(p, q, s));
+      }
+      inst.instanceMatrix.needsUpdate = true;
+    });
+    return inst;
+  }
+
+  confetti({ center = [0, 2, 0], count = 160, colors = [0xffd51a, 0x1d4fd8, 0xe94b3c, 0xffffff, 0x3fae5a, 0xff7ab8], start = 0, duration = 4, spread = 9, height = 12, seed = 12 } = {}) {
+    const r = rng(seed), inst = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.34, 0.2), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false }), count), col = new THREE.Color(), data = [];
+    for (let i = 0; i < count; i++) { const a = r() * 6.28, sp = 0.3 + r() * 0.7; data.push([Math.cos(a) * sp * spread, 0.55 + r() * 0.45, Math.sin(a) * sp * spread, r() * 6.28, 0.6 + r() * 1.2]); inst.setColorAt(i, col.set(colors[i % colors.length])); }
+    inst.frustumCulled = false; this.scene.add(inst);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), zero = new THREE.Vector3(0, 0, 0);
+    this.systems.push((t) => {
+      const u = t - start;
+      for (let i = 0; i < count; i++) {
+        const [dx, up, dz, ph, spin] = data[i];
+        if (u < 0 || u > duration) { inst.setMatrixAt(i, m4.compose(p.set(0, -999, 0), q.identity(), zero)); continue; }
+        const k = 1 - Math.exp(-u * 1.6);                              // fast burst, drag
+        p.set(center[0] + dx * k + Math.sin(u * 2 + ph) * 0.6, center[1] + up * height * k - u * u * 0.9 - u * 0.8, center[2] + dz * k);
+        e.set(u * 6 * spin + ph, u * 4 + ph, u * 3 * spin); q.setFromEuler(e);
+        inst.setMatrixAt(i, m4.compose(p, q, one));
       }
       inst.instanceMatrix.needsUpdate = true;
     });
