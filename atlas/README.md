@@ -377,6 +377,7 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 |---|---|---|---|
 | `sunny` | palette.jpg | fila 4 | Outdoor midday (v1 meadow, v3 city), cinematic: warm key sun #fff5e4, sky-blue/earth bounce, rim light, sky re |
 | `brightDay` | palette.jpg | fila 4 | Cinematic exterior (high-budget Blender look): warm key sun with crisp 4K shadows, blue sky/brown bounce hemis |
+| `goldenCity` | palette.jpg | fila 4 | Golden hour over the field city: warm low sun #ffe4b5 (2.6) from a diagonal for long shadows, vivid sky/turf-g |
 | `cityDay` | palette.jpg | fila 4 | Sky City hook: brightDay with a thinner haze (density 0.0009) so a city 500 studs wide is still readable from  |
 | `overcast` | palette.jpg | fila 4 | Grey English afternoon (Sky League · England): soft cool key, silver sky, light haze; still readable and PBR-r |
 | `goldenHour` | palette.jpg | fila 4 | Low warm sun, long shadows (v1 ancestors flashback). |

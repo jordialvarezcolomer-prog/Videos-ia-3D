@@ -1156,6 +1156,11 @@
     "row": 4,
     "desc": "Cinematic exterior (high-budget Blender look): warm key sun with crisp 4K shadows, blue sky/brown bounce hemisphere, sky reflections (IBL), back rim light, exponential sky-blue haze for colossal depth."
    },
+   "goldenCity": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Golden hour over the field city: warm low sun #ffe4b5 (2.6) from a diagonal for long shadows, vivid sky/turf-green bounce hemisphere (#6ec6ff / #2d5a27, 0.9), sky-blue exponential haze (#bfe3ff, 0.0035), bloom on the floodlights."
+   },
    "cityDay": {
     "sheet": "atlas/palette.jpg",
     "row": 4,
