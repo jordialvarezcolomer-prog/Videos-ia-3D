@@ -127,3 +127,8 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 
 ## Hook v7 (comentarios del usuario)
 - Árbitro con rayas negras y blancas; balones que caen solo tras el chut de "never kick the ball out"; "outside is just sky" mira hacia abajo desde muy alto con el suelo lejanísimo; aficionados variados; banderas más legibles; todo el recinto con campos de fútbol; roca de más calidad.
+
+## Hook v8 (isla 100 % campos, subtítulos, ciudad abajo)
+- Toda la isla fuera del estadio son campos de fútbol grandes (124×78) pegados, sin calles, edificios ni coches; campo gigante delante (círculo central en el árbitro, z=238); jugadores diminutos corriendo (`skytown.js`).
+- Subtítulos: cada palabra termina en su `end` alineado (+0.12 s), no se estira hasta la siguiente; aparición con rebote suave amortiguado (`Captions.drawWord`).
+- Plano mirando abajo ("outside is just sky"): el suelo lejano es una CIUDAD vista desde muy alto (manzanas, calles, parques, río) en vez de campos de cultivo.

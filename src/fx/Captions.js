@@ -37,7 +37,7 @@ export class Captions {
   setStyle(name) { this.o = { ...CAPTION_STYLE, ...(name === 'pop1' ? POP1_STYLE : {}) }; this.groups = []; this.set(this.words); }
 
   drawWord(cur, t) {
-    const { c, x, o } = this, k = c.width / o.ref, age = t - cur.t, sc = 0.86 + 0.14 * popWord(Math.min(1, age / 0.24));
+    const { c, x, o } = this, k = c.width / o.ref, age = t - cur.t, a = Math.max(0, age), sc = 1 - 0.12 * Math.exp(-8 * a) * Math.cos(15 * a) + 0.05 * Math.exp(-14 * a);   // very soft damped bounce
     const txt = o.lower ? cur.w.toLowerCase() : cur.w, px = Math.round(c.width * o.size * (cur.emph ? 1.12 : 1));
     x.save(); x.translate(c.width / 2, c.height * o.y); x.scale(sc, sc);
     x.globalAlpha = Math.min(1, age / 0.07);
