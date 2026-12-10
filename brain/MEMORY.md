@@ -142,3 +142,9 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 - Primer frame: plano alto y cercano sobre los campos (hierba, patrones, pintura por país, público, banderas) y pull-back rápido que revela la isla. Luz más cálida/brillante (celestial: sol 3.1, exposición 1.12, bloom 0.42).
 - Hierba HQ (`fieldcity.js turfHQ`): textura 1536×1024 con 120k briznas, parches de desgaste, relieve (bump) y 6 patrones de corte (rayas, anchas, damero, diagonal, cruzado, círculos) repartidos por campo; cada campo con zonas de portería pintadas y vallas con los colores del país.
 - Sobrevuelo (L2): cámara explícita `from/to:{pos,target}` (ahora soportado por el Director) que desliza por el pasillo de la fila delantera, entre gradas y sobre la hierba.
+
+## Hook v11 (nitidez, menos brillo, ciudad lejana 3D)
+- Causa del "desenfoque": el compositor (bloom) renderizaba a 576×1024 aunque SS=2; ahora `Stage` usa `width*pixelRatio`. Render final con `SS=2` → 1080×1920 (lanczos + unsharp suave).
+- Luz celestial menos brillante: exposición 0.98, sol 2.8, bloom 0.14 (umbral 2.2), niebla 0.00011; halos de nube más tenues.
+- Hierba: añadido detalle fino multiplicado (tile 256 px repetido) para que no se emborrone en primeros planos.
+- Ciudad: ya NO hay suelo/pueblo visible en los planos normales. `skyfarcity.js` = metrópolis 3D (calles, parques, río, rascacielos hasta ~560, antenas) a y=-1900, visible solo en el plano de mirar abajo (`envParams.cityFrom/cityTo`). Cámara de ese plano más lejos del borde (subject z 2000).
