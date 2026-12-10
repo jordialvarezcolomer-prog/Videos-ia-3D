@@ -148,3 +148,10 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 - Luz celestial menos brillante: exposición 0.98, sol 2.8, bloom 0.14 (umbral 2.2), niebla 0.00011; halos de nube más tenues.
 - Hierba: añadido detalle fino multiplicado (tile 256 px repetido) para que no se emborrone en primeros planos.
 - Ciudad: ya NO hay suelo/pueblo visible en los planos normales. `skyfarcity.js` = metrópolis 3D (calles, parques, río, rascacielos hasta ~560, antenas) a y=-1900, visible solo en el plano de mirar abajo (`envParams.cityFrom/cityTo`). Cámara de ese plano más lejos del borde (subject z 2000).
+
+## Sky League episodio completo (sky-full v1)
+- Voz maestra = hook + 9 audios del zip concatenados (`episodes/sky-full/voice.flac`), alineada con `tools/audio/align.py` (pocketsphinx) -> `align.json`.
+- Segmento A_hook sobre la isla redonda-estadio (cámara explícita from/to); resto de segmentos en los sets de cada país.
+- Todos los campos usan `grassMaterial` (hierba a nivel de brizna + detalle); goldenHour más calmado.
+- Render: `SS=2 node tools/episode.mjs episodes/sky-full/episode.mjs --render --jobs 4 --music-db -13` (1080x1920, ~142 s). Entrega recomprimida con crf 22 (~100 MB).
+- Pendiente opcional: regenerar atlas con la isla nueva.
