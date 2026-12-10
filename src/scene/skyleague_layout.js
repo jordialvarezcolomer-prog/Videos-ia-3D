@@ -30,15 +30,18 @@ export function fieldCityLayout() {
 // ───────────────────────── v4 · the floating island: 32 plots, one per country ─────────────────────────
 /** v5: an elliptic island (a × b, city cells of `cell` studs, odd repeat counts so the street texture is centred on a cell)
  *  with a racetrack-shaped STADIUM in the middle that holds the 32 pitches in an 8 × 4 grid separated by stone walls. Front = +z. */
-export const ISLAND = { a: 561, b: 357, cell: 34 };
-export const STADIUM = { half: [232, 140], r: 64, cols: 8, rows: 4, step: 46, stand: 32 };
+export const ISLAND = { a: 419, b: 419, cell: 100 };
+export const STADIUM = { half: [412, 412], r: 411.99, cell: 100, stand: 32, bowl: 380 };
 export const ISLAND_COUNTRIES = ['brazil', 'argentina', 'spain', 'france', 'england', 'germany', 'portugal', 'netherlands', 'italy', 'belgium', 'croatia', 'usa', 'mexico', 'canada', 'colombia', 'uruguay', 'japan', 'southkorea', 'morocco', 'senegal', 'egypt', 'nigeria', 'ghana', 'cameroon', 'ivorycoast', 'sweden', 'norway', 'denmark', 'switzerland', 'poland', 'chile', 'peru'];
 /** shirt, secondary colours of the fans of countries that have no kit in kits.js */
 export const COUNTRY_COLORS = { germany: [0xffffff, 0x111111], belgium: [0xd8202e, 0xfdda24], croatia: [0xf5f5f5, 0xd8202e], usa: [0x1f3a8a, 0xffffff], mexico: [0x0a7a48, 0xd8202e], canada: [0xd8202e, 0xffffff], colombia: [0xfcd116, 0x0a3a9a], uruguay: [0x6cb4e8, 0xffffff], southkorea: [0xd8202e, 0x111111], morocco: [0xc1272d, 0x006233], senegal: [0x00853f, 0xfdef42], nigeria: [0x008751, 0xffffff], ghana: [0xfcd116, 0xce1126], cameroon: [0x007a5e, 0xce1126], ivorycoast: [0xf77f00, 0x009e60], sweden: [0xfecc00, 0x006aa7], denmark: [0xc8102e, 0xffffff], switzerland: [0xd52b1e, 0xffffff], poland: [0xffffff, 0xdc143c], chile: [0xd52b1e, 0x0039a6], peru: [0xffffff, 0xd91023] };
+/** the 32 plots: a half-cell-offset grid of 100-stud cells, kept to the 32 nearest the centre (4 / 6 / 6 / 6 / 6 / 4 per row -> a round block).
+ *  Front row (+z) first, left to right: brazil, argentina, spain, france, ... */
 export function islandLayout() {
-  const { cols, rows, step } = STADIUM, plots = []; let k = 0;
-  for (let j = rows - 1; j >= 0; j--) for (let i = 0; i < cols; i++) plots.push({ i, j, x: (i - (cols - 1) / 2) * step, z: (j - (rows - 1) / 2) * step, country: ISLAND_COUNTRIES[k++] });
-  return plots;
+  const c = STADIUM.cell, cells = [];
+  for (let j = -4; j < 4; j++) for (let i = -4; i < 4; i++) { const x = (i + 0.5) * c, z = (j + 0.5) * c; if (Math.hypot(x, z) <= 2.9156 * c) cells.push({ i, j, x, z }); }
+  cells.sort((p, q) => q.z - p.z || p.x - q.x);
+  return cells.map((p, k) => ({ ...p, country: ISLAND_COUNTRIES[k] }));
 }
 /** closed racetrack path (rounded rectangle) offset by `off` studs: [{x, z, nx, nz}] with outward normals */
 export function racetrack(off = 0, n = 480) {

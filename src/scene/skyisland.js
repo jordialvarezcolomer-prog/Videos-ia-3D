@@ -3,7 +3,6 @@
  *   skyrock.js     deep craggy brown underside (strata, stalactites, roots, boulders, crystals, waterfalls) + 3D cumulus
  *   skystadium.js  the racetrack stadium in the middle: facade, stands full of fans with faces, masts, the 32 pitches in
  *                  an 8 × 4 grid separated by grass-topped walls, each with its giant national flag
- *   skytown.js     the city round it: streets, blocks with windows, houses, parks, cars, the referee's front plaza
  * Front (the open edge, "out") faces +z; the referee waits on the plaza at z ≈ 235.
  */
 import * as THREE from 'three';
@@ -13,14 +12,12 @@ import { floatBall } from './skycity.js';
 import { ISLAND } from './skyleague_layout.js';
 import { islandRock, cumulus } from './skyrock.js';
 import { stadium } from './skystadium.js';
-import { town } from './skytown.js';
 
 const place = (g, o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); g.add(o); return o; };
 
 export function skyIsland({ seed = 21, tick = [], cfg = { ballsFrom: Infinity } } = {}) {
-  const g = new THREE.Group(), R = rng(seed), { a, b } = ISLAND;
-  g.add(islandRock({ a, b, depth: 340, seed: 5 }));
-  g.add(town({ seed: 8, tick }));
+  const g = new THREE.Group(), R = rng(seed), { a, b } = ISLAND, K = 1.34;   // K keeps the clouds spread as wide as round the old, bigger island
+  g.add(islandRock({ a, b, depth: 330, seed: 5, cap: true, calmTop: 0.07 }));
   const st = stadium({ tick }); g.add(st); g.userData.plots = st.userData.plots;
   // an endless sheet of soft stratus far below (no void under the island)
   const sheet = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.clearRect(0, 0, 512, 512); for (let k = 0; k < 80; k++) { const px = Math.random() * 512, py = Math.random() * 512, r = 30 + Math.random() * 80, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(244,249,255,0.3)'); gr.addColorStop(1, 'rgba(244,249,255,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, 2 * r, 2 * r); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); t.colorSpace = THREE.SRGBColorSpace; return t; })();
@@ -47,9 +44,9 @@ export function skyIsland({ seed = 21, tick = [], cfg = { ballsFrom: Infinity } 
   const updB = (t) => { for (let i = 0; i < NB; i++) { const f = fb[i], tau = t - cfg.ballsFrom - f.dl; if (tau < 0) { bo.position.set(0, -9000, 0); bo.scale.setScalar(0.001); bo.updateMatrix(); balls.setMatrixAt(i, bo.matrix); continue; } const y = 25 - ((f.sp * tau) % 1500); bo.position.set(f.x + Math.sin(t * 0.7 + f.ph) * f.ox, y, f.z + Math.cos(t * 0.6 + f.ph) * f.oz); bo.rotation.set(tau * f.sx, tau * f.sy, 0); bo.scale.setScalar(f.r); bo.updateMatrix(); balls.setMatrixAt(i, bo.matrix); } balls.instanceMatrix.needsUpdate = true; };
   updB(0); balls.frustumCulled = false; g.add(balls); tick.push({ userData: { tick: updB } });
   // heavenly clouds: a dense sea below, big towers round the horizon, banks hugging the rock
-  for (let i = 0; i < 48; i++) { const an = R() * 6.28, d = 0.1 + R() * 2.8; place(g, cumulus({ size: 60 + R() * 80, seed: 100 + i, flat: R() < 0.35 ? 1 : 0 }), Math.cos(an) * a * d, -440 + R() * 90, Math.sin(an) * b * d, R() * 6); }
-  for (let i = 0; i < 22; i++) { const an = (i / 22) * 6.28 + R() * 0.2, d = 1.55 + R() * 1.1; place(g, cumulus({ size: 90 + R() * 90, seed: 300 + i }), Math.cos(an) * a * d, -300 + R() * 240, Math.sin(an) * b * d, R() * 6); }
-  for (let i = 0; i < 22; i++) { const an = (i / 22) * 6.28 + R() * 0.2, d = 1.12 + R() * 0.2; place(g, cumulus({ size: 60 + R() * 50, seed: 500 + i }), Math.cos(an) * a * d, -320 + R() * 130, Math.sin(an) * b * d, R() * 6); }
+  for (let i = 0; i < 48; i++) { const an = R() * 6.28, d = 0.1 + R() * 2.8; place(g, cumulus({ size: 60 + R() * 80, seed: 100 + i, flat: R() < 0.35 ? 1 : 0 }), Math.cos(an) * a * K * d, -440 + R() * 90, Math.sin(an) * b * K * d, R() * 6); }
+  for (let i = 0; i < 22; i++) { const an = (i / 22) * 6.28 + R() * 0.2, d = 1.55 + R() * 1.1; place(g, cumulus({ size: 90 + R() * 90, seed: 300 + i }), Math.cos(an) * a * K * d, -300 + R() * 240, Math.sin(an) * b * K * d, R() * 6); }
+  for (let i = 0; i < 22; i++) { const an = (i / 22) * 6.28 + R() * 0.2, d = 1.12 + R() * 0.2; place(g, cumulus({ size: 60 + R() * 50, seed: 500 + i }), Math.cos(an) * a * K * d, -320 + R() * 130, Math.sin(an) * b * K * d, R() * 6); }
   for (let i = 0; i < 5; i++) { const f = P.birdFlock({ count: 11, radius: 40 + i * 9, speed: 0.06 + i * 0.012, seed: i + 3 }); place(g, f, (R() - 0.5) * 500, 90 + R() * 80, (R() - 0.5) * 400); }
   for (let i = 0; i < 14; i++) { const an = R() * 6.28, d = 0.3 + R() * 0.9, bl = floatBall(2 + R() * 1.8, i, { amp: 1.6 + R() * 2, speed: 0.3 + R() * 0.4 }); place(g, bl, Math.cos(an) * a * d, 90 + R() * 140, Math.sin(an) * b * d, R() * 6); tick.push(bl); }
   return g;

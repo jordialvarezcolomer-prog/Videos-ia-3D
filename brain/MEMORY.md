@@ -132,3 +132,8 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 - Toda la isla fuera del estadio son campos de fútbol grandes (124×78) pegados, sin calles, edificios ni coches; campo gigante delante (círculo central en el árbitro, z=238); jugadores diminutos corriendo (`skytown.js`).
 - Subtítulos: cada palabra termina en su `end` alineado (+0.12 s), no se estira hasta la siguiente; aparición con rebote suave amortiguado (`Captions.drawWord`).
 - Plano mirando abajo ("outside is just sky"): el suelo lejano es una CIUDAD vista desde muy alto (manzanas, calles, parques, río) en vez de campos de cultivo.
+
+## Hook v9 (la isla ES el estadio)
+- La isla es redonda (radio 412) y toda ella es un estadio circular: fachada con arcos en el borde, gradas con fans, 32 banderitas en el techo, vallas publicitarias, y dentro los 32 campos (x2.2, celdas de 100, muros de piedra con césped) con su bandera grande. Sin ciudad, calles ni explanada fuera.
+- Layout: rejilla con media celda de desfase, los 32 más cercanos al centro (4/6/6/6/6/4). Árbitro en el campo de España (50,250), fans argentinos en el muro de su campo (z=300), kicker en el césped (50,340) y el balón sale por encima de las gradas.
+- Roca: `islandRock({cap:true, calmTop})` = borde circular perfecto y tapa de césped. Nubes: puffs lumpy (icosfera 3 soldada + ruido + mapa algodonoso) con halos suaves. Render con supermuestreo: `SS=2 node tools/episode.mjs … --render` (2x y reducción lanczos).

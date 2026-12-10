@@ -1,8 +1,8 @@
 /**
- * SKY STADIUM – the colossal racetrack-shaped stadium of the Sky League hook (v5).
- * A rounded-rectangle arena (464 × 280 studs): arched concrete facade, a cantilever roof rim, 21 terraced steps of
- * stands full of fans WITH FACES, floodlight masts, gates; its bowl holds the 32 national pitches in an 8 × 4 grid
- * separated by grass-topped stone walls (the maze), each pitch with its own giant waving flag.
+ * SKY STADIUM – the whole island IS this round stadium (v9): a circular arena of radius 412: arched concrete facade, a
+ * cantilever roof rim with 32 waving flags, 21 terraced steps of stands full of fans WITH FACES, floodlight masts, gates,
+ * advertising boards; its bowl holds the 32 national pitches (scaled x2.2, grass-topped stone walls between them = the maze),
+ * each pitch with its own giant waving flag.
  */
 import * as THREE from 'three';
 import * as P from './props.js';
@@ -70,27 +70,31 @@ export function stadium({ tick = [], seed = 31 } = {}) {
   for (let i = 0; i < 120; i++) { const p = outer[Math.floor(i * outer.length / 120)]; o.position.set(p.x + p.nx * -8, 33, p.z + p.nz * -8); o.rotation.set(0, 0, 0); o.updateMatrix(); strut.setMatrixAt(i, o.matrix); }
   g.add(strut);
   // the plaza ring round the stadium
-  g.add(sweep(outer, [[0, 0.06, 22, 0.06]], M(0xf0e9d6, 0.9, { surface: 'concrete', repeat: 3 }), { u: 20 }));
+  g.add(sweep(outer, [[0, 0.06, 5, 0.06]], M(0xf0e9d6, 0.9, { surface: 'concrete', repeat: 3 }), { u: 20 }));
   // gates (dark arches with a stone frame) and floodlight masts
   const dark = new THREE.MeshStandardMaterial({ color: 0x14161c, roughness: 0.9 }), frameM = M(0xd8cdb2, 0.8);
   for (let i = 0; i < 12; i++) { const p = outer[Math.floor((i + 0.5) * outer.length / 12)], gate = new THREE.Group(); const door = new THREE.Mesh(new THREE.BoxGeometry(11, 14, 1), dark); door.position.y = 7; const arch = new THREE.Mesh(new THREE.TorusGeometry(5.6, 0.9, 8, 18, Math.PI), frameM); arch.position.y = 14; gate.add(door, arch); gate.position.set(p.x + p.nx * 0.8, 0, p.z + p.nz * 0.8); gate.rotation.y = Math.atan2(p.nx, p.nz); g.add(gate); }
-  for (let i = 0; i < 14; i++) { const p = outer[Math.floor((i + 0.25) * outer.length / 14)], m = mast({ h: 76, aim: [-p.nx * 0.9, -1, -p.nz * 0.9], beam: i % 2 === 0 }); m.position.set(p.x + p.nx * 9, 0, p.z + p.nz * 9); g.add(m); }
+  for (let i = 0; i < 16; i++) { const p = outer[Math.floor((i + 0.25) * outer.length / 16)], m = mast({ h: 76, aim: [-p.nx * 0.9, -1, -p.nz * 0.9], beam: i % 2 === 0 }); m.position.set(p.x + p.nx * 3.5, 0, p.z + p.nz * 3.5); g.add(m); }
   // fans WITH FACES on every third tread
   const spots = [], inner = racetrack(0, 480);
   for (let row = 1; row < steps; row += 3) { const off = -D + run * (row + 0.5), y = 2 + 1.3 * (row + 1); for (let i = 0; i < inner.length; i++) { if (R() < 0.12) continue; const p = inner[i]; spots.push([p.x + p.nx * (off + (R() - 0.5) * 0.5) + (R() - 0.5) * 0.6 * -p.nz, y, p.z + p.nz * (off + (R() - 0.5) * 0.5) + (R() - 0.5) * 0.6 * p.nx, Math.atan2(-p.nx, -p.nz)]); } }
   g.add(crowdMesh(spots, [0xe23b3b, 0xf2c21a, 0x2c62d0, 0xffffff, 0x1f9e57, 0x7ec8ff, 0xf08a24, 0xffffff, 0xd8202e, 0x111111], seed + 3, tick));
-  // the bowl floor + the maze of walls + the 32 pitches
+  // the bowl floor (mown turf), the advertising boards, the maze of walls and the 32 pitches
   const bowl = racetrack(-D, 240), shape = new THREE.Shape(); bowl.forEach((p, i) => (i ? shape.lineTo(p.x, -p.z) : shape.moveTo(p.x, -p.z)));
-  const floor = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshStandardMaterial({ color: 0x2c7a48, roughness: 0.95 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.12; floor.receiveShadow = true; g.add(floor);
-  const side = M(0xbfae90, 0.9, { surface: 'stone', repeat: 2 }), topG = M(0x5bbf4a, 0.9), step = STADIUM.step, wallMats = [side, side, topG, side, side, side];
-  const wall = (len, x, z, alongX) => { const w = new THREE.Mesh(new THREE.BoxGeometry(alongX ? len : 3, 6, alongX ? 3 : len), wallMats); w.position.set(x, 3, z); w.castShadow = w.receiveShadow = true; g.add(w); };
-  const [cols, rows] = [STADIUM.cols, STADIUM.rows], W = cols * step, Hh = rows * step;
-  for (let k = 0; k <= cols; k++) wall(Hh + 3, (k - cols / 2) * step, 0, false);
-  for (let j = 0; j <= rows; j++) wall(W + 3, 0, (j - rows / 2) * step, true);
-  const plots = islandLayout();
+  const mow = cv(256, 256, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#2a7f49' : '#339a58'; x.fillRect(i * 32, 0, 33, h); } for (let i = 0; i < 1500; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * 0.04})`; x.fillRect(Math.random() * w, Math.random() * h, 3, 2); } }); mow.repeat.set(1 / 128, 1 / 128);
+  const floor = new THREE.Mesh(new THREE.ShapeGeometry(shape, 48), new THREE.MeshStandardMaterial({ map: mow, roughness: 0.95 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.12; floor.receiveShadow = true; g.add(floor);
+  const ads = cv(512, 64, (x, w, h) => { const C = [['#e23b3b', '#fff'], ['#2c62d0', '#fff'], ['#f2c21a', '#222'], ['#1f9e57', '#fff'], ['#ffffff', '#c0272d'], ['#111827', '#f2c21a']], T = ['SKY LEAGUE', 'FLY HIGH', 'CLOUD 9', 'GOAL!', 'SKY CUP', 'PLAY ON']; for (let k = 0; k < 6; k++) { x.fillStyle = C[k][0]; x.fillRect(k * 85.33, 0, 86, h); x.fillStyle = C[k][1]; x.font = '800 26px "DejaVu Sans", Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(T[k], k * 85.33 + 43, 34); x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(k * 85.33, 0, 2, h); } });
+  g.add(sweep(racetrack(-D + 2, 480), [[0, 0, 0, 3.6]], new THREE.MeshStandardMaterial({ map: ads, roughness: 0.6, side: THREE.DoubleSide }), { u: 64 }));
+  g.add(sweep(racetrack(-D + 2, 480), [[0, 3.6, -0.8, 3.6]], white, { u: 20 }));
+  const side = M(0xbfae90, 0.9, { surface: 'stone', repeat: 2 }), topG = M(0x5bbf4a, 0.9), step = STADIUM.cell, wallMats = [side, side, topG, side, side, side];
+  const plots = islandLayout(), seen = new Set(), wall = (x1, z1, x2, z2) => { const key = [x1, z1, x2, z2].map((v) => Math.round(v)).join(); if (seen.has(key)) return; seen.add(key); const alongX = z1 === z2, len = Math.hypot(x2 - x1, z2 - z1) + 3, w = new THREE.Mesh(new THREE.BoxGeometry(alongX ? len : 3, 6, alongX ? 3 : len), wallMats); w.position.set((x1 + x2) / 2, 3, (z1 + z2) / 2); w.castShadow = w.receiveShadow = true; g.add(w); };
+  const h2 = step / 2;
+  for (const p of plots) { wall(p.x - h2, p.z - h2, p.x + h2, p.z - h2); wall(p.x - h2, p.z + h2, p.x + h2, p.z + h2); wall(p.x - h2, p.z - h2, p.x - h2, p.z + h2); wall(p.x + h2, p.z - h2, p.x + h2, p.z + h2); }
   for (const p of plots) {
-    const f = fieldTop({ seed: 3 + p.i * 7 + p.j, country: p.country, tick, crowd: 1 }); f.position.set(p.x, 0, p.z); g.add(f);
-    const fl = P.flag({ country: p.country, size: 24, pole: 34 }); fl.position.set(p.x - step / 2, 6, p.z + step / 2); g.add(fl); tick.push(fl);
+    const f = fieldTop({ seed: 3 + p.i * 7 + p.j * 3, country: p.country, tick, crowd: 1 }); f.position.set(p.x, 0, p.z); f.scale.setScalar(2.2); g.add(f);
+    const fl = P.flag({ country: p.country, size: 40, pole: 56 }); fl.position.set(p.x - h2, 6, p.z + h2); g.add(fl); tick.push(fl);
   }
+  // one small flag per country along the roof rim, all round the bowl
+  plots.forEach((p, k) => { const q = outer[Math.floor((k + 0.5) * outer.length / plots.length)], fl = P.flag({ country: p.country, size: 13, pole: 15 }); fl.position.set(q.x - q.nx * 6, 36, q.z - q.nz * 6); g.add(fl); tick.push(fl); });
   g.userData.plots = plots; return g;
 }

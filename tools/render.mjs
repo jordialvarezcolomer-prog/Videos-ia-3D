@@ -13,7 +13,7 @@ const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i
 const sceneArg = args[0] || 'meadowAlarm';
 const sceneData = sceneArg.endsWith('.json') ? JSON.parse(readFileSync(resolve(sceneArg), 'utf8')) : null;
 const scene = sceneData ? sceneData.id : sceneArg;
-const legacy = args.includes('--legacy');
+const legacy = args.includes('--legacy'), SS = +(process.env.SS || opt('ss', 1));   // SS=2: render at 2x and downscale (smooth edges)
 const fps = +opt('fps', 30);
 const out = resolve(opt('out', 'renders'));
 const tag = scene + (legacy ? '_legacy' : '');
@@ -25,7 +25,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const page = await browser.newPage({ viewport: { width: 1000, height: 1100 } });
 page.on('console', (m) => { if (m.type() === 'error') console.error('[page]', m.text()); });
 page.on('pageerror', (e) => console.error('[pageerror]', e.message));
-await page.goto('file://' + resolve('dist/index.html') + '?render=1' + (sceneData ? '' : '&scene=' + scene));
+await page.goto('file://' + resolve('dist/index.html') + '?render=1' + (SS > 1 ? '&ss=' + SS : '') + (sceneData ? '' : '&scene=' + scene));
 await page.waitForFunction(() => window.ready === true, null, { timeout: 60000 });
 const dur = sceneData ? await page.evaluate(([d, l]) => window.loadSceneData(d, l), [sceneData, legacy]) : await page.evaluate(([s, l]) => window.loadScene(s, l), [scene, legacy]);
 const from = +opt('from', 0), to = +opt('to', dur);
@@ -45,5 +45,5 @@ for (let i = 0; i < n; i++) {
 }
 await browser.close();
 const mp4 = `${out}/${tag}.mp4`;
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-i', `${frameDir}/%05d.png`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', mp4]);
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-i', `${frameDir}/%05d.png`, ...(SS > 1 ? ['-vf', 'scale=576:1024:flags=lanczos'] : []), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', mp4]);
 console.log(`\n${mp4}`);

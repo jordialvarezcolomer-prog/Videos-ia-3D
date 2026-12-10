@@ -12,7 +12,7 @@ import { Director, SIM_HZ, SCENES, CHANNELS, Easing, ideaToScene, compile, valid
 const qs = new URLSearchParams(location.search);
 const $ = (s) => document.querySelector(s);
 const canvas = $('#gl'), overlay = $('#ov');
-const director = new Director({ canvas, overlay, width: 576, height: 1024 });
+const director = new Director({ canvas, overlay, width: 576, height: 1024, pixelRatio: +qs.get('ss') || 1 });   // ?ss=2 → 2× supersampled render (downscaled by ffmpeg)
 window.director = director;
 window.auditEnvironment = auditEnvironment; window.buildEnvironment = buildEnvironment; window.ENV_NAMES = Object.keys(ENVIRONMENTS); // tools/audit.mjs
 
