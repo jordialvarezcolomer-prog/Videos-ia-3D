@@ -277,6 +277,8 @@ export class Director {
         const needH = span / this.stage.camera.aspect;
         if (s.dist === undefined) fit.dist = Math.max(needH, 6) / 2 / Math.tan(vfov / 2);
       }
+      const V = (st) => st && { pos: new THREE.Vector3(...st.pos), target: new THREE.Vector3(...st.target), fov: st.fov ?? s.fov, roll: st.roll || 0 };   // explicit camera moves: from/to = {pos:[x,y,z], target:[x,y,z]}
+      if (s.from && Array.isArray(s.from.pos)) { s.from = V(s.from); s.to = V(s.to); }
       this.rig.minY = (this.env.ground || 0) + 0.6;
       this.rig.bounds = this.env.cameraBounds || null;
       s.distScale = s.distScale ?? lensScale(this.env.lens); // epic exteriors: camera pulled back, nothing cut by the edges

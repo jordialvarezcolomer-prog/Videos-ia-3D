@@ -27,16 +27,54 @@ const TURF = ['#2e8b57', '#3cb371'];
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 
 // ─────────────────────────────── shared resources (built once) ───────────────────────────────
-let RES = null;
-function res() {
-  if (RES) return RES;
-  const turf = cv(1024, 683, (x, w, h) => {
-    const n = 14; for (let i = 0; i < n; i++) { x.fillStyle = TURF[i % 2]; x.fillRect(i * w / n, 0, w / n + 1, h); }
+/** every white marking of the pitch (touchlines, halfway, circle, boxes, arcs, corner arcs) on a w × h canvas */
+function drawMarks(x, w, h) {
     const k = w / PW, m = 1.1 * k; x.strokeStyle = '#fff'; x.lineWidth = 0.28 * k; x.lineJoin = 'miter';
     x.strokeRect(m, m, w - 2 * m, h - 2 * m); x.beginPath(); x.moveTo(w / 2, m); x.lineTo(w / 2, h - m); x.stroke();
     x.beginPath(); x.arc(w / 2, h / 2, 4.2 * k, 0, 7); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(w / 2, h / 2, 0.38 * k, 0, 7); x.fill();
     for (const s of [0, 1]) { const px = s ? w - m : m, d = s ? -1 : 1; x.strokeRect(s ? px - 5.6 * k : px, h / 2 - 7.5 * k, 5.6 * k, 15 * k); x.strokeRect(s ? px - 2 * k : px, h / 2 - 3.6 * k, 2 * k, 7.2 * k); x.beginPath(); x.arc(px + d * 3.8 * k, h / 2, 0.3 * k, 0, 7); x.fill(); x.beginPath(); x.arc(px + d * 5.6 * k, h / 2, 3.2 * k, d > 0 ? -0.95 : Math.PI - 0.95, d > 0 ? 0.95 : Math.PI + 0.95); x.stroke(); }
     for (const [cx, cy, a] of [[m, m, 0], [w - m, m, 1], [w - m, h - m, 2], [m, h - m, 3]]) { x.beginPath(); x.arc(cx, cy, 1.1 * k, a * Math.PI / 2, (a + 1) * Math.PI / 2); x.stroke(); }
+}
+
+
+// ───────────────────────── HQ turf: blade-level grass, six mowing patterns (one per "country style") ─────────────────────────
+const TURF_STYLES = ['stripes', 'wide', 'checker', 'diagonal', 'cross', 'rings'];
+const TURFHQ = {};
+function turfHQ(style = 0) {
+  if (TURFHQ[style]) return TURFHQ[style];
+  const kind = TURF_STYLES[style % TURF_STYLES.length], W = 1536, H = 1024;
+  const DARK = ['#2c8a4a', '#2f8f4e', '#2a8446'], LIGHT = ['#46b565', '#4ab968', '#41ad60'];
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  let s = 17 + style * 101; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const band = (i, j) => { const q = kind === 'checker' ? (i + j) % 2 : kind === 'diagonal' ? (i + j) % 2 : i % 2; return q; };
+  const nx = kind === 'wide' ? 8 : kind === 'checker' ? 16 : kind === 'cross' ? 12 : 20, ny = kind === 'checker' ? 10 : kind === 'cross' ? 8 : kind === 'diagonal' ? 14 : 1;
+  x.fillStyle = '#2f8f4e'; x.fillRect(0, 0, W, H);
+  if (kind === 'rings') { const cx = W / 2, cy = H / 2, n = 16; for (let k = n; k >= 0; k--) { x.fillStyle = k % 2 ? DARK[0] : LIGHT[0]; x.beginPath(); x.ellipse(cx, cy, (k + 1) * W / n * 0.6, (k + 1) * H / n * 0.6 * 1.1, 0, 0, 7); x.fill(); } }
+  else if (kind === 'diagonal') { x.save(); x.beginPath(); x.rect(0, 0, W, H); x.clip(); const n = 22, bw = (W + H) / n; for (let k = -n; k < n * 2; k++) { x.fillStyle = k % 2 ? DARK[0] : LIGHT[0]; x.beginPath(); x.moveTo(k * bw, 0); x.lineTo(k * bw + bw, 0); x.lineTo(k * bw + bw - H, H); x.lineTo(k * bw - H, H); x.fill(); } x.restore(); }
+  else if (kind === 'cross') { for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const q = (i % 2) ^ (j % 2); x.fillStyle = q ? DARK[0] : LIGHT[0]; x.fillRect(i * W / nx, j * H / ny, W / nx + 1, H / ny + 1); } for (let i = 0; i < nx; i += 2) { x.fillStyle = 'rgba(255,255,255,0.05)'; x.fillRect(i * W / nx, 0, W / nx, H); } }
+  else for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const q = band(i, j); x.fillStyle = q ? DARK[0] : LIGHT[0]; x.fillRect(i * W / nx, j * H / ny, W / nx + 1, H / ny + 1); }
+  // soft light variation (cloud shade, wear) so the turf never looks flat
+  for (let k = 0; k < 40; k++) { const gx = r() * W, gy = r() * H, gr = x.createRadialGradient(gx, gy, 0, gx, gy, 120 + r() * 220); const light = r() < 0.5; gr.addColorStop(0, light ? 'rgba(255,255,200,0.07)' : 'rgba(0,40,10,0.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H); }
+  // blades: tens of thousands of tiny strokes in lighter / darker greens, leaning along the mowing direction
+  x.lineCap = 'round';
+  for (let k = 0; k < 120000; k++) { const bx = r() * W, by = r() * H, len = 3 + r() * 6, lean = (r() - 0.5) * 1.6, t = r(); x.strokeStyle = t < 0.4 ? `rgba(120,215,120,${0.12 + r() * 0.2})` : t < 0.75 ? `rgba(18,92,42,${0.12 + r() * 0.2})` : `rgba(200,240,120,${0.06 + r() * 0.1})`; x.lineWidth = 0.8 + r() * 0.9; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + lean * 2, by - len); x.stroke(); }
+  // worn patches: goalmouths, centre spot, penalty spots
+  for (const [px, py, pr] of [[W / 2, H / 2, 40], [W * 0.1, H / 2, 70], [W * 0.9, H / 2, 70]]) { const gr = x.createRadialGradient(px, py, 0, px, py, pr); gr.addColorStop(0, 'rgba(150,130,70,0.28)'); gr.addColorStop(1, 'rgba(150,130,70,0)'); x.fillStyle = gr; x.fillRect(px - pr, py - pr, pr * 2, pr * 2); }
+  drawMarks(x, W, H);
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16;
+  // fine grass relief (bump): small noisy blobs, repeated
+  const b = document.createElement('canvas'); b.width = b.height = 256; const bx = b.getContext('2d'); bx.fillStyle = '#808080'; bx.fillRect(0, 0, 256, 256);
+  for (let k2 = 0; k2 < 9000; k2++) { const v = 70 + r() * 150; bx.strokeStyle = `rgb(${v},${v},${v})`; bx.lineWidth = 1 + r(); const px = r() * 256, py = r() * 256; bx.beginPath(); bx.moveTo(px, py); bx.lineTo(px + (r() - 0.5) * 3, py - 3 - r() * 4); bx.stroke(); }
+  const bump = new THREE.CanvasTexture(b); bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(16, 11); bump.anisotropy = 8;
+  return TURFHQ[style] = new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.6, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+}
+export const TURF_STYLE_COUNT = TURF_STYLES.length;
+let RES = null;
+function res() {
+  if (RES) return RES;
+  const turf = cv(1024, 683, (x, w, h) => {
+    const n = 14; for (let i = 0; i < n; i++) { x.fillStyle = TURF[i % 2]; x.fillRect(i * w / n, 0, w / n + 1, h); }
+    drawMarks(x, w, h);
   });
   const avenue = cv(256, 256, (x, w, h) => { x.fillStyle = '#2b7d4c'; x.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)'; x.fillRect(i * 32, 0, 32, h); } x.fillStyle = 'rgba(255,255,255,0.8)'; x.fillRect(0, 0, 5, h); x.fillRect(w - 5, 0, 5, h); });
   avenue.wrapS = avenue.wrapT = THREE.RepeatWrapping;
@@ -111,9 +149,14 @@ export function crowdMesh(spots, colors, seed, tick) {
 
 // ─────────────────────────────── one pitch on a roof ───────────────────────────────
 /** pitch + goals + flags + benches + stands, origin at the pitch centre on the roof (y = 0). */
-export function fieldTop({ seed = 1, country = 'brazil', tick = [], crowd = 1, goals = true } = {}) {
+export function fieldTop({ seed = 1, country = 'brazil', tick = [], crowd = 1, goals = true, hq = false, style = 0 } = {}) {
   const Rs = res(), R = rng(seed), g = new THREE.Group(), pal = palettes(country);
-  const turf = new THREE.Mesh(new THREE.PlaneGeometry(PW, PD), Rs.turfMat); turf.rotation.x = -Math.PI / 2; turf.position.y = 0.02; turf.receiveShadow = true; g.add(turf);
+  const turf = new THREE.Mesh(new THREE.PlaneGeometry(PW, PD), hq ? turfHQ(style) : Rs.turfMat); turf.rotation.x = -Math.PI / 2; turf.position.y = 0.02; turf.receiveShadow = true; g.add(turf);
+  if (hq) {   // the country's colours on the pitch: painted end zones behind the goals + advertising boards along both touchlines
+    const c1 = new THREE.Color(pal[0]), c2 = new THREE.Color(pal[1] ?? pal[0]);
+    for (const sg of [-1, 1]) { const z = new THREE.Mesh(new THREE.PlaneGeometry(4.2, PD - 2.4), new THREE.MeshStandardMaterial({ color: c1, transparent: true, opacity: 0.5, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); z.rotation.x = -Math.PI / 2; z.position.set(sg * (PW / 2 - 3.3), 0.035, 0); g.add(z); const z2 = new THREE.Mesh(new THREE.PlaneGeometry(1.4, PD - 2.4), new THREE.MeshStandardMaterial({ color: c2, transparent: true, opacity: 0.55, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); z2.rotation.x = -Math.PI / 2; z2.position.set(sg * (PW / 2 - 6.1), 0.04, 0); g.add(z2); }
+    for (const sg of [-1, 1]) for (let q = 0; q < 6; q++) { const bd = new THREE.Mesh(new THREE.BoxGeometry(PW / 6 - 0.2, 0.7, 0.18), new THREE.MeshStandardMaterial({ color: q % 2 ? c1 : c2, roughness: 0.5 })); bd.position.set(-PW / 2 + PW / 12 + q * PW / 6, 0.4, sg * (PD / 2 + 0.9)); bd.castShadow = true; g.add(bd); }
+  }
   if (goals) for (const s of [-1, 1]) {
     const goal = new THREE.Group(), fr = new THREE.Mesh(Rs.frame, Rs.frameMat), net = new THREE.Mesh(Rs.netGeo, Rs.netMat); fr.castShadow = true; goal.add(fr, net);
     goal.position.set(s * (PW / 2 - 1.1), 0.02, 0); goal.rotation.y = s > 0 ? Math.PI : 0; g.add(goal);

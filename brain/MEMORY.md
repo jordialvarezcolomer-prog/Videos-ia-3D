@@ -137,3 +137,8 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 - La isla es redonda (radio 412) y toda ella es un estadio circular: fachada con arcos en el borde, gradas con fans, 32 banderitas en el techo, vallas publicitarias, y dentro los 32 campos (x2.2, celdas de 100, muros de piedra con césped) con su bandera grande. Sin ciudad, calles ni explanada fuera.
 - Layout: rejilla con media celda de desfase, los 32 más cercanos al centro (4/6/6/6/6/4). Árbitro en el campo de España (50,250), fans argentinos en el muro de su campo (z=300), kicker en el césped (50,340) y el balón sale por encima de las gradas.
 - Roca: `islandRock({cap:true, calmTop})` = borde circular perfecto y tapa de césped. Nubes: puffs lumpy (icosfera 3 soldada + ruido + mapa algodonoso) con halos suaves. Render con supermuestreo: `SS=2 node tools/episode.mjs … --render` (2x y reducción lanczos).
+
+## Hook v10 (primer frame de impacto, hierba HQ, sobrevuelo)
+- Primer frame: plano alto y cercano sobre los campos (hierba, patrones, pintura por país, público, banderas) y pull-back rápido que revela la isla. Luz más cálida/brillante (celestial: sol 3.1, exposición 1.12, bloom 0.42).
+- Hierba HQ (`fieldcity.js turfHQ`): textura 1536×1024 con 120k briznas, parches de desgaste, relieve (bump) y 6 patrones de corte (rayas, anchas, damero, diagonal, cruzado, círculos) repartidos por campo; cada campo con zonas de portería pintadas y vallas con los colores del país.
+- Sobrevuelo (L2): cámara explícita `from/to:{pos,target}` (ahora soportado por el Director) que desliza por el pasillo de la fila delantera, entre gradas y sobre la hierba.

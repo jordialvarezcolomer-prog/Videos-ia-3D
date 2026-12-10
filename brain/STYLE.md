@@ -93,3 +93,4 @@ Este documento es la parte del "cerebro" que se puede leer. La versión que ejec
 - **Roca**: bump + musgo en las repisas + vetas de arcilla y arenisca.
 - (v8) Isla: TODO el suelo exterior al estadio son campos de fútbol grandes pegados, sin carreteras ni edificios. Subtítulos pop1: cada palabra se apaga con su voz y entra con un rebote suave. Suelo lejano bajo las nubes: ciudad vista desde arriba.
 - (v9) Isla redonda = estadio circular completo (sin exterior). Nubes: puffs con relieve + halo suave; render final con SS=2.
+- (v10) Primer frame = plano hero luminoso sobre los campos; un sobrevuelo bajo entre las gradas; hierba con briznas y patrones de corte distintos por país. Cámaras explícitas con `from/to:{pos,target}`.

@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import * as P from './props.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
-import { fieldTop, mast, crowdMesh } from './fieldcity.js';
+import { fieldTop, mast, crowdMesh, TURF_STYLE_COUNT } from './fieldcity.js';
 import { STADIUM, islandLayout, racetrack } from './skyleague_layout.js';
 
 const M = (c, r = 0.8, e) => toonMat(c, r, e);
@@ -91,7 +91,7 @@ export function stadium({ tick = [], seed = 31 } = {}) {
   const h2 = step / 2;
   for (const p of plots) { wall(p.x - h2, p.z - h2, p.x + h2, p.z - h2); wall(p.x - h2, p.z + h2, p.x + h2, p.z + h2); wall(p.x - h2, p.z - h2, p.x - h2, p.z + h2); wall(p.x + h2, p.z - h2, p.x + h2, p.z + h2); }
   for (const p of plots) {
-    const f = fieldTop({ seed: 3 + p.i * 7 + p.j * 3, country: p.country, tick, crowd: 1 }); f.position.set(p.x, 0, p.z); f.scale.setScalar(2.2); g.add(f);
+    const f = fieldTop({ seed: 3 + p.i * 7 + p.j * 3, country: p.country, tick, crowd: 1, hq: true, style: (((p.i * 3 + p.j * 5 + 7) % TURF_STYLE_COUNT) + TURF_STYLE_COUNT) % TURF_STYLE_COUNT }); f.position.set(p.x, 0, p.z); f.scale.setScalar(2.2); g.add(f);
     const fl = P.flag({ country: p.country, size: 40, pole: 56 }); fl.position.set(p.x - h2, 6, p.z + h2); g.add(fl); tick.push(fl);
   }
   // one small flag per country along the roof rim, all round the bowl

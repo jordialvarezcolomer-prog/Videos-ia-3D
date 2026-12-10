@@ -31,8 +31,10 @@ function build() {
   S.props.ball = { type: 'soccerBall', at: [RX + 3, RZ + 3], bob: [0.25, 0.25, 0] };
   for (const n of [6, 7, 8, 9, 10]) at(n, 0, 'ref', 'talk', n === 8 ? 0.6 : n === 7 ? 1.3 : 1.6);
   // 1–5: the island, the stadium, the pitches, the flags, the fans
-  shot(1, { hook: true, type: 'push', subject: [0, -40, 40], framing: 'extremeWide', az: 0.1, el: 0.5, dist: 780, push: 0.3, ease: 'weightShift' });
-  shot(2, { type: 'truck', subject: [0, 10, 0], framing: 'extremeWide', az: 0.1, el: 0.62, dist: 420, truck: 0.1 });
+  // L1 = the hero frame: bright and close over the pitches (blade-level grass, mowing patterns, country paint, crowds, flags), then a fast pull-back that reveals the island
+  shot(1, { hook: true, type: 'static', framing: 'extremeWide', ease: 'camera', trim: [0, 0], handheld: 0.004, from: { pos: [30, 120, 330], target: [30, 0, 170] }, to: { pos: [0, 330, 720], target: [0, -60, 40] } });
+  // L2 = fly-over: the camera glides down the front row of pitches, between the stands, above the grass (every pitch has its own mowing pattern, painted end zones and crowd)
+  shot(2, { type: 'static', framing: 'extremeWide', ease: 'linear', trim: [0, 0], handheld: 0.004, from: { pos: [-190, 20, 250], target: [-70, 1, 250] }, to: { pos: [110, 20, 250], target: [230, 1, 250] } });
   shot(3, { type: 'crane', subject: [0, -150, 40], framing: 'extremeWide', az: 0.9, el: -0.12, dist: 520, rise: 0.5, orbit: -0.55, push: 0.12 });   // rises through the clouds, orbiting the rock, to reveal the island
   shot(4, { type: 'push', subject: [0, 10, 20], framing: 'extremeWide', az: 0.0, el: 0.85, dist: 380, push: 0.08 });   // high 3/4 view: the 32 pitches AND their flags
   shot(5, { type: 'push', subject: [-53, 9, 300], framing: 'wide', az: P - 0.12, el: 0.06, dist: 20, push: 0.06 });

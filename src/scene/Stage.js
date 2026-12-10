@@ -59,11 +59,11 @@ export const LIGHTING = {
   },
   celestial: {
     desc: 'Heavenly hook (Sky League v4): crisp noon sun, deep saturated blue sky fading to white at the horizon, a whisper of haze (0.0006) so the whole floating island reads at once, soft bloom on the clouds.',
-    sun: { color: 0xfff6e2, intensity: 2.7, pos: [-110, 160, 120] },
+    sun: { color: 0xfff1d6, intensity: 3.1, pos: [-110, 160, 120] },
     hemi: { sky: 0x4aa8ff, ground: 0xe8f0ff, intensity: 1.05 },
     sky: { top: 0x0f62e0, mid: 0x4aa6ff, bottom: 0xc4e0ff, sunGlow: 0xfff8e0, sunDir: [-0.4, 0.5, -0.75] },
-    fog: { color: 0xcfe6ff, density: 0.00018 }, exposure: 1.05, fill: 0.55, rim: 1.1, env: 0.7,
-    bloom: { strength: 0.3, radius: 0.6, threshold: 1.8 },
+    fog: { color: 0xcfe6ff, density: 0.00018 }, exposure: 1.12, fill: 0.55, rim: 1.1, env: 0.7,
+    bloom: { strength: 0.42, radius: 0.65, threshold: 1.5 },
   },
   overcast: {
     desc: 'Grey English afternoon (Sky League · England): soft cool key, silver sky, light haze; still readable and PBR-rich, never gloomy.',
