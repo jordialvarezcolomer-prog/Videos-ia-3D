@@ -45,5 +45,5 @@ for (let i = 0; i < n; i++) {
 }
 await browser.close();
 const mp4 = `${out}/${tag}.mp4`;
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-i', `${frameDir}/%05d.png`, ...(SS > 1 ? ['-vf', 'scale=576:1024:flags=lanczos'] : []), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', mp4]);
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-i', `${frameDir}/%05d.png`, ...(SS > 1 ? ['-vf', 'scale=1080:1920:flags=lanczos,unsharp=5:5:0.7:3:3:0.0'] : []), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', mp4]);
 console.log(`\n${mp4}`);

@@ -105,7 +105,7 @@ const cloudRes = () => CLOUD ||= (() => {
   tx.putImageData(id, 0, 0); const map = new THREE.CanvasTexture(tc); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
   const hc = document.createElement('canvas'); hc.width = hc.height = 128; const hx = hc.getContext('2d'), gr = hx.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.45, 'rgba(240,247,255,0.35)'); gr.addColorStop(1, 'rgba(235,244,255,0)'); hx.fillStyle = gr; hx.fillRect(0, 0, 128, 128);
   const halo = new THREE.CanvasTexture(hc); halo.colorSpace = THREE.SRGBColorSpace;
-  return { geo, mat: new THREE.MeshStandardMaterial({ color: 0xffffff, map, roughness: 1, metalness: 0, emissive: 0xe6efff, emissiveIntensity: 0.3, fog: true }), halo: new THREE.SpriteMaterial({ map: halo, color: 0xf2f7ff, opacity: 0.32, transparent: true, depthWrite: false, fog: true }) };
+  return { geo, mat: new THREE.MeshStandardMaterial({ color: 0xffffff, map, roughness: 1, metalness: 0, emissive: 0xe6efff, emissiveIntensity: 0.3, fog: true }), halo: new THREE.SpriteMaterial({ map: halo, color: 0xf2f7ff, opacity: 0.14, transparent: true, depthWrite: false, fog: true }) };
 })();
 const BELLY = new THREE.Color(0xa8bde6), CROWN = new THREE.Color(0xffffff), WARM = new THREE.Color(0xfff1dc);
 /** a 3D cumulus: `size` ≈ its half width; flat base at y = 0 */

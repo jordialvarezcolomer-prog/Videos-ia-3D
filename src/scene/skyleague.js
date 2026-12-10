@@ -60,11 +60,11 @@ export const SKY_ENVIRONMENTS = {
   // ───────────────────────── v4 hook: one floating island, 32 country plots, heavenly clouds ─────────────────────────
   skyIsland() {
     const g = new THREE.Group(), tick = [];
-    const cfg = { ballsFrom: Infinity }; g.add(skyIsland({ tick, cfg }));
+    const cfg = { ballsFrom: Infinity, cityFrom: Infinity, cityTo: Infinity }; g.add(skyIsland({ tick, cfg }));
     g.traverse((o) => { if (o.userData.tick && !tick.includes(o)) tick.push(o); });
     for (const [c, n, s] of [[0xffffff, 900, 7], [0xfff3c4, 500, 3]]) { const dust = P.pollen({ count: n, size: [760, 260, 640], seed: s, color: c }); dust.position.set(0, 80, 60); g.add(dust); tick.push(dust); }
     const update = (t) => { for (const o of tick) o.userData.tick(t); };
-    return { group: g, lighting: 'celestial', lens: 'epic', far: 9000, ground: 0, configure: (p) => { if (p.ballsFrom !== undefined) cfg.ballsFrom = p.ballsFrom; }, update, spots: { center: [0, 0], referee: [50, 250] } };
+    return { group: g, lighting: 'celestial', lens: 'epic', far: 9000, ground: 0, configure: (p) => { for (const k of ['ballsFrom', 'cityFrom', 'cityTo']) if (p[k] !== undefined) cfg[k] = p[k]; }, update, spots: { center: [0, 0], referee: [50, 250] } };
   },
 
   // ───────────────────────── the hook (v3): the whole league inside one floating city ─────────────────────────

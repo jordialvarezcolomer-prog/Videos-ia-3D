@@ -46,11 +46,11 @@ function build() {
   at(7, 0.0, 'kicker', 'setPosition', RX, 340, 0); at(7, 0.0, null, 'propSet', 'ball2', [RX, 347.6]);
   at(7, 0.05, 'kicker', 'moveTo', [[RX, 345.6]], { style: 'run' }); at(7, 0.5, 'kicker', 'play', 'kick');
   at(7, 0.8, null, 'propPath', 'ball2', [[0, RX, 0.8, 347.6], [0.5, RX, 16, 368], [1.0, RX, 44, 396], [1.7, RX, 56, 436], [2.6, RX, 42, 490], [4.2, RX, -260, 600]]);
-  S.envParams = { ballsFrom: T(7) + 1.5 };
+  S.envParams = { ballsFrom: T(7) + 1.5, cityFrom: T(9) - 0.05, cityTo: T(10) };
   shot(7, { type: 'truck', subject: 'kicker', framing: 'full', az: P - 0.5, el: 0.1, dist: 15, truck: 0.08 });
   shot(8, { type: 'static', subject: 'ref', framing: 'cowboy', az: 0.0, el: 0.0, dist: 9 });
   at(8, 0, 'ref', 'express', 'determined');
-  shot(9, { type: 'push', subject: [0, -1200, 1850], framing: 'extremeWide', az: P, el: 0.75, dist: 1500, push: 0.06 });   // from the edge, high above the clouds, looking down and out: clouds, falling balls, the ground far, far below
+  shot(9, { type: 'push', subject: [0, -1130, 2000], framing: 'extremeWide', az: P, el: 0.75, dist: 1500, push: 0.06 });   // from the edge, high above the clouds, looking down and out: clouds, falling balls, the ground far, far below
   shot(10, { type: 'static', subject: 'ref', framing: 'cowboy', az: -0.15, el: -0.12, dist: 8 });
   at(10, 0.0, 'ref', 'express', 'smug');
   return S;

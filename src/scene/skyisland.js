@@ -12,31 +12,19 @@ import { floatBall } from './skycity.js';
 import { ISLAND } from './skyleague_layout.js';
 import { islandRock, cumulus } from './skyrock.js';
 import { stadium } from './skystadium.js';
+import { farCity } from './skyfarcity.js';
 
 const place = (g, o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); g.add(o); return o; };
 
-export function skyIsland({ seed = 21, tick = [], cfg = { ballsFrom: Infinity } } = {}) {
+export function skyIsland({ seed = 21, tick = [], cfg = { ballsFrom: Infinity, cityFrom: Infinity, cityTo: Infinity } } = {}) {
   const g = new THREE.Group(), R = rng(seed), { a, b } = ISLAND, K = 1.34;   // K keeps the clouds spread as wide as round the old, bigger island
   g.add(islandRock({ a, b, depth: 330, seed: 5, cap: true, calmTop: 0.07 }));
   const st = stadium({ tick }); g.add(st); g.userData.plots = st.userData.plots;
   // an endless sheet of soft stratus far below (no void under the island)
-  const sheet = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.clearRect(0, 0, 512, 512); for (let k = 0; k < 80; k++) { const px = Math.random() * 512, py = Math.random() * 512, r = 30 + Math.random() * 80, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(244,249,255,0.3)'); gr.addColorStop(1, 'rgba(244,249,255,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, 2 * r, 2 * r); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const sheet = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.clearRect(0, 0, 512, 512); for (let k = 0; k < 55; k++) { const px = R() * 512, py = R() * 512, r = 30 + R() * 80, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(244,249,255,0.2)'); gr.addColorStop(1, 'rgba(244,249,255,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, 2 * r, 2 * r); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const floor = new THREE.Mesh(new THREE.CircleGeometry(5200, 48), new THREE.MeshBasicMaterial({ map: sheet, fog: true, transparent: true, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = -470; g.add(floor);
-  // far below, very far: the ground, glimpsed through the gaps of the cloud sheet
-  const land = (() => { // a CITY seen from very high up: street grid, blocks, parks, a river, lit windows
-    const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'); x.fillStyle = '#6d6f78'; x.fillRect(0, 0, 1024, 1024);
-    let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const pal = ['#d9cdb4', '#c9b79a', '#b8bcc6', '#c97b5a', '#e6dccb', '#9aa2b4', '#d8b48a', '#8f96a6'];
-    for (let by = 0; by < 1024; by += 64) for (let bx = 0; bx < 1024; bx += 64) {
-      const w = 64, big = r() < 0.12;
-      if (r() < 0.1) { x.fillStyle = '#4f9a52'; x.fillRect(bx + 5, by + 5, w - 10, w - 10); for (let k = 0; k < 14; k++) { x.fillStyle = '#2f7a3c'; x.beginPath(); x.arc(bx + 10 + r() * 44, by + 10 + r() * 44, 4 + r() * 3, 0, 7); x.fill(); } continue; }
-      for (let q = 0; q < 4; q++) { const ix = bx + 6 + (q % 2) * 28, iy = by + 6 + (q >> 1) * 28; x.fillStyle = pal[Math.floor(r() * pal.length)]; x.fillRect(ix, iy, 24, 24); x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(ix + 24, iy + 3, 3, 24); x.fillRect(ix + 3, iy + 24, 24, 3); if (big) { x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(ix + 7, iy + 7, 10, 10); } if (r() < 0.35) { x.fillStyle = '#ffd98a'; x.fillRect(ix + 4 + r() * 12, iy + 4 + r() * 12, 3, 3); } }
-    }
-    x.strokeStyle = 'rgba(255,230,150,0.55)'; x.lineWidth = 2; for (let k = 0; k < 1024; k += 64) { x.beginPath(); x.moveTo(k + 32, 0); x.lineTo(k + 32, 1024); x.moveTo(0, k + 32); x.lineTo(1024, k + 32); x.stroke(); }
-    x.strokeStyle = '#3c78b8'; x.lineWidth = 34; x.lineCap = 'round'; x.beginPath(); x.moveTo(-20, 700); x.bezierCurveTo(250, 560, 420, 880, 700, 640); x.bezierCurveTo(850, 520, 950, 640, 1050, 560); x.stroke(); x.strokeStyle = '#6aa9e0'; x.lineWidth = 22; x.stroke();
-    x.fillStyle = '#e8dcc0'; x.fillRect(0, 300, 1024, 18); x.fillStyle = '#d9d2c0'; x.fillRect(380, 0, 18, 1024);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(7, 7); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(9000, 48), new THREE.MeshBasicMaterial({ map: land, color: 0xdcebff, fog: false })); ground.rotation.x = -Math.PI / 2; ground.position.y = -1900; g.add(ground);
+  // far below: the metropolis, visible ONLY in the look-down shot (cfg.cityFrom..cityTo), glimpsed between the clouds
+  const city = farCity({ cfg }); g.add(city); tick.push(city);
   // balls that have been kicked out: they tumble down for ever (looping), all round and far beyond the rim
   const NB = 260, ballTex = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 64); x.fillStyle = '#16181f'; for (let k = 0; k < 9; k++) { x.beginPath(); const px = (k % 5) * 26 + (k > 4 ? 13 : 0), py = k > 4 ? 44 : 18; for (let q = 0; q < 5; q++) { const an = q * 1.2566 + 0.3; x[q ? 'lineTo' : 'moveTo'](px + Math.cos(an) * 9, py + Math.sin(an) * 9); } x.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.5 }), NB), bo = new THREE.Object3D(), fb = [];

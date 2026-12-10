@@ -59,11 +59,11 @@ export const LIGHTING = {
   },
   celestial: {
     desc: 'Heavenly hook (Sky League v4): crisp noon sun, deep saturated blue sky fading to white at the horizon, a whisper of haze (0.0006) so the whole floating island reads at once, soft bloom on the clouds.',
-    sun: { color: 0xfff1d6, intensity: 3.1, pos: [-110, 160, 120] },
+    sun: { color: 0xfff3dc, intensity: 2.8, pos: [-110, 160, 120] },
     hemi: { sky: 0x4aa8ff, ground: 0xe8f0ff, intensity: 1.05 },
     sky: { top: 0x0f62e0, mid: 0x4aa6ff, bottom: 0xc4e0ff, sunGlow: 0xfff8e0, sunDir: [-0.4, 0.5, -0.75] },
-    fog: { color: 0xcfe6ff, density: 0.00018 }, exposure: 1.12, fill: 0.55, rim: 1.1, env: 0.7,
-    bloom: { strength: 0.42, radius: 0.65, threshold: 1.5 },
+    fog: { color: 0xcfe6ff, density: 0.00011 }, exposure: 0.98, fill: 0.5, rim: 1.1, env: 0.7,
+    bloom: { strength: 0.14, radius: 0.4, threshold: 2.2 },
   },
   overcast: {
     desc: 'Grey English afternoon (Sky League · England): soft cool key, silver sky, light haze; still readable and PBR-rich, never gloomy.',
@@ -142,7 +142,7 @@ export class Stage {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 800);
-    this.width = width; this.height = height;
+    this.width = width; this.height = height; this.pr = pixelRatio;
 
     this.sun = new THREE.DirectionalLight(0xffffff, 3);
     this.sun.castShadow = true;
@@ -224,10 +224,10 @@ export class Stage {
   _setBloom(b) {
     if (!b) { this.composer = null; return; }
     if (!this._composer) {
-      const rt = new THREE.WebGLRenderTarget(this.width, this.height, { type: THREE.HalfFloatType, samples: 4, stencilBuffer: true });
+      const rt = new THREE.WebGLRenderTarget(this.width * this.pr, this.height * this.pr, { type: THREE.HalfFloatType, samples: 4, stencilBuffer: true });
       this._composer = new EffectComposer(this.renderer, rt);
       this._composer.addPass(new RenderPass(this.scene, this.camera));
-      this._bloom = new UnrealBloomPass(new THREE.Vector2(this.width, this.height), 0.3, 0.6, 0.9);
+      this._bloom = new UnrealBloomPass(new THREE.Vector2(this.width * this.pr, this.height * this.pr), 0.3, 0.6, 0.9);
       this._composer.addPass(this._bloom);
       this._composer.addPass(new OutputPass());
     }
