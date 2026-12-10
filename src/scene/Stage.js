@@ -77,9 +77,9 @@ export const LIGHTING = {
     desc: 'Low warm sun, long shadows (v1 ancestors flashback).',
     sun: { color: 0xffc58a, intensity: 3.4, pos: [-60, 22, 20] },
     hemi: { sky: 0xffd7a8, ground: 0x8a6a3a, intensity: 0.9 },
-    sky: { top: 0xf0a85a, mid: 0xf8cf8e, bottom: 0xffe7b8, sunGlow: 0xfff0c0, sunDir: [-0.9, 0.2, -0.3] },
-    fog: { color: 0xf3d2a0, near: 40, far: 200 }, exposure: 1.0,
-    bloom: { strength: 0.22, radius: 0.5, threshold: 2.0 },
+    sky: { top: 0xe8923f, mid: 0xf4b877, bottom: 0xf6cf9c, sunGlow: 0xfff0c0, sunDir: [-0.9, 0.2, -0.3] },
+    fog: { color: 0xeab98a, near: 70, far: 420 }, exposure: 0.96,
+    bloom: { strength: 0.12, radius: 0.45, threshold: 2.2 },
   },
   warmInterior: {
     desc: 'Inside the giant tree (v2): warm amber bounce, green canopy light from above.',

@@ -74,6 +74,25 @@ function turfHQ(style = 0) {
   mat.onBeforeCompile = (sh) => { sh.uniforms.detailMap = { value: detail }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D detailMap;').replace('#include <map_fragment>', '#include <map_fragment>\n  { vec3 d1 = texture2D(detailMap, vMapUv * vec2(46.0, 30.0)).rgb; vec3 d2 = texture2D(detailMap, vMapUv * vec2(11.0, 7.3) + 0.37).rgb; diffuseColor.rgb *= 0.45 + 1.1 * d1 * (0.7 + 0.6 * d2); }'); };
   return TURFHQ[style] = mat;
 }
+
+/** generic blade-level grass material for any pitch: mown stripes in `colors`, 100k blades, a fine detail tile for close-ups.
+ *  detail = how many times the 256 px detail tile repeats over the plane [x, y] (≈ one tile per 2 studs) */
+export function grassMaterial({ colors = [0x2c8a4a, 0x46b565], stripes = 12, detail = [40, 40], seed = 5 } = {}) {
+  const W = 1536, H = 768, hx = (n) => '#' + n.toString(16).padStart(6, '0');
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  let sd = seed * 977 + 13; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < stripes; i++) { x.fillStyle = hx(colors[i % 2]); x.fillRect(i * W / stripes, 0, W / stripes + 1, H); }
+  for (let k = 0; k < 30; k++) { const gx = r() * W, gy = r() * H, gr = x.createRadialGradient(gx, gy, 0, gx, gy, 100 + r() * 200); const light = r() < 0.5; gr.addColorStop(0, light ? 'rgba(255,255,200,0.06)' : 'rgba(0,40,10,0.07)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H); }
+  x.lineCap = 'round';
+  for (let k = 0; k < 90000; k++) { const bx = r() * W, by = r() * H, len = 3 + r() * 6, lean = (r() - 0.5) * 1.6, t = r(); x.strokeStyle = t < 0.4 ? `rgba(130,220,120,${0.1 + r() * 0.18})` : t < 0.75 ? `rgba(15,85,40,${0.1 + r() * 0.18})` : `rgba(210,240,130,${0.05 + r() * 0.1})`; x.lineWidth = 0.8 + r() * 0.9; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + lean * 2, by - len); x.stroke(); }
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16;
+  const dc = document.createElement('canvas'); dc.width = dc.height = 256; const dx = dc.getContext('2d'); dx.fillStyle = '#9a9a9a'; dx.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 14000; k++) { const v = 60 + r() * 190, px = r() * 256, py = r() * 256, l = 3 + r() * 8; dx.strokeStyle = `rgba(${v},${v},${v},0.55)`; dx.lineWidth = 0.8 + r() * 1.2; for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { dx.beginPath(); dx.moveTo(px + ox, py + oy); dx.lineTo(px + ox + (r() - 0.5) * 4, py + oy - l); dx.stroke(); } }
+  const dt = new THREE.CanvasTexture(dc); dt.wrapS = dt.wrapT = THREE.RepeatWrapping; dt.anisotropy = 16;
+  const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.9 });
+  mat.onBeforeCompile = (sh) => { sh.uniforms.detailMap = { value: dt }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D detailMap;').replace('#include <map_fragment>', `#include <map_fragment>\n  { vec3 d1 = texture2D(detailMap, vMapUv * vec2(${detail[0].toFixed(1)}, ${detail[1].toFixed(1)})).rgb; vec3 d2 = texture2D(detailMap, vMapUv * vec2(${(detail[0] / 4).toFixed(1)}, ${(detail[1] / 4).toFixed(1)}) + 0.37).rgb; diffuseColor.rgb *= 0.45 + 1.1 * d1 * (0.7 + 0.6 * d2); }`); };
+  return mat;
+}
 export const TURF_STYLE_COUNT = TURF_STYLES.length;
 let RES = null;
 function res() {

@@ -8,6 +8,7 @@ import * as P from './props.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
 import { applySurface } from './textures.js';
+import { grassMaterial } from './fieldcity.js';
 
 const M = (c, r = 0.75, e) => toonMat(c, r, e);
 const place = (g, o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); g.add(o); return o; };
@@ -20,10 +21,7 @@ export { place, M, O, hexs, SPOTS };
 /** common pitch: slab, striped turf, lines, goals, floodlights, banner and stands in the team's colours */
 export function pitch(g, { seed = 1, turf = [0x4fa83a, 0x5cba44], rock = 0xa08a6a, edge = 0x5cba44, wide = 84, deep = 80, slab = true, standColors, bannerText, bannerColors, bannerTextColor, flagCountry, standRows = 7, lights = true } = {}) {
   if (slab) { const slab = P.skySlab({ w: wide, d: deep, depth: 26, rock, edge, seed }); slab.position.set(0, 0, -4); g.add(slab); }
-  const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d');
-  for (let i = 0; i < 12; i++) { x.fillStyle = hexs(turf[i % 2]); x.fillRect(i * (512 / 12), 0, 512 / 12 + 1, 64); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  const grass = new THREE.Mesh(new THREE.PlaneGeometry(wide, deep), applySurface(new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), 'turf', 22));
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(wide, deep), grassMaterial({ colors: turf, stripes: 12, detail: [wide / 1.7, deep / 1.7], seed }));
   grass.rotation.x = -Math.PI / 2; grass.position.set(0, 0, -4); grass.receiveShadow = true; g.add(grass);
   const line = M(0xffffff, 0.6, { surface: 'none' }), y = 0.02; let li = 0;
   const strip = (w, d, px, pz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), line); m.rotation.x = -Math.PI / 2; m.position.set(px, y + (li++) * 0.006, pz); m.receiveShadow = true; g.add(m); };
