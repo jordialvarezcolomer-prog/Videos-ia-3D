@@ -66,7 +66,13 @@ function turfHQ(style = 0) {
   const b = document.createElement('canvas'); b.width = b.height = 256; const bx = b.getContext('2d'); bx.fillStyle = '#808080'; bx.fillRect(0, 0, 256, 256);
   for (let k2 = 0; k2 < 9000; k2++) { const v = 70 + r() * 150; bx.strokeStyle = `rgb(${v},${v},${v})`; bx.lineWidth = 1 + r(); const px = r() * 256, py = r() * 256; bx.beginPath(); bx.moveTo(px, py); bx.lineTo(px + (r() - 0.5) * 3, py - 3 - r() * 4); bx.stroke(); }
   const bump = new THREE.CanvasTexture(b); bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(16, 11); bump.anisotropy = 8;
-  return TURFHQ[style] = new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.6, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  // close-up detail: a tiny seamless grass-noise tile multiplied over the albedo (so the turf stays sharp when the camera is a few studs away)
+  const dc = document.createElement('canvas'); dc.width = dc.height = 256; const dx = dc.getContext('2d'); dx.fillStyle = '#9a9a9a'; dx.fillRect(0, 0, 256, 256);
+  for (let k2 = 0; k2 < 14000; k2++) { const v = 60 + r() * 190, px = r() * 256, py = r() * 256, l = 3 + r() * 8; dx.strokeStyle = `rgba(${v},${v},${v},0.55)`; dx.lineWidth = 0.8 + r() * 1.2; for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { dx.beginPath(); dx.moveTo(px + ox, py + oy); dx.lineTo(px + ox + (r() - 0.5) * 4, py + oy - l); dx.stroke(); } }
+  const detail = new THREE.CanvasTexture(dc); detail.wrapS = detail.wrapT = THREE.RepeatWrapping; detail.anisotropy = 16;
+  const mat = new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.6, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  mat.onBeforeCompile = (sh) => { sh.uniforms.detailMap = { value: detail }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D detailMap;').replace('#include <map_fragment>', '#include <map_fragment>\n  { vec3 d1 = texture2D(detailMap, vMapUv * vec2(46.0, 30.0)).rgb; vec3 d2 = texture2D(detailMap, vMapUv * vec2(11.0, 7.3) + 0.37).rgb; diffuseColor.rgb *= 0.45 + 1.1 * d1 * (0.7 + 0.6 * d2); }'); };
+  return TURFHQ[style] = mat;
 }
 export const TURF_STYLE_COUNT = TURF_STYLES.length;
 let RES = null;

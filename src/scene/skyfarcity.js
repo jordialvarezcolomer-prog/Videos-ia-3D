@@ -8,7 +8,7 @@ import { rng } from '../core/spring.js';
 import { towerMat } from './skycity.js';
 
 const CELL = 200, N = 9;                                   // 18 × 18 blocks, 3600 studs across
-const FAC = [['#a9b3c6', '#2f4a73', '#ffe9b0'], ['#8f9bb0', '#243e66', '#ffd88a'], ['#c0b4a0', '#3a5a80', '#ffe9b0'], ['#6f7b92', '#1c3156', '#ffd070'], ['#b09a86', '#33506f', '#ffe9b0']];
+const FAC = [['#8d98ad', '#1f3a66', '#ffe9b0'], ['#6f7c93', '#18305a', '#ffd88a'], ['#a89a85', '#2a4a72', '#ffe9b0'], ['#566379', '#12264a', '#ffd070'], ['#94806c', '#27425f', '#ffe9b0']];
 const HS = [40, 70, 110, 170, 260, 380, 560];
 const riverZ = (x) => 380 * Math.sin(x / 900) + 120;
 
@@ -24,9 +24,9 @@ export function farCity({ center = [0, -1900, 2650], cfg = { cityFrom: Infinity,
   }
   // ground: asphalt, parks, river (one texture, no repeat)
   const S = 2048, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), u = S / (2 * N * CELL);
-  x.fillStyle = '#4b4e57'; x.fillRect(0, 0, S, S);
+  x.fillStyle = '#3a3d46'; x.fillRect(0, 0, S, S);
   x.strokeStyle = 'rgba(255,225,140,0.35)'; x.lineWidth = 1.5; for (let k = -N; k <= N; k++) { const p = (k * CELL + N * CELL) * u; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, S); x.moveTo(0, p); x.lineTo(S, p); x.stroke(); }
-  for (const b of blocks) { const px = (b.x - CELL / 2 + N * CELL) * u, pz = (b.z - CELL / 2 + N * CELL) * u, w = (CELL - 30) * u; if (b.park) { x.fillStyle = '#3f8f4a'; x.fillRect(px + 15 * u, pz + 15 * u, w, w); for (let q = 0; q < 24; q++) { x.fillStyle = '#2d7a3c'; x.beginPath(); x.arc(px + (15 + R() * (CELL - 30)) * u, pz + (15 + R() * (CELL - 30)) * u, 3 + R() * 3, 0, 7); x.fill(); } } else if (!b.river) { x.fillStyle = '#6b6e78'; x.fillRect(px + 15 * u, pz + 15 * u, w, w); } }
+  for (const b of blocks) { const px = (b.x - CELL / 2 + N * CELL) * u, pz = (b.z - CELL / 2 + N * CELL) * u, w = (CELL - 30) * u; if (b.park) { x.fillStyle = '#3f8f4a'; x.fillRect(px + 15 * u, pz + 15 * u, w, w); for (let q = 0; q < 24; q++) { x.fillStyle = '#2d7a3c'; x.beginPath(); x.arc(px + (15 + R() * (CELL - 30)) * u, pz + (15 + R() * (CELL - 30)) * u, 3 + R() * 3, 0, 7); x.fill(); } } else if (!b.river) { x.fillStyle = '#555963'; x.fillRect(px + 15 * u, pz + 15 * u, w, w); } }
   x.strokeStyle = '#2f6fae'; x.lineWidth = 230 * u; x.lineCap = 'round'; x.beginPath(); for (let X = -N * CELL; X <= N * CELL; X += 60) { const p = (X + N * CELL) * u, q = (riverZ(X) + N * CELL) * u; X === -N * CELL ? x.moveTo(p, q) : x.lineTo(p, q); } x.stroke();
   x.strokeStyle = '#5fa3dc'; x.lineWidth = 170 * u; x.stroke();
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
