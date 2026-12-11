@@ -176,3 +176,9 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 - Hook: 30 personas juntas en la calle; cámara empieza lejos y se acerca; Hus delante. Sin árboles que aparezcan/desaparezcan.
 - Colegio: clase normal, cada pupitre con su examen plano (A+ PETRYK; F HUS).
 - Conejo: más detallado (pelo, orejas, dientes, cola) y con patas articuladas; en el aire encoge/estira patas.
+
+### Trial (juicio de Petryk, idea del usuario "todo el jurado son Petryk")
+- Narración del usuario (76 s, 24 líneas) en `episodes/trial/`; "Huus" en la voz, "Hus" en pantalla. Mismo sonido Petryk sobre cada "Petryk".
+- Nueva sala `petrykCourt` (src/scene/court.js): estrado con 6 jueces (togas + pelucas + placa), jurado de 30 en 3 gradas, abogados con traje, público de 55 con camisetas PETRYK, banquillo en el centro para Hus.
+- Props: `props_court.js` (judgeBench, dock, witnessStand, lawTable, pew, juryBox, seatedCrowd, soupPot). Cast: `library/court_cast.js`. Accesorios nuevos en Character: robe, wig, tie, nameTag.
+- Pueblo = el mismo (plaza + ayuntamiento); cárcel = la misma. Personajes sentados a escala: mesas bajas (≈2.1), asiento ≈0.55.
