@@ -76,7 +76,7 @@ export const SKY_ENVIRONMENTS = {
   isArgentina: () => islandCountry('argentina', { lighting: 'celestial' }),
   isNetherlands: () => islandCountry('netherlands', { lighting: 'celestial' }),
   isEgypt: () => islandCountry('egypt'),
-  isFinal: () => islandCountry('final', { plotCountry: 'spain' }),
+  isFinal: () => islandCountry('final', { plotCountry: 'spain', bounds: { x: [-150, 150], z: [-46, 400] } }),
   isLeague: () => islandCountry('final', { plotCountry: 'spain', lighting: 'celestial', bounds: { x: [-150, 150], z: [-46, 400] } }),
 
   skyBrazil: () => country('brazil'),

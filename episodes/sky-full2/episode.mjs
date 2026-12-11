@@ -333,17 +333,18 @@ export const SEGMENTS = [
     c.shot(101, { type: 'static', subject: [30, 4, 2], framing: 'wide', az: 0.55, el: 0.0, dist: 30 });
     c.at(102, 0, 'jk', 'lookAt', [34, 5, 7]);
     c.shot(102, { type: 'static', subject: 'jk', framing: 'full', az: -0.4, el: 0.05, dist: 11 });
-    c.at(102, 0.4, null, 'propPath', 'ball', [[0, 34, 5, 7], [0.9, 38, 8, 22], [1.8, 41, 6, 38], [3.4, 43, -90, 46]]);
+    c.at(102, 0.4, null, 'propPath', 'ball', [[0, 34, 5, 7], [0.5, 38, 16, 24], [1.0, 40, 30, 62], [1.6, 42, 40, 120], [2.2, 42, 36, 170], [3.0, 43, 0, 235], [4.5, 43, -300, 320]]);
+    c.S.envParams = { ballsFrom: T(104) };
     c.shot(103, { type: 'static', subject: [34, 4, 14], framing: 'wide', az: 1.0, el: 0.02, dist: 36 });
-    c.shot(104, { type: 'static', subject: [40, 0, 36], framing: 'wide', az: 0.6, el: 0.18, dist: 38 });
-    c.shot(105, { type: 'static', subject: [43, -35, 46], framing: 'wide', az: 0.3, el: 0.42, dist: 52 });
+    c.shot(104, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [30, 3, 24], target: [41, 30, 60] }, to: { pos: [34, 10, 60], target: [42, 50, 150] } });
+    c.shot(105, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [40, 48, 178], target: [43, -20, 300] }, to: { pos: [42, 46, 182], target: [43, -110, 300] } });
     for (const p of ['bs', 'bt', 'js', 'ref']) c.at(106, 0.05, p, 'express', 'shock');
     c.at(106, 0.1, 'bs', 'play', 'reactShock'); c.at(106, 0.2, 'ref', 'overlay', 'panicArms');
     c.shot(106, { type: 'static', subject: [12, 2, 0], framing: 'wide', az: 0.2, el: -0.2, dist: 36 });
     c.at(107, 0, null, 'lighting', 'overcast');
     c.shot(107, { type: 'static', subject: [18, 2, 0], framing: 'extremeWide', az: 0.0, el: 0.02, dist: 60 });
     c.at(108, 0.0, null, 'lighting', 'goldenHour');
-    c.at(108, 0.0, null, 'propPath', 'ball', [[0, 43, -60, 46], [1.2, 40, 6, 34], [2.0, 31, 0.6, 6]]);
+    c.at(108, 0.0, null, 'propPath', 'ball', [[0, 43, -120, 260], [0.6, 42, 10, 190], [1.3, 38, 34, 90], [2.0, 31, 0.6, 6]]);
     c.shot(108, { type: 'static', subject: [40, 0, 36], framing: 'wide', az: 0.7, el: 0.28, dist: 42 });
   }),
 ];
