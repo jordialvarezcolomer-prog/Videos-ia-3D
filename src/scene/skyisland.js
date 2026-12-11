@@ -16,10 +16,10 @@ import { farCity } from './skyfarcity.js';
 
 const place = (g, o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); g.add(o); return o; };
 
-export function skyIsland({ seed = 21, tick = [], cfg = { ballsFrom: Infinity, cityFrom: Infinity, cityTo: Infinity } } = {}) {
+export function skyIsland({ seed = 21, tick = [], cfg = { ballsFrom: Infinity, cityFrom: Infinity, cityTo: Infinity }, plot = null } = {}) {
   const g = new THREE.Group(), R = rng(seed), { a, b } = ISLAND, K = 1.34;   // K keeps the clouds spread as wide as round the old, bigger island
   g.add(islandRock({ a, b, depth: 330, seed: 5, cap: true, calmTop: 0.07 }));
-  const st = stadium({ tick }); g.add(st); g.userData.plots = st.userData.plots;
+  const st = stadium({ tick, plot }); g.add(st); g.userData.plots = st.userData.plots; g.userData.plot = st.userData.plot;
   // an endless sheet of soft stratus far below (no void under the island)
   const sheet = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.clearRect(0, 0, 512, 512); for (let k = 0; k < 55; k++) { const px = R() * 512, py = R() * 512, r = 30 + R() * 80, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(244,249,255,0.12)'); gr.addColorStop(1, 'rgba(244,249,255,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, 2 * r, 2 * r); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const floor = new THREE.Mesh(new THREE.CircleGeometry(5200, 48), new THREE.MeshBasicMaterial({ map: sheet, fog: true, transparent: true, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = -470; g.add(floor);

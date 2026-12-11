@@ -48,7 +48,7 @@ function textures() {
   return { facade, seats };
 }
 
-export function stadium({ tick = [], seed = 31 } = {}) {
+export function stadium({ tick = [], seed = 31, plot = null } = {}) {
   const g = new THREE.Group(), R = rng(seed), T = textures(), [hx, hz] = STADIUM.half;
   const outer = racetrack(0, 480), D = STADIUM.stand;
   const facadeMat = new THREE.MeshStandardMaterial({ map: T.facade, roughness: 0.9, side: THREE.DoubleSide }), concrete = M(0xdcd5c4, 0.9, { surface: 'concrete', repeat: 2 });
@@ -87,10 +87,16 @@ export function stadium({ tick = [], seed = 31 } = {}) {
   g.add(sweep(racetrack(-D + 2, 480), [[0, 0, 0, 3.6]], new THREE.MeshStandardMaterial({ map: ads, roughness: 0.6, side: THREE.DoubleSide }), { u: 64 }));
   g.add(sweep(racetrack(-D + 2, 480), [[0, 3.6, -0.8, 3.6]], white, { u: 20 }));
   const side = M(0xbfae90, 0.9, { surface: 'stone', repeat: 2 }), topG = M(0x5bbf4a, 0.9), step = STADIUM.cell, wallMats = [side, side, topG, side, side, side];
-  const plots = islandLayout(), seen = new Set(), wall = (x1, z1, x2, z2) => { const key = [x1, z1, x2, z2].map((v) => Math.round(v)).join(); if (seen.has(key)) return; seen.add(key); const alongX = z1 === z2, len = Math.hypot(x2 - x1, z2 - z1) + 3, w = new THREE.Mesh(new THREE.BoxGeometry(alongX ? len : 3, 6, alongX ? 3 : len), wallMats); w.position.set((x1 + x2) / 2, 3, (z1 + z2) / 2); w.castShadow = w.receiveShadow = true; g.add(w); };
+  const plots = islandLayout(), seen = new Set(), wall = (x1, z1, x2, z2, hh = 6) => { const key = [x1, z1, x2, z2].map((v) => Math.round(v)).join(); if (seen.has(key)) return; seen.add(key); const alongX = z1 === z2, len = Math.hypot(x2 - x1, z2 - z1) + 3, w = new THREE.Mesh(new THREE.BoxGeometry(alongX ? len : 3, hh, alongX ? 3 : len), wallMats); w.position.set((x1 + x2) / 2, hh / 2, (z1 + z2) / 2); w.castShadow = w.receiveShadow = true; g.add(w); };
   const h2 = step / 2;
+  const mine = plot && plots.find((q) => q.country === plot.country);   // a themed plot gets low curbs, so the camera sees the stadium over them
+  if (mine) { const p = mine; wall(p.x - h2, p.z - h2, p.x + h2, p.z - h2, 1.2); wall(p.x - h2, p.z + h2, p.x + h2, p.z + h2, 1.2); wall(p.x - h2, p.z - h2, p.x - h2, p.z + h2, 1.2); wall(p.x + h2, p.z - h2, p.x + h2, p.z + h2, 1.2); }
   for (const p of plots) { wall(p.x - h2, p.z - h2, p.x + h2, p.z - h2); wall(p.x - h2, p.z + h2, p.x + h2, p.z + h2); wall(p.x - h2, p.z - h2, p.x - h2, p.z + h2); wall(p.x + h2, p.z - h2, p.x + h2, p.z + h2); }
   for (const p of plots) {
+    if (plot && p.country === plot.country) {   // a themed plot (the country segments): its own pitch + decor, same walls, flags and stands round it
+      const q = plot.build(p); q.position.set(p.x, 0, p.z); g.add(q); g.userData.plot = p;
+      const fl = P.flag({ country: plot.flagCountry || p.country, size: 40, pole: 56 }); fl.position.set(p.x - h2, 6, p.z + h2); g.add(fl); tick.push(fl); continue;
+    }
     const f = fieldTop({ seed: 3 + p.i * 7 + p.j * 3, country: p.country, tick, crowd: 1, hq: true, style: (((p.i * 3 + p.j * 5 + 7) % TURF_STYLE_COUNT) + TURF_STYLE_COUNT) % TURF_STYLE_COUNT }); f.position.set(p.x, 0, p.z); f.scale.setScalar(2.2); g.add(f);
     const fl = P.flag({ country: p.country, size: 40, pole: 56 }); fl.position.set(p.x - h2, 6, p.z + h2); g.add(fl); tick.push(fl);
   }

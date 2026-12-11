@@ -31,7 +31,7 @@ export function farCity({ center = [0, -1900, 2650], cfg = { cityFrom: Infinity,
   x.strokeStyle = '#5fa3dc'; x.lineWidth = 170 * u; x.stroke();
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * N * CELL, 2 * N * CELL), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, fog: true })); ground.rotation.x = -Math.PI / 2; g.add(ground);
-  const outer = new THREE.Mesh(new THREE.CircleGeometry(9000, 48), new THREE.MeshStandardMaterial({ color: 0x7f9672, roughness: 1, fog: true })); outer.rotation.x = -Math.PI / 2; outer.position.y = -0.6; g.add(outer);   // countryside round the city, melting into the haze
+  const outer = new THREE.Mesh(new THREE.CircleGeometry(9000, 48), new THREE.MeshStandardMaterial({ color: 0x7f9672, roughness: 1, fog: true })); outer.rotation.x = -Math.PI / 2; outer.position.y = -10; g.add(outer);   // countryside round the city, melting into the haze
   // buildings: 4 per block, heights by distance from the downtown core
   const classes = HS.map((h) => FAC.map((f) => { const geo = new THREE.BoxGeometry(76, h, 76), uv = geo.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setXY(q, uv.getX(q) * 3, uv.getY(q) * Math.max(1, Math.round(h / 60))); return { m: new THREE.InstancedMesh(geo, towerMat(f), blocks.length * 4), n: 0, h }; }));
   const o = new THREE.Object3D();

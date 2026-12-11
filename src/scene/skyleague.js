@@ -47,7 +47,38 @@ function country(key) {
   return { group: g, lighting, lens: 'epic', ground: 0, update, spots: SPOTS, cameraBounds: { x: [-70, 70], z: [-45, 70] } };
 }
 
+/** v12 · every country set is a PLOT of the island stadium: the same round arena, walls, stands, flags, masts and clouds
+ *  all round; only the pitch and its decor change. The group is shifted so the plot's centre is the origin (pitch coordinates). */
+function islandCountry(key, { lighting, plotCountry, bounds = { x: [-46, 46], z: [-46, 46] } } = {}) {
+  const C = COUNTRIES[key], tick = [], g = new THREE.Group(), cfg = { ballsFrom: Infinity, cityFrom: Infinity, cityTo: Infinity };
+  const build = () => {
+    const q = new THREE.Group();
+    pitch(q, { seed: C.seed, ...C.theme, plot: true });
+    // decor was authored for an open pitch: pull whatever sits outside the plot back inside (far backdrops shrink)
+    const put = (o, x = 0, y = 0, z = 0, ry = 0, s = 1) => { if (z < -42) { s *= 0.6; z = -44.5; } return place(q, o, Math.max(-46, Math.min(46, x)), y, Math.min(46, z), ry, s); };
+    C.decor({ g: q, keep: (o) => o, R: rng(C.seed + 7), place: put });
+    return q;
+  };
+  const isl = skyIsland({ tick, cfg, plot: { country: plotCountry || key, build, flagCountry: key === 'final' ? 'brazil' : null } });
+  const p = isl.userData.plot; isl.position.set(-p.x, 0, -p.z); g.add(isl);
+  g.traverse((o) => { if (o.userData.tick && !tick.includes(o)) tick.push(o); });
+  const dust = P.pollen({ count: 500, size: [220, 80, 220], seed: C.seed, color: 0xffffff }); dust.position.set(0, 25, 0); g.add(dust); tick.push(dust);
+  const update = (t) => { for (const o of tick) o.userData.tick(t); };
+  return { group: g, lighting: lighting || C.lighting || 'celestial', lens: 'epic', far: 9000, ground: 0, update, spots: SPOTS, cameraBounds: bounds, plotAt: [p.x, p.z] };
+}
+
 export const SKY_ENVIRONMENTS = {
+  // v12 island plots (the episode uses these)
+  isBrazil: () => islandCountry('brazil', { lighting: 'celestial' }),
+  isJapan: () => islandCountry('japan', { lighting: 'celestial' }),
+  isItaly: () => islandCountry('italy', { lighting: 'celestial' }),
+  isEngland: () => islandCountry('england'),
+  isArgentina: () => islandCountry('argentina', { lighting: 'celestial' }),
+  isNetherlands: () => islandCountry('netherlands', { lighting: 'celestial' }),
+  isEgypt: () => islandCountry('egypt'),
+  isFinal: () => islandCountry('final', { plotCountry: 'spain' }),
+  isLeague: () => islandCountry('final', { plotCountry: 'spain', lighting: 'celestial', bounds: { x: [-150, 150], z: [-46, 400] } }),
+
   skyBrazil: () => country('brazil'),
   skyJapan: () => country('japan'),
   skyItaly: () => country('italy'),

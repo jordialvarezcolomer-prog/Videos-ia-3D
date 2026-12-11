@@ -19,7 +19,8 @@ export { place, M, O, hexs, SPOTS };
 
 /** common pitch: slab (optional), striped turf, lines, goals, floodlights, banner and stands in the team's colours */
 /** common pitch: slab, striped turf, lines, goals, floodlights, banner and stands in the team's colours */
-export function pitch(g, { seed = 1, turf = [0x4fa83a, 0x5cba44], rock = 0xa08a6a, edge = 0x5cba44, wide = 84, deep = 80, slab = true, standColors, bannerText, bannerColors, bannerTextColor, flagCountry, standRows = 7, lights = true } = {}) {
+export function pitch(g, { seed = 1, turf = [0x4fa83a, 0x5cba44], rock = 0xa08a6a, edge = 0x5cba44, wide = 84, deep = 80, slab = true, standColors, bannerText, bannerColors, bannerTextColor, flagCountry, standRows = 7, lights = true, plot = false } = {}) {
+  if (plot) return plotPitch(g, { seed, turf, wide, deep, standColors, bannerText, bannerColors, bannerTextColor, flagCountry, standRows });
   if (slab) { const slab = P.skySlab({ w: wide, d: deep, depth: 26, rock, edge, seed }); slab.position.set(0, 0, -4); g.add(slab); }
   const grass = new THREE.Mesh(new THREE.PlaneGeometry(wide, deep), grassMaterial({ colors: turf, stripes: 12, detail: [wide / 1.7, deep / 1.7], seed }));
   grass.rotation.x = -Math.PI / 2; grass.position.set(0, 0, -4); grass.receiveShadow = true; g.add(grass);
@@ -36,6 +37,27 @@ export function pitch(g, { seed = 1, turf = [0x4fa83a, 0x5cba44], rock = 0xa08a6
   if (bannerText) place(g, P.banner({ text: bannerText, colors: bannerColors, textColor: bannerTextColor, w: 26, h: 5.2 }), 0, 6 + standRows * 1.2 + 4, -W - 6 - standRows * 2.2 - 1.5);
   if (flagCountry) for (const s of [-1, 1]) place(g, P.flag({ country: flagCountry, size: 6, pole: 13 }), s * 34, 0, -W - 2, 0);
   if (lights) for (const s of [-1, 1]) place(g, P.floodlight({ height: 24 }), s * 42, 0, -30, s > 0 ? -0.4 : 0.4);
+  return g;
+}
+
+/** the same pitch dropped into ONE plot of the island stadium (100 × 100 studs between the grass-topped walls): no slab, no
+ *  floodlights (the stadium has its masts), shallower side stands so nothing pokes through the walls */
+function plotPitch(g, { seed, turf, standColors, bannerText, bannerColors, bannerTextColor, flagCountry, standRows }) {
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(98, 98), grassMaterial({ colors: turf, stripes: 12, detail: [98 / 1.7, 98 / 1.7], seed }));
+  grass.rotation.x = -Math.PI / 2; grass.position.set(0, 0.0, 0); grass.receiveShadow = true; g.add(grass);
+  const line = M(0xffffff, 0.6, { surface: 'none' }), y = 0.02; let li = 0;
+  const strip = (w, d, px, pz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), line); m.rotation.x = -Math.PI / 2; m.position.set(px, y + (li++) * 0.006, pz); m.receiveShadow = true; g.add(m); };
+  const L = 30, W = 20;
+  strip(0.3, 2 * W, 0, 0); strip(2 * L, 0.3, 0, W); strip(2 * L, 0.3, 0, -W); strip(0.3, 2 * W, -L, 0); strip(0.3, 2 * W, L, 0);
+  for (const s of [-1, 1]) { strip(0.3, 18, s * (L - 8), 0); strip(8, 0.3, s * (L - 4), 9); strip(8, 0.3, s * (L - 4), -9); }
+  const ring = new THREE.Mesh(new THREE.RingGeometry(6.2, 6.5, 64), line); ring.rotation.x = -Math.PI / 2; ring.position.y = y + 0.11; g.add(ring);
+  const dot = new THREE.Mesh(new THREE.CircleGeometry(0.35, 16), line); dot.rotation.x = -Math.PI / 2; dot.position.y = y + 0.12; g.add(dot);
+  place(g, P.soccerGoal({}), -L, 0, 0, 0); place(g, P.soccerGoal({}), L, 0, 0, Math.PI);
+  const rows = Math.min(standRows, 4);
+  place(g, P.stands({ length: 70, rows, colors: standColors, seed }), 0, 0, -W - 6);
+  for (const s of [-1, 1]) place(g, P.stands({ length: 30, rows: 3, colors: standColors, seed: seed + s + 3 }), s * (L + 9), 0, -4, -s * Math.PI / 2);
+  if (bannerText) place(g, P.banner({ text: bannerText, colors: bannerColors, textColor: bannerTextColor, w: 26, h: 5.2 }), 0, 6 + rows * 1.2 + 4, -W - 6 - rows * 2.2 - 1.5);
+  if (flagCountry) for (const s of [-1, 1]) place(g, P.flag({ country: flagCountry, size: 6, pole: 13 }), s * 34, 0, -W - 2, 0);
   return g;
 }
 

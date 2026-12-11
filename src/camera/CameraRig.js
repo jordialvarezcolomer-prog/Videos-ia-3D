@@ -157,6 +157,8 @@ export class CameraRig {
       tmp.y += this.noise(t * 0.6 + 30, 2) * hh * 1.5;
     }
     if (this.bounds?.x) cam.position.x = Math.min(this.bounds.x[1], Math.max(this.bounds.x[0], cam.position.x)); // the camera never leaves the street (no flying into a house wall)
+    if (this.bounds?.z) cam.position.z = Math.min(this.bounds.z[1], Math.max(this.bounds.z[0], cam.position.z));
+    this.baseNear ??= cam.near; cam.near = s.near ?? this.baseNear;   // a far shot may push the near plane out: no depth fighting on distant ground
     cam.fov = s.from.fov + (s.to.fov - s.from.fov) * p;
     cam.updateProjectionMatrix();
     cam.up.set(0, 1, 0);
