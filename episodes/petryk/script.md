@@ -2,7 +2,7 @@
 
 **Referencia analizada:** captura de pantalla de 58 s (888×1920) del meme "Everyone's name is Petryk except me". Estructura: gancho "In this town, X. Except me." → pruebas absurdas del problema → "ahora todo es mi culpa" → crimen (desaparecen todas las coles) → el pueblo señala a todos menos a uno → el héroe llama "Petryk" con una hoja de col → solo viene un conejo gigante → el conejo a la cárcel.
 **Cambios nuestros (pocos):** protagonista Bruno (camiseta roja con su nombre), tus personajes de bloques, y un remate nuevo (comparten celda). El resto, igual.
-**Duración objetivo:** ≈ 72 s (≈ 230 palabras, ritmo dinámico: la referencia va a 3,5 palabras/s y tú un 8 % más lento ≈ 3,2). Tope: 90 s.
+**Duración objetivo:** ≈ 85 s (≈ 270 palabras, ritmo dinámico ≈ 3,2 palabras/s). Tope: 90 s.
 **Voz:** joven, cercana, deadpan de cuentacuentos; ritmo medio (más lento que el de Sky League); un poco de dramatismo en las líneas de la cárcel.
 **"Petryk":** pronúncialo siempre igual, claro y con fuerza. Yo lo sustituyo por el audio "Petryk" del meme (episodes/petryk/petryk.wav) cada vez que aparezca.
 **Archivos:** un archivo por bloque.
@@ -29,15 +29,21 @@
 ### 04_THE_CABBAGES
 14. [urgent] Then one morning, every cabbage in town was gone.
 15. [urgent] The whole town stood in front of my house.
-16. [deadpan] But that night, I was already in jail.
-17. [cheerful] So for the first time ever, it had to be one of them.
-18. [excited] Two thousand people pointed at each other.
-19. [urgent] The police said: nobody goes home until we find him.
+16. [excited] The mayor, Petryk, pointed at me. "Only one name is different. Arrest him!"
 
-### 05_THE_RABBIT
-20. [hushed] Then I found one last cabbage leaf.
-21. [confident] I held it up high and I said: Petryk!
-22. [deadpan] The whole town turned around. But only one of them came hopping.
-23. [excited] He was as big as a truck now.
-24. [deadpan] The police put him in jail.
-25. [warm/wry] Now we share a cell. He says his name is Petryk. I believe him.
+### 05_THE_JAIL
+17. [deadpan] The police took me away. On the form, they wrote my name: Petryk.
+18. [deadpan] That night, I was already in jail.
+19. [wry] The guard brought my dinner. "Sorry, no cabbage soup," he said. "Somebody stole the rest."
+20. [cheerful] So for the first time ever, it had to be one of them.
+21. [excited] Two thousand people pointed at each other.
+22. [urgent] The police said: nobody goes home until we find him.
+
+### 06_THE_RABBIT
+23. [wry] They let me out to help. Great idea.
+24. [hushed] Then I found one last cabbage leaf.
+25. [confident] I held it up high and I said: Petryk!
+26. [deadpan] The whole town turned around. But only one of them came hopping.
+27. [excited] He was as big as a truck now.
+28. [deadpan] The police put him in jail. In my old cell.
+29. [warm/wry] I visit him every Sunday and bring cabbage. He says his name is Petryk. I believe him.
