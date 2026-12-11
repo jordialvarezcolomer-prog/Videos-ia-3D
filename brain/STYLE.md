@@ -95,3 +95,5 @@ Este documento es la parte del "cerebro" que se puede leer. La versión que ejec
 - (v9) Isla redonda = estadio circular completo (sin exterior). Nubes: puffs con relieve + halo suave; render final con SS=2.
 - (v10) Primer frame = plano hero luminoso sobre los campos; un sobrevuelo bajo entre las gradas; hierba con briznas y patrones de corte distintos por país. Cámaras explícitas con `from/to:{pos,target}`.
 - (v11) Nitidez: render SS=2 con compositor a resolución supermuestreada; luz sin exceso de bloom. La ciudad lejana (rascacielos) solo aparece al mirar abajo entre las nubes.
+
+- **Duración máxima: 1 min 30 s** (narrador algo más lento ⇒ guion de ~170-190 palabras). Si la idea no cabe, recorta bloques en vez de acelerar la voz.

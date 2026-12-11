@@ -161,3 +161,6 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 - Regla de oro: TODOS los sets de país son una parcela de la isla-estadio (`islandCountry()` en skyleague.js: envs isBrazil…isEgypt, isLeague, isFinal). Misma isla, gradas, banderas, nubes; solo cambian pitch+decor. Muros de la parcela bajos (1.2) y `cameraBounds` dentro de la parcela; las patadas "out" salen por encima de las gradas y caen fuera del borde.
 - "Every pitch is a country": plano de banderas gigantes, sin muñecos. Plano de la ciudad lejana: `near: 60` en el shot (CameraRig admite `near`) para evitar parpadeo por z-fighting.
 - Render: `SS=2 node tools/episode.mjs episodes/sky-full2/episode.mjs --render --jobs 4 --music-db -10 --duck`.
+
+## Duración (regla del usuario, 2026-12-11)
+- Los próximos vídeos duran COMO MUCHO 1 min 30 s en total. El usuario grabará el narrador algo más lento, así que el guion debe ser más corto: ~170-190 palabras como máximo (≈ 2 palabras/s), menos bloques/países y menos líneas por bloque. Planifica el guion con ese tope ANTES de escribirlo.
