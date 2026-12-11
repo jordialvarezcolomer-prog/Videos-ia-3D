@@ -15,7 +15,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
-import { crowdMesh } from './fieldcity.js';
+import { Character } from '../rig/Character.js';
+import { petrykSpec } from '../library/petryk_cast.js';
 
 const M = (c, r = 0.75, e = {}) => toonMat(c, r, e);
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
@@ -24,45 +25,81 @@ const shadowed = (o, cast = true, recv = true) => { o.traverse((m) => { if (m.is
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const smooth = (x) => x * x * (3 - 2 * x);
 
-/** A blocky hare facing +Z. size 1 ≈ dog-sized; `tag` is the collar plaque text. */
-export function rabbit({ size = 1, color = 0xd8cfc2, belly = 0xfdf9f1, ear = 0xf0a6b4, tag = 'PETRYK' } = {}) {
+/** A detailed blocky hare facing +Z (size 1 ≈ dog-sized). Fur tufts, buck teeth, pink inner ears, claws, fluffy tail, PETRYK collar tag.
+ *  Alive: breathing, ear twitches, nose wiggle, head tilt, tail wiggle, paws shuffle and a hind-foot thump; while it is in the air (a hop
+ *  along a propPath) the legs tuck and stretch like a real hop. */
+export function rabbit({ size = 1, color = 0xd8cfc2, belly = 0xfdf9f1, ear = 0xf0a6b4, tag = 'PETRYK', patch = 0x9a8a78 } = {}) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body); body.scale.setScalar(size);
-  const C = M(color, 0.8, { surface: 'fabric' }), W = M(belly, 0.8, { surface: 'fabric' }), PINK = M(ear, 0.6), DARK = M(0x16120f, 0.2);
-  body.add(mesh(rbox(1.5, 1.45, 2.0, 0.55), C, 0, 1.15, -0.1));                                     // torso
-  body.add(mesh(rbox(1.0, 1.0, 1.1, 0.4), W, 0, 0.95, 0.45));                                         // chest / belly
+  const C = M(color, 0.85, { surface: 'fabric' }), W = M(belly, 0.85, { surface: 'fabric' }), PINK = M(ear, 0.6), DARK = M(0x16120f, 0.15), D2 = M(patch, 0.85, { surface: 'fabric' });
+  const ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new THREE.SphereGeometry(r, 18, 14), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
+  // torso (rounded, haunches as big spheres), belly + back patch, chest ruff
+  body.add(mesh(rbox(1.5, 1.4, 2.0, 0.6), C, 0, 1.2, -0.1));
+  body.add(mesh(rbox(1.0, 0.9, 1.2, 0.4), W, 0, 0.95, 0.45));
+  body.add(ball(0.55, D2, 0.2, 1.85, -0.5, 1.2, 0.5, 1.5));
+  body.add(ball(0.5, W, 0, 1.45, 1.1, 1.2, 1, 0.8));
+  for (let i = 0; i < 7; i++) { const t = mesh(new THREE.ConeGeometry(0.13, 0.42, 5), W, (i - 3) * 0.17, 1.38 + (i % 2) * 0.1, 1.38); t.rotation.x = Math.PI * 0.72; body.add(t); }  // chest ruff
+  for (const s of [-1, 1]) body.add(ball(0.62, C, s * 0.7, 1.0, -0.55, 0.75, 1.05, 1.15));                  // haunches
+  const tail = new THREE.Group(); tail.position.set(0, 1.2, -1.25); body.add(tail);
+  tail.add(ball(0.46, W, 0, 0, -0.1)); for (let i = 0; i < 6; i++) { const a = i * 1.05; tail.add(ball(0.2, W, Math.cos(a) * 0.32, Math.sin(a * 1.3) * 0.25, -0.2 - (i % 2) * 0.1)); }
+  // legs: hip pivots so they can swing/tuck
+  const legs = {};
   for (const s of [-1, 1]) {
-    body.add(mesh(rbox(0.55, 1.0, 1.25, 0.25), C, s * 0.78, 0.55, -0.6));                             // hind legs (big)
-    body.add(mesh(rbox(0.6, 0.28, 0.9, 0.12), W, s * 0.78, 0.14, -0.2));                              // hind feet
-    body.add(mesh(rbox(0.32, 0.8, 0.32, 0.12), C, s * 0.36, 0.42, 0.95));                             // front legs
-    body.add(mesh(rbox(0.38, 0.18, 0.5, 0.08), W, s * 0.36, 0.09, 1.08));
+    const hind = new THREE.Group(); hind.position.set(s * 0.8, 1.0, -0.65); body.add(hind);
+    hind.add(mesh(rbox(0.5, 0.95, 1.15, 0.22), C, 0, -0.5, 0.1));
+    const foot = new THREE.Group(); foot.position.set(0, -0.95, 0.1); hind.add(foot);
+    foot.add(mesh(rbox(0.6, 0.26, 1.15, 0.12), W, 0, 0.12, 0.4));
+    for (let k = -1; k <= 1; k++) foot.add(mesh(rbox(0.1, 0.1, 0.26, 0.04), D2, k * 0.2, 0.1, 1.0));          // claws
+    legs['h' + s] = { hind, foot };
+    const front = new THREE.Group(); front.position.set(s * 0.38, 1.1, 0.95); body.add(front);
+    front.add(mesh(rbox(0.34, 0.9, 0.34, 0.13), C, 0, -0.45, 0));
+    front.add(mesh(rbox(0.4, 0.2, 0.55, 0.09), W, 0, -0.92, 0.1));
+    for (let k = -1; k <= 1; k += 2) front.add(mesh(rbox(0.06, 0.06, 0.16, 0.02), D2, k * 0.09, -0.95, 0.42));
+    legs['f' + s] = front;
   }
-  const tail = mesh(new THREE.SphereGeometry(0.42, 18, 14), W, 0, 1.1, -1.25); body.add(tail);
+  // head
   const head = new THREE.Group(); head.position.set(0, 2.15, 1.0); body.add(head);
-  head.add(mesh(rbox(1.25, 1.1, 1.15, 0.45), C, 0, 0, 0));
-  head.add(mesh(rbox(0.82, 0.5, 0.45, 0.2), W, 0, -0.27, 0.5));                                       // muzzle
-  const nose = mesh(rbox(0.22, 0.16, 0.14, 0.06), M(0xf07a92, 0.4), 0, -0.07, 0.74); head.add(nose);
-  head.add(mesh(rbox(0.04, 0.3, 0.05, 0.02), DARK, 0, -0.32, 0.72));
+  head.add(mesh(rbox(1.25, 1.1, 1.15, 0.48), C, 0, 0, 0));
+  head.add(mesh(rbox(0.86, 0.5, 0.5, 0.22), W, 0, -0.27, 0.48));                                                // muzzle
+  for (const s of [-1, 1]) head.add(ball(0.3, W, s * 0.34, -0.22, 0.5));                                        // cheeks
+  const nose = mesh(rbox(0.24, 0.17, 0.14, 0.06), M(0xf07a92, 0.35), 0, -0.04, 0.76); head.add(nose);
+  head.add(mesh(rbox(0.04, 0.28, 0.05, 0.02), DARK, 0, -0.28, 0.72));
+  for (const s of [-1, 1]) head.add(mesh(rbox(0.22, 0.05, 0.05, 0.02), DARK, s * 0.12, -0.46, 0.7));            // smile
+  for (const s of [-1, 1]) head.add(mesh(rbox(0.13, 0.2, 0.05, 0.03), M(0xffffff, 0.3), s * 0.06, -0.55, 0.7));  // buck teeth
   for (const s of [-1, 1]) {
-    const eye = mesh(new THREE.SphereGeometry(0.19, 16, 12), DARK, s * 0.38, 0.17, 0.55); eye.scale.z = 0.5; head.add(eye);
-    const glint = mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), s * 0.34, 0.24, 0.62); head.add(glint);
-    head.add(mesh(rbox(0.28, 0.14, 0.1, 0.04), W, s * 0.4, 0.4, 0.57).translateZ(-0.01)); // brow tuft
-    for (const k of [-1, 0, 1]) { const w = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.95, 5), M(0xffffff, 0.5), s * 0.72, -0.2 + k * 0.1, 0.62); w.rotation.z = Math.PI / 2 + s * k * 0.12; head.add(w); }
+    head.add(ball(0.26, W, s * 0.4, 0.17, 0.5, 1, 1.1, 0.5));                                                    // eye patch
+    const eye = mesh(new THREE.SphereGeometry(0.2, 18, 14), DARK, s * 0.4, 0.17, 0.57); eye.scale.z = 0.5; head.add(eye);
+    head.add(mesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), s * 0.35, 0.25, 0.65));
+    head.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), s * 0.45, 0.1, 0.65));
+    head.add(mesh(rbox(0.3, 0.09, 0.1, 0.04), D2, s * 0.4, 0.44, 0.55));                                         // brow
+    for (const k of [-1, 0, 1]) { const w = mesh(new THREE.CylinderGeometry(0.012, 0.006, 0.95, 5), M(0xffffff, 0.5), s * 0.72, -0.2 + k * 0.1, 0.6); w.rotation.z = Math.PI / 2 + s * k * 0.14; head.add(w); }
+    for (let i = 0; i < 4; i++) { const t = mesh(new THREE.ConeGeometry(0.1, 0.3, 5), C, s * (0.55 + i * 0.03), -0.05 - i * 0.14, 0.2); t.rotation.z = -s * 1.2; head.add(t); }  // cheek tufts
   }
+  for (let i = 0; i < 3; i++) { const t = mesh(new THREE.ConeGeometry(0.12, 0.36, 5), C, (i - 1) * 0.2, 0.62, 0.22); t.rotation.x = -0.5; head.add(t); }   // forehead tuft
   const ears = [-1, 1].map((s) => {
     const e = new THREE.Group(); e.position.set(s * 0.33, 0.5, -0.05); head.add(e);
-    e.add(mesh(rbox(0.36, 1.9, 0.2, 0.1), C, 0, 0.95, 0));
-    e.add(mesh(rbox(0.2, 1.6, 0.05, 0.03), PINK, 0, 0.92, 0.1));
+    e.add(mesh(rbox(0.38, 1.95, 0.2, 0.12), C, 0, 0.98, 0));
+    e.add(mesh(rbox(0.22, 1.65, 0.06, 0.03), PINK, 0, 0.95, 0.1));
+    e.add(mesh(rbox(0.38, 0.35, 0.2, 0.12), D2, 0, 1.85, 0));                                                    // darker ear tips
     e.rotation.set(-0.15, 0, s * 0.12); e.userData.s = s; return e;
   });
   // collar + name tag
-  body.add(mesh(rbox(1.12, 0.22, 1.1, 0.08), M(0xe94b3c, 0.5), 0, 1.78, 0.78));
+  body.add(mesh(rbox(1.14, 0.22, 1.1, 0.08), M(0xe94b3c, 0.5), 0, 1.78, 0.78));
   const plate = cv(256, 96, (x, w, h) => { x.fillStyle = '#ffd93b'; x.fillRect(0, 0, w, h); x.strokeStyle = '#8a5a00'; x.lineWidth = 8; x.strokeRect(4, 4, w - 8, h - 8); x.fillStyle = '#2b1b00'; x.font = '900 52px "Arial Black", Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(tag, w / 2, h / 2 + 3); });
-  const tg = mesh(new THREE.PlaneGeometry(0.95, 0.36), new THREE.MeshStandardMaterial({ map: plate, roughness: 0.45, metalness: 0.2 }), 0, 1.42, 1.37); tg.rotation.x = -0.18; body.add(tg);
+  const tg = new THREE.Group(); tg.position.set(0, 1.42, 1.37); body.add(tg); tg.rotation.x = -0.18;
+  tg.add(mesh(new THREE.PlaneGeometry(0.95, 0.36), new THREE.MeshStandardMaterial({ map: plate, roughness: 0.45, metalness: 0.2 }), 0, 0, 0));
   g.userData.tick = (t) => {
-    const tw = Math.max(0, Math.sin(t * 2.3)) ** 6;                                                    // ear twitch bursts
-    ears.forEach((e) => { e.rotation.z = e.userData.s * (0.12 + tw * 0.28) + Math.sin(t * 1.1 + e.userData.s) * 0.03; e.rotation.x = -0.15 + tw * 0.1; });
-    nose.scale.setScalar(1 + Math.sin(t * 9) * 0.18); body.scale.set(size * (1 + Math.sin(t * 2.6) * 0.012), size * (1 + Math.sin(t * 2.6 + 1.2) * 0.02), size);
-    head.rotation.z = Math.sin(t * 0.9) * 0.04;
+    g.userData.y0 ??= g.position.y; const air = g.position.y - g.userData.y0 > 0.25 * size;                                                                              // mid-hop (propPath): legs tuck / reach
+    const tw = Math.max(0, Math.sin(t * 2.3)) ** 6, thump = Math.max(0, Math.sin(t * 1.7)) ** 12, shuffle = Math.sin(t * 5.1);
+    ears.forEach((e) => { e.rotation.z = e.userData.s * (0.12 + tw * 0.28) + Math.sin(t * 1.1 + e.userData.s) * 0.03; e.rotation.x = -0.15 + tw * 0.1 + (air ? 0.35 : 0); });
+    nose.scale.setScalar(1 + Math.sin(t * 9) * 0.18);
+    body.scale.set(size * (1 + Math.sin(t * 2.6) * 0.012), size * (1 + Math.sin(t * 2.6 + 1.2) * 0.02), size);
+    head.rotation.z = Math.sin(t * 0.9) * 0.05; head.rotation.y = Math.sin(t * 0.6) * 0.18; tail.rotation.z = Math.sin(t * 7) * 0.35; tail.scale.setScalar(1 + thump * 0.15);
+    for (const s of [-1, 1]) {
+      const h = legs['h' + s], f = legs['f' + s];
+      h.hind.rotation.x = air ? -0.9 : -0.1 * shuffle * s + thump * 0.3;        // hind legs: reach back in the air, shuffle on the ground
+      h.foot.rotation.x = air ? 0.9 : thump * -0.5;
+      f.rotation.x = air ? 0.9 : 0.12 * Math.sin(t * 5.1 + (s > 0 ? 0 : 1.6));  // front paws pat in turns
+    }
   };
   return shadowed(g);
 }
@@ -122,7 +159,7 @@ export function cabbageField({ rows = 6, cols = 8, gap = 3.0, vanishAt = Infinit
 }
 
 /** a school test sheet: NAME at the top, a grade, a red mark (faces +Z, standing up like a poster) */
-export function testPaper({ name = 'PETRYK', grade = 'A', w = 3.4, h = 4.4, gradeColor = '#16a34a', title = 'MATH TEST' } = {}) {
+export function testPaper({ name = 'PETRYK', grade = 'A', w = 3.4, h = 4.4, gradeColor = '#16a34a', title = 'MATH TEST', flat = false } = {}) {
   const tex = cv(340, 440, (x, W, H) => {
     x.fillStyle = '#fdfcf6'; x.fillRect(0, 0, W, H); x.strokeStyle = '#9fc4e8'; x.lineWidth = 1.5;
     for (let y = 150; y < H - 20; y += 26) { x.beginPath(); x.moveTo(20, y); x.lineTo(W - 20, y); x.stroke(); }
@@ -138,7 +175,9 @@ export function testPaper({ name = 'PETRYK', grade = 'A', w = 3.4, h = 4.4, grad
   const g = new THREE.Group();
   g.add(mesh(rbox(w, h, 0.08, 0.03), M(0xfdfcf6, 0.9), 0, h / 2, 0));
   g.add(mesh(new THREE.PlaneGeometry(w - 0.04, h - 0.04), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, h / 2, 0.045));
-  return shadowed(g, true, false);
+  shadowed(g, true, false);
+  if (flat) { const o = new THREE.Group(); g.rotation.x = -Math.PI / 2; g.position.set(0, 0.05, h / 2); o.add(g); return o; }   // lies on a desk, its top edge toward −Z
+  return g;
 }
 
 /** wooden plank sign with text (faces +Z) on a post */
@@ -216,27 +255,52 @@ export function soupBowl({ soup = 0xb6dc7a, empty = false } = {}) {
   return shadowed(g);
 }
 
-/** Crowd of instanced mini-people (they hop and wave). `turnAt` (local seconds): everybody swings round to face `facing` over 0.5 s;
- *  `from`: initial yaw. area = [x0,z0,x1,z1] rectangle, or `ring:[r0,r1]` around the origin. */
-export function crowd({ count = 200, area = [-20, -20, 20, 20], ring = null, colors = [0xffc2d9, 0xbfe3f5, 0xd8f0c8, 0xfff0b8, 0xe8dcf8, 0xf6d6a8, 0xc8e8e8], seed = 7, face = [0, 0], turnAt = Infinity, from = null, hop = 1, clear = [], gap = 2.1 } = {}) {
+/** Crowd of REAL characters (the same R6 blocks, faces and PETRYK shirts as the cast), cloned from a dozen templates.
+ *  mode: 'idle' (sway, some wave), 'cheer' (arms up, hopping), 'run' (full gait; move the prop with propPath).
+ *  `turnAt` (local seconds): everybody swings round to face `face` over ~0.45 s; `from`: initial yaw (default: away from `face`).
+ *  area = [x0,z0,x1,z1] rectangle, or `ring:[r0,r1]` around the prop origin. `spacing` = minimum distance between people. */
+export function crowd({ count = 40, area = [-10, -10, 10, 10], ring = null, seed = 7, face = [0, 0], turnAt = Infinity, from = null, mode = 'idle', speed = 1, clear = [], spacing = 3.6, templates = 12, wave = 0.25, facing = null } = {}) {
   const R = rng(seed), spots = [], yaw = [];
   const faceYaw = (x, z) => Math.atan2(face[0] - x, face[1] - z);
   let guard = 0;
-  while (spots.length < count && guard++ < count * 40) {
+  while (spots.length < count && guard++ < count * 60) {
     let x, z;
     if (ring) { const a = R() * 6.2832, r = ring[0] + Math.sqrt(R()) * (ring[1] - ring[0]); x = Math.cos(a) * r; z = Math.sin(a) * r; }
     else { x = area[0] + R() * (area[2] - area[0]); z = area[1] + R() * (area[3] - area[1]); }
     if (clear.some(([cx, cz, cr]) => Math.hypot(x - cx, z - cz) < cr)) continue;
-    if (spots.some((s) => (s[0] - x) ** 2 + (s[2] - z) ** 2 < gap)) continue;
-    spots.push([x, 0, z, 0]); yaw.push(faceYaw(x, z));
+    if (spots.some((s) => (s[0] - x) ** 2 + (s[1] - z) ** 2 < spacing * spacing)) continue;
+    spots.push([x, z]); yaw.push(facing ?? faceYaw(x, z));
   }
-  spots.forEach((s, i) => { s[3] = from == null ? yaw[i] + Math.PI : from; });   // start looking away from the focus
-  const sink = []; const g = crowdMesh(spots, colors, seed, sink); const upd = sink[0].userData.tick;
+  const roles = ['mom', 'dad', 'kid', 'grandma', 'mailman', 'kid', 'kid', 'mom', 'dad', 'kid', 'kid', 'grandma'];
+  const tpl = Array.from({ length: templates }, (_, i) => new Character(petrykSpec(roles[i % roles.length], i + 20)).root);
+  const g = new THREE.Group(), people = [];
+  spots.forEach(([x, z], i) => {
+    const root = tpl[Math.floor(R() * tpl.length)].clone(true), J = {};
+    root.traverse((o) => { if (o.name) J[o.name] = o; });
+    const sc = 0.92 + R() * 0.16; root.scale.setScalar(sc); root.position.set(x, 0, z); g.add(root);
+    people.push({ root, J, ph: R() * 6.28, sc, up: R() < wave, y0: from == null ? yaw[i] + Math.PI : from, y1: yaw[i], hip: J.hips?.position.y ?? 2 });
+  });
   g.userData.spots = spots;
   g.userData.tick = (t) => {
-    if (turnAt < Infinity) { spots.forEach((s, i) => { const k = smooth(THREE.MathUtils.clamp((t - turnAt - ((i * 0.37) % 1) * 0.35) / 0.45, 0, 1)); const f = from == null ? yaw[i] + Math.PI : from; s[3] = f + (((yaw[i] - f + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * k; }); }
-    upd(t * hop);
+    people.forEach((p, i) => {
+      const { J } = p, k = turnAt < Infinity ? smooth(THREE.MathUtils.clamp((t - turnAt - ((i * 0.37) % 1) * 0.35) / 0.45, 0, 1)) : (from == null ? 1 : 0);
+      p.root.rotation.y = p.y0 + (((p.y1 - p.y0 + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * k;
+      const w = t * speed + p.ph;
+      if (mode === 'run') {
+        const sw = Math.sin(w * 11);
+        J.hips.position.y = p.hip + Math.abs(sw) * 0.35 - 0.1;
+        J.hipL.rotation.x = sw * 0.95; J.hipR.rotation.x = -sw * 0.95; J.kneeL.rotation.x = Math.max(0, -sw) * 1.5; J.kneeR.rotation.x = Math.max(0, sw) * 1.5;
+        J.shoulderL.rotation.x = -sw * 0.9; J.shoulderR.rotation.x = sw * 0.9; J.elbowL.rotation.x = 0.9; J.elbowR.rotation.x = 0.9;
+      } else {
+        const up = mode === 'cheer' || p.up;
+        J.hips.position.y = p.hip + (mode === 'cheer' ? Math.abs(Math.sin(w * 4)) * 0.5 : Math.sin(w * 1.6) * 0.04);
+        J.hipL.rotation.x = 0; J.hipR.rotation.x = 0;
+        J.shoulderL.rotation.z = up ? 2.7 + Math.sin(w * 6) * 0.25 : 0.1 + Math.sin(w * 1.3) * 0.04; J.shoulderR.rotation.z = up ? -2.7 - Math.sin(w * 6 + 1) * 0.25 : -0.1 - Math.sin(w * 1.3) * 0.04;
+        J.head.rotation.y = Math.sin(w * 0.7) * 0.25;
+      }
+    });
   };
+  g.userData.tick(0);
   return g;
 }
 

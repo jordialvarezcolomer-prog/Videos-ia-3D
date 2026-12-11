@@ -54,15 +54,17 @@ function walkers(c, n = 8, z0 = -10, z1 = -70, seed = 0) {
 export const SEGMENTS = [
   // ═══ 1–4 · "In this town, everyone's name is Petryk" · the family on the sidewalk, the rabbit ═══
   segment('A_street', 'petrykTown', 1, 4, (c) => {
-    c.cast('bruno', { spec: BRUNO, at: [10.5, -30], heading: L, idle: 'idle' });
+    c.cast('bruno', { spec: BRUNO, at: [0, -21.8], heading: 0, idle: 'idle' });
     who(c, 'mom', 'mom', 0, [10.5, -24.5], L); who(c, 'dad', 'dad', 1, [10.5, -35.5], L); who(c, 'grandma', 'grandma', 2, [10.5, -19], L); who(c, 'mailman', 'mailman', 3, [10.5, -41], L);
     c.prop('rabbit', { type: 'rabbit', at: [10.5, -27.3], ry: L, opts: { size: 1.7 } });
-    walkers(c, 8, -4, -60, 1);
+    // the hook: 30 well-rendered townspeople, all together; the camera starts far away and walks up to them. Hus stands in front.
+    c.prop('group30', { type: 'crowd', at: [0, 0, -30], opts: { count: 30, area: [-7.5, -7, 7.5, 5], facing: 0, mode: 'idle', wave: 0.45, spacing: 3.3, seed: 5, clear: [[0, 7.5, 3]] } });
     c.t0('bruno', 'express', 'neutral');
-    c.shot(1, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [-9, 14, 34], target: [0, 5, -40] }, to: { pos: [-3, 8, 8], target: [0, 6, -48] } });
-    c.shot(1, { type: 'push', subject: 'bruno', framing: 'cowboy', az: L - 0.35, el: -0.06, dist: 9, push: 0.08 }, TW(1, 7) - T(1));
+    c.shot(1, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [0, 12, 40], target: [0, 4, -30] }, to: { pos: [0, 6.2, -4], target: [0, 4.4, -30] } });
+    c.shot(1, { type: 'push', subject: 'bruno', framing: 'cowboy', az: 0.12, el: -0.04, dist: 8.5, push: 0.08 }, TW(1, 7) - T(1));
     c.at(1, TW(1, 7) - T(1), 'bruno', 'express', 'sad'); c.at(1, TW(1, 7) - T(1) + 0.1, 'bruno', 'overlay', 'shrug'); talk(c, 1, 'bruno', 0.6, TW(1, 7) - T(1));
     for (const [k, e] of [['mom', 'joy'], ['dad', 'happy'], ['grandma', 'happy'], ['mailman', 'joy']]) c.t0(k, 'express', e);
+    c.at(2, -0.05, 'bruno', 'setPosition', 10.5, -30, L); c.at(2, -0.05, null, 'propShow', 'group30', false);
     c.at(2, 0.1, 'mom', 'overlay', 'wave'); c.shot(2, { type: 'static', subject: 'mom', framing: 'cowboy', az: L + 0.3, el: -0.1, dist: 9 });
     c.at(2, 1.2, 'dad', 'overlay', 'wave'); c.shot(2, { type: 'static', subject: 'dad', framing: 'cowboy', az: L - 0.3, el: -0.1, dist: 9 }, TW(2, 8) - T(2) - 0.12);
     c.at(3, 0.1, 'grandma', 'overlay', 'wave'); c.shot(3, { type: 'static', subject: 'grandma', framing: 'cowboy', az: L + 0.3, el: -0.12, dist: 9 });
@@ -71,29 +73,26 @@ export const SEGMENTS = [
     c.shot(4, { type: 'push', subject: 'rabbit', framing: 'close', az: L + 0.45, el: -0.02, dist: 7.5, push: 0.1 });
   }),
 
-  // ═══ 5–7 · SCHOOL · every test has the same name; Bruno gets the only F ═══
+  // ═══ 5–7 · SCHOOL · a normal classroom: every test has the same name; Hus gets the only F ═══
   segment('B_school', 'classroom', 5, 7, (c) => {
-    c.cast('bruno', { spec: BRUNO, at: [0, -1.5], heading: P, idle: 'sit' });
-    [[-10, -1.5], [10, -1.5], [-10, 6], [0, 6], [10, 6], [-10, 13.5], [10, 13.5]].forEach(([x, z], i) => who(c, 'k' + i, 'kid', i, [x, z], P, { idle: 'sit' }));
-    who(c, 'teacher', 'teacher', 1, [-8, -12], 0);
-    c.t0('bruno', 'express', 'neutral'); c.t0('teacher', 'express', 'smug'); for (let i = 0; i < 7; i++) c.t0('k' + i, 'express', 'happy');
     c.prop('backWall', { type: 'classWall', at: [0, 0, 16.6] });
-    // the tests, floating in front of the board for the inserts
-    [-3.3, 0, 3.3].forEach((x, i) => c.prop('tA' + i, { type: 'testPaper', at: [x, 2.6, -3], ry: P, opts: { name: 'PETRYK', grade: 'A+' }, hidden: true, scale: 0.85 }));
-    c.prop('tF', { type: 'testPaper', at: [0, 2.6, -3], ry: P, opts: { name: 'HUS', grade: 'F', gradeColor: '#dc2626' }, hidden: true, scale: 1.15 });
-    c.shot(5, { type: 'static', subject: [0, 3.3, 6], framing: 'wide', az: P, el: 0.32, dist: 14, handheld: 0.004 });
-    for (let i = 0; i < 3; i++) c.at(5, TW(5, 5) - T(5) - 0.1, null, 'propShow', 'tA' + i, true);
-    c.at(5, TW(5, 5) - T(5) - 0.1, 'teacher', 'overlay', 'talkGesture');
-    c.shot(5, { type: 'push', subject: [0, 5.0, -3], framing: 'wide', az: P, el: 0.0, dist: 13, push: 0.08 }, TW(5, 5) - T(5) - 0.1);
-    c.shot(6, { type: 'truck', subject: [0, 4.6, -3], framing: 'wide', az: P, el: -0.1, dist: 9, truck: 0.1 });
+    c.cast('bruno', { spec: BRUNO, at: [0, -1.5], heading: P, idle: 'sit' });
+    const seats = [[-10, -1.5], [10, -1.5], [-10, 6], [0, 6], [10, 6], [-10, 13.5], [0, 13.5], [10, 13.5]];
+    seats.forEach(([x, z], i) => who(c, 'k' + i, 'kid', i, [x, z], P, { idle: 'sit' }));
+    who(c, 'teacher', 'teacher', 1, [-6, -10], 0);
+    c.t0('bruno', 'express', 'neutral'); c.t0('teacher', 'express', 'smug'); for (let i = 0; i < seats.length; i++) c.t0('k' + i, 'express', 'happy');
+    // a test lies on every desk (the desks stand 2.5 studs in front of each seat)
+    for (const [x, z] of [[-10, -1.5], [10, -1.5], ...seats.slice(2)]) c.prop(`t${x}_${z}`, { type: 'testPaper', at: [x, 2.27, z - 2.5], opts: { name: 'PETRYK', grade: 'A+', flat: true }, scale: 0.55 });
+    c.prop('tF', { type: 'testPaper', at: [0, 2.27, -4.0], opts: { name: 'HUS', grade: 'F', gradeColor: '#dc2626', flat: true }, scale: 0.55 });
+    c.at(5, 0.2, 'teacher', 'moveTo', [[-6, -6]], { style: 'walk' }); c.at(5, 0.2, 'teacher', 'overlay', 'talkGesture');
+    c.shot(5, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [-17, 8.5, -12.5], target: [3, 3.4, 6] }, to: { pos: [-15, 8, -11], target: [3, 3.4, 6] } });
+    c.shotw(5, 5, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [-10, 11.5, 5.2], target: [-10, 2.3, 3.4] }, to: { pos: [-10, 9.6, 4.4], target: [-10, 2.3, 3.4] } }, -0.1);
+    c.shot(6, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [-11, 7.2, 8.6], target: [-10, 2.3, 3.2] }, to: { pos: [9, 7.2, 8.6], target: [10, 2.3, 3.2] } });
     c.at(6, TW(6, 5) - T(6) - 0.1, 'bruno', 'express', 'sad'); c.at(6, TW(6, 5) - T(6) - 0.1, 'bruno', 'lookAt', 'camera');
-    c.shot(6, { type: 'static', subject: 'bruno', framing: 'cowboy', az: P + 0.22, el: 0.0, dist: 8 }, TW(6, 5) - T(6) - 0.1);
-    for (let i = 0; i < 3; i++) c.at(7, -0.05, null, 'propShow', 'tA' + i, false);
-    c.at(7, -0.05, null, 'propShow', 'tF', true);
-    c.shot(7, { type: 'push', subject: [0, 4.8, -3], framing: 'wide', az: P, el: 0.0, dist: 9.5, push: 0.12 });
-    c.at(7, TW(7, 7) - T(7) - 0.1, null, 'propShow', 'tF', false); c.at(7, TW(7, 7) - T(7) - 0.1, 'bruno', 'express', 'sad'); c.at(7, TW(7, 7) - T(7), 'bruno', 'play', 'idleSad');
-    talk(c, 7, 'bruno', 1.2, TW(7, 7) - T(7));
-    c.shot(7, { type: 'push', subject: 'bruno', framing: 'medium', az: P - 0.25, el: -0.05, dist: 8.5, push: 0.1 }, TW(7, 7) - T(7) - 0.1);
+    c.shotw(6, 5, { type: 'static', subject: 'bruno', framing: 'cowboy', az: P + 0.22, el: 0.04, dist: 8 }, -0.1);
+    c.shot(7, { type: 'push', framing: 'wide', ease: 'camera', from: { pos: [1.6, 9.8, -0.4], target: [0, 2.3, -4.0] }, to: { pos: [0.6, 8.4, -1.6], target: [0, 2.3, -4.0] } });
+    c.at(7, TW(7, 7) - T(7) - 0.1, 'bruno', 'express', 'sad'); c.at(7, TW(7, 7) - T(7), 'bruno', 'play', 'idleSad'); talk(c, 7, 'bruno', 1.2, TW(7, 7) - T(7));
+    c.shotw(7, 7, { type: 'push', subject: 'bruno', framing: 'medium', az: P - 0.25, el: -0.05, dist: 8.5, push: 0.1 }, -0.1);
   }),
 
   // ═══ 8–12 · THE TOWN TURNS AROUND · 400 kids come running · nobody gets in trouble · they notice Bruno ═══
@@ -102,14 +101,14 @@ export const SEGMENTS = [
     c.cast('bruno', { spec: BRUNO, at: [0, -24], heading: 0, hidden: true });
     who(c, 'cop', 'police', 0, [-3, -22], 0);
     // line 8: someone yells; the crowd on the street swings round
-    c.prop('crowd8', { type: 'crowd', at: [0, 0, 0], opts: { count: 180, area: [-13, -66, 13, -8], face: [0, 40], turnAt: abs(TW(8, 5) + 0.05), seed: 3, clear: [[-3, -22, 2.8], [1.9, -12, 3.2]] } });
+    c.prop('crowd8', { type: 'crowd', at: [0, 0, 0], opts: { count: 40, area: [-13, -66, 13, -8], face: [0, 40], turnAt: abs(TW(8, 5) + 0.05), seed: 3, clear: [[-3, -22, 4.6], [1.9, -12, 5.5], [-3, -16, 4]], wave: 0.3 } });
     c.at(8, 0, 'mom', 'express', 'joy'); c.at(8, 0.2, 'mom', 'overlay', 'cheer'); talk(c, 8, 'mom', 1.4, TW(8, 4) - T(8) - 0.1);
     c.shot(8, { type: 'static', subject: 'mom', framing: 'cowboy', az: L + 0.3, el: -0.08, dist: 8.5 });
     c.shotw(8, 5, { type: 'push', framing: 'wide', ease: 'camera', from: { pos: [-1, 7.5, 12], target: [0, 4, -40] }, to: { pos: [-1, 7.0, 6], target: [0, 4, -42] } }, -0.35);
     // line 9: dinner call, then 400 kids come running down the street
     c.at(9, 0, 'mom', 'express', 'happy'); c.at(9, 0.1, 'mom', 'overlay', 'wave'); talk(c, 9, 'mom', 1.3);
     c.shot(9, { type: 'static', subject: 'mom', framing: 'cowboy', az: L + 0.45, el: 0.0, dist: 8.5 });
-    c.prop('kids400', { type: 'crowd', at: [0, 0, -55], opts: { count: 400, area: [-13, -40, 13, 0], from: 0, hop: 2.1, seed: 11, gap: 1.6 }, hidden: true });
+    c.prop('kids400', { type: 'crowd', at: [0, 0, -55], opts: { count: 56, area: [-13, -40, 13, 0], from: 0, mode: 'run', speed: 1, seed: 11, spacing: 3.4 }, hidden: true });
     c.at(9, TW(9, 8) - T(9) - 0.1, null, 'propShow', 'kids400', true); c.at(9, TW(9, 8) - T(9) - 0.1, null, 'propPath', 'kids400', [[0, 0, 0, -55], [3.6, 0, 0, -2]]);
     c.shotw(9, 8, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [0, 3.6, 14], target: [0, 4, -60] }, to: { pos: [0, 3.2, 12], target: [0, 4.2, -60] } }, -0.1);
     // line 10: nobody gets in trouble: the cop shrugs while the mob runs past
@@ -117,7 +116,7 @@ export const SEGMENTS = [
     c.shot(10, { type: 'push', subject: 'cop', framing: 'full', az: 0.4, el: -0.08, dist: 10, push: 0.1 });
     // line 11: they all notice Bruno
     c.at(11, -0.05, 'bruno', 'show'); c.at(11, 0, 'bruno', 'express', 'fear');
-    c.prop('crowd11', { type: 'crowd', at: [0, 0, 0], opts: { count: 260, area: [-13, -18, 13, 12], face: [0, -26], turnAt: abs(T(11) + 0.1), seed: 5, gap: 1.5, clear: [[0, 18, 3.5], [-2.6, -15.6, 3.4], [2.5, -13, 3.2], [1.2, -17.5, 3.1]] }, hidden: true });
+    c.prop('crowd11', { type: 'crowd', at: [0, 0, 0], opts: { count: 50, area: [-13, -18, 13, 12], face: [0, -26], turnAt: abs(T(11) + 0.1), seed: 5, clear: [[0, 18, 3.5], [-2.6, -15.6, 3.4], [2.5, -13, 3.2], [1.2, -17.5, 3.1]] }, hidden: true });
     c.at(11, -0.05, 'cop', 'hide'); c.at(11, -0.05, null, 'propShow', 'crowd11', true); c.at(11, -0.05, null, 'propShow', 'crowd8', false); c.at(11, -0.05, null, 'propShow', 'kids400', false);
     c.shot(11, { type: 'push', framing: 'wide', ease: 'camera', from: { pos: [0, 7.2, 22], target: [0, 4, -26] }, to: { pos: [0, 6.6, 16], target: [0, 4, -26] } });
     c.shotw(11, 4, { type: 'push', framing: 'wide', ease: 'camera', from: { pos: [2.5, 3.5, -13], target: [0, 3.4, -26] }, to: { pos: [1.2, 3.5, -17.5], target: [0, 3.4, -26] } }, -0.1);
@@ -139,7 +138,7 @@ export const SEGMENTS = [
     // line 14: the whole town in front of Bruno's house (the camera over his shoulder, from the lawn)
     c.cast('bruno', { spec: BRUNO, at: [19.3, -30], heading: L, hidden: true });
     c.at(14, -0.05, 'bruno', 'show'); c.at(14, 0, 'bruno', 'express', 'fear');
-    c.prop('town300', { type: 'crowd', at: [0, 0, 0], opts: { count: 320, area: [-12, -56, 10, -6], face: [24, -30], from: 0, seed: 9, gap: 1.5, clear: [[5.5, -30, 2.4], [11, -30, 4.2], [-1, -30, 2.6]] }, hidden: true });
+    c.prop('town300', { type: 'crowd', at: [0, 0, 0], opts: { count: 70, area: [-12, -56, 10, -6], face: [24, -30], mode: 'cheer', seed: 9, clear: [[5.5, -30, 2.4], [11, -30, 4.2], [-1, -30, 2.6]] }, hidden: true });
     c.at(14, -0.05, null, 'propShow', 'town300', true);
     c.shot(14, { type: 'push', framing: 'wide', ease: 'camera', from: { pos: [22.6, 6.9, -30], target: [0, 2.8, -30] }, to: { pos: [21.4, 6.6, -30], target: [0, 3.0, -30] } });
     // line 15: the mayor points, shouts "arrest him"
@@ -180,7 +179,7 @@ export const SEGMENTS = [
 
   // ═══ 20–22 · TWO THOUSAND PEOPLE POINT AT EACH OTHER · the police: nobody goes home · Bruno is let out ═══
   segment('F_search', 'petrykTown', 20, 22, (c) => {
-    c.prop('mob', { type: 'crowd', at: [0, 0, -128], opts: { count: 1500, ring: [9, 30], face: [0, 0], from: null, seed: 21, gap: 1.15, hop: 0.9 } });
+    c.prop('mob', { type: 'crowd', at: [0, 0, -128], opts: { count: 150, ring: [9, 30], face: [0, 0], mode: 'cheer', seed: 21, spacing: 3.0 } });
     who(c, 'mom', 'mom', 0, [-2.4, -93], R); who(c, 'dad', 'dad', 1, [2.4, -93], L);
     for (const k of ['mom', 'dad']) { c.t0(k, 'express', 'angry'); c.at(20, TW(20, 3) - T(20), k, 'overlay', 'point', { hold: 1.6 }); }
     c.at(20, TW(20, 3) - T(20), 'mom', 'express', 'angry'); talk(c, 20, 'mom', 1.2, TW(20, 3) - T(20)); talk(c, 20, 'dad', 1.2, TW(20, 3) - T(20) + 0.3);
@@ -200,7 +199,7 @@ export const SEGMENTS = [
     c.prop('garden', { type: 'cabbageField', at: [-30, 0.05, 52], opts: { rows: 6, cols: 8, empty: true } });
     c.prop('leaf', { type: 'cabbageLeaf', at: [-30, 0.62, 52.5], opts: { w: 1.5, h: 2.1 } });
     c.cast('bruno', { spec: BRUNO, at: [-30, 56.5], heading: P, idle: 'idle' }); c.t0('bruno', 'express', 'sad');
-    c.prop('town', { type: 'crowd', at: [0, 0, 0], opts: { count: 700, area: [-46, 78, -14, 112], face: [-30, 60], from: P, turnAt: abs(T(25) + 0.1), seed: 33, gap: 1.5, clear: [[-30, 80, 3.4], [-30, 88, 3.4], [-30, 96, 3.4], [-30, 104, 3.4], [-30, 112, 3.4], [-20, 83, 9]] } });
+    c.prop('town', { type: 'crowd', at: [0, 0, 0], opts: { count: 70, area: [-46, 78, -14, 112], face: [-30, 60], from: 0, turnAt: abs(T(25) + 0.1), seed: 33, wave: 0.5, clear: [[-30, 80, 3.4], [-30, 88, 3.4], [-30, 96, 3.4], [-30, 104, 3.4], [-30, 112, 3.4], [-20, 83, 9]] } });
     c.prop('hare', { type: 'rabbit', at: [-30, 0, 104], ry: P, opts: { size: 2.6 }, face: 'path' });
     c.prop('giant', { type: 'rabbit', at: [-30, 0, 74], ry: P, opts: { size: 4.6 }, hidden: true });
     c.prop('truck', { type: 'car', at: [-20, 0, 83], ry: 0, scale: 1.45, opts: { color: 0xf2c230 }, hidden: true });
@@ -217,7 +216,7 @@ export const SEGMENTS = [
     c.at(25, TW(25, 5) - T(25) - 0.06, 'bruno', 'hide'); c.at(25, TW(25, 5) - T(25) - 0.05, null, 'propPath', 'hare', [[0, -30, 0, 104], [0.3, -30, 2.8, 96], [0.6, -30, 0, 88], [0.9, -30, 2.8, 80], [1.2, -30, 0, 72], [1.5, -30, 2.8, 66], [1.8, -30, 0, 62]]);
     c.at(26, -0.05, null, 'propShow', 'hare', false); c.at(26, -0.05, null, 'propShow', 'giant', true); c.at(26, -0.05, null, 'propShow', 'truck', true);
     c.at(26, -0.05, 'bruno', 'show'); c.at(26, 0, 'bruno', 'setPosition', -25, 68, 0); c.at(26, 0, 'bruno', 'express', 'shock'); c.at(26, 0.1, 'bruno', 'lookAt', [-30, 14, 74]);
-    c.shot(26, { type: 'push', subject: [-28, 7, 68], framing: 'wide', az: 1.25, el: -0.06, dist: 27, push: 0.08 });
+    c.shot(26, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [-5, 4.5, 58], target: [-27, 6.5, 80] }, to: { pos: [-8, 5.5, 59], target: [-27, 6.5, 80] } });
   }),
 
   // ═══ 27–28 · THE RABBIT IN THE OLD CELL · Sunday visits ═══

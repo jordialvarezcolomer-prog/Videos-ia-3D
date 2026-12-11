@@ -170,3 +170,9 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 - Cada "Petryk" del narrador se sustituye por el sonido meme del usuario (`episodes/petryk/petryk.wav`, acelerado hasta 1.4× para caber en la palabra) → `voice.flac`.
 - Biblioteca nueva: `props_petryk.js` (rabbit, cabbage, cabbageLeaf, cabbageField con vanishAt, testPaper, nameSign, jailBars, jailCell, policeCar, soupBowl, crowd instanciado con giro, classWall), `petryk.js` (entornos petrykTown denso con 2 filas de casas, plaza, comisaría; petrykJail), `library/petryk_cast.js`, `kit.chestText` en Character.js, iluminación `jail`.
 - Render final con `SS=2 … --music-db -8 --duck` (música un poco más alta que en Sky League v2, -10).
+
+### Petryk v2 (feedback del usuario)
+- Multitudes con personajes 3D reales (mismo formato R6 que el reparto), menos cantidad pero muchos (40–150).
+- Hook: 30 personas juntas en la calle; cámara empieza lejos y se acerca; Hus delante. Sin árboles que aparezcan/desaparezcan.
+- Colegio: clase normal, cada pupitre con su examen plano (A+ PETRYK; F HUS).
+- Conejo: más detallado (pelo, orejas, dientes, cola) y con patas articuladas; en el aire encoge/estira patas.
