@@ -200,10 +200,10 @@ export const SEGMENTS = [
     c.prop('garden', { type: 'cabbageField', at: [-30, 0.05, 52], opts: { rows: 6, cols: 8, empty: true } });
     c.prop('leaf', { type: 'cabbageLeaf', at: [-30, 0.62, 52.5], opts: { w: 1.5, h: 2.1 } });
     c.cast('bruno', { spec: BRUNO, at: [-30, 56.5], heading: P, idle: 'idle' }); c.t0('bruno', 'express', 'sad');
-    c.prop('town', { type: 'crowd', at: [0, 0, 0], opts: { count: 700, area: [-46, 78, -14, 112], face: [-30, 60], from: P, turnAt: abs(T(25) + 0.1), seed: 33, gap: 1.5, clear: [[-30, 80, 3.4], [-30, 88, 3.4], [-30, 96, 3.4], [-30, 104, 3.4], [-30, 112, 3.4], [-21, 85, 9]] } });
-    c.prop('hare', { type: 'rabbit', at: [-30, 0, 128], ry: P, opts: { size: 2.1 }, face: 'path' });
+    c.prop('town', { type: 'crowd', at: [0, 0, 0], opts: { count: 700, area: [-46, 78, -14, 112], face: [-30, 60], from: P, turnAt: abs(T(25) + 0.1), seed: 33, gap: 1.5, clear: [[-30, 80, 3.4], [-30, 88, 3.4], [-30, 96, 3.4], [-30, 104, 3.4], [-30, 112, 3.4], [-20, 83, 9]] } });
+    c.prop('hare', { type: 'rabbit', at: [-30, 0, 104], ry: P, opts: { size: 2.6 }, face: 'path' });
     c.prop('giant', { type: 'rabbit', at: [-30, 0, 74], ry: P, opts: { size: 4.6 }, hidden: true });
-    c.prop('truck', { type: 'car', at: [-20, 0, 65], ry: 0, scale: 1.45, opts: { color: 0xf2c230 }, hidden: true });
+    c.prop('truck', { type: 'car', at: [-20, 0, 83], ry: 0, scale: 1.45, opts: { color: 0xf2c230 }, hidden: true });
     c.shot(23, { type: 'push', framing: 'wide', ease: 'camera', from: { pos: [-22, 7, 70], target: [-30, 1.5, 52] }, to: { pos: [-26, 5, 64], target: [-30, 1.5, 52] } });
     c.at(23, TW(23, 3) - T(23) - 0.1, 'bruno', 'express', 'surprise'); c.at(23, TW(23, 3) - T(23), 'bruno', 'lookAt', [-30, 1.6, 52.5]);
     c.shotw(23, 4, { type: 'push', subject: 'leaf', framing: 'close', az: P - 0.45, el: 0.0, dist: 5.2, push: 0.1 }, -0.1);
@@ -214,9 +214,9 @@ export const SEGMENTS = [
     // line 25–26: the town turns; one hare hops out of the crowd's lane; it is as big as a truck
     c.shot(25, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [-30, 5.4, 52], target: [-30, 4.2, 100] }, to: { pos: [-30, 5.2, 50], target: [-30, 4.4, 100] } });
     c.shotw(25, 5, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [-30, 2.8, 61], target: [-30, 3.2, 112] }, to: { pos: [-30, 2.6, 59], target: [-30, 3.2, 112] } }, -0.05);
-    c.at(25, TW(25, 5) - T(25) - 0.05, null, 'propPath', 'hare', [[0, -30, 0, 128], [0.45, -30, 2.6, 118], [0.9, -30, 0, 108], [1.35, -30, 2.6, 98], [1.8, -30, 0, 88], [2.25, -30, 2.6, 78], [2.7, -30, 0, 70]]);
+    c.at(25, TW(25, 5) - T(25) - 0.06, 'bruno', 'hide'); c.at(25, TW(25, 5) - T(25) - 0.05, null, 'propPath', 'hare', [[0, -30, 0, 104], [0.3, -30, 2.8, 96], [0.6, -30, 0, 88], [0.9, -30, 2.8, 80], [1.2, -30, 0, 72], [1.5, -30, 2.8, 66], [1.8, -30, 0, 62]]);
     c.at(26, -0.05, null, 'propShow', 'hare', false); c.at(26, -0.05, null, 'propShow', 'giant', true); c.at(26, -0.05, null, 'propShow', 'truck', true);
-    c.at(26, 0, 'bruno', 'setPosition', -30, 61, 0); c.at(26, 0, 'bruno', 'express', 'shock'); c.at(26, 0.1, 'bruno', 'lookAt', [-30, 14, 74]);
+    c.at(26, -0.05, 'bruno', 'show'); c.at(26, 0, 'bruno', 'setPosition', -25, 68, 0); c.at(26, 0, 'bruno', 'express', 'shock'); c.at(26, 0.1, 'bruno', 'lookAt', [-30, 14, 74]);
     c.shot(26, { type: 'push', subject: [-28, 7, 68], framing: 'wide', az: 1.25, el: -0.06, dist: 27, push: 0.08 });
   }),
 
