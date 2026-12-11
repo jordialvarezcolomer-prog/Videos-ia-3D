@@ -155,3 +155,9 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 - Todos los campos usan `grassMaterial` (hierba a nivel de brizna + detalle); goldenHour más calmado.
 - Render: `SS=2 node tools/episode.mjs episodes/sky-full/episode.mjs --render --jobs 4 --music-db -13` (1080x1920, ~142 s). Entrega recomprimida con crf 22 (~100 MB).
 - Pendiente opcional: regenerar atlas con la isla nueva.
+
+## Sky League v2 (episodio sky-full2)
+- Usuario: música más alta (ahora -10 dB bajo la voz + `--duck`), narrador inteligible; audio nuevo para todo menos el hook (`episodes/sky-full2/voice.flac` = hook + 0.12 s + audio nuevo; align.json combinado).
+- Regla de oro: TODOS los sets de país son una parcela de la isla-estadio (`islandCountry()` en skyleague.js: envs isBrazil…isEgypt, isLeague, isFinal). Misma isla, gradas, banderas, nubes; solo cambian pitch+decor. Muros de la parcela bajos (1.2) y `cameraBounds` dentro de la parcela; las patadas "out" salen por encima de las gradas y caen fuera del borde.
+- "Every pitch is a country": plano de banderas gigantes, sin muñecos. Plano de la ciudad lejana: `near: 60` en el shot (CameraRig admite `near`) para evitar parpadeo por z-fighting.
+- Render: `SS=2 node tools/episode.mjs episodes/sky-full2/episode.mjs --render --jobs 4 --music-db -10 --duck`.
