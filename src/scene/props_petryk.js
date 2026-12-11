@@ -291,6 +291,10 @@ export function crowd({ count = 40, area = [-10, -10, 10, 10], ring = null, seed
         J.hips.position.y = p.hip + Math.abs(sw) * 0.35 - 0.1;
         J.hipL.rotation.x = sw * 0.95; J.hipR.rotation.x = -sw * 0.95; J.kneeL.rotation.x = Math.max(0, -sw) * 1.5; J.kneeR.rotation.x = Math.max(0, sw) * 1.5;
         J.shoulderL.rotation.x = -sw * 0.9; J.shoulderR.rotation.x = sw * 0.9; J.elbowL.rotation.x = 0.9; J.elbowR.rotation.x = 0.9;
+      } else if (mode === 'point') {   // after the turn everybody points (right arm out, straight) at the target
+        J.hips.position.y = p.hip + Math.sin(w * 1.6) * 0.04; J.hipL.rotation.x = 0; J.hipR.rotation.x = 0;
+        J.shoulderR.rotation.x = -1.65 * k; J.shoulderR.rotation.z = -0.1 - 0.08 * k; J.elbowR.rotation.x = 0; J.shoulderL.rotation.z = 0.1 + Math.sin(w * 1.3) * 0.04;
+        J.head.rotation.y = 0;
       } else {
         const up = mode === 'cheer' || p.up;
         J.hips.position.y = p.hip + (mode === 'cheer' ? Math.abs(Math.sin(w * 4)) * 0.5 : Math.sin(w * 1.6) * 0.04);

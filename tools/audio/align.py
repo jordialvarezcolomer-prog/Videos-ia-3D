@@ -17,7 +17,7 @@ EXTRA = {  # ARPAbet for words the en-us dictionary lacks
     'colosseums': 'K AA L AH S IY AH M Z', 'capoeira': 'K AA P OW EY R AH', 'samba': 'S AA M B AH',
     'flipflops': 'F L IH P F L AA P S', 'floodlights': 'F L AH D L AY T S', 'argentina': 'AA R JH AH N T IY N AH',
     'netherlands': 'N EH DH ER L AH N D Z', 'tongs': 'T AO NG Z', 'mummy': 'M AH M IY', 'pyramids': 'P IH R AH M IH D Z',
-    'bandages': 'B AE N D IH JH IH Z', 'concedes': 'K AH N S IY D Z', 'unbelievable': 'AH N B IH L IY V AH B AH L', 'offside': 'AO F S AY D', 'trembles': 'T R EH M B AH L Z', 'petryk': 'P EH T R IH K', 'cabbages': 'K AE B IH JH IH Z',
+    'bandages': 'B AE N D IH JH IH Z', 'concedes': 'K AH N S IY D Z', 'unbelievable': 'AH N B IH L IY V AH B AH L', 'offside': 'AO F S AY D', 'trembles': 'T R EH M B AH L Z', 'petryk': 'P EH T R IH K', 'huus': 'HH UW Z', 'cabbages': 'K AE B IH JH IH Z',
 }
 
 def parse(script):

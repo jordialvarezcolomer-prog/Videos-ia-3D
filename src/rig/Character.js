@@ -264,6 +264,30 @@ export class Character {
       const tail = new THREE.Group(); tail.position.set(d.tw * 0.25, d.torsoH - 0.2, d.td / 2 + 0.06); spine.add(tail);
       tail.add(mesh(rbox(0.3, 0.8, 0.08, 0.04), m, 0, -0.4, 0));
       this.secondary.push({ node: tail, kind: 'tuft', dyn: new SecondOrder(1.5, 0.3, 0, [0, 0, 0]), amount: 1.2 });
+    } else if (type === 'robe') {   // judge's gown: black box around the torso that flows to the thighs, white jabot at the collar
+      const rm = toonMat(color ?? 0x15151c, 0.8, { surface: 'fabric' });
+      spine.add(mesh(rbox(d.tw * 1.16, d.torsoH + 1.5, d.td * 1.3, 0.2), rm, 0, (d.torsoH - 1.5) / 2, 0));
+      for (const s of [-1, 1]) spine.add(mesh(rbox(0.34, d.torsoH * 0.7, 0.07, 0.03), toonMat(0xffffff, 0.7, { surface: 'fabric' }), s * 0.2, d.torsoH * 0.62, d.td * 0.65 + 0.03));
+      spine.add(mesh(rbox(d.tw * 1.2, 0.22, d.td * 1.34, 0.08), toonMat(a.trim ?? 0xc9a24a, 0.5, { metalness: 0.3 }), 0, d.torsoH - 0.1, 0));
+    } else if (type === 'wig') {   // white curled judge's wig
+      const wm = toonMat(0xf3f1ea, 0.9, { surface: 'fabric' }), g = new THREE.Group(); head.add(g);
+      const ball = (r, x, y, z) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), wm); m.position.set(x, y, z); m.castShadow = true; g.add(m); };
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) ball(0.34, i * 0.38, d.hh + 0.08 + (j === 0 ? 0.08 : 0), j * 0.36);
+      for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { ball(0.27, s * (d.hw / 2 + 0.14), d.hh * 0.78 - k * 0.27, -0.12 - (k % 2) * 0.05); ball(0.24, s * (d.hw / 2 + 0.12), d.hh * 0.72 - k * 0.27, 0.22); }
+      for (let i = -2; i <= 2; i++) for (let k = 0; k < 3; k++) ball(0.26, i * 0.3, d.hh * 0.85 - k * 0.3, -d.hd / 2 - 0.1);
+    } else if (type === 'tie') {
+      const tm = toonMat(color ?? 0xc8312f, 0.5, { surface: 'fabric' });
+      spine.add(mesh(rbox(0.24, d.torsoH * 0.5, 0.05, 0.02), tm, 0, d.torsoH * 0.68, d.td / 2 + 0.03));
+      spine.add(mesh(rbox(0.3, 0.26, 0.07, 0.03), tm, 0, d.torsoH - 0.18, d.td / 2 + 0.03));
+    } else if (type === 'nameTag') {
+      if (typeof document === 'undefined') return;
+      const c = document.createElement('canvas'); c.width = 256; c.height = 80; const x = c.getContext('2d');
+      x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 256, 80); x.strokeStyle = '#2b2b33'; x.lineWidth = 6; x.strokeRect(3, 3, 250, 74);
+      x.fillStyle = '#17171d'; x.font = '900 50px "Arial Black", Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(a.text || 'PETRYK', 128, 44, 236);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      const robe = (this.spec.accessories || []).some((q) => (typeof q === 'string' ? q : q.type) === 'robe');
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.47), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
+      m.position.set(0, d.torsoH * 0.33, robe ? d.td * 0.65 + 0.07 : d.td / 2 + 0.03); spine.add(m);
     } else if (type === 'sash') {
       const s = mesh(rbox(0.22, d.torsoH * 1.35, 0.05, 0.03), toonMat(color ?? 0x8b2a1d), 0, d.torsoH / 2, d.td / 2 + 0.02);
       s.rotation.z = 0.78; spine.add(s);

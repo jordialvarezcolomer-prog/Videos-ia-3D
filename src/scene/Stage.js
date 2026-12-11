@@ -102,6 +102,13 @@ export const LIGHTING = {
     sky: { top: 0x6a7c98, mid: 0x8a9ab4, bottom: 0xaab4c4, sunGlow: 0xdde8ff, sunDir: [0, 1, 0] },
     fog: { color: 0x8a94a6, near: 60, far: 260 }, exposure: 1.05, fill: 0.55, rim: 0.7, env: 0.4,
   },
+  court: {
+    desc: 'Petryk courtroom: warm window light from the sides, polished wood, chandeliers (PointLights in the prop).',
+    sun: { color: 0xfff0d0, intensity: 2.6, pos: [-30, 40, 18] },
+    hemi: { sky: 0xfff2dc, ground: 0xa88a64, intensity: 1.5 },
+    sky: { top: 0x9ec8ff, mid: 0xcfe4ff, bottom: 0xf2ead8, sunGlow: 0xfff0d0, sunDir: [-0.5, 1, 0.3] },
+    fog: { color: 0xe8dcc4, near: 90, far: 320 }, exposure: 1.08, fill: 0.6, rim: 0.5, env: 0.5,
+  },
   nightGlow: {
     desc: 'Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light.',
     sun: { color: 0x8fb8ff, intensity: 1.0, pos: [-10, 40, 20] },
