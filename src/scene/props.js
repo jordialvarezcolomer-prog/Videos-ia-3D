@@ -1046,3 +1046,4 @@ export function scissors({ open = 0.35 } = {}) {
   return shadowed(g);
 }
 export * from './props_league.js';
+export * from './props_petryk.js';

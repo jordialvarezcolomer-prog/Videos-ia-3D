@@ -75,7 +75,7 @@ const mesh = (geo, mat, x = 0, y = 0, z = 0) => {
 };
 
 /** canvas for a kit decal: optional stripes + number */
-function kitTexture({ stripes, number, numColor = '#ffffff', numOutline = null, name = null, w = 256, h = 256, back = false }) {
+function kitTexture({ stripes, number, chestText = null, numColor = '#ffffff', numOutline = null, name = null, w = 256, h = 256, back = false }) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), k = w / 128;
   if (stripes) { const n = stripes.n || 6; for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? stripes.b : stripes.a; x.fillRect(i * w / n, 0, w / n + 1, h); } }
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
@@ -85,6 +85,7 @@ function kitTexture({ stripes, number, numColor = '#ffffff', numOutline = null, 
     if (numOutline) { x.lineWidth = outlineW * (f / size); x.strokeStyle = numOutline; x.strokeText(str, w / 2, y); }
     x.fillStyle = numColor; x.fillText(str, w / 2, y);
   };
+  if (chestText) text(chestText, h * 0.34, 30 * k, w * 0.86, 4 * k);   // name printed across the chest (e.g. "PETRYK")
   if (back && name) text(name, h * 0.2, 17 * k, w * 0.9, 5 * k);
   if (number != null) text(String(number), back ? (name ? h * 0.56 : h * 0.52) : h * 0.3, (back ? (name ? 66 : 74) : 40) * k, w * 0.8, (back ? 9 : 5) * k);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -175,7 +176,8 @@ export class Character {
       decal(kit, td / 2 + eps, 0, kitTexture({ stripes: kit.stripes, number: kit.chest ?? null, numColor: kit.numColor, numOutline: kit.numOutline }));
       decal(kit, -td / 2 - eps, Math.PI, kitTexture({ stripes: kit.stripes, number: kit.number, name: kit.name, numColor: kit.numColor, numOutline: kit.numOutline, back: true }));
     } else {
-      if (kit.chest != null) decal(kit, td / 2 + eps, 0, kitTexture({ number: kit.chest, numColor: kit.numColor, numOutline: kit.numOutline }));
+      if (kit.chestText) decal(kit, td / 2 + eps, 0, kitTexture({ chestText: kit.chestText, numColor: kit.numColor, numOutline: kit.numOutline }));
+      else if (kit.chest != null) decal(kit, td / 2 + eps, 0, kitTexture({ number: kit.chest, numColor: kit.numColor, numOutline: kit.numOutline }));
       if (kit.number != null) decal(kit, -td / 2 - eps, Math.PI, kitTexture({ number: kit.number, name: kit.name, numColor: kit.numColor, numOutline: kit.numOutline, back: true }));
     }
     if (kit.trim) { // collar band + hem

@@ -95,6 +95,13 @@ export const LIGHTING = {
     sky: { top: 0xbfe6ff, mid: 0xdff2ff, bottom: 0xffffff, sunGlow: 0xffffff, sunDir: [0, 1, 0] },
     fog: { color: 0xf4f0e8, near: 60, far: 200 }, exposure: 1.12, fill: 0.6, rim: 0.55, env: 0.45,
   },
+  jail: {
+    desc: 'Petryk jail: cool dim concrete, one warm bulb and a window of daylight (the cell bulb is a PointLight in the prop).',
+    sun: { color: 0xdfe8ff, intensity: 2.2, pos: [-12, 36, 24] },
+    hemi: { sky: 0xc8d4e8, ground: 0x8a7a6a, intensity: 1.35 },
+    sky: { top: 0x6a7c98, mid: 0x8a9ab4, bottom: 0xaab4c4, sunGlow: 0xdde8ff, sunDir: [0, 1, 0] },
+    fog: { color: 0x8a94a6, near: 60, far: 260 }, exposure: 1.05, fill: 0.55, rim: 0.7, env: 0.4,
+  },
   nightGlow: {
     desc: 'Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light.',
     sun: { color: 0x8fb8ff, intensity: 1.0, pos: [-10, 40, 20] },

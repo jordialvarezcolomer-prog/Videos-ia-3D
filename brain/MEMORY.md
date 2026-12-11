@@ -164,3 +164,9 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 
 ## Duración (regla del usuario, 2026-12-11)
 - Los próximos vídeos duran COMO MUCHO 1 min 30 s en total. El usuario grabará el narrador algo más lento, así que el guion debe ser más corto: ~170-190 palabras como máximo (≈ 2 palabras/s), menos bloques/países y menos líneas por bloque. Planifica el guion con ese tope ANTES de escribirlo.
+
+## Petryk (meme "In this town everyone's name is Petryk except me")
+- El héroe se llama **HUS** (no Bruno): camiseta roja con HUS; el resto, camisetas pastel con PETRYK; policía y guardia de azul con POLICE/GUARD. La narración de la IA dice "Bruno" en la línea 7: en pantalla el subtítulo muestra "Hus" (avisar al usuario: regenerar esa palabra si quiere que el audio coincida).
+- Cada "Petryk" del narrador se sustituye por el sonido meme del usuario (`episodes/petryk/petryk.wav`, acelerado hasta 1.4× para caber en la palabra) → `voice.flac`.
+- Biblioteca nueva: `props_petryk.js` (rabbit, cabbage, cabbageLeaf, cabbageField con vanishAt, testPaper, nameSign, jailBars, jailCell, policeCar, soupBowl, crowd instanciado con giro, classWall), `petryk.js` (entornos petrykTown denso con 2 filas de casas, plaza, comisaría; petrykJail), `library/petryk_cast.js`, `kit.chestText` en Character.js, iluminación `jail`.
+- Render final con `SS=2 … --music-db -8 --duck` (música un poco más alta que en Sky League v2, -10).
