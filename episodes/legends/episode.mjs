@@ -54,15 +54,19 @@ function avenue(c, k = 'kobe', mode = 'idle') {
 export const SEGMENTS = [
   // ═══ 1–2 · THE HOOK: we rise through the clouds into the town; every angel has a halo ═══
   segment('A_town', 'legendsHeaven', 1, 2, (c) => {
-    avenue(c);
-    c.cast('ang', { spec: angelSpec(1), at: [3.4, 30], heading: 0, idle: 'idle' }); c.t0('ang', 'express', 'happy');
-    c.cast('ang2', { spec: angelSpec(6), at: [-3.0, 30.6], heading: 0.35, idle: 'idle' }); c.t0('ang2', 'express', 'joy');
-    c.shot(1, cam([0, -3, 74], [0, 7, 58], [0, 15, 20], [0, 13, -10]));
-    c.shotw(1, 3, cam([-24, 8, 46], [-22, 9, 38], [0, 6, -14]), -0.05);
-    c.shot(2, cam([-25, 9, 44], [-23, 10.5, 34], [0, 7, -30]));
-    c.shotw(2, 5, cam([14, 3.6, 36], [9, 4.4, 36], [-2, 8, -6]), -0.1);
-    c.shotw(2, 9, cam([9.5, 6.6, 35.8], [8.0, 6.7, 34.6], [3.4, 5.7, 30]), -0.12);
-    c.atw(2, 9, 0, 'ang', 'lookAt', [10, 6.2, 60]);
+    // the legends are already there on their stages; the camera flies down the whole avenue so every name plaque goes past
+    c.prop('folkL', { type: 'angelCrowd', at: [0, 0, 0], opts: { count: 40, area: [-30, -190, -23, 44], face: [0, -60], seed: 3, spacing: 4.2 } });
+    c.prop('folkR', { type: 'angelCrowd', at: [0, 0, 0], opts: { count: 40, area: [23, -190, 30, 44], face: [0, -60], seed: 4, spacing: 4.2 } });
+    stand(c, 'kobe', KOBE, 'kobe'); stand(c, 'gianna', GIANNA, 'kobe', 3.4, 0.6);
+    stand(c, 'jota', JOTA, 'jota'); stand(c, 'dm', MARADONA, 'maradona');
+    stand(c, 'av', AVICII, 'avicii'); stand(c, 'mj', MJ, 'mj');
+    const [hx, hz] = L('hawking');
+    c.prop('chair', { type: 'wheelchair', at: [hx, 0.5, hz], ry: 0 });
+    c.cast('sh', { spec: HAWKING, at: [hx, hz - 0.2], heading: 0, lift: 1.3, idle: 'sit' });
+    for (const k of ['kobe', 'gianna', 'jota', 'dm', 'av', 'mj', 'sh']) c.t0(k, 'express', 'happy');
+    c.prop('ballK', { type: 'basketball', at: [-5.2, 0.5, -1.2], opts: { r: 0.85 } });
+    // one continuous, fairly quick flight (linear = constant speed) from the gate to the portal, high enough to clear the heads
+    c.shot(1, { type: 'static', framing: 'wide', ease: 'linear', from: { pos: [0, 10.5, 70], target: [0, 3.5, 36] }, to: { pos: [0, 9.5, -140], target: [0, 4.5, -172] } });
   }),
 
   // ═══ 3–4 · KOBE BRYANT (+ Gianna) ═══
