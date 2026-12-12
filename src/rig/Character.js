@@ -288,6 +288,33 @@ export class Character {
       const robe = (this.spec.accessories || []).some((q) => (typeof q === 'string' ? q : q.type) === 'robe');
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.47), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
       m.position.set(0, d.torsoH * (robe ? 0.6 : 0.33), robe ? d.td * 0.65 + 0.07 : d.td / 2 + 0.03); spine.add(m);
+    } else if (type === 'halo') {   // golden angel ring floating above the head (emissive, so it blooms)
+      const gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(color ?? 0xffd54a).multiplyScalar(2.4), toneMapped: false });
+      const r = Math.max(d.hw, d.hd) * 0.5 + 0.12;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.075, 10, 40), gm); ring.rotation.x = Math.PI / 2 - 0.12; ring.position.set(0, d.hh + 0.52, 0); head.add(ring);
+      const glow = new THREE.Mesh(new THREE.TorusGeometry(r, 0.2, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffe28a, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+      glow.rotation.copy(ring.rotation); glow.position.copy(ring.position); head.add(glow);
+    } else if (type === 'fedora') {   // black fedora with a white band (MJ)
+      const g = new THREE.Group(); head.add(g);
+      const hm = toonMat(color ?? 0x0c0c10, 0.6, { surface: 'fabric' });
+      g.add(mesh(rbox(d.hw * 1.5, 0.1, d.hd * 1.5, 0.05), hm, 0, d.hh * 0.9, 0.05));
+      g.add(mesh(rbox(d.hw * 1.04, 0.5, d.hd * 1.04, 0.14), hm, 0, d.hh + 0.12, 0));
+      g.add(mesh(rbox(d.hw * 1.07, 0.14, d.hd * 1.07, 0.04), toonMat(0xf4f0e6, 0.5), 0, d.hh + 0.0, 0));
+      g.rotation.x = -0.08;
+    } else if (type === 'gloveR') {   // one sparkly white glove (right hand)
+      const e = this.joints.elbowR; if (!e) return;
+      e.add(mesh(rbox(0.98, 0.5, 0.98, 0.14), toonMat(0xffffff, 0.2, { emissive: 0x8a8aa0, metalness: 0.3 }), 0, -0.79, 0));
+      e.add(mesh(new THREE.OctahedronGeometry(0.1), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), 0.2, -0.95, 0.5));
+    } else if (type === 'headphones') {
+      const hm = toonMat(color ?? 0x1b1b22, 0.4);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(d.hw * 0.56, 0.07, 8, 28, Math.PI), hm); band.position.set(0, d.hh * 0.5, 0); head.add(band);
+      for (const s of [-1, 1]) head.add(mesh(rbox(0.24, 0.62, 0.62, 0.1), hm, s * (d.hw / 2 + 0.1), d.hh * 0.5, 0));
+    } else if (type === 'wings') {   // small white angel wings on the back
+      const wm = toonMat(0xffffff, 0.7, { emissive: 0x555560 });
+      for (const s of [-1, 1]) {
+        const w = new THREE.Group(); w.position.set(s * 0.45, d.torsoH * 0.7, -d.td / 2 - 0.08); w.rotation.set(0, s * 0.35, s * -0.4); spine.add(w);
+        for (let k = 0; k < 3; k++) w.add(mesh(rbox(0.28, 1.5 - k * 0.3, 0.1, 0.05), wm, s * (0.2 + k * 0.28), 0.8 - k * 0.25, 0));
+      }
     } else if (type === 'sash') {
       const s = mesh(rbox(0.22, d.torsoH * 1.35, 0.05, 0.03), toonMat(color ?? 0x8b2a1d), 0, d.torsoH / 2, d.td / 2 + 0.02);
       s.rotation.z = 0.78; spine.add(s);

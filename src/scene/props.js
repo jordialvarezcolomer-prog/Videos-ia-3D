@@ -1048,3 +1048,4 @@ export function scissors({ open = 0.35 } = {}) {
 export * from './props_league.js';
 export * from './props_petryk.js';
 export * from './props_court.js';
+export * from './props_heaven.js';

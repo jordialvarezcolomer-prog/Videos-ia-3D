@@ -109,6 +109,14 @@ export const LIGHTING = {
     sky: { top: 0x9ec8ff, mid: 0xcfe4ff, bottom: 0xf2ead8, sunGlow: 0xfff0d0, sunDir: [-0.5, 1, 0.3] },
     fog: { color: 0xe8dcc4, near: 90, far: 320 }, exposure: 1.08, fill: 0.6, rim: 0.5, env: 0.5,
   },
+  heaven: {
+    desc: 'Heavenly town above the clouds: low golden-pink sun, peach/blue sky, warm haze, strong bloom (halos, gold rims and god rays glow).',
+    sun: { color: 0xffe2b0, intensity: 2.3, pos: [-70, 52, 84] },
+    hemi: { sky: 0xfff0e2, ground: 0xe0c8b0, intensity: 0.8 },
+    sky: { top: 0x4f86dc, mid: 0xffc4a0, bottom: 0xffe9d0, sunGlow: 0xfff0c0, sunDir: [-0.35, 0.28, -0.88] },
+    fog: { color: 0xf3d3c0, density: 0.0013 }, exposure: 0.95, fill: 0.5, rim: 1.0, env: 0.5,
+    bloom: { strength: 0.38, radius: 0.6, threshold: 1.7 },
+  },
   nightGlow: {
     desc: 'Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light.',
     sun: { color: 0x8fb8ff, intensity: 1.0, pos: [-10, 40, 20] },

@@ -182,3 +182,12 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 - Nueva sala `petrykCourt` (src/scene/court.js): estrado con 6 jueces (togas + pelucas + placa), jurado de 30 en 3 gradas, abogados con traje, público de 55 con camisetas PETRYK, banquillo en el centro para Hus.
 - Props: `props_court.js` (judgeBench, dock, witnessStand, lawTable, pew, juryBox, seatedCrowd, soupPot). Cast: `library/court_cast.js`. Accesorios nuevos en Character: robe, wig, tie, nameTag.
 - Pueblo = el mismo (plaza + ayuntamiento); cárcel = la misma. Personajes sentados a escala: mesas bajas (≈2.1), asiento ≈0.55.
+
+### Legends (idea del usuario: "in this town viven las leyendas que no se olvidarán nunca")
+- Pueblo celestial sobre las nubes (`legendsHeaven`, src/scene/heaven.js, iluminación `heaven`): avenida de mármol con arco, columnas, casas blancas con tejado dorado, árboles dorados, mar de nubes debajo, portal de estrellas con agujero negro al final (Hawking). Todos con aureola (accesorio `halo`, emisivo con bloom).
+- Reparto (src/library/legends_cast.js), cada leyenda con su look reconocible: Kobe (Lakers #24 BRYANT) + Gianna (#2 GIGI), Jota (Liverpool #20), Maradona (Argentina #10, copa y banderas), Avicii (camiseta negra, auriculares, mesa DJ), Michael Jackson (fedora, chaqueta negra, UN guante blanco, calcetines blancos), Hawking (silla de ruedas, gafas). Pueblerinos con túnicas y alitas (`angelSpec`).
+- Props nuevos en props_heaven.js: legendStage (placa con nombre y años), godRay, heavenArch, column, cosmosGate, djDeck, wheelchair, basketball, championRings, angelCrowd (personajes reales), cloudSheet. Accesorios Character: halo, fedora, gloveR, headphones, wings.
+- Tono: homenaje respetuoso, solo hechos públicos, sin citas inventadas. Warren Buffett NO se incluye (sigue vivo).
+- Música: triste, compuesta por mí con numpy (piano + cuerdas, La menor, 72 BPM). Mezcla `--music-db -8 --duck`.
+- `keepScenery: true` en el guion para que Stage.clearLineOfSight no oculte columnas/árboles.
+- Moonwalk: no hay gait hacia atrás; se hace con moveTo(face: 0) caminando de espaldas.

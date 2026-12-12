@@ -17,7 +17,7 @@ EXTRA = {  # ARPAbet for words the en-us dictionary lacks
     'colosseums': 'K AA L AH S IY AH M Z', 'capoeira': 'K AA P OW EY R AH', 'samba': 'S AA M B AH',
     'flipflops': 'F L IH P F L AA P S', 'floodlights': 'F L AH D L AY T S', 'argentina': 'AA R JH AH N T IY N AH',
     'netherlands': 'N EH DH ER L AH N D Z', 'tongs': 'T AO NG Z', 'mummy': 'M AH M IY', 'pyramids': 'P IH R AH M IH D Z',
-    'bandages': 'B AE N D IH JH IH Z', 'concedes': 'K AH N S IY D Z', 'unbelievable': 'AH N B IH L IY V AH B AH L', 'offside': 'AO F S AY D', 'trembles': 'T R EH M B AH L Z', 'petryk': 'P EH T R IH K', 'huus': 'HH UW Z', 'cabbages': 'K AE B IH JH IH Z',
+    'bandages': 'B AE N D IH JH IH Z', 'concedes': 'K AH N S IY D Z', 'unbelievable': 'AH N B IH L IY V AH B AH L', 'offside': 'AO F S AY D', 'trembles': 'T R EH M B AH L Z', 'petryk': 'P EH T R IH K', 'kobe': 'K OW B IY', 'gianna': 'JH IY AA N AH', 'jota': 'ZH OW T AH', 'diogo': 'D IY OW G OW', 'maradona': 'M AA R AH D OW N AH', 'avicii': 'AH V IY CH IY', 'hawking': 'HH AO K IH NG', 'mamba': 'M AA M B AH', "liverpool's": 'L IH V ER P UW L Z', 'moonwalk': 'M UW N W AO K', 'thriller': 'TH R IH L ER', 'bryant': 'B R AY AH N T',  'huus': 'HH UW Z', 'cabbages': 'K AE B IH JH IH Z',
 }
 
 def parse(script):
