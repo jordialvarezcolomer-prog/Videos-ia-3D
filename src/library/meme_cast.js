@@ -17,7 +17,7 @@ export const kid67 = (i = 0) => variant(['noah', 'pip', 'leo', 'milo'][i % 4], {
 });
 export const PALMER = variant('noah', {
   id: 'palmer', name: 'Palmer', hair: 'short', accessories: [],
-  colors: { skin: 0xc68a5a, hair: 0x1a120c, shirt: 0x1c4fd8, sleeve: 0x1c4fd8, inner: undefined, pants: 0xf4f9ff, shoes: 0xf4f9ff },
+  colors: { skin: 0xc68a5a, hair: 0xf2d233, shirt: 0x1c4fd8, sleeve: 0x1c4fd8, inner: undefined, pants: 0xf4f9ff, shoes: 0xf4f9ff },
   kit: { number: 20, chest: 20, name: 'PALMER', numColor: '#ffffff', numOutline: '#0a1f6a', trim: 0xf4f9ff },
 });
 export const ohioGuy = variant('milo', {
