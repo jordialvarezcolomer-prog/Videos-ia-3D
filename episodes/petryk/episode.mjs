@@ -250,7 +250,7 @@ export function buildScenes() {
     const words = W.filter((w) => w.t >= start - 1e-6 && w.t < end - 1e-6);
     const captions = words.map((w, k) => ({ t: loc(w.t), w: w.w.replace(/[.,!?"]$/, '').replace(/^Bruno$/i, 'Hus').replace(/^"/, ''), end: loc(Math.min(w.end + 0.12, words[k + 1]?.t ?? Infinity, end)), emph: EMPH.has(key(w.w)), line: w.line }));
     out.push({
-      captionStyle: 'pop1', lines: S.shots.map((s) => ({ line: s.line, t: loc(s.t) })), envParams: S.envParams,
+      captionStyle: 'pop1', keepScenery: true, lines: S.shots.map((s) => ({ line: s.line, t: loc(s.t) })), envParams: S.envParams,
       id: 'pk_' + S.id, title: 'Petryk · ' + S.id, description: `lines ${S.first}-${S.last}`, environment: S.environment, lighting: S.lighting,
       duration: +(end - start).toFixed(3), start: +start.toFixed(3), cast: S.cast, props, ropes: S.ropes, actions, shots, captions, fx: S.fx,
     });

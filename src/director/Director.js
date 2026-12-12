@@ -340,7 +340,7 @@ export class Director {
   }
 
   render() {
-    this.stage.clearLineOfSight(this.rig.aim);
+    if (!this.script.keepScenery) this.stage.clearLineOfSight(this.rig.aim);   // keepScenery: trees/lamps never vanish (Petryk + Trial)
     this.stage.render();
     this.captions.draw(this.time);
   }

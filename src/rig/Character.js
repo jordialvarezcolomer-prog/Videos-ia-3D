@@ -287,7 +287,7 @@ export class Character {
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
       const robe = (this.spec.accessories || []).some((q) => (typeof q === 'string' ? q : q.type) === 'robe');
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.47), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
-      m.position.set(0, d.torsoH * 0.33, robe ? d.td * 0.65 + 0.07 : d.td / 2 + 0.03); spine.add(m);
+      m.position.set(0, d.torsoH * (robe ? 0.6 : 0.33), robe ? d.td * 0.65 + 0.07 : d.td / 2 + 0.03); spine.add(m);
     } else if (type === 'sash') {
       const s = mesh(rbox(0.22, d.torsoH * 1.35, 0.05, 0.03), toonMat(color ?? 0x8b2a1d), 0, d.torsoH / 2, d.td / 2 + 0.02);
       s.rotation.z = 0.78; spine.add(s);

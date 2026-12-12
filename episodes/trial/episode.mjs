@@ -60,12 +60,14 @@ function courtroom(c, { chief = true, standAt = Infinity, sitAt = Infinity, chee
 export const SEGMENTS = [
   // ═══ 1–3 · THE HOOK: the whole court, the jury of thirty, Hus in the dock ═══
   segment('A_court', 'petrykCourt', 1, 3, (c) => {
-    courtroom(c);
+    const iP = W.filter((w) => w.line === 1).findIndex((w) => /petryk/i.test(w.w));      // the word "Petryk" at the end of line 1
+    courtroom(c, { cheerAt: TW(1, iP) - 0.02, cheerEnd: TW(1, iP) + 1.1 });
     c.t0('hus', 'express', 'sad');
-    // the hook: from the back of the room we see the whole court (bench full of judges, Hus in the middle, the jury, the public), then we walk up to the jury
+    // the hook: the whole court from the back; then a slow sweep along the bench from right to left (every judge, with his PETRYK tag) …
     c.shot(1, cam([0, 17, 41], [0, 12.5, 29], [0, 3.8, -14]));
-    c.shotw(1, 4, cam([-15, 10, -8.5], [-10, 8.6, -6.5], [30, 5, 3.2]), -0.1);
-    c.shotw(1, 8, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [8.5, 6.2, -3.5], target: [28.5, 5.2, -4.2] }, to: { pos: [10.5, 6.4, -3.5], target: [28.5, 5.2, -4.2] } }, -0.1);
+    c.shotw(1, 3, cam([14.5, 7.9, -11], [-14.5, 7.9, -11], [13, 6.6, -27.5], [-13, 6.6, -27.5]), -0.05);
+    // … and on "Petryk" we jump to the thirty jurors
+    c.shotw(1, iP, cam([-15, 10, -8.5], [-11, 8.6, -7], [30, 5, 3.2]), -0.04);
     c.at(2, 0.0, 'hus', 'lookAt', [0, 7, -27]); c.at(2, 0.1, 'hus', 'express', 'sad'); c.at(2, 1.8, 'hus', 'express', 'sad');
     c.shot(2, cam([0, 7.2, -7.5], [0, 7.0, -4.5], [0, 5.3, 4]));
     c.shotw(2, 5, cam([0, 10.5, 14.5], [0, 9.6, 11.2], [0, 6.2, -26]), -0.1);
@@ -211,7 +213,7 @@ export function buildScenes() {
     const words = W.filter((w) => w.t >= start - 1e-6 && w.t < end - 1e-6);
     const captions = words.map((w, k) => ({ t: loc(w.t), w: w.w.replace(/[.,!?"]$/, '').replace(/^"/, '').replace(/^Huus$/i, 'Hus'), end: loc(Math.min(w.end + 0.12, words[k + 1]?.t ?? Infinity, end)), emph: EMPH.has(key(w.w)), line: w.line }));
     out.push({
-      captionStyle: 'pop1', lines: S.shots.map((s) => ({ line: s.line, t: loc(s.t) })), envParams: S.envParams,
+      captionStyle: 'pop1', keepScenery: true, lines: S.shots.map((s) => ({ line: s.line, t: loc(s.t) })), envParams: S.envParams,
       id: 'tr_' + S.id, title: 'Trial · ' + S.id, description: `lines ${S.first}-${S.last}`, environment: S.environment, lighting: S.lighting,
       duration: +(end - start).toFixed(3), start: +start.toFixed(3), cast: S.cast, props, ropes: S.ropes, actions, shots, captions, fx: S.fx,
     });
