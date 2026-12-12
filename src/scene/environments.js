@@ -20,6 +20,7 @@ import { applySurface } from './textures.js';
 import { SKY_ENVIRONMENTS } from './skyleague.js';
 import { PETRYK_ENVIRONMENTS } from './petryk.js';
 import { COURT_ENVIRONMENTS } from './court.js';
+import { MEME_ENVIRONMENTS } from './memes.js';
 import { HEAVEN_ENVIRONMENTS } from './heaven.js';
 
 const M = (c, r = 0.75, e) => toonMat(c, r, e);
@@ -458,7 +459,7 @@ export const ENVIRONMENTS = {
   },
 };
 
-Object.assign(ENVIRONMENTS, SKY_ENVIRONMENTS, PETRYK_ENVIRONMENTS, COURT_ENVIRONMENTS, HEAVEN_ENVIRONMENTS); // Sky League: skyLeague (hook), skyBrazil … skyEgypt, skyFinal
+Object.assign(ENVIRONMENTS, SKY_ENVIRONMENTS, PETRYK_ENVIRONMENTS, COURT_ENVIRONMENTS, HEAVEN_ENVIRONMENTS, MEME_ENVIRONMENTS); // Sky League, Petryk, Court, Heaven (Legends), Memes
 
 export function buildEnvironment(name) {
   const f = ENVIRONMENTS[name];

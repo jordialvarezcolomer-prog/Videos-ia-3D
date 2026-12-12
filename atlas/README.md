@@ -1,6 +1,6 @@
 # Atlas visual de la biblioteca
 
-> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-09.
+> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-12.
 
 El atlas existe para que la IA **vea** cada recurso antes de combinarlo. Antes de escribir o corregir un guion de beats:
 
@@ -218,16 +218,19 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 | `headScratch` | motions_gesture.jpg | fila 6 | Confused head scratch, right hand, 3 small scratches. |
 | `facepalm` | motions_gesture.jpg | fila 7 | Hand to face, head drops into the hand (head arrives AFTER the hand – contact), long sigh hold. |
 | `armsCross` | motions_gesture.jpg | fila 8 | Cross arms (use with hold: seconds). Annoyed / waiting. |
-| `talkGesture` | motions_gesture.jpg | fila 9 | Conversational beat gestures: alternating open-hand beats on stressed syllables, never symmetric (avoids twinn |
-| `clap` | motions_gesture.jpg | fila 10 | Clapping loop ≈ 2.4 Hz. Contact (hold) frame then quick release. |
-| `panicArms` | motions_gesture.jpg | fila 11 | Flailing arms overhead while running away (reference v1 "we warn everyone"). Asymmetric phase between arms. |
-| `nod` | motions_gesture.jpg | fila 12 | Yes nod: 2 dips, the second smaller (decay). |
-| `headShake` | motions_gesture.jpg | fila 13 | No shake: 3 swings decaying 100/70/40 %. |
-| `reactShock` | motions_reaction.jpg | fila 1 | Startle: 1-frame pre-flinch, body jolts back and up (0.12 s), arms fly up defensively, hold rigid, then settle |
-| `reactLaugh` | motions_reaction.jpg | fila 2 | Big laugh: lean back, shoulders/torso pump on each "ha" (≈ 4.5 Hz, decaying), then wipe-down. |
-| `reactSad` | motions_reaction.jpg | fila 3 | Deflate: a short sigh-in (chest rises), then everything sinks – head, shoulders, spine. Chains into idleSad. |
-| `lookAround` | motions_reaction.jpg | fila 4 | Searching: head snaps left (eyes lead via face), hold, then a slower sweep right, back to centre. Spine follow |
-| `fallSit` | motions_reaction.jpg | fila 5 | Knocked back onto the bottom: stagger step, hips drop with gravity (quadIn), impact squash + bounce. |
+| `sixSeven` | motions_gesture.jpg | fila 9 | The 6-7 meme: both forearms out in front, palms up, bouncing alternately up and down like scales (one hand ris |
+| `skibidiBop` | motions_gesture.jpg | fila 10 | Skibidi: a singing head swinging side to side and nodding on the beat (the body is hidden in the toilet). |
+| `talkGesture` | motions_gesture.jpg | fila 11 | Conversational beat gestures: alternating open-hand beats on stressed syllables, never symmetric (avoids twinn |
+| `clap` | motions_gesture.jpg | fila 12 | Clapping loop ≈ 2.4 Hz. Contact (hold) frame then quick release. |
+| `panicArms` | motions_gesture.jpg | fila 13 | Flailing arms overhead while running away (reference v1 "we warn everyone"). Asymmetric phase between arms. |
+| `nod` | motions_gesture.jpg | fila 14 | Yes nod: 2 dips, the second smaller (decay). |
+| `headShake` | motions_gesture.jpg | fila 15 | No shake: 3 swings decaying 100/70/40 %. |
+| `coldHug` | motions_reaction.jpg | fila 1 | Cold Palmer: arms crossed tight over the chest, knees bent, shoulders hunched and the whole body shivering fas |
+| `reactShock` | motions_reaction.jpg | fila 2 | Startle: 1-frame pre-flinch, body jolts back and up (0.12 s), arms fly up defensively, hold rigid, then settle |
+| `reactLaugh` | motions_reaction.jpg | fila 3 | Big laugh: lean back, shoulders/torso pump on each "ha" (≈ 4.5 Hz, decaying), then wipe-down. |
+| `reactSad` | motions_reaction.jpg | fila 4 | Deflate: a short sigh-in (chest rises), then everything sinks – head, shoulders, spine. Chains into idleSad. |
+| `lookAround` | motions_reaction.jpg | fila 5 | Searching: head snaps left (eyes lead via face), hold, then a slower sweep right, back to centre. Spine follow |
+| `fallSit` | motions_reaction.jpg | fila 6 | Knocked back onto the bottom: stagger step, hips drop with gravity (quadIn), impact squash + bounce. |
 | `kick` | motions_action.jpg | fila 1 | Right-foot kick (football). Wind-up 0.18 s: plant left foot, right thigh back, knee folded, torso coils (spine |
 | `plant` | motions_action.jpg | fila 2 | Crouch and plant / pat the soil (agriculture). Weight goes down with a weightShift ease (heavy body), right ha |
 | `dig` | motions_action.jpg | fila 3 | Digging / hoeing loop (agriculture, construction). Both hands together on an implied handle: lift high (antici |
@@ -379,10 +382,13 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 | `brightDay` | palette.jpg | fila 4 | Cinematic exterior (high-budget Blender look): warm key sun with crisp 4K shadows, blue sky/brown bounce hemis |
 | `goldenCity` | palette.jpg | fila 4 | Golden hour over the field city: warm low sun #ffe4b5 (2.6) from a diagonal for long shadows, vivid sky/turf-g |
 | `cityDay` | palette.jpg | fila 4 | Sky City hook: brightDay with a thinner haze (density 0.0009) so a city 500 studs wide is still readable from  |
+| `celestial` | palette.jpg | fila 4 | Heavenly hook (Sky League v4): crisp noon sun, deep saturated blue sky fading to white at the horizon, a whisp |
 | `overcast` | palette.jpg | fila 4 | Grey English afternoon (Sky League · England): soft cool key, silver sky, light haze; still readable and PBR-r |
 | `goldenHour` | palette.jpg | fila 4 | Low warm sun, long shadows (v1 ancestors flashback). |
 | `warmInterior` | palette.jpg | fila 4 | Inside the giant tree (v2): warm amber bounce, green canopy light from above. |
 | `softIndoor` | palette.jpg | fila 4 | Classroom / living room (v3), cinematic: warm window key with real soft shadows, gentle sky bounce (no flat wa |
+| `jail` | palette.jpg | fila 4 | Petryk jail: cool dim concrete, one warm bulb and a window of daylight (the cell bulb is a PointLight in the p |
+| `court` | palette.jpg | fila 4 | Petryk courtroom: warm window light from the sides, polished wood, chandeliers (PointLights in the prop). |
 | `nightGlow` | palette.jpg | fila 4 | Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light. |
 | `storm` | palette.jpg | fila 4 | Ominous night: something blocks the moon. Cold low key, deep blue-violet sky, dense fog; faces still readable  |
 

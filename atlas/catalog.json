@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09",
+ "generated": "2026-12-12",
  "how": "Each entry points to the sheet (atlas/<sheet>.jpg) and the row/cell where the asset is drawn.",
  "entries": {
   "motions": {
@@ -201,9 +201,27 @@
     "loop": false,
     "desc": "Cross arms (use with hold: seconds). Annoyed / waiting."
    },
-   "talkGesture": {
+   "sixSeven": {
     "sheet": "atlas/motions_gesture.jpg",
     "row": 9,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 0.7,
+    "loop": true,
+    "desc": "The 6-7 meme: both forearms out in front, palms up, bouncing alternately up and down like scales (one hand rises while the other drops)."
+   },
+   "skibidiBop": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 10,
+    "category": "gesture",
+    "verb": "overlay",
+    "duration": 0.8,
+    "loop": true,
+    "desc": "Skibidi: a singing head swinging side to side and nodding on the beat (the body is hidden in the toilet)."
+   },
+   "talkGesture": {
+    "sheet": "atlas/motions_gesture.jpg",
+    "row": 11,
     "category": "gesture",
     "verb": "overlay",
     "duration": 2.4,
@@ -212,7 +230,7 @@
    },
    "clap": {
     "sheet": "atlas/motions_gesture.jpg",
-    "row": 10,
+    "row": 12,
     "category": "gesture",
     "verb": "overlay",
     "duration": 0.42,
@@ -221,7 +239,7 @@
    },
    "panicArms": {
     "sheet": "atlas/motions_gesture.jpg",
-    "row": 11,
+    "row": 13,
     "category": "gesture",
     "verb": "overlay",
     "duration": 0.5,
@@ -230,7 +248,7 @@
    },
    "nod": {
     "sheet": "atlas/motions_gesture.jpg",
-    "row": 12,
+    "row": 14,
     "category": "gesture",
     "verb": "overlay",
     "duration": 0.9,
@@ -239,16 +257,25 @@
    },
    "headShake": {
     "sheet": "atlas/motions_gesture.jpg",
-    "row": 13,
+    "row": 15,
     "category": "gesture",
     "verb": "overlay",
     "duration": 1,
     "loop": false,
     "desc": "No shake: 3 swings decaying 100/70/40 %."
    },
-   "reactShock": {
+   "coldHug": {
     "sheet": "atlas/motions_reaction.jpg",
     "row": 1,
+    "category": "reaction",
+    "verb": "play",
+    "duration": 0.32,
+    "loop": true,
+    "desc": "Cold Palmer: arms crossed tight over the chest, knees bent, shoulders hunched and the whole body shivering fast (a 0.32 s tremor loop)."
+   },
+   "reactShock": {
+    "sheet": "atlas/motions_reaction.jpg",
+    "row": 2,
     "category": "reaction",
     "verb": "play",
     "duration": 1.5,
@@ -257,7 +284,7 @@
    },
    "reactLaugh": {
     "sheet": "atlas/motions_reaction.jpg",
-    "row": 2,
+    "row": 3,
     "category": "reaction",
     "verb": "play",
     "duration": 2,
@@ -266,7 +293,7 @@
    },
    "reactSad": {
     "sheet": "atlas/motions_reaction.jpg",
-    "row": 3,
+    "row": 4,
     "category": "reaction",
     "verb": "play",
     "duration": 1.6,
@@ -275,7 +302,7 @@
    },
    "lookAround": {
     "sheet": "atlas/motions_reaction.jpg",
-    "row": 4,
+    "row": 5,
     "category": "reaction",
     "verb": "play",
     "duration": 2.6,
@@ -284,7 +311,7 @@
    },
    "fallSit": {
     "sheet": "atlas/motions_reaction.jpg",
-    "row": 5,
+    "row": 6,
     "category": "reaction",
     "verb": "play",
     "duration": 1.4,
@@ -1166,6 +1193,11 @@
     "row": 4,
     "desc": "Sky City hook: brightDay with a thinner haze (density 0.0009) so a city 500 studs wide is still readable from far away."
    },
+   "celestial": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Heavenly hook (Sky League v4): crisp noon sun, deep saturated blue sky fading to white at the horizon, a whisper of haze (0.0006) so the whole floating island reads at once, soft bloom on the clouds."
+   },
    "overcast": {
     "sheet": "atlas/palette.jpg",
     "row": 4,
@@ -1185,6 +1217,16 @@
     "sheet": "atlas/palette.jpg",
     "row": 4,
     "desc": "Classroom / living room (v3), cinematic: warm window key with real soft shadows, gentle sky bounce (no flat wash), back rim, soft reflections on wood and glass."
+   },
+   "jail": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Petryk jail: cool dim concrete, one warm bulb and a window of daylight (the cell bulb is a PointLight in the prop)."
+   },
+   "court": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Petryk courtroom: warm window light from the sides, polished wood, chandeliers (PointLights in the prop)."
    },
    "nightGlow": {
     "sheet": "atlas/palette.jpg",
