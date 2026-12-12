@@ -86,6 +86,7 @@ export class Director {
       if (this.env.heightAt) a.groundY = this.env.heightAt(x, z); // kerbs / sidewalks: feet on the real surface
       a.groundY += a._lift;
       if (c.float) { a._float.h.set(c.float); a._float.goal = c.float; } // already floating at the first frame
+      if (c.scale) ch.root.scale.setScalar(c.scale);          // giant singers, tiny people
       if (c.hidden) ch.root.visible = false;                 // enters later with [t, who, 'show']
       this.cast[key] = ch; this.anim[key] = a;
     }

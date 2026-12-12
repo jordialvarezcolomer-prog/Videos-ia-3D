@@ -283,6 +283,40 @@ export const CLIPS = {
     ],
   }),
 
+  sixSeven: posed('sixSeven', {
+    category: 'gesture', loop: true, duration: 0.7, mask: ['arms'],
+    description: 'The 6-7 meme: both forearms out in front, palms up, bouncing alternately up and down like scales (one hand rises while the other drops).',
+    keys: [
+      { t: 0, pose: { 'shoulderR.rx': -1.55, 'shoulderR.rz': -0.12, 'elbowR.rx': 1.45, 'shoulderL.rx': -0.55, 'shoulderL.rz': 0.12, 'elbowL.rx': 1.35 } },
+      { t: 0.35, pose: { 'shoulderR.rx': -0.55, 'shoulderR.rz': -0.12, 'elbowR.rx': 1.35, 'shoulderL.rx': -1.55, 'shoulderL.rz': 0.12, 'elbowL.rx': 1.45 } },
+      { t: 0.7, pose: { 'shoulderR.rx': -1.55, 'shoulderR.rz': -0.12, 'elbowR.rx': 1.45, 'shoulderL.rx': -0.55, 'shoulderL.rz': 0.12, 'elbowL.rx': 1.35 } },
+    ],
+  }),
+
+  coldHug: posed('coldHug', {
+    category: 'reaction', loop: true, duration: 0.32,
+    description: 'Cold Palmer: arms crossed tight over the chest, knees bent, shoulders hunched and the whole body shivering fast (a 0.32 s tremor loop).',
+    keys: [
+      { t: 0, pose: { ...ARMS_REST, 'shoulderL.rx': -0.95, 'shoulderR.rx': -1.05, 'shoulderL.rz': -0.5, 'shoulderR.rz': -0.5, 'elbowL.rx': 1.8, 'elbowR.rx': 1.7, 'head.rx': 0.12, 'head.rz': 0.07, 'spine.rz': 0.05, 'spine.rx': 0.1, ...crouch(0.22) } },
+      { t: 0.08, pose: { 'head.rz': -0.07, 'spine.rz': -0.05, 'hips.py': -0.18, 'shoulderL.rx': -0.98, 'shoulderR.rx': -1.02 } },
+      { t: 0.16, pose: { 'head.rz': 0.07, 'spine.rz': 0.05, 'hips.py': -0.26, 'shoulderL.rx': -0.92, 'shoulderR.rx': -1.08 } },
+      { t: 0.24, pose: { 'head.rz': -0.07, 'spine.rz': -0.05, 'hips.py': -0.18, 'shoulderL.rx': -0.98, 'shoulderR.rx': -1.02 } },
+      { t: 0.32, pose: { 'head.rz': 0.07, 'spine.rz': 0.05, 'hips.py': -0.22, 'shoulderL.rx': -0.95, 'shoulderR.rx': -1.05 } },
+    ],
+  }),
+
+  skibidiBop: posed('skibidiBop', {
+    category: 'gesture', loop: true, duration: 0.8,
+    description: 'Skibidi: a singing head swinging side to side and nodding on the beat (the body is hidden in the toilet).',
+    keys: [
+      { t: 0, pose: { 'head.rz': 0.34, 'head.ry': 0.35, 'head.rx': 0.08, 'spine.rz': 0.1, 'spine.ry': 0.1 } },
+      { t: 0.2, pose: { 'head.rz': 0.0, 'head.ry': 0.0, 'head.rx': -0.18, 'spine.rz': 0.0, 'spine.ry': 0.0 } },
+      { t: 0.4, pose: { 'head.rz': -0.34, 'head.ry': -0.35, 'head.rx': 0.08, 'spine.rz': -0.1, 'spine.ry': -0.1 } },
+      { t: 0.6, pose: { 'head.rz': 0.0, 'head.ry': 0.0, 'head.rx': -0.18, 'spine.rz': 0.0, 'spine.ry': 0.0 } },
+      { t: 0.8, pose: { 'head.rz': 0.34, 'head.ry': 0.35, 'head.rx': 0.08, 'spine.rz': 0.1, 'spine.ry': 0.1 } },
+    ],
+  }),
+
   talkGesture: posed('talkGesture', {
     category: 'gesture', loop: true, duration: 2.4, mask: ['arms'],
     description: 'Conversational beat gestures: alternating open-hand beats on stressed syllables, never symmetric (avoids twinning).',

@@ -20,6 +20,7 @@ import { applySurface } from './textures.js';
 import { SKY_ENVIRONMENTS } from './skyleague.js';
 import { PETRYK_ENVIRONMENTS } from './petryk.js';
 import { COURT_ENVIRONMENTS } from './court.js';
+import { MEME_ENVIRONMENTS } from './memes.js';
 
 const M = (c, r = 0.75, e) => toonMat(c, r, e);
 const place = (g, o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); g.add(o); return o; };
@@ -457,7 +458,7 @@ export const ENVIRONMENTS = {
   },
 };
 
-Object.assign(ENVIRONMENTS, SKY_ENVIRONMENTS, PETRYK_ENVIRONMENTS, COURT_ENVIRONMENTS); // Sky League: skyLeague (hook), skyBrazil … skyEgypt, skyFinal
+Object.assign(ENVIRONMENTS, SKY_ENVIRONMENTS, PETRYK_ENVIRONMENTS, COURT_ENVIRONMENTS, MEME_ENVIRONMENTS); // Sky League: skyLeague (hook), skyBrazil … skyEgypt, skyFinal
 
 export function buildEnvironment(name) {
   const f = ENVIRONMENTS[name];

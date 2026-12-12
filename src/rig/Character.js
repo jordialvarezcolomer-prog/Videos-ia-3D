@@ -153,6 +153,7 @@ export class Character {
       return top;
     };
     for (const side of ['L', 'R']) { limb(side, true); limb(side, false); }
+    if (spec.headOnly) { this.torsoMesh.visible = false; for (const n of ['shoulderL', 'shoulderR', 'hipL', 'hipR']) this.joints[n].visible = false; neck.add(mesh(new THREE.CylinderGeometry(0.34, 0.4, 3.2, 14), skin, 0, -1.55, 0)); }   // a singing head in a toilet: only the head (and its neck joint) exists
 
     // squash/stretch container is the spine; volume preserving in apply()
     this.secondary = [];
