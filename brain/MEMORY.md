@@ -183,6 +183,15 @@ Petición: ciudad monumental hecha **solo de campos de fútbol** (terrazas, azot
 - Props: `props_court.js` (judgeBench, dock, witnessStand, lawTable, pew, juryBox, seatedCrowd, soupPot). Cast: `library/court_cast.js`. Accesorios nuevos en Character: robe, wig, tie, nameTag.
 - Pueblo = el mismo (plaza + ayuntamiento); cárcel = la misma. Personajes sentados a escala: mesas bajas (≈2.1), asiento ≈0.55.
 
+### Legends (idea del usuario: "in this town viven las leyendas que no se olvidarán nunca")
+- Pueblo celestial sobre las nubes (`legendsHeaven`, src/scene/heaven.js, iluminación `heaven`): avenida de mármol con arco, columnas, casas blancas con tejado dorado, árboles dorados, mar de nubes debajo, portal de estrellas con agujero negro al final (Hawking). Todos con aureola (accesorio `halo`, emisivo con bloom).
+- Reparto (src/library/legends_cast.js), cada leyenda con su look reconocible: Kobe (Lakers #24 BRYANT) + Gianna (#2 GIGI), Jota (Liverpool #20), Maradona (Argentina #10, copa y banderas), Avicii (camiseta negra, auriculares, mesa DJ), Michael Jackson (fedora, chaqueta negra, UN guante blanco, calcetines blancos), Hawking (silla de ruedas, gafas). Pueblerinos con túnicas y alitas (`angelSpec`).
+- Props nuevos en props_heaven.js: legendStage (placa con nombre y años), godRay, heavenArch, column, cosmosGate, djDeck, wheelchair, basketball, championRings, angelCrowd (personajes reales), cloudSheet. Accesorios Character: halo, fedora, gloveR, headphones, wings.
+- Tono: homenaje respetuoso, solo hechos públicos, sin citas inventadas. Warren Buffett NO se incluye (sigue vivo).
+- Música: triste, compuesta por mí con numpy (piano + cuerdas, La menor, 72 BPM). Mezcla `--music-db -8 --duck`.
+- `keepScenery: true` en el guion para que Stage.clearLineOfSight no oculte columnas/árboles.
+- Moonwalk: no hay gait hacia atrás; se hace con moveTo(face: 0) caminando de espaldas.
+
 ## Memes (episodio "In this town every house is a meme", `episodes/memes/`)
 - Idea del usuario (2026-12-12): *"in this town conviven todos los memes y cada casa tiene uno"*, público británico. Elegidos: **Petryk, six seven, Cole Palmer, Tung Tung Sahur, Ohio, Skibidi Toilet**. Guion de 23 líneas / 177 palabras en `episodes/memes/script.md`; el audio del usuario dura 63 s en un solo archivo (WhatsApp, 24 kHz): `narration.mp3` → `voice_raw.flac` → `voice.flac` (con el sonido meme de Petryk sobre la palabra de la línea 4). Alineado con `align.py` tratando todo el audio como un único bloque (script de una sola sección).
 - Música: la canción fija del usuario (`music.mp3`), render con `--music-db -8 --duck`, como Petryk.
