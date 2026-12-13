@@ -74,17 +74,17 @@ function barkTexture(night) {
   }, [6, 1]);
 }
 function glassTexture() {
-  const r = rng(11), pts = Array.from({ length: 30 }, () => [r(), r()]);
+  const r = rng(11), pts = Array.from({ length: 17 }, () => [r(), r()]);
   return cv(512, 512, (x, W, H) => {
     const img = x.createImageData(W, H);
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       let d1 = 9, d2 = 9, id = 0;
       for (let k = 0; k < pts.length; k++) for (const o of [-1, 0, 1]) { const dx = pts[k][0] + o - i / W, dy = pts[k][1] - j / H, d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; id = k; } else if (d < d2) d2 = d; }
-      const edge = Math.sqrt(d2) - Math.sqrt(d1), p = (j * W + i) * 4, h = (id * 53 % 100) / 100, line = edge < 0.013;
-      img.data[p] = line ? 74 : 255; img.data[p + 1] = line ? 38 : 85 + h * 120; img.data[p + 2] = line ? 12 : 8 + h * 40; img.data[p + 3] = 255;
+      const edge = Math.sqrt(d2) - Math.sqrt(d1), p = (j * W + i) * 4, h = (id * 53 % 100) / 100, line = edge < 0.022;
+      img.data[p] = line ? 74 : 255; img.data[p + 1] = line ? 30 : 95 + h * 105; img.data[p + 2] = line ? 8 : 6 + h * 36; img.data[p + 3] = 255;
     }
     x.putImageData(img, 0, 0);
-  }, [3, 1]);
+  }, [2, 1]);
 }
 const wingTexture = (c1, c2) => cv(128, 64, (x, W, H) => { x.clearRect(0, 0, W, H); const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.beginPath(); x.ellipse(W / 2, H / 2, W / 2 - 2, H / 2 - 3, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(30,60,90,0.8)'; x.lineWidth = 1.2; for (let i = 1; i < 6; i++) { x.beginPath(); x.moveTo(4, H / 2); x.lineTo(W - 6, H * i / 6); x.stroke(); } for (let i = 1; i < 9; i++) { x.beginPath(); x.moveTo(i * W / 9, 3); x.quadraticCurveTo(i * W / 9 + 6, H / 2, i * W / 9, H - 3); x.stroke(); } });
 
@@ -188,7 +188,8 @@ export const HIVE_ENVIRONMENTS = {
     // night: the well opens onto a starry void at the bottom, crossed by ladders/bridges (seen from above)
     bridge(100, 3.4, 0, 5, 0, 0.5, nightWeb); bridge(96, 3.4, 0, 6, 0, 1.6, nightWeb); bridge(92, 3.4, 0, 7, 0, 2.7, nightWeb);
     for (let k = 0; k < 6; k++) { const a = (k + 0.5) * Math.PI / 3; bridge(32, 2.6, Math.cos(a) * 30, 5.5, Math.sin(a) * 30, -a - Math.PI / 2, nightWeb); }
-    nightWeb.traverse((o) => { if (o.isMesh && o.material.emissive) { o.material = o.material.clone(); o.material.emissive.set(0x8a6a3a); o.material.emissiveIntensity = 0.7; } });
+    { const RW = rng(77); for (let k = 0; k < 13; k++) { const a = RW() * Math.PI, off = (RW() - 0.5) * 70, len = 46 + RW() * 40, y = k < 10 ? 30 + RW() * 76 : 120 + RW() * 14, ox = -Math.sin(a) * off, oz = Math.cos(a) * off; if (k >= 10 && Math.abs(off) < 22) continue; bridge(len, 1.8 + RW() * 0.8, ox, y, oz, a, nightWeb); } }
+    nightWeb.traverse((o) => { if (o.isMesh && o.material.emissive) { o.material = o.material.clone(); o.material.emissive.set(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.85; o.material.needsUpdate = true; } });
     const starFloor = new THREE.Mesh(new THREE.CircleGeometry(R_TRUNK, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: false })); starFloor.rotation.x = -Math.PI / 2; starFloor.position.y = -4; starFloor.visible = false; g.add(starFloor);
 
     /* ── tiers ── */
