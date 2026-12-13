@@ -38,7 +38,7 @@ function segment(id, t0, t1, environment, fill) {
   };
   fill(c); return S;
 }
-const cam = (from, to, target, tTarget, extra = {}) => ({ type: 'static', framing: 'wide', ease: 'camera', from: { pos: from, target }, to: { pos: to, target: tTarget || target }, ...extra });
+const cam = (from, to, target, tTarget, extra = {}) => { const f = extra.fov ? { fov: extra.fov } : {}; const { fov, ...rest } = extra; return { type: 'static', framing: 'wide', ease: 'camera', from: { pos: from, target, ...f }, to: { pos: to, target: tTarget || target, ...f }, ...rest }; };
 const talk = (c, n, k, d, dt = 0) => c.at(n, dt, k, 'talk', d);
 const lerp = (a, b, u) => a + (b - a) * u;
 
@@ -68,17 +68,20 @@ export const SEGMENTS = [
   // ═══ 1 · "In this town, called Hogwarts," : the castle at sunset, a slow aerial reveal ═══
   segment('A1_castle', 0, T(2), 'hogGrounds', (c) => {
     c.light('hogDusk');
-    c.shotT(0, cam([-200, 120, 40], [-130, 110, -40], [0, 70, -245], [0, 84, -245]));
-    c.shotw(1, 2, cam([-110, 60, -30], [-70, 74, -90], [-20, 98, -245]), -0.05);
+    flyer(c, 'f0', gryffPlayer(1), [[0, 70, 96, -150], [1.4, -90, 90, -58]], { s: 1.6 });
+    c.shotT(0, cam([0, 5, 90], [0, 50, -20], [0, 86, -245], [0, 108, -245]));
+    c.shotw(1, 2, cam([-118, 72, -48], [-70, 80, -92], [-8, 92, -245], [14, 96, -245]), 0.0);
   }),
-  // ═══ 2 · "the sky belongs to the Quidditch players." : three brooms streak across the sunset in front of the castle ═══
-  segment('A2_flyby', T(2), T(3), 'hogGrounds', (c) => {
+  // ═══ 2 · "the sky belongs to the Quidditch players." : cut to the real stadium: a rider through the hoops, then the whole pitch ═══
+  segment('A2_flyby', T(2), T(3), 'hogPitch', (c) => {
     c.light('hogDusk');
-    flyer(c, 'f1', gryffPlayer(0), [[0, -60, 26, -46], [1.7, 50, 32, -40]], { s: 1.7 });
-    flyer(c, 'f2', slythPlayer(0), [[0, -74, 32, -42], [1.7, 40, 38, -36]], { s: 1.7, gold: false });
-    flyer(c, 'f3', gryffPlayer(2), [[0, -46, 40, -56], [1.7, 64, 46, -50]], { s: 1.7 });
-    c.shotT(T(2), cam([-10, 12, -14], [-6, 16, -16], [0, 36, -46], [8, 38, -44]));
-    c.shotw(2, 3, cam([22, 6, -10], [14, 10, -12], [0, 34, -44], [-12, 38, -42]), -0.1);
+    flyer(c, 'f1', gryffPlayer(0), [[0, 108, 24, 26], [0.5, 126, 31, 8], [0.9, 150, 36, -8]], { s: 1.5 });
+    flyer(c, 'f2', slythPlayer(0), [[0, 60, 40, 60], [1.6, -80, 46, 20]], { s: 1.5, gold: false });
+    flyer(c, 'f3', gryffPlayer(2), [[0, -20, 54, -70], [1.6, 110, 40, -20]], { s: 1.5 });
+    for (let i = 0; i < 4; i++) { flyer(c, 'g' + i, gryffPlayer(i + 3), orbit(0, 0, 90, 50, 30 + i * 6, i * 1.4, 1, 2, 0.3), { s: 1.4 }); flyer(c, 's' + i, slythPlayer(i + 1), orbit(0, 0, 84, 46, 28 + i * 6, i * 1.4 + 0.7, -1, 2, 0.3), { s: 1.4, gold: false }); }
+    c.env({ crowdAt: T(2), crowdEnd: T(3) });
+    c.shotT(T(2), cam([96, 18, 14], [112, 24, 14], [132, 30, 0], [132, 30, -4]));
+    c.shotw(2, 3, cam([-30, 28, 130], [-10, 34, 106], [0, 30, 0], [10, 34, -6]), -0.05);
   }),
   // ═══ 3 · "Fourteen brooms. One Quaffle, two Bludgers, and the Golden Snitch." : the pitch ═══
   segment('A3_pitch', T(3), T(4), 'hogPitch', (c) => {
@@ -103,18 +106,17 @@ export const SEGMENTS = [
     c.shotw(4, 5, cam([26, 38, 24], [24, 40, 20], [34, 44, -2], [34, 44, -8]), -0.05);
   }),
   // ═══ 5 · "The Forbidden Forest breathes in the dark." ═══
-  segment('A5_forest', T(5), T(6), 'hogGrounds', (c) => {
-    c.light('hogForest'); c.env({ night: 1 });
-    c.shotT(T(5), cam([-120, 4, 60], [-150, 4.5, 20], [-200, 4, -10], [-230, 5, -30]));
-    c.shotw(5, 4, cam([-190, 2.6, 30], [-200, 2.8, 18], [-250, 3, -10], [-260, 3, -20]), -0.1);
+  segment('A5_forest', T(5), T(6), 'hogForest', (c) => {
+    c.light('hogForest');
+    c.shotT(T(5), cam([-3, 5.5, 52], [-1, 5, 20], [4, 8, -40], [3, 9, -60]));
+    c.shotw(5, 4, cam([8, 3.0, 4], [4, 3.4, -14], [-4, 6, -70], [-6, 7, -80]), -0.1);
   }),
   // ═══ 6 · "And a war is coming to the castle." : the Dark Mark rises over the towers ═══
   segment('A6_darkmark', T(6), T(7), 'hogGrounds', (c) => {
-    c.light('hogNight');
-    c.prop('dark', { type: 'darkSky', at: [0, 0, -245], opts: { start: abs(T(6) + 0.1), size: 1.7, flashes: [abs(T(6) + 0.9), abs(T(6) + 1.5)] } });
-    c.shotT(T(6), cam([34, 10, -40], [28, 14, -64], [0, 98, -245], [0, 104, -245]));
-    c.shotw(6, 3, cam([80, 14, -50], [60, 18, -70], [0, 100, -245], [0, 106, -245]), 0.0);
-    c.env({ night: 1 });
+    c.light('hogNight'); c.env({ night: 1 });
+    c.prop('dark', { type: 'darkSky', at: [0, 80, -245], opts: { start: abs(T(6) + 0.05), size: 1.5, flashes: [abs(T(6) + 0.7), abs(T(6) + 1.3)] } });
+    c.shotT(T(6), cam([0, 46, 150], [0, 66, 112], [0, 112, -245], [0, 118, -245]));
+    c.shotw(6, 3, cam([0, 66, 112], [0, 78, 88], [0, 118, -245], [0, 128, -245]), 0.0);
   }),
 
   // ═══ 7–8 · Harry ═══
@@ -187,10 +189,10 @@ export const SEGMENTS = [
   // ═══ 15 · Dumbledore at the staff table ═══
   segment('C2_dumbledore', T(15), T(16), 'hogHall', (c) => {
     c.light('hogHall');
-    c.cast('dumbledore', { spec: DUMBLEDORE, at: [0, -82], heading: 0, idle: 'idle', lift: 3.0 }); c.t0('dumbledore', 'express', 'happy');
-    c.at(15, 0.5, 'dumbledore', 'overlay', 'wave');
-    c.shotT(T(15), cam([-6, 12, -30], [-3, 11, -50], [0, 11, -82], [0, 11.5, -82]));
-    c.shotw(15, 3, { type: 'push', subject: 'dumbledore', framing: 'cowboy', az: 0.0, el: 0.05, dist: 11, push: 0.08 }, 0.0);
+    c.cast('dumbledore', { spec: DUMBLEDORE, at: [0, -72], heading: 0, idle: 'idle', lift: 3.0 }); c.t0('dumbledore', 'express', 'happy');
+    c.at(15, 0.4, 'dumbledore', 'overlay', 'wave'); talk(c, 15, 'dumbledore', 1.6, 0.2);
+    c.shotT(T(15), cam([-5, 8.4, -36], [-3, 9.2, -48], [0, 9.2, -72], [0, 9.6, -72]));
+    c.shotw(15, 3, cam([2, 9.4, -52], [1, 10, -58], [0, 10.4, -72], [0, 10.6, -72]), 0.0);
   }),
   // ═══ 16 · Snape in the dungeon ═══
   segment('C3_snape', T(16), T(17), 'hogDungeon', (c) => {
@@ -229,128 +231,131 @@ export const SEGMENTS = [
 
   // ═══ 22 · the sky turns black ═══
   segment('E1_black', T(22), T(23), 'hogGrounds', (c) => {
-    c.light('hogNight');
-    c.prop('dark', { type: 'darkSky', at: [0, 0, -245], opts: { start: abs(T(22) + 0.2), size: 2.0, flashes: [abs(T(22) + 0.8), abs(T(22) + 1.3), abs(T(22) + 1.8)] } });
-    here(c, 'harry', HARRY, 0, -66, 0, 'fear'); wandFor(c, 'harry', []);
-    c.env({ night: 1 });
-    c.shotT(T(22), cam([34, 10, -40], [28, 14, -64], [0, 70, -245], [0, 110, -245]));
-    c.shotw(22, 4, cam([26, 4, -52], [20, 4.6, -56], [-2, 6, -66], [-2, 7, -66]), -0.1);
+    c.light('hogNight'); c.env({ night: 1 });
+    c.prop('dark', { type: 'darkSky', at: [0, 80, -245], opts: { start: abs(T(22) + 0.1), size: 1.9, flashes: [abs(T(22) + 0.8), abs(T(22) + 1.3), abs(T(22) + 1.8)] } });
+    here(c, 'harry', HARRY, 8, -40, 0.1, 'fear'); wandFor(c, 'harry', []);
+    c.shotT(T(22), cam([-34, 24, 40], [-20, 30, 20], [0, 128, -245], [0, 150, -245]));
+    c.shotw(22, 4, { type: 'push', subject: 'harry', framing: 'cowboy', az: 0.2, el: -0.18, dist: 10, push: 0.1 }, -0.1);
   }),
   // ═══ 23 · Voldemort enters the Great Hall ═══
   segment('E2_enter', T(23), T(24), 'hogHall', (c) => {
     c.light('hogHall');
     c.cast('voldemort', { spec: VOLDEMORT, at: [0, 84], heading: P, idle: 'idle' }); c.t0('voldemort', 'express', 'angry');
-    c.ta(T(23) - 0.05, 'voldemort', 'moveTo', [[0, 50], [0, 26]], { style: 'walk' });
-    here(c, 'harry', HARRY, 0, -12, 0, 'determined'); wandFor(c, 'harry', []);
-    c.shotT(T(23), cam([0, 14, -40], [0, 14, -30], [0, 8, 84], [0, 8, 70]));
-    c.shotw(23, 3, cam([-3, 6, 56], [-2, 6, 44], [0, 6, 14], [0, 6, 4]), 0.0);
+    c.ta(T(23) - 0.05, 'voldemort', 'moveTo', [[0, 50], [0, 20]], { style: 'walk' });
+    here(c, 'harry', HARRY, 0, -6, 0, 'determined'); wandFor(c, 'harry', []);
+    c.shotT(T(23), cam([0, 11, -30], [0, 11, -20], [0, 8, 84], [0, 8, 68], { fov: 62 }));
+    c.shotw(23, 3, cam([-3, 5.4, 52], [-2, 5.6, 40], [0, 5.5, 12], [0, 5.6, 4]), 0.0);
   }),
   // ═══ 24–25 · the four houses stand, every wand rises ═══
   segment('E3_houses', T(24), T(26), 'hogHall', (c) => {
     c.light('hogHall');
     c.env({ standAt: T(24) + 0.2 });
-    here(c, 'harry', HARRY, 0, -12, 0, 'determined'); here(c, 'ron', RON, 3.4, -16, 0, 'determined'); here(c, 'hermione', HERMIONE, -3.4, -16, 0, 'determined'); here(c, 'dumbledore', DUMBLEDORE, -2, -26, 0, 'determined');
+    here(c, 'harry', HARRY, 0, -6, 0, 'determined'); here(c, 'ron', RON, 3.2, -11, 0, 'determined'); here(c, 'hermione', HERMIONE, -3.2, -11, 0, 'determined'); here(c, 'dumbledore', DUMBLEDORE, -1.6, -19, 0, 'determined');
     for (const w of ['harry', 'ron', 'hermione', 'dumbledore']) wandFor(c, w, w === 'harry' ? [[T(25) + 0.3, T(26)]] : []);
-    c.cast('voldemort', { spec: VOLDEMORT, at: [0, 26], heading: P, idle: 'idle' }); c.t0('voldemort', 'express', 'angry');
-    c.shotT(T(24), cam([-2, 20, 62], [0, 22, 50], [0, 10, -10], [0, 10, -14]));
-    c.shotw(24, 5, cam([-8, 14, 40], [-6, 15, 30], [-27, 9, 2], [-27, 9, -6]), 0.0);
-    c.shotw(24, 6, cam([14, 14, 40], [20, 15, 30], [27, 9, 2], [27, 9, -6]), 0.0);
-    c.shotw(24, 7, cam([-1, 14, 40], [-1, 15, 30], [-9, 9, 2], [-9, 9, -6]), 0.0);
-    c.shotw(24, 8, cam([8, 14, 40], [7, 15, 30], [9, 9, 2], [9, 9, -6]), 0.0);
-    for (const w of ['harry', 'ron', 'hermione', 'dumbledore']) { c.at(25, 0.1, w, 'overlay', 'pointUp'); }
-    c.shot(25, cam([0, 5, -24], [0, 5.4, -20], [0, 5.6, -2], [0, 5.8, 2]));
-    c.shotw(25, 1, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [8, 6, -4], target: [0, 7, -14] }, to: { pos: [6, 6.6, -6], target: [0, 7.4, -14] } }, 0.05);
+    c.cast('voldemort', { spec: VOLDEMORT, at: [0, 20], heading: P, idle: 'idle' }); c.t0('voldemort', 'express', 'angry');
+    c.shotT(T(24), cam([-2, 20, 60], [0, 22, 48], [0, 10, -10], [0, 10, -14]));
+    c.shotw(24, 5, cam([-8, 13, 38], [-6, 14, 30], [-27, 9, 2], [-27, 9, -6]), 0.0);
+    c.shotw(24, 6, cam([14, 13, 38], [20, 14, 30], [27, 9, 2], [27, 9, -6]), 0.0);
+    c.shotw(24, 7, cam([-1, 13, 38], [-1, 14, 30], [-9, 9, 2], [-9, 9, -6]), 0.0);
+    c.shotw(24, 8, cam([8, 13, 38], [7, 14, 30], [9, 9, 2], [9, 9, -6]), 0.0);
+    for (const w of ['harry', 'ron', 'hermione', 'dumbledore']) c.at(25, 0.1, w, 'overlay', 'pointUp');
+    c.shot(25, cam([0, 4.6, 2], [0, 5.2, -2], [0, 5.6, -14], [0, 5.8, -14]));
+    c.shotw(25, 1, cam([7, 6, 4], [5, 6.4, 0], [0, 7, -10], [0, 7.4, -10]), 0.05);
   }),
   // ═══ 26–28 · the duel begins: green against red ═══
   segment('F1_duel', T(26), T(29), 'hogHall', (c) => {
     c.light('hogHall');
-    const H = [0, -12], V = [0, 26], hT = tipOf(H[0], H[1], 0), vT = tipOf(V[0], V[1], P);
+    const H = [0, -6], V = [0, 20], hT = tipOf(H[0], H[1], 0), vT = tipOf(V[0], V[1], P);
     here(c, 'harry', HARRY, H[0], H[1], 0, 'determined'); here(c, 'voldemort', VOLDEMORT, V[0], V[1], P, 'angry');
     wandFor(c, 'harry', [[T(27) - 0.2, T(29) + 3]], 0xff5a40); wandFor(c, 'voldemort', [[T(26) - 0.3, T(29) + 3]], 0x6bff7a);
-    c.prop('beamV', { type: 'spellBeam', at: [0, 0, 0], opts: { a: vT, b: hT, col: 0x45ff62, start: abs(T(26) + 0.25), end: abs(T(27) + 0.12), grow: 0.55, width: 1 } });
-    c.prop('clash', { type: 'spellClash', at: [0, 0, 0], opts: { a: vT, b: hT, colA: 0x45ff62, colB: 0xff3a30, start: abs(T(27) + 0.1), end: abs(T(29) + 3), grow: 0.25, tKeys: [abs(T(27)), abs(T(28)), abs(T(28) + 1.6)], uKeys: [0.8, 0.52, 0.56] } });
-    c.at(26, 0.0, 'voldemort', 'play', 'castForward'); c.at(26, 0.4, 'voldemort', 'play', 'castStrain');
-    c.at(26, 0.2, 'harry', 'express', 'determined'); c.at(27, -0.1, 'harry', 'play', 'castForward'); c.at(27, 0.3, 'harry', 'play', 'castStrain');
-    c.shotT(T(26), cam([0, 6, -22], [0, 6.4, -18], [0, 4.5, 10], [0, 4.2, 20]));
-    c.shotw(26, 3, cam([-8, 5, 36], [-6, 5, 32], [0, 4.5, 26], [0, 4.5, 26]), 0.0);
-    c.shot(27, { type: 'static', framing: 'wide', ease: 'camera', from: { pos: [7, 5.4, -18], target: [-2, 4.6, -10] }, to: { pos: [6, 5.4, -16], target: [-2, 4.6, -10] } }, -0.05);
-    c.shotw(27, 4, cam([-10, 7, 4], [-8, 7.4, 6], [0, 5, 6], [0, 5, 6]), 0.0);
-    c.shot(28, cam([2, 9, -6], [2, 10, -2], [0, 6, 6], [0, 6, 6]));
-    c.shotw(28, 4, cam([-14, 12, 28], [-8, 12, 20], [0, 6, 6], [0, 6, 6]), 0.0);
+    c.prop('beamV', { type: 'spellBeam', at: [0, 0, 0], opts: { a: vT, b: hT, col: 0x45ff62, start: abs(T(26) + 0.25), end: abs(T(27) + 0.12), grow: 0.5, width: 1.3 } });
+    c.prop('clash', { type: 'spellClash', at: [0, 0, 0], opts: { a: vT, b: hT, colA: 0x45ff62, colB: 0xff3a30, start: abs(T(27) + 0.1), end: abs(T(29) + 3), grow: 0.22, width: 1.2, tKeys: [abs(T(27)), abs(T(28)), abs(T(28) + 1.6)], uKeys: [0.8, 0.5, 0.56] } });
+    c.prop('plates', { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [0, 4, 8], at: abs(T(28) + 0.05), count: 70, spread: 16, kind: 'gold', gravity: 24, life: 2.2, seed: 41 } });
+    c.at(26, 0.0, 'voldemort', 'play', 'castForward'); c.at(26, 0.4, 'voldemort', 'play', 'castStrain'); c.at(26, 0.0, 'voldemort', 'express', 'angry');
+    c.at(26, 0.2, 'harry', 'express', 'determined'); c.at(27, -0.1, 'harry', 'play', 'castForward'); c.at(27, 0.3, 'harry', 'play', 'castStrain'); c.at(27, 0.0, 'harry', 'express', 'angry');
+    c.shotT(T(26), cam([-5.5, 5.0, -12], [-4, 5.3, -10], [1.2, 4.4, 17], [1.2, 4.4, 19], { handheld: 0.1 }));
+    c.shotw(26, 4, cam([4.4, 5.4, 11], [3, 5.6, 12], [0, 4.8, 20], [0, 4.8, 20], { handheld: 0.15 }), -0.05);
+    c.shot(27, cam([5, 5.8, 27], [3.4, 5.6, 25], [0, 4.6, -6], [0, 4.6, -6], { handheld: 0.15 }), -0.05);
+    c.shotw(27, 4, cam([30, 13, 7], [27, 13, 7], [0, 5, 7], [0, 5, 7], { fov: 84, handheld: 0.3 }), -0.1);
+    c.shot(28, cam([11, 6, 7], [6, 6.2, 7], [0, 5.2, 7], [0, 5.2, 7], { handheld: 0.5 }), 0.0);
+    c.shotw(28, 4, cam([-6, 9, -16], [-4, 9.4, -12], [0, 5, 8], [0, 5, 10], { handheld: 0.6 }), -0.1);
+    c.shotw(28, 6, { type: 'dutchPush', framing: 'wide', ease: 'camera', from: { pos: [-12, 7, 4], target: [0, 5, 7] }, to: { pos: [-8, 7.4, 5], target: [0, 5, 7], roll: 0.12 }, handheld: 0.5 }, -0.05);
   }),
   // ═══ 29–30 · the hall breaks: towers crack, windows explode, stones fly; his power grows ═══
   segment('F2_break', T(29), T(31), 'hogHall', (c) => {
     c.light('hogHall');
     c.env({ standAt: -10, cheerAt: Infinity, burstAt: T(29) + 0.45 });
-    const H = [0, -12], V = [0, 26], hT = tipOf(H[0], H[1], 0), vT = tipOf(V[0], V[1], P);
+    const H = [0, -6], V = [0, 20], hT = tipOf(H[0], H[1], 0), vT = tipOf(V[0], V[1], P);
     here(c, 'harry', HARRY, H[0], H[1], 0, 'determined'); here(c, 'voldemort', VOLDEMORT, V[0], V[1], P, 'angry');
     wandFor(c, 'harry', [[0, T(31)]], 0xff5a40); wandFor(c, 'voldemort', [[0, T(31)]], 0x6bff7a);
-    c.prop('clash', { type: 'spellClash', at: [0, 0, 0], opts: { a: vT, b: hT, colA: 0x45ff62, colB: 0xff3a30, start: abs(0), end: abs(T(31) + 4), grow: 0.05, width: 1.15, tKeys: [abs(T(29)), abs(T(30)), abs(T(30) + 1.2), abs(T(31))], uKeys: [0.56, 0.62, 0.8, 0.84] } });
-    for (const [i, z] of [[2, -30], [3, -6], [4, 18]]) c.prop('glass' + i, { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [38.6, 25, z], at: abs(T(29) + 0.45), count: 90, spread: 22, kind: 'glass', dir: [-1, 0, 0], gravity: 26, life: 2.6, seed: 20 + i } });
-    c.prop('stones', { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [0, 46, 4], at: abs(T(29) + 0.9), count: 140, spread: 14, kind: 'stone', dir: [0, -1.2, 0], gravity: 38, life: 3, seed: 5, size: 1.3 } });
-    c.at(29, 0, 'harry', 'play', 'castStrain'); c.at(29, 0, 'voldemort', 'play', 'castStrain');
-    c.shotT(T(29), cam([34, 14, 18], [30, 15, 12], [4, 16, -2], [2, 18, -2]));
-    c.shotw(29, 3, { type: 'dutchPush', framing: 'wide', ease: 'camera', from: { pos: [-6, 20, 10], target: [0, 40, 4] }, to: { pos: [-4, 20, 6], target: [0, 44, 4] } }, 0.0);
-    c.shotw(29, 5, cam([0, 8, -22], [0, 8.4, -20], [0, 6, 4], [0, 6, 6]), 0.0);
-    c.shot(30, { type: 'push', subject: 'harry', framing: 'cowboy', az: 0.15, el: -0.04, dist: 8, push: 0.12 });
-    c.shotw(30, 4, cam([-6, 9, 16], [-4, 9, 8], [0, 6, 0], [0, 6, -4]), -0.1);
+    c.prop('clash', { type: 'spellClash', at: [0, 0, 0], opts: { a: vT, b: hT, colA: 0x45ff62, colB: 0xff3a30, start: abs(0), end: abs(T(31) + 4), grow: 0.05, width: 1.3, tKeys: [abs(T(29)), abs(T(30)), abs(T(30) + 1.2), abs(T(31))], uKeys: [0.56, 0.62, 0.76, 0.8] } });
+    for (const [i, z] of [[2, -30], [3, -6], [4, 18]]) c.prop('glass' + i, { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [38.6, 25, z], at: abs(T(29) + 0.45), count: 100, spread: 24, kind: 'glass', dir: [-1, 0, 0], gravity: 26, life: 2.6, seed: 20 + i } });
+    c.prop('stones', { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [0, 46, 4], at: abs(T(29) + 0.9), count: 150, spread: 14, kind: 'stone', dir: [0, -1.2, 0], gravity: 38, life: 3, seed: 5, size: 1.4 } });
+    c.prop('dust', { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [0, 6, 6], at: abs(T(30) - 0.2), count: 80, spread: 22, kind: 'gold', gravity: 22, life: 2.2, seed: 12, size: 0.9 } });
+    c.at(29, 0, 'harry', 'play', 'castStrain'); c.at(29, 0, 'voldemort', 'play', 'castStrain'); c.at(30, 0.6, 'harry', 'express', 'fear'); c.at(30, 0.4, 'voldemort', 'express', 'smug');
+    c.shotT(T(29), cam([-22, 14, -4], [-18, 15, -2], [39, 25, -6], [39, 25, 8], { fov: 74, handheld: 0.4 }));
+    c.shotw(29, 3, { type: 'dutchPush', framing: 'wide', ease: 'camera', from: { pos: [-6, 18, 12], target: [0, 40, 6] }, to: { pos: [-4, 18, 8], target: [0, 44, 6], roll: 0.14 }, handheld: 0.6 }, 0.0);
+    c.shotw(29, 5, cam([30, 12, 6], [27, 12, 6], [0, 5, 7], [0, 5, 7], { fov: 84, handheld: 0.5 }), -0.1);
+    c.shot(30, { type: 'push', subject: 'harry', framing: 'cowboy', az: 0.35, el: -0.05, dist: 8.5, push: 0.14, handheld: 0.4 });
+    c.shotw(30, 4, cam([-9, 8, 10], [-6, 8.4, 6], [0, 5.4, 2], [0, 5.4, -4], { handheld: 0.5 }), -0.1);
   }),
   // ═══ 31–33 · everyone fighting for me; Protego; Expecto Patronum ═══
   segment('G1_friends', T(31), TW(34, 0), 'hogHall', (c) => {
     c.light('hogHall');
     c.env({ standAt: -10 });
-    const H = [0, -12], V = [0, 26], hT = tipOf(H[0], H[1], 0), vT = tipOf(V[0], V[1], P);
+    const H = [0, -6], V = [0, 20], hT = tipOf(H[0], H[1], 0), vT = tipOf(V[0], V[1], P);
     here(c, 'harry', HARRY, H[0], H[1], 0, 'determined'); here(c, 'voldemort', VOLDEMORT, V[0], V[1], P, 'angry');
-    here(c, 'ron', RON, 3.4, -17, 0, 'determined'); here(c, 'hermione', HERMIONE, -3.4, -17, 0, 'determined'); here(c, 'dumbledore', DUMBLEDORE, -2, -27, 0, 'determined'); here(c, 'snape', SNAPE, 2.2, -26, 0, 'determined');
-    c.cast('hagrid', { spec: HAGRID, at: [-1.2, -34], heading: 0, idle: 'idle', scale: 1.5 }); c.t0('hagrid', 'express', 'determined');
+    here(c, 'ron', RON, 3.2, -12, 0, 'determined'); here(c, 'hermione', HERMIONE, -3.2, -12, 0, 'determined'); here(c, 'dumbledore', DUMBLEDORE, -1.4, -19, 0, 'determined'); here(c, 'snape', SNAPE, 2.4, -19, 0, 'determined');
+    c.cast('hagrid', { spec: HAGRID, at: [0, -28], heading: 0, idle: 'idle', scale: 1.5 }); c.t0('hagrid', 'express', 'determined');
     for (const w of ['harry', 'voldemort']) wandFor(c, w, [[0, TW(34, 0) + 2]], w === 'harry' ? 0xff5a40 : 0x6bff7a);
     for (const w of ['ron', 'hermione', 'dumbledore', 'snape']) wandFor(c, w, [[T(31) + 0.9, T(32) + 1]], 0xfff2c0);
-    c.prop('clash', { type: 'spellClash', at: [0, 0, 0], opts: { a: vT, b: hT, colA: 0x45ff62, colB: 0xff3a30, start: abs(0), end: abs(T(36) + 3), grow: 0.05, width: 1.2, tKeys: [abs(T(31)), abs(T(32)), abs(T(33) + 0.6), abs(TW(34, 0)), abs(TW(34, 4))], uKeys: [0.84, 0.86, 0.88, 0.8, 0.7] } });
-    c.prop('shield', { type: 'shieldDome', at: [0, 0, -8], opts: { r: 7.5, start: abs(T(32)), end: abs(T(36) + 0.6), hits: [abs(T(32) + 0.5), abs(T(33) + 0.2), abs(TW(34, 3)), abs(TW(34, 5))], color: 0xffd35a } });
+    c.prop('clash', { type: 'spellClash', at: [0, 0, 0], opts: { a: vT, b: hT, colA: 0x45ff62, colB: 0xff3a30, start: abs(0), end: abs(T(36) + 3), grow: 0.05, width: 1.35, tKeys: [abs(T(31)), abs(T(32)), abs(T(33) + 0.6), abs(TW(34, 0)), abs(TW(34, 4))], uKeys: [0.8, 0.72, 0.69, 0.68, 0.62] } });
+    c.prop('shield', { type: 'shieldDome', at: [0, 0, -2], opts: { r: 6.6, start: abs(T(32)), end: abs(T(36) + 0.6), hits: [abs(T(32) + 0.5), abs(T(33) + 0.2), abs(TW(34, 3)), abs(TW(34, 5))], color: 0xffd35a } });
     c.at(31, 0, 'harry', 'play', 'castStrain'); c.at(31, 0, 'voldemort', 'play', 'castStrain');
     for (const w of ['ron', 'hermione', 'dumbledore', 'snape']) c.at(31, 0.5, w, 'overlay', 'pointUp');
     c.at(31, 0.4, 'harry', 'express', 'sad'); c.at(32, 0.0, 'harry', 'express', 'determined'); c.at(33, 0.0, 'harry', 'express', 'determined'); talk(c, 32, 'harry', 0.9, 0.0); talk(c, 33, 'harry', 1.1, 0.0);
-    c.shot(31, { type: 'push', subject: 'harry', framing: 'cowboy', az: 0.1, el: -0.02, dist: 9, push: 0.05 });
-    c.shotw(31, 3, cam([-8, 6, -28], [-5, 6.4, -24], [-3, 5.6, -17], [-3, 5.6, -17]), 0.0);
-    c.shotw(31, 6, cam([10, 6, -24], [8, 6.4, -22], [2, 6, -16], [2, 6, -16]), -0.05);
-    c.shot(32, cam([-8, 8, -28], [-6, 8.6, -26], [0, 5, -8], [0, 5, -6]));
-    c.shot(33, cam([-9, 6.4, -26], [-5, 7, -24], [0, 5, -10], [0, 5.4, -10]));
+    c.shot(31, cam([0, 5.4, 4.5], [0, 5.5, 2], [0, 4.8, -13], [0, 4.8, -13]));
+    c.shotw(31, 3, cam([-7, 5.6, -2], [-5, 5.8, -4], [-1, 5.2, -14], [-1, 5.2, -14]), 0.0);
+    c.shotw(31, 6, cam([8, 5.8, -2], [6, 6, -4], [1, 5.2, -14], [1, 5.2, -14]), -0.05);
+    c.shot(32, cam([-6, 7.5, -17], [-4, 8, -14], [0, 5, 2], [0, 5, 4], { handheld: 0.2 }));
+    c.shot(33, cam([-8, 6.2, -16], [-5, 7, -13], [0, 5, -4], [0, 5.4, -4], { handheld: 0.2 }));
     c.at(33, 0.2, 'harry', 'play', 'idle'); c.at(33, 0.25, 'harry', 'overlay', 'pointUp');
   }),
   // ═══ 34–36 · the silver stag, the beams break ═══
   segment('G2_stag', TW(34, 0), T(37), 'hogHall', (c) => {
     c.light('hogHall');
     c.env({ standAt: -10 });
-    const H = [0, -12], V = [0, 26], hT = tipOf(H[0], H[1], 0), vT = tipOf(V[0], V[1], P);
+    const H = [0, -6], V = [0, 20], hT = tipOf(H[0], H[1], 0), vT = tipOf(V[0], V[1], P);
     here(c, 'harry', HARRY, H[0], H[1], 0, 'determined'); here(c, 'voldemort', VOLDEMORT, V[0], V[1], P, 'angry');
-    here(c, 'ron', RON, 3.4, -17, 0, 'happy'); here(c, 'hermione', HERMIONE, -3.4, -17, 0, 'happy'); here(c, 'dumbledore', DUMBLEDORE, -2, -27, 0, 'happy'); here(c, 'snape', SNAPE, 2.2, -26, 0, 'neutral');
-    c.cast('hagrid', { spec: HAGRID, at: [-1.2, -34], heading: 0, idle: 'idle', scale: 1.5 }); c.t0('hagrid', 'express', 'happy');
+    here(c, 'ron', RON, 3.2, -12, 0, 'happy'); here(c, 'hermione', HERMIONE, -3.2, -12, 0, 'happy'); here(c, 'dumbledore', DUMBLEDORE, -1.4, -19, 0, 'happy'); here(c, 'snape', SNAPE, 2.4, -19, 0, 'neutral');
+    c.cast('hagrid', { spec: HAGRID, at: [0, -28], heading: 0, idle: 'idle', scale: 1.5 }); c.t0('hagrid', 'express', 'happy');
     wandFor(c, 'harry', [[0, T(37)]], 0xcfe6ff); wandFor(c, 'voldemort', [[0, T(37)]], 0x6bff7a);
-    c.prop('clash', { type: 'spellClash', at: [0, 0, 0], opts: { a: vT, b: hT, colA: 0x45ff62, colB: 0xff3a30, start: abs(0), end: abs(T(36) + 1.3), grow: 0.05, width: 1.25, tKeys: [abs(TW(34, 0)), abs(T(35)), abs(T(36)), abs(T(36) + 0.9)], uKeys: [0.7, 0.62, 0.42, 0.1] } });
-    c.prop('shield', { type: 'shieldDome', at: [0, 0, -8], opts: { r: 7.5, start: abs(0), end: abs(T(36) + 0.9), hits: [abs(TW(34, 3)), abs(T(35) + 0.3), abs(T(36) + 0.2)], color: 0xffd35a, grow: 0.01 } });
-    c.prop('stag', { type: 'patronus', at: [0, 3, -6], face: 'path', opts: { s: 1.25, start: abs(TW(34, 2)), end: abs(T(36) + 1.6), gallop: 1 } });
-    c.ta(TW(34, 2), null, 'propPath', 'stag', [[0, hT[0] + 0.4, 5, hT[2] - 0.6], [0.6, 1, 7, -2], [1.8, 0, 6, 8], [2.6, 0, 6, 18], [3.4, 0, 6, 28], [4.0, 0, 6, 34]]);
+    c.prop('clash', { type: 'spellClash', at: [0, 0, 0], opts: { a: vT, b: hT, colA: 0x45ff62, colB: 0xff3a30, start: abs(0), end: abs(T(36) + 1.3), grow: 0.05, width: 1.4, tKeys: [abs(TW(34, 0)), abs(T(35)), abs(T(36)), abs(T(36) + 0.9)], uKeys: [0.68, 0.6, 0.36, 0.06] } });
+    c.prop('shield', { type: 'shieldDome', at: [0, 0, -2], opts: { r: 6.6, start: abs(0), end: abs(T(36) + 0.9), hits: [abs(TW(34, 3)), abs(T(35) + 0.3), abs(T(36) + 0.2)], color: 0xffd35a, grow: 0.01 } });
+    c.prop('stag', { type: 'patronus', at: [0, 3, -6], face: 'path', opts: { s: 1.5, start: abs(TW(34, 2)), end: abs(T(36) + 1.6), gallop: 1 } });
+    c.ta(TW(34, 2), null, 'propPath', 'stag', [[0, hT[0] + 0.6, 3.5, hT[2] + 0.4], [0.5, 1.2, 4.5, 1.5], [1.2, 0, 4, 8], [2.0, 0, 3.6, 16], [2.7, 0, 3.4, 24], [3.4, 0, 3.4, 34]]);
     c.at(34, 0, 'harry', 'play', 'castForward'); c.at(34, 0.5, 'harry', 'play', 'castStrain');
-    c.prop('flash', { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [0, 6, 6], at: abs(T(36) + 0.9), count: 160, spread: 26, kind: 'stone', gravity: 22, life: 2.4, seed: 31, size: 0.7 } });
-    c.shot(34, cam([-9, 8, -30], [-6, 8.6, -28], [0, 5, -8], [0, 5.4, -4]));
-    c.shotw(34, 4, cam([-14, 12, -22], [-10, 12, -14], [0, 7, 4], [0, 7, 12]), 0.0);
-    c.shot(35, cam([-12, 10, -26], [-6, 11, -18], [0, 6.4, 14], [0, 6.4, 26]));
-    c.shotw(35, 3, cam([-8, 8, 46], [-5, 8.4, 40], [0, 6, 8], [0, 6, 16]), 0.0);
-    c.shot(36, cam([-8, 7, 44], [-4, 7.4, 36], [0, 6, 8], [0, 6, 8]));
-    c.shotw(36, 4, cam([-12, 9, -8], [-10, 9, -12], [0, 6, 6], [0, 6, 12]), -0.1);
+    c.prop('flash', { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [0, 6, 6], at: abs(T(36) + 0.9), count: 180, spread: 28, kind: 'stone', gravity: 22, life: 2.4, seed: 31, size: 0.7 } });
+    c.prop('flashG', { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [0, 5, 6], at: abs(T(36) + 0.9), count: 90, spread: 20, kind: 'gold', gravity: 20, life: 2.4, seed: 32, size: 0.8 } });
+    c.shot(34, cam([-8, 7, -18], [-5.4, 7.6, -14], [0, 5, -4], [0, 5.2, 2], { handheld: 0.2 }));
+    c.shotw(34, 4, cam([26, 9, 4], [24, 9, 6], [0, 6, 4], [0, 6, 10], { fov: 82, handheld: 0.3 }), 0.0);
+    c.shot(35, cam([24, 9, 14], [20, 9.4, 16], [0, 6, 10], [0, 6, 18], { fov: 80, handheld: 0.3 }));
+    c.shotw(35, 3, cam([-4, 5.4, 30], [-2, 5.6, 26], [0, 5.2, 16], [0, 5.2, 12], { handheld: 0.3 }), 0.0);
+    c.shot(36, cam([-9, 7.5, -16], [-6, 8, -12], [0, 5.4, 6], [0, 5.4, 8], { handheld: 0.5 }));
+    c.shotw(36, 4, cam([22, 10, 8], [18, 10, 8], [0, 5.4, 6], [0, 5.4, 6], { fov: 78, handheld: 0.9 }), -0.1);
     c.at(36, 0.9, 'voldemort', 'express', 'shock');
   }),
   // ═══ 37 · Voldemort falls and turns to ash ═══
   segment('H1_falls', T(37), T(38), 'hogHall', (c) => {
     c.light('hogHall');
     c.env({ standAt: -10, cheerAt: T(37) + 0.8 });
-    here(c, 'harry', HARRY, 0, -12, 0, 'sad'); here(c, 'voldemort', VOLDEMORT, 0, 26, P, 'shock');
+    here(c, 'harry', HARRY, 0, -6, 0, 'sad'); here(c, 'voldemort', VOLDEMORT, 0, 20, P, 'shock');
     c.ta(T(37) - 0.1, 'voldemort', 'play', 'reactShock'); c.ta(T(37) + 0.5, 'voldemort', 'lie', 1);
     c.ta(T(37) + 1.4, 'voldemort', 'hide');
-    c.prop('ash', { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [0, 1.5, 26], at: abs(T(37) + 1.1), count: 220, spread: 9, kind: 'ash', life: 2.4, seed: 7, size: 1.1 } });
-    c.prop('ash2', { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [0, 3, 26], at: abs(T(37) + 1.2), count: 140, spread: 5, kind: 'ash', life: 2.4, seed: 8, size: 0.8 } });
-    c.shotT(T(37), cam([0, 7, 10], [0, 6, 14], [0, 5, 26], [0, 4, 26]));
-    c.shotw(37, 1, cam([4, 5, 2], [2, 4.2, 8], [0, 2, 26], [0, 3, 26]), 0.3);
+    c.prop('ash', { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [0, 1.5, 20], at: abs(T(37) + 1.1), count: 220, spread: 9, kind: 'ash', life: 2.4, seed: 7, size: 1.1 } });
+    c.prop('ash2', { type: 'debrisBurst', at: [0, 0, 0], opts: { center: [0, 3, 20], at: abs(T(37) + 1.2), count: 140, spread: 5, kind: 'ash', life: 2.4, seed: 8, size: 0.8 } });
+    c.shotT(T(37), cam([0, 7, 6], [0, 6, 9], [0, 5, 20], [0, 4, 20]));
+    c.shotw(37, 1, cam([4, 5, 8], [2, 4.2, 12], [0, 2, 20], [0, 3, 20]), 0.3);
   }),
   // ═══ 38 · The Great Hall cheers. ═══
   segment('H2_cheer', T(38), TW(38, 4), 'hogHall', (c) => {

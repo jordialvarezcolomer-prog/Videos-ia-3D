@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import * as P from './props.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
+import { buildForest } from './hogforest.js';
 
 const M = (c, r = 0.75, e) => toonMat(c, r, e);
 const place = (g, o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); g.add(o); return o; };
@@ -75,6 +76,10 @@ export const HOG_ENVIRONMENTS = {
     const env = { group: g, lighting: 'hogDusk', lens: 'epic', ground: 0, far: 1800, spots, cameraBounds: { x: [-480, 480], z: [-330, 400] } };
     env.configure = (o = {}) => { if (o.night) { const ov = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshBasicMaterial({ color: 0x050a10, transparent: true, opacity: 0.78, depthWrite: false })); ov.rotation.x = -Math.PI / 2; ov.position.y = -0.12; g.add(ov); } };
     return env;
+  },
+  hogForest() {
+    const g = new THREE.Group(); g.add(buildForest());
+    return { group: g, lighting: 'hogForest', lens: 'epic', ground: 0, far: 700, spots: { path: [0, 40] }, cameraBounds: { x: [-60, 60], z: [-200, 70] } };
   },
   hogPitch() {
     const g = new THREE.Group(); ground(g, 3000, 520, 0x4f8c44); skyAndHills(g, 51, { far: 760 });

@@ -32,73 +32,8 @@ const SLATE = () => M(0x2f3a55, 0.7, { surface: 'stone', repeat: 3, flatShading:
 const STONE = (c = 0x8d8a84, rep = 4) => M(c, 0.9, { surface: 'stone', repeat: rep });
 const WARM = () => new THREE.MeshBasicMaterial({ color: 0xffc66a, toneMapped: false });
 
-// ───────────────────────────── the castle ─────────────────────────────
-export function castle({ seed = 4, rock = true } = {}) {
-  const g = new THREE.Group(), R = rng(seed), stone = STONE(0x8e8a82, 5), stoneD = STONE(0x6f6c68, 4), slate = SLATE();
-  const win = []; // [x,y,z,ry, w, h]
-  const base = 34;
-  if (rock) { // the crag: a rugged tapering cliff with strata, darker at the waterline, lighter and warmer at the top
-    const geo = new THREE.CylinderGeometry(0.8, 1.12, base + 14, 64, 18, true), p = geo.attributes.position, v = new THREE.Vector3(), cols = new Float32Array(p.count * 3), c = new THREE.Color();
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i); const a = Math.atan2(v.z, v.x), y = v.y / (base + 14) + 0.5;
-      const n = Math.sin(a * 5 + y * 9) * 0.07 + Math.sin(a * 11 - y * 6) * 0.04 + Math.sin(a * 23 + y * 17) * 0.02 + Math.sin(y * 40) * 0.012;
-      v.x *= 1 + n; v.z *= 1 + n; v.y += Math.sin(a * 7 + y * 3) * 1.2; p.setXYZ(i, v.x, v.y, v.z);
-      c.setHSL(0.08, 0.2, 0.07 + y * 0.12 + (Math.sin(y * 38 + a * 3) > 0.6 ? 0.04 : 0) + (Math.sin(a * 13 + y * 5) > 0.7 ? 0.03 : 0)); cols.set([c.r, c.g, c.b], i * 3);
-    }
-    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.computeVertexNormals();
-    const rm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0, flatShading: true }); applySurface(rm, 'stone', 8); const r = new THREE.Mesh(geo, rm); r.scale.set(118, 1, 58); r.position.y = (base + 14) / 2 - 14; r.castShadow = r.receiveShadow = true; g.add(r);
-    const top = new THREE.Mesh(new THREE.CircleGeometry(1, 64), M(0x4f6a3a, 0.95, { surface: 'grass', repeat: 20 })); top.rotation.x = -Math.PI / 2; top.scale.set(94, 46, 1); top.position.y = base + 0.05; top.receiveShadow = true; g.add(top);
-  }
-  const tower = (x, z, r, h, roofH, opts = {}) => {
-    const t = new THREE.Group(); t.position.set(x, base, z); g.add(t);
-    const col = opts.stone ?? stone;
-    t.add(mesh(new THREE.CylinderGeometry(r, r * 1.08, h, 20), col, 0, h / 2, 0));
-    t.add(mesh(new THREE.CylinderGeometry(r * 1.22, r * 1.12, 2.2, 20), stoneD, 0, h + 0.4, 0));         // corbel ring
-    for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283; t.add(mesh(rbox(1.6, 1.8, 1.4, 0.15), stoneD, Math.cos(a) * r * 1.2, h + 2.0, Math.sin(a) * r * 1.2)).rotation.y = -a; }
-    const cone = mesh(new THREE.ConeGeometry(r * 1.28, roofH, 20), opts.roof ?? slate, 0, h + 1.4 + roofH / 2, 0); t.add(cone);
-    t.add(mesh(new THREE.CylinderGeometry(0.1, 0.1, 5, 6), M(0x333333, 0.5), 0, h + roofH + 3.4, 0));
-    const fl = mesh(new THREE.PlaneGeometry(3.4, 1.9), new THREE.MeshStandardMaterial({ color: opts.flag ?? 0x9b1c1c, side: THREE.DoubleSide, roughness: 0.8 }), 1.8, h + roofH + 4.4, 0); t.add(fl);
-    const rows = Math.max(2, Math.floor(h / 9));
-    for (let k = 0; k < rows; k++) for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.283 + k * 0.7 + R() * 0.4; if (R() < 0.25) continue; win.push([x + Math.cos(a) * (r + 0.05), base + 6 + k * (h - 8) / rows, z + Math.sin(a) * (r + 0.05), Math.atan2(Math.cos(a), Math.sin(a)), 1.0, 2.2]); }
-    return t;
-  };
-  const wall = (x, z, w, h, d, ry = 0, col = stone) => { const wg = new THREE.Group(); wg.position.set(x, base, z); wg.rotation.y = ry; g.add(wg); wg.add(mesh(rbox(w, h, d, 0.3), col, 0, h / 2, 0)); for (let i = 0; i < Math.floor(w / 3); i++) wg.add(mesh(rbox(1.7, 1.6, d * 1.05, 0.1), stoneD, -w / 2 + 1.5 + i * 3, h + 0.8, 0)); return wg; };
-  // central keep and the Great Hall wing
-  const keep = wall(0, 0, 44, 46, 30); keep.add(mesh(new THREE.ConeGeometry(34, 22, 4), slate, 0, 46 + 11, 0)).rotation.y = Math.PI / 4;
-  const hall = wall(-52, 8, 64, 28, 22); hall.add(mesh(new THREE.CylinderGeometry(15.5, 15.5, 64, 4, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(0), slate, 0, 28, 0)).scale.set(1, 0.5, 1);
-  hall.add(mesh(new THREE.BoxGeometry(64.6, 2.2, 22.6), stoneD, 0, 28.6, 0));
-  const wing = wall(46, 6, 52, 34, 22);
-  wing.add(mesh(new THREE.CylinderGeometry(0.01, 16, 18, 4), slate, 0, 34 + 9, 0)).rotation.y = Math.PI / 4;
-  for (let i = 0; i < 7; i++) { const x = -52 - 28 + i * 9.4; win.push([x, base + 14, 8 + 11.05, 0, 3.2, 12]); }                      // tall Great Hall windows
-  for (let i = 0; i < 6; i++) for (let k = 0; k < 3; k++) { win.push([-20 + i * 8, base + 10 + k * 12, 15.1, 0, 1.4, 2.8]); win.push([30 + i * 8, base + 8 + k * 10, 17.1, 0, 1.4, 2.8]); }
-  // towers (name, x, z, r, h, roofH)
-  tower(-12, -26, 7.5, 74, 26, { flag: 0x2b2b2b });                  // Astronomy
-  tower(24, 22, 8.5, 62, 24, { flag: 0x9b1c1c });                    // Gryffindor tower (banner)
-  tower(-74, -14, 6.5, 46, 20, { flag: 0x1f6a3a });
-  tower(76, -10, 7, 52, 22, { flag: 0x2a4f9b });
-  tower(-30, 26, 5.5, 40, 18, { flag: 0xe0b432 });
-  tower(66, 30, 5, 34, 16);
-  tower(8, -4, 9.5, 58, 28, { flag: 0xc9a24a });                     // keep tower
-  tower(-92, 18, 5.5, 34, 15);
-  const clock = tower(44, -22, 6.4, 56, 18, {}); const face = new THREE.Mesh(new THREE.CircleGeometry(4.2, 28), new THREE.MeshBasicMaterial({ map: cv(256, 256, (x, W) => { x.fillStyle = '#f4ecd0'; x.fillRect(0, 0, W, W); x.strokeStyle = '#3a2a14'; x.lineWidth = 12; x.beginPath(); x.arc(128, 128, 118, 0, 6.28); x.stroke(); x.lineWidth = 8; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.beginPath(); x.moveTo(128 + Math.cos(a) * 96, 128 + Math.sin(a) * 96); x.lineTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112); x.stroke(); } x.lineWidth = 11; x.beginPath(); x.moveTo(128, 128); x.lineTo(128, 56); x.stroke(); x.beginPath(); x.moveTo(128, 128); x.lineTo(184, 150); x.stroke(); }) })); face.position.set(0, 46, 6.55); clock.add(face);
-  // curtain wall, gate arch, covered bridge
-  wall(-26, 46, 74, 18, 4); wall(48, 46, 54, 18, 4);
-  const gate = new THREE.Group(); gate.position.set(11, base, 46); g.add(gate);
-  gate.add(mesh(rbox(20, 30, 10, 0.3), stone, 0, 15, 0)); gate.add(mesh(new THREE.CylinderGeometry(5.5, 5.5, 10.2, 22, 1, false, 0, Math.PI).rotateX(Math.PI / 2), M(0x120f0c, 0.9), 0, 10, 0)); gate.add(mesh(rbox(11, 10, 10.2, 0.1), M(0x120f0c, 0.9), 0, 5, 0));
-  gate.add(mesh(new THREE.ConeGeometry(12, 12, 4), slate, 0, 36, 0)).rotation.y = Math.PI / 4;
-  const br = new THREE.Group(); br.position.set(-8, base - 2, 73); g.add(br);
-  const wd = M(0x4a3a2a, 0.85, { surface: 'wood' });
-  br.add(mesh(rbox(10, 2.2, 76, 0.3), wd, 0, 1.2, 0)); br.add(mesh(new THREE.CylinderGeometry(7, 7, 76, 4, 1, false, Math.PI / 4, Math.PI / 2).rotateX(Math.PI / 2), slate, 0, 9, 0)).scale.set(1.0, 0.6, 1);
-  for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) br.add(mesh(rbox(0.8, 9, 0.8, 0.1), wd, sx * 4.6, 6, -34 + i * 13.6)); for (const sx of [-1, 1]) br.add(mesh(rbox(0.6, 0.6, 76, 0.1), wd, sx * 4.6, 10.4, 0));
-  for (let i = 0; i < 4; i++) { br.add(mesh(rbox(6, 44, 6, 0.4), stone, 0, -22, -28 + i * 19)); br.add(mesh(rbox(8, 2, 8, 0.3), stoneD, 0, -1.4, -28 + i * 19)); }
-  // windows (instanced, glowing)
-  const wm = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), WARM(), win.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pp = new THREE.Vector3(), sc = new THREE.Vector3();
-  win.forEach(([x, y, z, ry, w, h], i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry); wm.setMatrixAt(i, m4.compose(pp.set(x, y, z), q, sc.set(w, h, 1))); wm.setColorAt(i, new THREE.Color().setHSL(0.1, 0.9, 0.5 + R() * 0.12)); });
-  g.add(wm);
-  g.userData.size = { w: 200, h: 140 };
-  g.userData.towers = { gryffindor: [24, base + 62, 22] };
-  return shadowed(g);
-}
+export { castle } from './castle_hog.js';
+export { portrait, grandStairs } from './props_hogstairs.js';
 
 // ───────────────────────────── Quidditch pitch ─────────────────────────────
 export function quidditchPitch({ w = 300, d = 170, seed = 5, crowdAt = Infinity, crowdEnd = Infinity } = {}) {
@@ -257,31 +192,6 @@ export function sortingHat({ s = 1, talkAt = Infinity, talkEnd = Infinity } = {}
   g.scale.setScalar(s); return shadowed(g);
 }
 export function stool() { const g = new THREE.Group(), w = M(0x6a4326, 0.8, { surface: 'wood' }); g.add(mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.35, 20), w, 0, 2.7, 0)); for (let i = 0; i < 3; i++) { const a = i * 2.094; const l = mesh(new THREE.CylinderGeometry(0.2, 0.28, 2.7, 8), w, Math.cos(a) * 1.3, 1.35, Math.sin(a) * 1.3); l.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12); g.add(l); } return shadowed(g); }
-
-// ───────────────────────────── portraits ─────────────────────────────
-export function portrait({ w = 6, h = 8, seed = 1, who = 0 } = {}) {
-  const g = new THREE.Group(), R = rng(seed + who * 13);
-  const PAL = [{ robe: '#6a1c1c', hat: '#2a1a3a', hair: '#d8d4cc', skin: '#e8c8a0' }, { robe: '#1c3a6a', hat: '#1a2a4a', hair: '#8a5a2a', skin: '#d8b088' }, { robe: '#2a5a3a', hat: null, hair: '#2a1a12', skin: '#f0d0b0' }, { robe: '#5a3a1c', hat: '#3a2a14', hair: '#a8a8a8', skin: '#c89868' }][(who + seed) % 4];
-  const paint = (pose) => cv(256, Math.round(256 * h / w), (x, W, H) => {
-    const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#3a3a2a'); bg.addColorStop(1, '#1a2418'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    for (let i = 0; i < 6; i++) { x.fillStyle = `rgba(${30 + i * 8},${50 + i * 10},${30 + i * 5},0.6)`; x.beginPath(); x.moveTo(0, H * (0.55 + i * 0.05)); x.quadraticCurveTo(W * 0.5, H * (0.4 + i * 0.04 + R() * 0.05), W, H * (0.58 + i * 0.05)); x.lineTo(W, H); x.lineTo(0, H); x.fill(); }
-    const cx = W / 2 + (pose === 1 ? 14 : pose === 2 ? -10 : 0), top = H * 0.2;
-    x.fillStyle = PAL.robe; x.beginPath(); x.moveTo(cx - 80, H); x.quadraticCurveTo(cx - 76, H * 0.62, cx - 30, H * 0.58); x.lineTo(cx + 30, H * 0.58); x.quadraticCurveTo(cx + 76, H * 0.62, cx + 80, H); x.fill();
-    x.fillStyle = PAL.hair; x.beginPath(); x.ellipse(cx, top + 62, 46, 54, 0, 0, 6.28); x.fill();
-    x.fillStyle = PAL.skin; x.beginPath(); x.ellipse(cx, top + 66, 36, 44, pose === 1 ? 0.16 : 0, 0, 6.28); x.fill();
-    if (PAL.hat) { x.fillStyle = PAL.hat; x.beginPath(); x.moveTo(cx - 58, top + 30); x.lineTo(cx + 6, top - 52); x.lineTo(cx + 58, top + 30); x.closePath(); x.fill(); x.fillRect(cx - 62, top + 26, 124, 10); }
-    x.fillStyle = '#fff'; for (const sx of [-1, 1]) { x.beginPath(); x.ellipse(cx + sx * 15, top + 62, 8, pose === 3 ? 1.5 : 6, 0, 0, 6.28); x.fill(); } x.fillStyle = '#1a1a1a'; for (const sx of [-1, 1]) { x.beginPath(); x.arc(cx + sx * 15 + (pose === 1 ? 5 : pose === 2 ? -5 : 0), top + 62, 3.4, 0, 6.28); x.fill(); }
-    x.strokeStyle = '#6a3a2a'; x.lineWidth = 3; x.beginPath(); x.arc(cx + (pose === 1 ? 6 : 0), top + 84, 9, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke();
-    if (pose === 1) { x.fillStyle = PAL.skin; x.beginPath(); x.ellipse(cx + 50, top + 82, 14, 20, 0.5, 0, 6.28); x.fill(); }
-  });
-  const frames = [paint(0), paint(1), paint(2), paint(3)];
-  const gold = M(0xc9a24a, 0.35, { metalness: 0.8, surface: 'none' });
-  g.add(mesh(rbox(w + 1.4, h + 1.4, 0.5, 0.2), gold, 0, h / 2, 0)); g.add(mesh(rbox(w + 0.6, h + 0.6, 0.55, 0.1), M(0x3a2410, 0.6, { surface: 'wood' }), 0, h / 2, 0.02));
-  for (let i = 0; i < 4; i++) { const k = (i % 2 ? -1 : 1); g.add(mesh(new THREE.SphereGeometry(0.4, 10, 8), gold, k * (w / 2 + 0.6), (i < 2 ? h + 0.4 : 0.1), 0.3)); }
-  const pm = new THREE.MeshBasicMaterial({ map: frames[0], toneMapped: false, color: 0xcccccc }); const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), pm); pl.position.set(0, h / 2, 0.32); g.add(pl);
-  g.userData.tick = (t) => { const ph = t * 0.55 + who * 0.9 + seed; const u = (ph % 3 + 3) % 3; pm.map = u < 1.0 ? frames[0] : u < 1.6 ? frames[1] : u < 2.1 ? frames[2] : u < 2.3 ? frames[3] : frames[0]; };
-  g.userData.tick(0); return shadowed(g, true, false);
-}
 
 // ───────────────────────────── Hagrid's hut, cauldron, potions ─────────────────────────────
 export function hagridHut({ s = 1, seed = 6 } = {}) {
