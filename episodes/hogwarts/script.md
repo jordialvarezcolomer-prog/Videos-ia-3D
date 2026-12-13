@@ -1,77 +1,85 @@
-# HOGWARTS · "In this town, called Hogwarts" (guion para el generador de voz, 188 palabras, objetivo ~85 s)
+# HOGWARTS · "In this town, called Hogwarts" (guion para el generador de voz, 261 palabras, objetivo ~85 s a ritmo rápido)
 
 ## Instrucciones para la IA de narración (copiar tal cual)
 
-**Context.** You have no previous context. This is the voiceover of a short vertical animated video in the style of a movie trailer. The narrator is Harry Potter himself, a brave teenager of about seventeen, speaking in first person about his school, his friends and a final duel against the dark wizard.
+**Context.** You have no previous context. This is the voiceover of a short vertical animated video in the style of a fast, epic movie trailer. The narrator is Harry Potter himself, a brave teenager of about seventeen, speaking in first person about his school (Hogwarts), his house (Gryffindor), his friends, a Quidditch match and a final duel against Lord Voldemort.
 
-**Task.** Read the 32 numbered lines below, in order, as separate audio takes (one file per block: 01_HOOK ... 08_END). Do not read the brackets or the numbers. Brackets are directions for you.
+**Task.** Read the 40 numbered lines below, in order, as separate audio takes (one file per block: 01_HOOK ... 08_END). Do not read the brackets or the numbers. Brackets are directions for you.
 
-**Voice.** Young male, British (southern English) accent, teenage, clear and sincere, slightly husky. Close-mic studio quality. No reverb, no music, no background noise.
+**Voice.** Young male, British (southern English) accent, teenage, clear, sincere and slightly husky. Close-mic studio quality. No reverb, no music, no background noise.
 
-**Pace.** About 135 words per minute, epic and measured, never rushed. Let the epic lines breathe, with a short natural pause after each sentence. Each line is 1.2 to 4 seconds. The first line must start immediately, with no breath or lead-in.
+**Pace (very important).** FAST and energetic: about 185 words per minute, like a trailer announcer who is out of breath with excitement. Roughly 3 words per second. Faster than a normal narration, with almost no pauses (about 0.2 seconds between lines). Do NOT slow down for the epic lines: the epic feeling must come from intensity and volume, not from slowness. Every word must stay perfectly clear. The first line must start immediately, with no breath or lead-in. The whole recording must last about 80 to 85 seconds.
 
-**Colours of voice** (the words before the semicolon): epic trailer narrator, mysterious, ominous, warm, proud, calm, suspicious, excited, breathless, fierce, dark, cold, tense, intense, defiant, desperate, powerful, triumphant, quiet, steady. Keep the voice serious and heroic the whole time: no jokes, no winks. Spell lines (Expecto Patronum!) are shouted with all his heart.
+**Colours of voice** (the words before the semicolon): epic trailer narrator, mysterious, ominous, warm, proud, wonder, admiring, respectful, reverent, suspicious, excited, breathless, fierce, sharp, roaring, dark, cold, tense, hushed, intense, defiant, explosive, strained, desperate, clear, powerful, awe, triumphant, quiet, emotional. Keep the voice serious and heroic the whole time: no jokes, no winks. Spells (Avada Kedavra, Expelliarmus, Protego, Expecto Patronum) are shouted with all his heart.
 
 **Pronunciation (important):**
-- **Hogwarts** = "HOG-warts" (rhymes with "frogs").
-- **Harry Potter** = "HARR-ee POT-er".
-- **Hermione** = "her-MY-oh-nee".
-- **Hagrid** = "HAG-rid".   **Dumbledore** = "DUM-bul-dor".   **Snape** = "SNAYP".
+- **Hogwarts** = "HOG-warts" (rhymes with "frogs").   **Harry Potter** = "HARR-ee POT-er".
+- **Quidditch** = "KWID-itch".   **Quaffle** = "KWOFF-ul".   **Bludgers** = "BLUDJ-erz".   **Golden Snitch** = "GOLD-en snitch".
+- **Gryffindor** = "GRIF-in-dor".   **Slytherin** = "SLITH-er-in".   **Ravenclaw** = "RAY-ven-claw".   **Hufflepuff** = "HUFF-ul-puff".
+- **Hermione Granger** = "her-MY-oh-nee GRAIN-jer".   **Ron Weasley** = "Ron WEEZ-lee".   **Hagrid** = "HAG-rid".
+- **Dumbledore** = "DUM-bul-dor".   **Snape** = "SNAYP".   **Firebolt** = "FIRE-bolt".
 - **Voldemort** = "VOL-duh-mor" (the last t is silent, as in the films), said in a cold whisper.
-- **snitch** = "snitch" (a golden flying ball).
-- **Expecto Patronum** = "ex-PEK-toh pa-TROH-num", shouted.
-- **Ron** = "Ron".
+- **Avada Kedavra** = "ah-VAH-dah keh-DAV-rah".   **Expelliarmus** = "ex-pel-ee-AR-muss".   **Protego** = "pro-TAY-go".   **Expecto Patronum** = "ex-PEK-toh pa-TROH-num".
+- **Platform Nine and Three-Quarters**, **the Forbidden Forest**, **the Great Hall**, **the Sorting Hat**: read normally.
 
-**The story in 3 lines.** A boy with glasses shows us the castle he calls home, his friends and the broom game in the sky. One night the dark wizard arrives and the two face each other with beams of light. A silver stag and a golden shield break the dark and the castle stands.
+**The story in 3 lines.** A boy with glasses, Seeker of Gryffindor, introduces his school, his friends and the Quidditch match that fills the sky. One night Voldemort enters the Great Hall and the two face each other with beams of light, green against red. A golden shield and a silver stag break the dark, and Hogwarts still stands.
 
 ## Líneas
 
 (Formato: `N. [color; dirección] [duración objetivo] texto`)
 
 ### 01_HOOK
-1. [epic trailer narrator; hushed, then rising] [2.6 s] In this town, called Hogwarts,
-2. [epic trailer narrator; awe] [3.1 s] the sky belongs to the brooms.
-3. [mysterious; low] [3.1 s] The stairs move. The paintings watch.
-4. [ominous; slow] [4.0 s] And a war is waiting in the dark.
+1. [epic trailer narrator; urgent, rising] [1.9 s] In this town, called Hogwarts,
+2. [epic trailer narrator; awe] [2.6 s] the sky belongs to the Quidditch players.
+3. [fast; thrilling] [3.6 s] Fourteen brooms. One Quaffle, two Bludgers, and the Golden Snitch.
+4. [mysterious; low] [2.2 s] The staircases move. The portraits whisper.
+5. [ominous] [2.6 s] The Forbidden Forest breathes in the dark.
+6. [dark; building] [2.9 s] And a war is coming to the castle.
 
 ### 02_HARRY
-5. [warm; honest] [2.6 s] My name is Harry Potter.
-6. [quiet; modest] [4.9 s] I was just a boy with glasses, and a scar.
-7. [wonder] [2.6 s] Then a letter changed everything.
-8. [proud; warm] [3.1 s] Now this castle is my home.
+7. [warm; honest] [1.9 s] My name is Harry Potter.
+8. [proud; steady] [3.2 s] Seeker for Gryffindor, wizard, and the boy who lived.
+9. [wonder; quick] [5.9 s] I got my letter at eleven, and took the Hogwarts Express from Platform Nine and Three-Quarters.
+10. [warm; quick] [2.6 s] The Sorting Hat put me in Gryffindor.
+11. [proud; warm] [2.2 s] Now Gryffindor Tower is my home.
 
 ### 03_FRIENDS
-9. [warm; affectionate] [3.5 s] Ron stands beside me. Hermione never leaves.
-10. [respectful] [2.2 s] Hagrid guards the gates.
-11. [calm; reverent] [2.6 s] Dumbledore watches over us all.
-12. [suspicious; low] [3.5 s] And Snape watches me, from the shadows.
+12. [warm; quick] [1.9 s] Ron Weasley fights beside me.
+13. [admiring; quick] [2.9 s] Hermione Granger knows every spell in every book.
+14. [respectful] [2.2 s] Hagrid, the gamekeeper, guards the grounds.
+15. [reverent] [1.9 s] Professor Dumbledore leads the school.
+16. [suspicious; low] [2.9 s] And Professor Snape watches me from the dungeons.
 
 ### 04_QUIDDITCH
-13. [excited; fast] [3.5 s] Every game, I take to the sky.
-14. [breathless; building] [3.1 s] Wind. Speed. A tiny golden wing.
-15. [fierce; fast] [3.5 s] The snitch! I dive, faster than fear.
+17. [excited; fast] [1.6 s] Saturday. Gryffindor against Slytherin.
+18. [breathless; very fast] [3.6 s] The Chasers pass the Quaffle. The Beaters smash the Bludgers.
+19. [fierce; fast] [3.2 s] I race on my Firebolt, higher than the towers.
+20. [sharp; excited] [1.6 s] There! The Golden Snitch!
+21. [roaring; fast] [2.6 s] I dive, and the whole stadium roars.
 
 ### 05_DARKNESS
-16. [dark; slow] [3.1 s] But tonight, the sky turns black.
-17. [cold; whispered] [1.7 s] Voldemort has come.
-18. [tense; hushed] [3.1 s] The hall goes silent. Wands rise.
+22. [dark; slow, then fast] [2.2 s] But tonight, the sky turns black.
+23. [cold; whispered] [2.2 s] Voldemort has entered the Great Hall.
+24. [tense; rising] [3.2 s] The four houses stand together. Gryffindor. Slytherin. Ravenclaw. Hufflepuff.
+25. [hushed; tense] [1.2 s] Every wand rises.
 
 ### 06_DUEL
-19. [intense] [3.1 s] He raises his wand. Green light.
-20. [defiant] [2.6 s] I raise mine. Red light.
-21. [epic; explosive] [3.5 s] Two beams collide, and the world shakes.
-22. [strained; urgent] [2.2 s] Stone cracks. Towers tremble.
-23. [desperate; breathless] [3.1 s] His power grows. Mine is fading.
+26. [intense; fast] [2.2 s] He casts Avada Kedavra. Green light.
+27. [defiant; fast] [2.2 s] I answer with Expelliarmus. Red light.
+28. [epic; explosive] [2.9 s] The beams collide, and the whole castle shakes.
+29. [strained; urgent] [2.2 s] Towers crack. Windows explode. Stones fly.
+30. [desperate; breathless] [2.2 s] His power grows. Mine is fading.
 
 ### 07_PATRONUS
-24. [calm; sudden clarity] [3.5 s] Then I remember who stands with me.
-25. [powerful; clear; shouted] [1.3 s] Expecto Patronum!
-26. [awe; slow] [3.5 s] A silver stag rises from my wand.
-27. [epic; rising] [2.6 s] It charges through the darkness.
-28. [triumphant; loud] [3.5 s] The shield blazes gold. The beams break.
+31. [clear; sudden resolve] [2.6 s] Then I remember everyone fighting for me.
+32. [powerful; shouted] [1.0 s] Protego!
+33. [powerful; shouted] [1.0 s] Expecto Patronum!
+34. [awe; fast] [2.6 s] A silver stag leaps from my wand.
+35. [epic; rising] [1.9 s] It charges through the darkness.
+36. [triumphant; loud] [2.2 s] The shield holds. The beams break.
 
 ### 08_END
-29. [quiet; relieved] [2.6 s] The dark lord is gone.
-30. [steady; proud] [2.2 s] The castle still stands.
-31. [proud; emotional] [3.5 s] I am Harry Potter. This is Hogwarts.
-32. [warm; slow; final] [3.5 s] And in this town, magic never dies.
+37. [quiet; relieved; quick] [1.0 s] Voldemort falls.
+38. [proud; quick] [2.9 s] The Great Hall cheers. The castle still stands.
+39. [proud; emotional] [2.6 s] I am Harry Potter. This is Hogwarts.
+40. [warm; slow; final] [2.6 s] And in this town, magic never dies.
