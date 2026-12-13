@@ -25,33 +25,32 @@ const GNOME = variant('pip', { id: 'gnome', name: 'Gnome', hair: 'short', access
 const FOLK = (i) => variant('milo', { id: 'folk' + i, hair: ['short', 'bun', 'messy'][i % 3], accessories: i % 2 ? [{ type: 'gnomeHat', color: [0xd94a8c, 0x3fa7ff, 0xf2a13a][i % 3] }] : [], colors: { shirt: [0x2d63c8, 0xc8312f, 0x3fae5a, 0xf27b3d][i % 4], sleeve: [0xf2c14e, 0x2d63c8, 0xffffff, 0x7b4fd6][i % 4], pants: 0x7a4a2a, shoes: 0x3a2412 } });
 
 const SEGS = [
-  { id: 'A_day', start: 0, end: 4.4, lighting: 'hiveDay', envParams: { night: false },
-    cast: { kid: { spec: KID, at: [-52.2, -6.6], heading: P / 2 + 0.15, lift: 83.2, idle: 'idle' } },
-    props: { balcony: { type: 'hiveBalcony', at: [-50, 83, -9], ry: 0, opts: { r: 12 } } },
-    actions: [[0, 'kid', 'lookAt', [0, 100, 0]]],
-    shots: [
-      { t: 0.0, ...cam([-60.6, 85.4, -4.4], [-59.7, 85.7, -4.1], [-6, 97, -2], [-4, 99, -2], { fov: 72 }) },
-      { t: 2.6, ...cam([22, 6, 44], [20, 22, 38], [0, 104, 0], [0, 118, 0], { fov: 82 }) },
-    ] },
+  { id: 'A_day', start: 0, end: 2.6, lighting: 'hiveDay', envParams: { night: false },
+    cast: { kid: { spec: KID, at: [-28.2, -6.6], heading: P / 2 + 0.15, lift: 98.7, idle: 'idle' } },
+    props: { balcony: { type: 'hiveBalcony', at: [-26, 98.5, -9], ry: 0, opts: { r: 12 } } },
+    actions: [[0, 'kid', 'lookAt', [0, 104, 0]]],
+    shots: [{ t: 0.0, ...cam([-36.6, 101.5, -4.4], [-35.7, 101.8, -4.1], [-4, 112, -2], [-2, 114, -2], { fov: 72 }) }] },
+  { id: 'A2_up', start: 2.6, end: 4.4, lighting: 'hiveDay', envParams: { night: false }, cast: {}, props: {}, actions: [],
+    shots: [{ t: 2.6, ...cam([-30, 6, -30], [-30, 28, -30], [6, 110, 6], [0, 180, 0], { fov: 82 }) }] },
   { id: 'B_night', start: 4.4, end: 8.4, lighting: 'hiveNight', envParams: { night: true }, cast: {}, props: {}, actions: [],
     shots: [
-      { t: 4.4, ...cam([20, 44, 38], [9, 70, 18], [0, 96, 0], [0, 99, 0], { fov: 78 }) },
-      { t: 6.1, ...cam([3, 26, 8], [3, 34, 8], [0, 150, 0], [0, 150, 0], { roll: 0.9, fov: 108 }) },
+      { t: 4.4, ...cam([14, 88, 30], [8, 97, 19], [0, 100, 0], [0, 104, 0], { fov: 78 }) },
+      { t: 6.1, ...cam([22, 52, 14], [18, 72, 10], [0, 176, 0], [0, 176, 0], { roll: 0.9, fov: 100 }) },
     ] },
   { id: 'C_street', start: 8.4, end: 10.4, lighting: 'hiveDay', envParams: { night: false },
     cast: {
-      gnome: { spec: GNOME, at: [-24, -44], heading: P / 2, idle: 'idle' },
-      f1: { spec: FOLK(1), at: [-10, -43], heading: -P / 2, idle: 'idle' }, f2: { spec: FOLK(2), at: [8, -43.5], heading: P / 2, idle: 'idle' }, f3: { spec: FOLK(3), at: [-2, -41], heading: P, idle: 'idle' },
+      gnome: { spec: GNOME, at: [-30, -39], heading: P / 2, idle: 'idle' },
+      f1: { spec: FOLK(1), at: [-10, -39], heading: -P / 2, idle: 'idle' }, f2: { spec: FOLK(2), at: [8, -39.5], heading: P / 2, idle: 'idle' }, f3: { spec: FOLK(3), at: [-2, -37], heading: P, idle: 'idle' },
     },
     props: {
-      h1: { type: 'hiveHouse', at: [-18, 0, -46], ry: 0, opts: { kind: 3, size: 5.4, color: 0x3fa7ff } },
-      h2: { type: 'hiveHouse', at: [-4, 0, -46], ry: 0, opts: { kind: 1, size: 5.0, color: 0xd9304a } },
-      h3: { type: 'hiveHouse', at: [10, 0, -46], ry: 0, opts: { kind: 2, size: 5.0, color: 0x18c6b8 } },
-      h4: { type: 'hiveHouse', at: [-32, 0, -46], ry: 0, opts: { kind: 0, size: 4.6, color: 0xf2c14e } },
-      h5: { type: 'hiveHouse', at: [24, 0, -46], ry: 0, opts: { kind: 3, size: 5.0, color: 0xf2a13a } },
+      h1: { type: 'hiveHouse', at: [-17, 0, -48], ry: 0, opts: { kind: 3, size: 2.8, color: 0x3fa7ff } },
+      h2: { type: 'hiveHouse', at: [-4, 0, -48], ry: 0, opts: { kind: 1, size: 2.7, color: 0xd9304a } },
+      h3: { type: 'hiveHouse', at: [10, 0, -48], ry: 0, opts: { kind: 2, size: 2.7, color: 0x18c6b8 } },
+      h4: { type: 'hiveHouse', at: [-32, 0, -44], ry: 0, opts: { kind: 0, size: 2.5, color: 0xf2c14e } },
+      h5: { type: 'hiveHouse', at: [24, 0, -46], ry: 0, opts: { kind: 3, size: 2.7, color: 0xf2a13a } },
     },
-    actions: [[0, 'gnome', 'moveTo', [[-2, -44]], { style: 'walk' }], [0, 'f1', 'express', 'happy']],
-    shots: [{ t: 8.4, ...cam([-30, 3.0, -22], [-27, 3.2, -26], [-10, 5, -44], [-6, 5.5, -44]) }] },
+    actions: [[0, 'gnome', 'moveTo', [[0, -39]], { style: 'walk' }], [0, 'f1', 'express', 'happy']],
+    shots: [{ t: 8.4, ...cam([-42, 3.2, -35], [-39, 3.4, -36], [-12, 6, -44], [-8, 6.5, -45]) }] },
 ];
 
 export function buildScenes() {
