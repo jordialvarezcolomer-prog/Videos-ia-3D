@@ -24,33 +24,35 @@ const KID = variant('noah', { id: 'kid', name: 'Kid', hair: 'cap', accessories: 
 const GNOME = variant('pip', { id: 'gnome', name: 'Gnome', hair: 'short', accessories: [{ type: 'gnomeHat', color: 0x7a4fd6 }], colors: { hair: 0x3a2412, shirt: 0x7ad03a, sleeve: 0xf27b3d, cuff: 0xf27b3d, inner: undefined, pants: 0x7a4a2a, shoes: 0x3a2412, belt: undefined, buckle: undefined } });
 const FOLK = (i) => variant('milo', { id: 'folk' + i, hair: ['short', 'bun', 'messy'][i % 3], accessories: i % 2 ? [{ type: 'gnomeHat', color: [0xd94a8c, 0x3fa7ff, 0xf2a13a][i % 3] }] : [], colors: { shirt: [0x2d63c8, 0xc8312f, 0x3fae5a, 0xf27b3d][i % 4], sleeve: [0xf2c14e, 0x2d63c8, 0xffffff, 0x7b4fd6][i % 4], pants: 0x7a4a2a, shoes: 0x3a2412 } });
 
+const BEE = variant('milo', { id: 'bee', name: 'Bee', hair: 'bun', accessories: [], colors: { hair: 0xf2d870, shirt: 0xf4e08a, sleeve: 0xf4e08a, cuff: 0xf4e08a, inner: undefined, pants: 0x241a12, shoes: 0x241a12, belt: undefined, buckle: undefined }, kit: { stripes: { a: '#f4e08a', b: '#1c1410', n: 5 } } });
+const LADY = variant('milo', { id: 'lady', name: 'Lady', hair: 'messy', accessories: [], colors: { hair: 0x3a2412, shirt: 0xa84ad6, sleeve: 0xb868e0, cuff: 0xd9a0f0, inner: undefined, pants: 0x9a40c8, shoes: 0x5a2a7a, belt: undefined, buckle: undefined } });
 const SEGS = [
-  { id: 'A_day', start: 0, end: 2.6, lighting: 'hiveDay', envParams: { night: false },
+  { id: 'A_day', start: 0, end: 2.6, lighting: 'hiveDay', envParams: { night: false, hero: true },
     cast: { kid: { spec: KID, at: [-28.2, -6.6], heading: P / 2 + 0.15, lift: 98.7, idle: 'idle' } },
     props: { balcony: { type: 'hiveBalcony', at: [-26, 98.5, -9], ry: 0, opts: { r: 12 } } },
     actions: [[0, 'kid', 'lookAt', [0, 104, 0]]],
-    shots: [{ t: 0.0, ...cam([-36.6, 101.5, -4.4], [-35.7, 101.8, -4.1], [-4, 112, -2], [-2, 114, -2], { fov: 72 }) }] },
+    // pull-back: starts 3 studs behind the kid and retreats 7 studs while rising a little (the lantern barely changes)
+    shots: [{ t: 0.0, ...cam([-31.4, 102.2, -5.4], [-38.6, 103.8, -5.4], [-4, 106, -2], [-4, 107, -2], { fov: 72 }) }] },
   { id: 'A2_up', start: 2.6, end: 4.4, lighting: 'hiveDay', envParams: { night: false }, cast: {}, props: {}, actions: [],
-    shots: [{ t: 2.6, ...cam([-30, 6, -30], [-30, 28, -30], [6, 110, 6], [0, 180, 0], { fov: 82 }) }] },
+    shots: [{ t: 2.6, ...cam([-34, 8, -30], [-34, 26, -30], [4, 105, 4], [2, 160, 2], { fov: 78 }) }] },
   { id: 'B_night', start: 4.4, end: 8.4, lighting: 'hiveNight', envParams: { night: true }, cast: {}, props: {}, actions: [],
     shots: [
-      { t: 4.4, ...cam([14, 88, 30], [8, 97, 19], [0, 100, 0], [0, 104, 0], { fov: 78 }) },
-      { t: 6.1, ...cam([22, 52, 14], [18, 72, 10], [0, 176, 0], [0, 176, 0], { roll: 0.9, fov: 100 }) },
+      { t: 4.4, ...cam([10, 94, 36], [6, 98, 27], [0, 102, 0], [0, 103, 0], { fov: 72 }) },
+      { t: 6.2, ...cam([38, 44, 38], [35, 52, 35], [0, 176, 0], [0, 176, 0], { roll: 0.9, fov: 100 }) },
     ] },
   { id: 'C_street', start: 8.4, end: 10.4, lighting: 'hiveDay', envParams: { night: false },
     cast: {
-      gnome: { spec: GNOME, at: [-30, -39], heading: P / 2, idle: 'idle' },
-      f1: { spec: FOLK(1), at: [-10, -39], heading: -P / 2, idle: 'idle' }, f2: { spec: FOLK(2), at: [8, -39.5], heading: P / 2, idle: 'idle' }, f3: { spec: FOLK(3), at: [-2, -37], heading: P, idle: 'idle' },
+      bee: { spec: BEE, at: [-9, -38], heading: P / 2, idle: 'idle' }, lady: { spec: LADY, at: [-5.5, -38.5], heading: -P / 2 + 0.3, idle: 'idle' },
+      gnome: { spec: GNOME, at: [-16, -41], heading: P / 2, idle: 'idle' }, f1: { spec: FOLK(1), at: [-26, -43], heading: -P / 2, idle: 'idle' }, f2: { spec: FOLK(2), at: [-1, -41], heading: P, idle: 'idle' },
     },
     props: {
-      h1: { type: 'hiveHouse', at: [-17, 0, -48], ry: 0, opts: { kind: 3, size: 2.8, color: 0x3fa7ff } },
-      h2: { type: 'hiveHouse', at: [-4, 0, -48], ry: 0, opts: { kind: 1, size: 2.7, color: 0xd9304a } },
-      h3: { type: 'hiveHouse', at: [10, 0, -48], ry: 0, opts: { kind: 2, size: 2.7, color: 0x18c6b8 } },
-      h4: { type: 'hiveHouse', at: [-32, 0, -44], ry: 0, opts: { kind: 0, size: 2.5, color: 0xf2c14e } },
-      h5: { type: 'hiveHouse', at: [24, 0, -46], ry: 0, opts: { kind: 3, size: 2.7, color: 0xf2a13a } },
+      h1: { type: 'hiveHouse', at: [-24, 0, -48], ry: 0, opts: { kind: 3, size: 2.6, color: 0xf0c040 } },
+      h2: { type: 'hiveHouse', at: [-15, 0, -48], ry: 0, opts: { kind: 2, size: 2.7, color: 0x2fb8b0 } },
+      h3: { type: 'hiveHouse', at: [-6, 0, -48], ry: 0, opts: { kind: 1, size: 2.8, color: 0xd9304a } },
+      h4: { type: 'hiveHouse', at: [4, 0, -48], ry: 0, opts: { kind: 0, size: 2.9, color: 0x4aa8e8 } },
     },
-    actions: [[0, 'gnome', 'moveTo', [[0, -39]], { style: 'walk' }], [0, 'f1', 'express', 'happy']],
-    shots: [{ t: 8.4, ...cam([-42, 3.2, -35], [-39, 3.4, -36], [-12, 6, -44], [-8, 6.5, -45]) }] },
+    actions: [[0, 'gnome', 'moveTo', [[-10, -41]], { style: 'walk' }], [0, 'bee', 'express', 'happy']],
+    shots: [{ t: 8.4, ...cam([-21, 3.6, -31], [-24, 3.6, -30], [-8, 6, -44], [-3, 6.5, -45], { fov: 70 }) }] },
 ];
 
 export function buildScenes() {
