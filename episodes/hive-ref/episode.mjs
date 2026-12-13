@@ -32,12 +32,12 @@ const SEGS = [
     props: { balcony: { type: 'hiveBalcony', at: [-26, 98.5, -9], ry: 0, opts: { r: 12 } } },
     actions: [[0, 'kid', 'lookAt', [0, 104, 0]]],
     // pull-back: starts 3 studs behind the kid and retreats 7 studs while rising a little (the lantern barely changes)
-    shots: [{ t: 0.0, ...cam([-31.4, 102.2, -5.4], [-38.6, 103.8, -5.4], [-4, 106, -2], [-4, 107, -2], { fov: 72 }) }] },
+    shots: [{ t: 0.0, ...cam([-31.4, 104.6, -5.4], [-38.6, 106.2, -5.4], [-4, 105, -2], [-4, 106, -2], { fov: 84 }) }] },
   { id: 'A2_up', start: 2.6, end: 4.4, lighting: 'hiveDay', envParams: { night: false }, cast: {}, props: {}, actions: [],
     shots: [{ t: 2.6, ...cam([-34, 8, -30], [-34, 26, -30], [4, 105, 4], [2, 160, 2], { fov: 78 }) }] },
   { id: 'B_night', start: 4.4, end: 8.4, lighting: 'hiveNight', envParams: { night: true }, cast: {}, props: {}, actions: [],
     shots: [
-      { t: 4.4, ...cam([10, 94, 36], [6, 98, 27], [0, 102, 0], [0, 103, 0], { fov: 72 }) },
+      { t: 4.4, ...cam([8, 106, 29], [5, 109, 21], [0, 112, 0], [0, 113, 0], { fov: 72 }) },
       { t: 6.2, ...cam([38, 44, 38], [35, 52, 35], [0, 176, 0], [0, 176, 0], { roll: 0.9, fov: 100 }) },
     ] },
   { id: 'C_street', start: 8.4, end: 10.4, lighting: 'hiveDay', envParams: { night: false },

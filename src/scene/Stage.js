@@ -120,9 +120,9 @@ export const LIGHTING = {
   hiveDay: {
     desc: 'Inside the giant tree by day (hive reference): amber-gold haze, sun shafts from the skylight, saturated greens and warm wood.',
     sun: { color: 0xffe0a0, intensity: 2.2, pos: [6, 200, 10] },
-    hemi: { sky: 0xffe08a, ground: 0xc07a20, intensity: 1.25 },
+    hemi: { sky: 0xffd47a, ground: 0xb86a20, intensity: 1.25 },
     sky: { top: 0xfff2d0, mid: 0xf0d79a, bottom: 0xb88a3a, sunGlow: 0xfff4c8, sunDir: [0, 1, 0] },
-    fog: { color: 0xe0b860, density: 0.003 }, exposure: 1.05, fill: 0.7, rim: 0.6, env: 0.5,
+    fog: { color: 0xe6a850, density: 0.003 }, exposure: 1.05, fill: 0.7, rim: 0.6, env: 0.5,
     bloom: { strength: 0.3, radius: 0.6, threshold: 1.5 },
   },
   hiveNight: {
