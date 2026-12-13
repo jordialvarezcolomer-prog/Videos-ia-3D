@@ -42,8 +42,9 @@ if (args.includes('--sheet')) {
     await page.goto('file://' + resolve('dist/index.html') + '?render=1');
     await page.waitForFunction(() => window.ready === true, null, { timeout: 60000 });
     await page.evaluate((d) => window.loadSceneData(d, false), s);
-    const marks = s.lines.map((l, i) => ({ label: 'L' + l.line, t: Math.min(l.t + 0.45, (s.lines[i + 1]?.t ?? s.duration) - 0.05) }));
-    const W = 216, H = 384, cols = Math.min(6, marks.length);
+    const stepN = +opt('step', 0), from = +opt('from', 0), to = +opt('to', 1e9);
+    const marks = stepN ? Array.from({ length: Math.floor((Math.min(s.duration, to) - from) / stepN) }, (_, i) => ({ label: 'T', t: from + i * stepN + 0.02 })) : s.lines.map((l, i) => ({ label: 'L' + l.line, t: Math.min(l.t + 0.45, (s.lines[i + 1]?.t ?? s.duration) - 0.05) }));
+    const W = stepN ? 162 : 216, H = stepN ? 288 : 384, cols = Math.min(stepN ? 10 : 6, marks.length);
     const jpg = await page.evaluate(async ([ms, cols, W, H]) => {
       const rows = Math.ceil(ms.length / cols);
       const c = Object.assign(document.createElement('canvas'), { width: cols * W, height: rows * (H + 18) });
@@ -79,6 +80,11 @@ function lufs(file) {
 function mixAudio() {
   const dir = `${out}/${name}_parts`; mkdirSync(dir, { recursive: true });
   const voice = `${dir}/voice_master.wav`;
+  if (!EP.AUDIO && EP.MUSIC_FILE) { // music-only episode (no narration): loop the fixed song, trim to the last frame, fade the last 2.5 s
+    const dur = scenes.reduce((a, s) => a + s.duration, 0), mixed = `${dir}/mix.wav`;
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-stream_loop', '-1', '-i', EP.MUSIC_FILE, '-t', dur.toFixed(4), '-af', `loudnorm=I=-15:TP=-1.5:LRA=11,afade=t=in:d=0.4,afade=t=out:st=${(dur - 2.5).toFixed(3)}:d=2.5`, '-ar', '48000', '-ac', '2', mixed]);
+    return mixed;
+  }
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', EP.AUDIO, '-af', 'highpass=f=75,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=9', '-ar', '48000', '-ac', '2', voice]);
   if (!EP.MUSIC && !EP.MUSIC_FILE) return voice;
   const mixed = `${dir}/mix.wav`, db = +opt('music-db', -18), duck = args.includes('--duck');
