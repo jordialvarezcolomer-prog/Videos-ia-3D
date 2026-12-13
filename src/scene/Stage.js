@@ -183,11 +183,11 @@ export const LIGHTING = {
   },
   hiveNight: {
     desc: 'Inside the giant tree at night: deep blue-violet air, glowing mushrooms and lantern, fireflies, stars through the skylight.',
-    sun: { color: 0x6a7ad8, intensity: 0.6, pos: [6, 200, 10] },
-    hemi: { sky: 0x8a78b8, ground: 0x4a3030, intensity: 1.9 },
+    sun: { color: 0x6a7ad8, intensity: 0.5, pos: [6, 200, 10] },
+    hemi: { sky: 0x6a5a98, ground: 0x3a2a24, intensity: 0.95 },
     sky: { top: 0x0a1440, mid: 0x1a1a5a, bottom: 0x2a1a4a, sunGlow: 0x4a5ad8, sunDir: [0, 1, 0] },
-    fog: { color: 0x2c2670, density: 0.0025 }, exposure: 1.55, fill: 0.5, rim: 0.4, env: 0.35,
-    bloom: { strength: 0.6, radius: 0.8, threshold: 1.0 },
+    fog: { color: 0x1a1640, density: 0.0022 }, exposure: 1.05, fill: 0.35, rim: 0.3, env: 0.25,
+    bloom: { strength: 0.4, radius: 0.7, threshold: 1.25 },
   },
   nightGlow: {
     desc: 'Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light.',

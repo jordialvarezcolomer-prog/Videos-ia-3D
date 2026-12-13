@@ -38,7 +38,7 @@ const SEGS = [
   { id: 'B_night', start: 4.4, end: 8.4, lighting: 'hiveNight', envParams: { night: true }, cast: {}, props: {}, actions: [],
     shots: [
       { t: 4.4, ...cam([8, 106, 29], [5, 109, 21], [0, 112, 0], [0, 113, 0], { fov: 72 }) },
-      { t: 6.2, ...cam([38, 44, 38], [35, 52, 35], [0, 176, 0], [0, 176, 0], { roll: 0.9, fov: 100 }) },
+      { t: 6.2, ...cam([42, 164, 32], [38, 158, 28], [0, 60, 0], [0, 52, 0], { roll: -0.18, fov: 92 }) },
     ] },
   { id: 'C_street', start: 8.4, end: 10.4, lighting: 'hiveDay', envParams: { night: false },
     cast: {
