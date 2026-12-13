@@ -11,14 +11,14 @@
 import * as THREE from 'three';
 import { rng } from '../core/spring.js';
 
-const R_TRUNK = 62, H_TOP = 176, Y0 = 24, PITCH = 14, NT = 10, rN = R_TRUNK - 1.2;
+const R_TRUNK = 62, H_TOP = 176, Y0 = 24, PITCH = 18, NT = 8, rN = R_TRUNK - 1.2;
 const GREENS = [0x2f9a2a, 0x58c43a, 0x86dc3c, 0x1f7a34, 0x41b86a, 0xa6e04a, 0x14884a, 0x6ab82a].map((c) => new THREE.Color(c));
 const S = (color, rough = 0.7, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 const cv = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(...rep); return t; };
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const mk = (geo, mat, x = 0, y = 0, z = 0, role, glow) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.updateMatrix(); if (role) m.userData.role = role; if (glow) m.userData.glow = glow; return m; };
 const tierY = (i) => Y0 + i * PITCH;
-const tierW = (i) => (i === 0 ? 16 : 8 + i * 1.3);
+const tierW = (i) => (i === 0 ? 16 : 7 + i * 0.5);
 const wob = (a, i) => 1.6 * Math.sin(3 * a + i * 1.7) + 1.1 * Math.sin(5 * a + i * 0.9 + 2) + 0.7 * Math.sin(9 * a + i * 2.3);
 const rIn = (a, i) => rN - tierW(i) - wob(a, i);
 
@@ -187,6 +187,7 @@ export const HIVE_ENVIRONMENTS = {
 
     /* ── tiers ── */
     const grassM = new THREE.MeshStandardMaterial({ map: grassTexture(), side: THREE.DoubleSide, roughness: 0.9 }), grassTx = grassM.map; grassTx.repeat.set(1 / 10, 1 / 10);
+    const topTex = plankTexture('#e8a64e', 'rgba(90,40,10,0.7)', 6); topTex.repeat.set(1 / 7, 1 / 7); const topM = new THREE.MeshStandardMaterial({ map: topTex, side: THREE.DoubleSide, roughness: 0.8 });
     const lipTex = mossTexture(31, true), lipM = new THREE.MeshStandardMaterial({ map: lipTex, side: THREE.DoubleSide, roughness: 0.9 });
     const underTex = mossTexture(41, false), underM = new THREE.MeshStandardMaterial({ map: underTex, side: THREE.DoubleSide, roughness: 1 }); underTex.repeat.set(5, 2);
     const walkTex = plankTexture('#e89a42', 'rgba(90,40,10,0.8)', 4), walkM = new THREE.MeshStandardMaterial({ map: walkTex, side: THREE.DoubleSide, roughness: 0.8 });
@@ -202,7 +203,7 @@ export const HIVE_ENVIRONMENTS = {
         walk.push(c * (ri + 0.6), yy + 0.12, s * (ri + 0.6), c * (ri + 3.0), yy + 0.12, s * (ri + 3.0)); wu.push(arc / 2.4, 0, arc / 2.4, 1);
         if (k) { const b = (k - 1) * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }
       const mkG = (p, u) => { const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); ge.setIndex(idx); ge.computeVertexNormals(); return ge; };
-      const t1 = new THREE.Mesh(mkG(top, tu), grassM), t2 = new THREE.Mesh(mkG(lip, lu), lipM), t3 = new THREE.Mesh(mkG(und, uu), underM), t4 = new THREE.Mesh(mkG(walk, wu), walkM);
+      const t1 = new THREE.Mesh(mkG(top, tu), topM), t2 = new THREE.Mesh(mkG(lip, lu), lipM), t3 = new THREE.Mesh(mkG(und, uu), underM), t4 = new THREE.Mesh(mkG(walk, wu), walkM);
       [t1, t2, t3, t4].forEach((m) => { m.receiveShadow = true; m.castShadow = true; g.add(m); }); tierMeshes.push(t1);
     }
     // moss fringe (lumpy bushes along the lip), ferns, vines, railing
@@ -214,7 +215,7 @@ export const HIVE_ENVIRONMENTS = {
     for (let i = 0; i < NT; i++) {
       const y = tierY(i);
       for (let k = 0; k < 80; k++) { const a = (k / 80) * 6.2832 + R() * 0.05, ri = rIn(a, i), rr = ri + 0.2 + R() * 0.8, s = 0.6 + R() * 0.8; sc3.set(s * 1.3, s * 0.8, s * 1.3); p3.set(Math.cos(a) * rr, y + 0.1 + R() * 0.4, Math.sin(a) * rr); qq.setFromAxisAngle(Y, R() * 6); mm.compose(p3, qq, sc3); bushes.setMatrixAt(bi, mm); bushes.setColorAt(bi++, GREENS[Math.floor(R() * 8)]); }
-      for (let k = 0; k < 60; k++) { const a = R() * 6.2832, ri = rIn(a, i), rr = ri + 8 + R() * Math.max(1, rN - ri - 9), s = 1.0 + R() * 1.5; ee.set(-0.9 + R() * 0.6, 0, 0); qq.setFromEuler(ee); qq.premultiply(new THREE.Quaternion().setFromAxisAngle(Y, R() * 6.28)); mm.compose(new THREE.Vector3(Math.cos(a) * rr, y + 0.2, Math.sin(a) * rr), qq, new THREE.Vector3(s * 0.8, s * 1.2, s)); ferns.setMatrixAt(fi, mm); ferns.setColorAt(fi++, GREENS[Math.floor(R() * 8)]); }
+      for (let k = 0; k < 60; k++) { const a = R() * 6.2832, ri = rIn(a, i), rr = ri + 6 + R() * Math.max(1, rN - ri - 7), s = 1.0 + R() * 1.5; ee.set(-0.9 + R() * 0.6, 0, 0); qq.setFromEuler(ee); qq.premultiply(new THREE.Quaternion().setFromAxisAngle(Y, R() * 6.28)); mm.compose(new THREE.Vector3(Math.cos(a) * rr, y + 0.2, Math.sin(a) * rr), qq, new THREE.Vector3(s * 0.8, s * 1.2, s)); ferns.setMatrixAt(fi, mm); ferns.setColorAt(fi++, GREENS[Math.floor(R() * 8)]); }
       for (let k = 0; k < 42; k++) { const a = (k / 42) * 6.2832 + R() * 0.1, ri = rIn(a, i), rr = ri + 0.9, L = 2.5 + R() * 7, x0 = Math.cos(a) * rr, z0 = Math.sin(a) * rr; sc3.set(1, L, 1); p3.set(x0, y - 1.2 - L / 2, z0); mm.compose(p3, qq.identity(), sc3); vStem.setMatrixAt(vi++, mm);
         for (let l = 0; l < 6; l++) { const ly = y - 1.2 - (l + 0.5) / 6 * L; ee.set(0.3, (l % 2 ? 1 : -1) * 1.4 + R(), (l % 2 ? 1 : -1) * 0.8); qq.setFromEuler(ee); qq.premultiply(new THREE.Quaternion().setFromAxisAngle(Y, a)); const s = 0.8 + R() * 0.8; mm.compose(new THREE.Vector3(x0, ly, z0), qq, new THREE.Vector3(s, s, s)); vLeaf.setMatrixAt(vl, mm); vLeaf.setColorAt(vl++, GREENS[Math.floor(R() * 8)]); } }
       for (let k = 0; k < 56; k++) { const a1 = (k / 56) * 6.2832, a2 = ((k + 1) / 56) * 6.2832, r1 = rIn(a1, i) + 0.6, r2 = rIn(a2, i) + 0.6, yy1 = y + 0.12 + 0.25 * Math.sin(a1 * 4 + i), yy2 = y + 0.12 + 0.25 * Math.sin(a2 * 4 + i), A = new THREE.Vector3(Math.cos(a1) * r1, yy1, Math.sin(a1) * r1), B = new THREE.Vector3(Math.cos(a2) * r2, yy2, Math.sin(a2) * r2);
@@ -230,11 +231,11 @@ export const HIVE_ENVIRONMENTS = {
     const T = archetypes(glowWin, capMats), per = T.map(() => []), wts = [0.28, 0.2, 0.14, 0.14, 0.14, 0.1];
     const pickT = () => { let u = R(), k = 0; while (k < 5 && u > wts[k]) { u -= wts[k]; k++; } return k; };
     for (let i = 0; i < NT; i++) {
-      const W = tierW(i), rows = W > 17 ? 2 : 1;
+      const W = tierW(i), rows = 1;
       for (let row = 0; row < rows; row++) {
-        const N = Math.floor(6.2832 * (rN - W + 5 + row * 11) / 9.6);
+        const N = Math.floor(6.2832 * (rN - W + 3.2) / 12);
         for (let k = 0; k < N; k++) {
-          const a = (k / N) * 6.2832 + R() * 0.03, rr = rIn(a, i) + 5.5 + row * 11 + (R() - 0.5) * 1.2, t = pickT(), s = (t === 5 ? 1.7 : 2.3) + R() * 0.8, y = tierY(i) + 0.15 + 0.25 * Math.sin(a * 4 + i);
+          const a = (k / N) * 6.2832 + R() * 0.03, rr = rIn(a, i) + 3.6 + (R() - 0.5) * 0.8, t = pickT(), s = (t === 5 ? 1.6 : 2.1) + R() * 0.7, y = tierY(i) + 0.15 + 0.25 * Math.sin(a * 4 + i);
           const m = new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * rr, y, Math.sin(a) * rr), new THREE.Quaternion().setFromAxisAngle(Y, -a - Math.PI / 2 + (R() - 0.5) * 0.5), new THREE.Vector3(s, s, s));
           per[t].push({ m, cap: Math.floor(R() * CAPS.length), wall: wallCols[Math.floor(R() * 6)], door: doorCols[Math.floor(R() * 6)] });
         }
@@ -324,11 +325,11 @@ export const HIVE_ENVIRONMENTS = {
       update: (t) => { live.forEach((f) => f(t)); },
       configure: (p) => {
         night.on = !!p.night; const n = night.on;
-        capMats.forEach((m) => { m.emissiveIntensity = n ? 1.3 : 0.0; }); glowWin.forEach((m) => { m.emissiveIntensity = n ? 2.0 : 0.9; });
+        capMats.forEach((m) => { m.emissiveIntensity = n ? 1.0 : 0.0; }); glowWin.forEach((m) => { m.emissiveIntensity = n ? 2.0 : 0.9; });
         glM.emissiveIntensity = n ? 0.8 : 0.5; lanLight.intensity = n ? 260 : 120;
         sky.material.map = n ? starTex : null; sky.material.color.set(n ? 0xffffff : 0xfff6dc); sky.material.needsUpdate = true;
         flies.material.opacity = n ? 1 : 0.5; flies2.visible = n; sunO.visible = !n; petals.visible = !n; rayM.opacity = n ? 0.02 : 0.045;
-        wallM.color.set(n ? 0x9aa6e0 : 0xffffff); ceil.material.color.set(n ? 0x8a96d0 : 0xffffff); grassM.color.set(n ? 0xa0c0d8 : 0xffffff); lipM.color.set(n ? 0x90a8c8 : 0xffffff); underM.color.set(n ? 0x7a86b8 : 0xffffff);
+        wallM.color.set(n ? 0xb8a8c8 : 0xffffff); ceil.material.color.set(n ? 0x8a96d0 : 0xffffff); topM.color.set(n ? 0xb0a0c0 : 0xffffff); lipM.color.set(n ? 0x90a8c8 : 0xffffff); underM.color.set(n ? 0x7a86b8 : 0xffffff);
         streetWall.material.color.set(n ? 0x8a80b0 : 0xffffff); floor.material.color.set(n ? 0x8a80b0 : 0xffffff);
       },
     };
