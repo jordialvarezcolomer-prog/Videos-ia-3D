@@ -66,7 +66,15 @@ export const SEGMENTS = [
     for (const k of ['kobe', 'gianna', 'jota', 'dm', 'av', 'mj', 'sh']) c.t0(k, 'express', 'happy');
     c.prop('ballK', { type: 'basketball', at: [-5.2, 0.5, -1.2], opts: { r: 0.85 } });
     // one continuous, fairly quick flight (linear = constant speed) from the gate to the portal, high enough to clear the heads
+    c.cast('ang', { spec: angelSpec(1), at: [4.4, 31], heading: 0, idle: 'idle' }); c.t0('ang', 'express', 'happy');
+    c.cast('ang2', { spec: angelSpec(6), at: [-3.6, 31.6], heading: 0.35, idle: 'idle' }); c.t0('ang2', 'express', 'joy');
+    // line 1: one FAST pass down the whole avenue (constant speed), every plaque flashes by …
     c.shot(1, { type: 'static', framing: 'wide', ease: 'linear', from: { pos: [0, 10.5, 70], target: [0, 3.5, 36] }, to: { pos: [0, 9.5, -140], target: [0, 4.5, -172] } });
+    // … then line 2 changes plane: high wide over the town, a low look at the clouds, and the halo up close
+    c.shot(2, cam([-25, 15, 52], [-21, 17, 42], [0, 6, -20]));
+    c.shotw(2, 4, cam([14, 3.6, 38], [9, 4.4, 38], [-2, 9, -6]), -0.1);
+    c.shotw(2, 9, cam([10.0, 6.6, 36.4], [8.4, 6.7, 35.2], [4.4, 5.7, 31]), -0.15);
+    c.atw(2, 9, 0, 'ang', 'lookAt', [10, 6.2, 60]);
   }),
 
   // ═══ 3–4 · KOBE BRYANT (+ Gianna) ═══
