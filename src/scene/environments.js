@@ -20,6 +20,7 @@ import { applySurface } from './textures.js';
 import { SKY_ENVIRONMENTS } from './skyleague.js';
 import { PETRYK_ENVIRONMENTS } from './petryk.js';
 import { COURT_ENVIRONMENTS } from './court.js';
+import { LUMEN_ENVIRONMENTS } from './lumen.js';
 import { MEME_ENVIRONMENTS } from './memes.js';
 import { HOG_ENVIRONMENTS } from './hogwarts.js';
 import { HEAVEN_ENVIRONMENTS } from './heaven.js';
@@ -461,7 +462,7 @@ export const ENVIRONMENTS = {
   },
 };
 
-Object.assign(ENVIRONMENTS, SKY_ENVIRONMENTS, PETRYK_ENVIRONMENTS, COURT_ENVIRONMENTS, HEAVEN_ENVIRONMENTS, MEME_ENVIRONMENTS, HIVE_ENVIRONMENTS, HOG_ENVIRONMENTS); // Sky League, Petryk, Court, Heaven (Legends), Memes
+Object.assign(ENVIRONMENTS, SKY_ENVIRONMENTS, PETRYK_ENVIRONMENTS, COURT_ENVIRONMENTS, HEAVEN_ENVIRONMENTS, MEME_ENVIRONMENTS, HIVE_ENVIRONMENTS, HOG_ENVIRONMENTS, LUMEN_ENVIRONMENTS); // Sky League, Petryk, Court, Heaven (Legends), Memes
 
 export function buildEnvironment(name) {
   const f = ENVIRONMENTS[name];
