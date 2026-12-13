@@ -277,8 +277,8 @@ export const HIVE_ENVIRONMENTS = {
     const lanLight = new THREE.PointLight(0xffc860, 120, 120, 1.6); lan.add(lanLight);
     // bamboo cables
     const bambooM = S(0x6a7a28, 0.55, { emissive: 0x2e3e0c, emissiveIntensity: 0.7 }), ringM = S(0x2e3a12, 0.7), bracketM = S(0x6a3a14, 0.7);
-    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + 0.3, top = new THREE.Vector3(Math.cos(a) * 34, H_TOP + 1, Math.sin(a) * 34), bot = new THREE.Vector3(Math.cos(a) * 2.5, 131, Math.sin(a) * 2.5), d = top.clone().sub(bot), len = d.length();
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, len, 8), bambooM); b.position.copy(top.clone().add(bot).multiplyScalar(0.5)); b.quaternion.setFromUnitVectors(Y, d.clone().normalize()); b.castShadow = true; g.add(b);
+    for (let k = 0; k < 6; k++) { if (k % 2) continue; const a = k / 6 * Math.PI * 2 + 0.3, top = new THREE.Vector3(Math.cos(a) * 34, H_TOP + 1, Math.sin(a) * 34), bot = new THREE.Vector3(Math.cos(a) * 2.5, 131, Math.sin(a) * 2.5), d = top.clone().sub(bot), len = d.length();
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, len, 8), bambooM); b.position.copy(top.clone().add(bot).multiplyScalar(0.5)); b.quaternion.setFromUnitVectors(Y, d.clone().normalize()); b.castShadow = true; g.add(b);
       const anch = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 5), bracketM); anch.position.copy(top); anch.lookAt(0, top.y, 0); g.add(anch); const knot = new THREE.Mesh(new THREE.SphereGeometry(1.0, 8, 6), bracketM); knot.position.copy(bot); g.add(knot);
       for (let n = 1; n < 14; n++) { if (n % 2) { const lf = new THREE.Mesh(LG, S(GREENS[(k + n) % 8], 0.6, { side: THREE.DoubleSide })); lf.position.copy(bot.clone().add(d.clone().multiplyScalar(n / 14))); lf.scale.setScalar(2.4); lf.rotation.set(0.3 * n, n, 0.6); g.add(lf); } }
       for (let n = 1; n < 9; n++) { const nr = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.16, 5, 12), ringM); nr.position.copy(bot.clone().add(d.clone().multiplyScalar(n / 9))); nr.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.clone().normalize()); g.add(nr); } }
@@ -353,7 +353,7 @@ export const HIVE_ENVIRONMENTS = {
         glM.emissiveIntensity = n ? 0.8 : 0.5; lanLight.intensity = n ? 260 : 120;
         sky.material.map = n ? starTex : null; floor.visible = !n; sunO.visible = !n; starFloor.visible = n; starFloor.material.map = n ? starTex : null; starFloor.material.needsUpdate = true; nightWeb.visible = n; sky.material.color.set(n ? 0xffffff : 0xfff6dc); sky.material.needsUpdate = true;
         flies.material.opacity = n ? 0.85 : 0.4; flies2.visible = n; petals.visible = !n; rayM.opacity = n ? 0.0 : 0.06;
-        wallM.color.set(n ? 0xb8a8c8 : 0xffffff); ceil.material.color.set(n ? 0x8a96d0 : 0xffffff); grassM.color.set(n ? 0xc8d8e8 : 0xffffff); lipM.color.set(n ? 0x90a8c8 : 0xffffff); underM.color.set(n ? 0x7a86b8 : 0xffffff);
+        wallM.color.set(n ? 0xb8a8c8 : 0xffffff); ceil.material.color.set(n ? 0x8a96d0 : 0xffffff); grassM.color.set(n ? 0xffffff : 0xffffff); grassM.emissive.set(n ? 0xffffff : 0x000000); grassM.emissiveMap = grassM.map; grassM.emissiveIntensity = n ? 0.7 : 0; grassM.needsUpdate = true; lipM.color.set(n ? 0xc0d8c0 : 0xffffff); lipM.emissive.set(n ? 0xffffff : 0x000000); lipM.emissiveMap = lipM.map; lipM.emissiveIntensity = n ? 0.4 : 0; lipM.needsUpdate = true; walkM.emissive.set(n ? 0xffffff : 0x000000); walkM.emissiveMap = walkM.map; walkM.emissiveIntensity = n ? 0.35 : 0; walkM.needsUpdate = true; underM.color.set(n ? 0x7a86b8 : 0xffffff);
         streetWall.material.color.set(n ? 0x8a80b0 : 0xffffff); floor.material.color.set(n ? 0x8a80b0 : 0xffffff);
       },
     };
