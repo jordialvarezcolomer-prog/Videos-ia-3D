@@ -182,7 +182,7 @@ export const HIVE_ENVIRONMENTS = {
     bridgeTex.repeat.set(1, 1);
     const bridge = (len, w, x, y, z, ry, parent = g) => { const b = new THREE.Group(); const deck = new THREE.Mesh(new THREE.BoxGeometry(len, 0.5, w), new THREE.MeshStandardMaterial({ map: bridgeTex.clone(), roughness: 0.8 })); deck.material.map.repeat.set(len / 3, 1); deck.material.map.needsUpdate = true; deck.castShadow = true; b.add(deck);
       for (const s of [-1, 1]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.35, 0.35), railM); rail.position.set(0, 1.9, s * (w / 2 - 0.2)); b.add(rail); for (let k = 0; k <= len / 4; k++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.9, 6), railM); p.position.set(-len / 2 + k * 4, 0.9, s * (w / 2 - 0.2)); b.add(p); } }
-      b.position.set(x, y, z); b.rotation.y = ry; g.add(b); };
+      b.position.set(x, y, z); b.rotation.y = ry; parent.add(b); };
     bridge(86, 5.2, 3, H_TOP + 3.2, 4, -0.55); bridge(78, 4, 0, H_TOP + 2.6, 0, 0.55); bridge(70, 3.6, 0, H_TOP + 2.4, 0, 1.7);
     for (let k = 0; k < 6; k++) { const a = (k + 0.5) * Math.PI / 3; bridge(25, 3, Math.cos(a) * 24, H_TOP + 2.2, Math.sin(a) * 24, -a - Math.PI / 2); }
     // night: the well opens onto a starry void at the bottom, crossed by ladders/bridges (seen from above)
