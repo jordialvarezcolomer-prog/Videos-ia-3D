@@ -117,6 +117,22 @@ export const LIGHTING = {
     fog: { color: 0xf3d3c0, density: 0.0013 }, exposure: 0.95, fill: 0.5, rim: 1.0, env: 0.5,
     bloom: { strength: 0.38, radius: 0.6, threshold: 1.7 },
   },
+  hiveDay: {
+    desc: 'Inside the giant tree by day (hive reference): amber-gold haze, sun shafts from the skylight, saturated greens and warm wood.',
+    sun: { color: 0xffe0a0, intensity: 2.2, pos: [6, 200, 10] },
+    hemi: { sky: 0xffe08a, ground: 0xc07a20, intensity: 1.7 },
+    sky: { top: 0xfff2d0, mid: 0xf0d79a, bottom: 0xb88a3a, sunGlow: 0xfff4c8, sunDir: [0, 1, 0] },
+    fog: { color: 0xe0b860, density: 0.003 }, exposure: 1.05, fill: 0.7, rim: 0.6, env: 0.5,
+    bloom: { strength: 0.3, radius: 0.6, threshold: 1.5 },
+  },
+  hiveNight: {
+    desc: 'Inside the giant tree at night: deep blue-violet air, glowing mushrooms and lantern, fireflies, stars through the skylight.',
+    sun: { color: 0x6a7ad8, intensity: 0.6, pos: [6, 200, 10] },
+    hemi: { sky: 0x4a4ab0, ground: 0x2a1a4a, intensity: 1.0 },
+    sky: { top: 0x0a1440, mid: 0x1a1a5a, bottom: 0x2a1a4a, sunGlow: 0x4a5ad8, sunDir: [0, 1, 0] },
+    fog: { color: 0x241e5a, density: 0.0035 }, exposure: 1.35, fill: 0.5, rim: 0.4, env: 0.35,
+    bloom: { strength: 0.6, radius: 0.8, threshold: 1.0 },
+  },
   nightGlow: {
     desc: 'Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light.',
     sun: { color: 0x8fb8ff, intensity: 1.0, pos: [-10, 40, 20] },
