@@ -316,6 +316,11 @@ export class Character {
         const w = new THREE.Group(); w.position.set(s * 0.45, d.torsoH * 0.7, -d.td / 2 - 0.08); w.rotation.set(0, s * 0.35, s * -0.4); spine.add(w);
         for (let k = 0; k < 3; k++) w.add(mesh(rbox(0.28, 1.5 - k * 0.3, 0.1, 0.05), wm, s * (0.2 + k * 0.28), 0.8 - k * 0.25, 0));
       }
+    } else if (type === 'gnomeHat') {   // tall pointed hat with a band (forest-village folk)
+      const hm = toonMat(color ?? 0x7a4fd6, 0.6, { surface: 'fabric' });
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(d.hw * 0.62, 1.7, 14), hm); cone.position.set(0, d.hh + 0.72, 0); cone.rotation.z = 0.08; cone.castShadow = true; head.add(cone);
+      head.add(mesh(new THREE.CylinderGeometry(d.hw * 0.78, d.hw * 0.78, 0.1, 18), hm, 0, d.hh * 0.98, 0));
+      head.add(mesh(new THREE.CylinderGeometry(d.hw * 0.56, d.hw * 0.58, 0.16, 16), toonMat(0xf2c14e, 0.5), 0, d.hh + 0.16, 0));
     } else if (type === 'sash') {
       const s = mesh(rbox(0.22, d.torsoH * 1.35, 0.05, 0.03), toonMat(color ?? 0x8b2a1d), 0, d.torsoH / 2, d.td / 2 + 0.02);
       s.rotation.z = 0.78; spine.add(s);
