@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12",
+ "generated": "2026-12-13",
  "how": "Each entry points to the sheet (atlas/<sheet>.jpg) and the row/cell where the asset is drawn.",
  "entries": {
   "motions": {
@@ -344,6 +344,33 @@
     "duration": 1.1,
     "loop": true,
     "desc": "Digging / hoeing loop (agriculture, construction). Both hands together on an implied handle: lift high (anticipation, slow-in) → strike down fast (limbStrike) with knees giving → pull back. Hands meet in front so a held tool prop can be added later."
+   },
+   "broomFly": {
+    "sheet": "atlas/motions_action.jpg",
+    "row": 4,
+    "category": "action",
+    "verb": "play",
+    "duration": 1.6,
+    "loop": true,
+    "desc": "Flying a broom: seated astride, leaning into the wind, both hands on the handle, legs hanging, a gentle sway and head scanning ahead (use with the broom prop and `ride`)."
+   },
+   "castForward": {
+    "sheet": "atlas/motions_action.jpg",
+    "row": 5,
+    "category": "action",
+    "verb": "play",
+    "duration": 0.45,
+    "loop": false,
+    "desc": "Wand duel: lunge with the front knee bent, wand arm thrust straight forward at shoulder height, off hand pulled back (hold the pose while the beam runs)."
+   },
+   "castStrain": {
+    "sheet": "atlas/motions_action.jpg",
+    "row": 6,
+    "category": "action",
+    "verb": "play",
+    "duration": 0.3,
+    "loop": true,
+    "desc": "Holding a spell against a stronger one: the lunge pose with the whole body trembling from the effort, head down."
    }
   },
   "expressions": {
@@ -1203,6 +1230,41 @@
     "row": 4,
     "desc": "Grey English afternoon (Sky League · England): soft cool key, silver sky, light haze; still readable and PBR-rich, never gloomy."
    },
+   "hogDusk": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Hogwarts at sunset: low orange sun behind the towers, violet-blue sky bounce, long cool shadows, warm haze over the lake; castle windows glow."
+   },
+   "hogNight": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Dark Mark night: storm-blue moonlight from behind, deep indigo sky with a sickly green glow on the horizon, cold mist, windows still warm."
+   },
+   "hogDawn": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Hogwarts at dawn after the battle: pink-gold sun rising over the lake, soft mist, clean cool shadows."
+   },
+   "hogHall": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Great Hall: floating candles and torches (warm point lights in the set), cool moonlight from the tall windows, dark vaulted ceiling, deep contrast."
+   },
+   "hogForest": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Forbidden Forest: blue-green moon shafts through heavy mist, almost black trunks, glowing eyes."
+   },
+   "hogDungeon": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Snape's dungeon: cold stone, green cauldron glow and a few torches, almost no daylight."
+   },
+   "hogStation": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Platform Nine and Three-Quarters: bright steamy morning through the glass roof, warm steam haze, red train."
+   },
    "goldenHour": {
     "sheet": "atlas/palette.jpg",
     "row": 4,
@@ -1227,6 +1289,21 @@
     "sheet": "atlas/palette.jpg",
     "row": 4,
     "desc": "Petryk courtroom: warm window light from the sides, polished wood, chandeliers (PointLights in the prop)."
+   },
+   "heaven": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Heavenly town above the clouds: low golden-pink sun, peach/blue sky, warm haze, strong bloom (halos, gold rims and god rays glow)."
+   },
+   "hiveDay": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Inside the giant tree by day (hive reference): amber-gold haze, sun shafts from the skylight, saturated greens and warm wood."
+   },
+   "hiveNight": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Inside the giant tree at night: deep blue-violet air, glowing mushrooms and lantern, fireflies, stars through the skylight."
    },
    "nightGlow": {
     "sheet": "atlas/palette.jpg",
