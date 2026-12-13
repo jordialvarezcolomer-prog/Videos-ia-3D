@@ -69,7 +69,7 @@ export function glider({ house = 'alba', size = 1, bank = 0.18, seed = 1 } = {})
 }
 
 /** instanced spectators (bodies tinted per house sector, heads in skin tones). They sway; at cheerAt..cheerEnd they jump with arms up. */
-export function crowd(seed, rowsData, { cheerAt = Infinity, cheerEnd = Infinity, baseCheer = 0.15 } = {}) {
+export function lumenCrowd(seed, rowsData, { cheerAt = Infinity, cheerEnd = Infinity, baseCheer = 0.15 } = {}) {
   const R = rng(seed), n = rowsData.length;
   const bodyG = new THREE.BoxGeometry(1.1, 1.5, 0.7); bodyG.translate(0, 0.75, 0);
   const armG = new THREE.BoxGeometry(0.34, 1.2, 0.34); armG.translate(0, 0.6, 0);
@@ -139,7 +139,7 @@ export function lumenStadium({ seed = 11, cheerAt = Infinity, cheerEnd = Infinit
     for (let i = 0; i < n; i++) { const a = (i + R() * 0.3) / n * Math.PI * 2, house = HOUSE_IDS[Math.floor(((a / (Math.PI * 2)) * 8 + r * 0.0) % 4 + 4) % 4]; people.push({ x: Math.cos(a) * rxx, y: yy, z: Math.sin(a) * rzz, ry: Math.atan2(-Math.cos(a) * rzz, -Math.sin(a) * rxx) * 0 + Math.atan2(-Math.cos(a) / rxx * 0 - Math.cos(a), -Math.sin(a)) * 0 + (Math.PI / 2 - a) * 0 + Math.atan2(-Math.cos(a) * 1, -Math.sin(a) * 1) + Math.PI / 2 * 0, s: 0.95 + R() * 0.2, house }); } }
   // each spectator faces the infield centre
   people.forEach((p) => { p.ry = Math.atan2(-p.x, -p.z); });
-  if (fans) { const c = crowd(seed + 1, people, { cheerAt, cheerEnd, baseCheer }); g.add(c); g.userData.crowdTick = c.userData.tick; }
+  if (fans) { const c = lumenCrowd(seed + 1, people, { cheerAt, cheerEnd, baseCheer }); g.add(c); g.userData.crowdTick = c.userData.tick; }
   g.userData.count = people.length;
   g.userData.tick = (t) => { g.userData.crowdTick?.(t); rings.children.forEach((r) => r.userData.tick?.(t)); rim.children.forEach((b) => b.userData.tick?.(t)); };
   return g;

@@ -4,7 +4,7 @@
  *  aurora        slow curtains of green / teal / violet light
  *  fogLayer      soft drifting fog sheet (horizontal or upright) – stack several for volumetric depth
  *  lightBeam     additive beam of light between two points, envelope start→end, with a flare at the target
- *  shieldDome    fresnel hemisphere with a faint hex lattice and ripples where it is hit (see-through at the centre)
+ *  lumenShield    fresnel hemisphere with a faint hex lattice and ripples where it is hit (see-through at the centre)
  *  lightSpirit   a whale of light (loft + travelling wave + FRESNEL rim shader) that swims along a keyed path
  *  debris        rocks thrown outwards by an impact (analytic ballistics, deterministic)
  *  umbra         the shadow mass: a dark vortex with tendrils that feeds on the stars
@@ -139,7 +139,7 @@ export function sweepBeam({ length = 260, spread = 5, color = 0xcffff0, speed = 
   return g;
 }
 
-export function shieldDome({ radius = 14, color = 0x8fe6ff, start = 0, end = 1e9, grow = 0.7, fall = 0.6, ripples = [], strength = 1, rim = 2.6, hexes = 14 } = {}) {
+export function lumenShield({ radius = 14, color = 0x8fe6ff, start = 0, end = 1e9, grow = 0.7, fall = 0.6, ripples = [], strength = 1, rim = 2.6, hexes = 14 } = {}) {
   const geo = new THREE.SphereGeometry(1, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2);
   const rp = Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, -9));
   const mat = new THREE.ShaderMaterial({

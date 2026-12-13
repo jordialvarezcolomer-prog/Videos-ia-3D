@@ -72,6 +72,23 @@ export class Particles {
     return inst;
   }
 
+  /** snow: soft flakes drifting down inside a box around `center`, wrapping forever (Cold Palmer's house) */
+  snow({ center = [0, 8, 0], area = [30, 18, 30], count = 260, seed = 8, speed = 1 } = {}) {
+    const r = rng(seed), inst = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.11, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), count), data = [];
+    for (let i = 0; i < count; i++) data.push([r(), r(), r(), r() * 6.28, 0.5 + r() * 0.9, 0.6 + r() * 1.1]);
+    inst.frustumCulled = false; this.scene.add(inst);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
+    this.systems.push((t) => {
+      for (let i = 0; i < count; i++) {
+        const [a, b, c, ph, sp, sz] = data[i], fall = (((b - t * 0.075 * sp * speed) % 1) + 1) % 1;
+        p.set(center[0] + (a - 0.5) * area[0] + Math.sin(t * 0.8 * sp + ph) * 0.9, center[1] + (fall - 0.5) * area[1], center[2] + (c - 0.5) * area[2] + Math.cos(t * 0.7 * sp + ph) * 0.9);
+        inst.setMatrixAt(i, m4.compose(p, q, s.set(sz, sz, sz)));
+      }
+      inst.instanceMatrix.needsUpdate = true;
+    });
+    return inst;
+  }
+
   hearts({ anchor, count = 6, seed = 2, start = 0, duration = 3 } = {}) {
     const r = rng(seed), tex = heartTexture();
     const sprites = [];

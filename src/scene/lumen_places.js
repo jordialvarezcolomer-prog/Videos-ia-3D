@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { M, Builder, rng, mesh, cv, hex, smooth, clamp01, noise2, fbm, HOUSES, HOUSE_IDS, banner, glowSprite, slateMat } from './lumen_common.js';
 import { fogLayer, motes, starDome, starFragment } from './props_lumenfx.js';
-import { crowd } from './lumen_stadium.js';
+import { lumenCrowd } from './lumen_stadium.js';
 import { lumenCastle, lumenMountains, lake } from './lumen_castle.js';
 
 // ───────────────────────────── FOREST ─────────────────────────────
@@ -25,7 +25,7 @@ export function lumenForest({ seed = 8, trees = 230 } = {}) {
   { const pts = [], idx = [], uv = []; for (let i = 0; i <= 60; i++) { const z = 60 - i * 3.5, x = FOREST.pathX(z); pts.push(x - 3.2, 0.05, z, x + 3.2, 0.05, z); uv.push(0, i / 4, 1, i / 4); } for (let i = 0; i < 60; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); ge.setIndex(idx); ge.computeVertexNormals(); const pm = new THREE.Mesh(ge, M(0x8a7658, 1, { surface: 'soil', repeat: 1 })); pm.receiveShadow = true; g.add(pm); }
   // ancient trees
   for (let i = 0; i < trees; i++) {
-    const z = 70 - R() * 290, px = FOREST.pathX(z); let x = (R() < 0.5 ? -1 : 1) * (9 + Math.pow(R(), 1.5) * 120) + px;
+    const z = 70 - R() * 290, px = FOREST.pathX(z); let x = (R() < 0.5 ? -1 : 1) * (14 + Math.pow(R(), 1.5) * 115) + px;
     if (Math.hypot(x - FOREST.clearing[0], z - FOREST.clearing[1]) < FOREST.clearingR) continue; if (z > 40 && Math.abs(x - px) < 12) continue;
     const r = 1.4 + R() * 2.2, h = 46 + R() * 40, lean = (R() - 0.5) * 0.06, bm = R() < 0.5 ? bark : barkD;
     B.add(new THREE.CylinderGeometry(r * 0.72, r, h, 9, 1), bm, { x, y: h / 2, z, rz: lean, rx: lean * 0.7, uv: [r * 1.2, h / 14] });
@@ -40,7 +40,7 @@ export function lumenForest({ seed = 8, trees = 230 } = {}) {
   B.build(g);
   // star-mushrooms (glowing) along the path
   const glowM = [];
-  for (let i = 0; i < 46; i++) { const z = 55 - R() * 170, x = FOREST.pathX(z) + (R() < 0.5 ? -1 : 1) * (4.5 + R() * 9), s = 0.5 + R() * 0.9, c = [0x7fe8ff, 0x9fffd0, 0xb8a0ff][i % 3]; const m = new THREE.Group(); m.position.set(x, 0, z); m.add(mesh(new THREE.CylinderGeometry(0.16 * s, 0.22 * s, 1.1 * s, 6), M(0xe6ecd8, 0.8), 0, 0.5 * s, 0)); const cap = new THREE.Mesh(new THREE.SphereGeometry(0.8 * s, 12, 8, 0, 6.283, 0, 1.5), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.5, roughness: 0.5 })); cap.position.y = 1.0 * s; m.add(cap); const gl = glowSprite(c, 4 * s, 0.5); gl.position.y = 1.2 * s; m.add(gl); g.add(m); glowM.push([cap, gl, R() * 6]); }
+  for (let i = 0; i < 46; i++) { const z = 55 - R() * 170, x = FOREST.pathX(z) + (R() < 0.5 ? -1 : 1) * (4.5 + R() * 9), s = 0.5 + R() * 0.9, c = [0x7fe8ff, 0x9fffd0, 0xb8a0ff][i % 3]; const m = new THREE.Group(); m.position.set(x, 0, z); m.add(mesh(new THREE.CylinderGeometry(0.16 * s, 0.22 * s, 1.1 * s, 6), M(0xe6ecd8, 0.8), 0, 0.5 * s, 0)); const cap = new THREE.Mesh(new THREE.SphereGeometry(0.8 * s, 12, 8, 0, 6.283, 0, 1.5), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.5, roughness: 0.5 })); cap.position.y = 1.0 * s; m.add(cap); const gl = glowSprite(c, 2.6 * s, 0.3); gl.position.y = 1.2 * s; m.add(gl); g.add(m); glowM.push([cap, gl, R() * 6]); }
   // the crater clearing: scorched ring + the fallen star shard
   { const cr = new THREE.Mesh(new THREE.CircleGeometry(7, 40), new THREE.MeshStandardMaterial({ color: 0x0f0e12, roughness: 1 })); cr.rotation.x = -Math.PI / 2; cr.position.set(FOREST.clearing[0], 0.08, FOREST.clearing[1]); g.add(cr); const glow = new THREE.Mesh(new THREE.RingGeometry(2.4, 6.4, 40), new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); glow.rotation.x = -Math.PI / 2; glow.position.set(FOREST.clearing[0], 0.12, FOREST.clearing[1]); g.add(glow);
     for (let i = 0; i < 14; i++) { const a = R() * 6.283, d = 6 + R() * 5; const r = mesh(new THREE.DodecahedronGeometry(0.5 + R() * 0.9, 0), M(0x4a4a52, 0.95, { surface: 'stone' }), FOREST.clearing[0] + Math.cos(a) * d, 0.3, FOREST.clearing[1] + Math.sin(a) * d); r.rotation.set(R() * 3, R() * 3, R() * 3); g.add(r); } }
@@ -49,7 +49,7 @@ export function lumenForest({ seed = 8, trees = 230 } = {}) {
   for (let i = 0; i < 18; i++) { const f = fogLayer({ w: 150, d: 36, vertical: true, color: 0xa6cfd0, opacity: 0.09 + (i % 3) * 0.03, speed: 0.006 + (i % 4) * 0.002, seed: i + 1, tile: 2.2 }); f.position.set((R() - 0.5) * 40 + FOREST.pathX(-i * 14 + 30), 12 + (i % 3) * 3, 40 - i * 13); f.rotation.y = (R() - 0.5) * 0.3; mist.add(f); }
   [[1.4, 0.26], [4.5, 0.16], [10, 0.1]].forEach(([y, o], i) => { const f = fogLayer({ w: 400, d: 400, color: 0xb4dcdc, opacity: o, speed: 0.01 + i * 0.004, seed: 20 + i, tile: 4 }); f.position.y = y; mist.add(f); }); g.add(mist);
   g.add(motes({ count: 260, size: [90, 24, 200], center: [0, 8, -40], color: 0xbfffe0, px: 0.9, opacity: 0.9, speed: 0.5, rise: 0.04, seed: 3 }));
-  g.userData.tick = (t) => { mist.children.forEach((m) => m.userData.tick?.(t)); g.children.forEach((c) => { if (c.userData.tick && c !== g) c.userData.tick(t); }); glowM.forEach(([cap, gl, ph]) => { const k = 0.8 + 0.2 * Math.sin(t * 1.3 + ph); cap.material.emissiveIntensity = 1.5 * k; gl.material.opacity = 0.5 * k; }); };
+  g.userData.tick = (t) => { mist.children.forEach((m) => m.userData.tick?.(t)); g.children.forEach((c) => { if (c.userData.tick && c !== g) c.userData.tick(t); }); glowM.forEach(([cap, gl, ph]) => { const k = 0.8 + 0.2 * Math.sin(t * 1.3 + ph); cap.material.emissiveIntensity = 1.5 * k; gl.material.opacity = 0.3 * k; }); };
   return g;
 }
 
@@ -98,7 +98,7 @@ export function lumenHall({ seed = 5, snuffAt = Infinity, snuffEnd = Infinity, r
   // enchanted ceiling of stars (snuffed out by the shadow, relit by the light)
   const stars = starDome({ count: 1500, flat: { cx: 0, cz, w: W, d: Lz, y: H - 0.4, ox: 0, oz: z1, max: Lz }, snuffAt, snuffEnd, relightAt, relightEnd, size: 2.6, seed: 4 }); g.add(stars);
   // students
-  let cr = null; if (fans) { cr = crowd(seed + 2, seats, { cheerAt, cheerEnd, baseCheer: 0.04 }); g.add(cr); }
+  let cr = null; if (fans) { cr = lumenCrowd(seed + 2, seats, { cheerAt, cheerEnd, baseCheer: 0.04 }); g.add(cr); }
   g.userData.tick = (t) => { cr?.userData.tick(t); stars.userData.tick(t); bg.children.forEach((b) => b.userData.tick?.(t)); cand.children.forEach((q) => { q.position.y = q.userData.y0 + Math.sin(t * 0.7 + q.userData.ph) * 0.5; }); lights.forEach((l, i) => { l.material.opacity = 0.8 + 0.12 * Math.sin(t * 6 + i * 1.7) * Math.sin(t * 2.3 + i); }); };
   g.userData.seats = seats; g.userData.cfg = (o = {}) => { stars.userData.cfg(o); cr?.userData.cfg(o); };
   return g;

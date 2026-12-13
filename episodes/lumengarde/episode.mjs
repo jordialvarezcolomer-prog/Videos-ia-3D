@@ -213,7 +213,7 @@ export const SEGMENTS = [
     c.t0a('tobi', 'hold', 'rodT', 'handR', [0, 0.2, 0], ROD_UP); c.t0a('veyra', 'hold', 'rodV', 'handR', [0, 0.2, 0], ROD_UP);
     c.t0a('mira', 'express', 'determined'); c.t0a('tobi', 'express', 'fear'); c.t0a('veyra', 'express', 'determined'); c.t0a('umb', 'express', 'smug');
     c.prop('umbraMass', 'umbra', [22, 1, -4], { size: 13, start: c.L(62.8), grow: 3.0, tendrils: 16, endAt: c.L(81.0), endDur: 1.4, reach: 1.15 });
-    c.prop('dome', 'shieldDome', [-37, 0, -15], { radius: 13.5, color: 0x9fe8ff, start: c.L(66.6), end: c.L(82.2), grow: 0.9, fall: 1.0, ripples: [{ t: c.L(68.2), at: [14, 8, 4] }, { t: c.L(70.0), at: [12, 6, 8] }, { t: c.L(72.6), at: [14, 9, 2] }, { t: c.L(75.4), at: [10, 7, 6] }], strength: 0.9 });
+    c.prop('dome', 'lumenShield', [-37, 0, -15], { radius: 13.5, color: 0x9fe8ff, start: c.L(66.6), end: c.L(82.2), grow: 0.9, fall: 1.0, ripples: [{ t: c.L(68.2), at: [14, 8, 4] }, { t: c.L(70.0), at: [12, 6, 8] }, { t: c.L(72.6), at: [14, 9, 2] }, { t: c.L(75.4), at: [10, 7, 6] }], strength: 0.9 });
     // light beams (three stages: the clash is pushed back towards Mira, then breaks through)
     const mt = [-6.6, 4.7, 0.9], ut = [6.9, 5.4, 0.9];
     const clash = (x) => [x, 5.0, 0.9];

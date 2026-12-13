@@ -153,6 +153,7 @@ export class Character {
       return top;
     };
     for (const side of ['L', 'R']) { limb(side, true); limb(side, false); }
+    if (spec.headOnly) { this.torsoMesh.visible = false; for (const n of ['shoulderL', 'shoulderR', 'hipL', 'hipR']) this.joints[n].visible = false; neck.add(mesh(new THREE.CylinderGeometry(0.34, 0.4, 3.2, 14), skin, 0, -1.55, 0)); }   // a singing head in a toilet: only the head (and its neck joint) exists
 
     // squash/stretch container is the spine; volume preserving in apply()
     this.secondary = [];
@@ -227,6 +228,21 @@ export class Character {
       add(hw * 1.06, hh * 0.6, 0.28, 0, top * 0.65, -hd / 2 - 0.02, 0, 0, 0, 0.1);
       const bun = add(0.62, 0.5, 0.6, 0, top + 0.38, -0.1, 0, 0, 0, 0.24, true);
       bun.children[0].geometry = new THREE.SphereGeometry(0.33, 18, 14);
+    } else if (style === 'long') {   // shoulder-length curtains (Snape, Dumbledore)
+      add(hw * 1.08, 0.34, hd * 1.08, 0, top + 0.02, 0, 0, 0, 0, 0.14);
+      add(hw * 1.1, hh * 0.9, 0.3, 0, top * 0.5, -hd / 2 - 0.05, 0, 0, 0, 0.1);
+      for (const sx of [-1, 1]) { add(0.28, hh * 1.25, hd * 0.95, sx * (hw / 2 + 0.07), top * 0.32, -0.04, 0, 0, sx * 0.05, 0.1); add(0.3, 0.6, 0.4, sx * (hw / 2 + 0.09), -0.5, -0.1, 0, 0, sx * 0.12, 0.12, true); }
+      add(hw * 1.0, 0.7, 0.34, 0, -0.35, -hd / 2 - 0.1, 0, 0, 0, 0.12, true);
+      add(hw * 1.04, 0.3, 0.28, 0, top - 0.04, hd / 2 + 0.01, 0, 0, 0, 0.1);   // fringe
+    } else if (style === 'bushy') {  // a big cloud of curls (Hermione)
+      const ball = (r, x, y, z) => { const m = mesh(new THREE.SphereGeometry(r, 14, 10), mat, x, y, z); g.add(m); };
+      ball(hw * 0.7, 0, top + 0.05, -0.08);
+      for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, rr = hw * 0.62 + (i % 2) * 0.1; ball(0.34 + (i % 3) * 0.04, Math.cos(a) * rr, top * (0.58 + (i % 3) * 0.12), Math.sin(a) * (hd * 0.5) - (Math.sin(a) < 0 ? 0.25 : -0.04)); }
+      for (let i = 0; i < 6; i++) ball(0.3 + (i % 2) * 0.06, (i - 2.5) * 0.3, top * 0.35 - (i % 2) * 0.28, -hd / 2 - 0.22);
+      add(hw * 1.02, 0.3, 0.32, 0, top - 0.04, hd / 2 + 0.02, 0, 0, 0, 0.1);
+    } else if (style === 'slick') {  // flat, parted (Voldemort has none; used for formal wizards)
+      add(hw * 1.06, 0.26, hd * 1.06, 0, top + 0.0, -0.02, 0, 0, 0, 0.12);
+      add(hw * 1.06, hh * 0.55, 0.26, 0, top * 0.68, -hd / 2 - 0.02, 0, 0, 0, 0.1);
     } else if (style === 'cap') {
       add(hw * 1.08, 0.36, hd * 1.08, 0, top + 0.06, 0, 0, 0, 0, 0.16);
       add(hw * 0.95, 0.08, 0.55, 0, top - 0.06, hd / 2 + 0.22, 0.12, 0, 0, 0.04);
@@ -264,6 +280,32 @@ export class Character {
       const tail = new THREE.Group(); tail.position.set(d.tw * 0.25, d.torsoH - 0.2, d.td / 2 + 0.06); spine.add(tail);
       tail.add(mesh(rbox(0.3, 0.8, 0.08, 0.04), m, 0, -0.4, 0));
       this.secondary.push({ node: tail, kind: 'tuft', dyn: new SecondOrder(1.5, 0.3, 0, [0, 0, 0]), amount: 1.2 });
+    } else if (type === 'beard') {   // long full beard + moustache, glued to the head (moves with it)
+      const bm = toonMat(color ?? 0xdedad2, 0.85, { surface: 'fabric' }), len = a.len ?? 1.6;
+      const bg = new THREE.Group(); head.add(bg);
+      bg.add(mesh(rbox(d.hw * 0.98, len, 0.46, 0.2), bm, 0, 0.3 - len / 2, d.hd / 2 - 0.08));
+      bg.add(mesh(rbox(d.hw * 0.7, len * 0.55, 0.3, 0.14), bm, 0, 0.1 - len * 0.78, d.hd / 2 - 0.12));
+      bg.add(mesh(rbox(d.hw * 0.78, 0.2, 0.26, 0.09), bm, 0, d.hh * 0.27, d.hd / 2 + 0.09));
+      for (const sx of [-1, 1]) bg.add(mesh(rbox(0.24, d.hh * 0.55, d.hd * 0.7, 0.1), bm, sx * (d.hw / 2 - 0.02), d.hh * 0.22, 0.02));
+    } else if (type === 'wizardHat') {   // tall pointed hat with a floppy tip and a brim
+      const hm = toonMat(color ?? 0x2b1d4a, 0.85, { surface: 'fabric' }), hg = new THREE.Group(); hg.position.set(0, d.hh - 0.05, 0); head.add(hg);
+      hg.add(mesh(new THREE.CylinderGeometry(d.hw * 0.95, d.hw * 1.0, 0.09, 24), hm));
+      const c1 = mesh(new THREE.CylinderGeometry(0.28, d.hw * 0.62, 1.2, 18), hm, 0, 0.62, 0); hg.add(c1);
+      const tip = new THREE.Group(); tip.position.set(0, 1.2, 0); tip.rotation.z = -0.5; hg.add(tip); tip.add(mesh(new THREE.CylinderGeometry(0.02, 0.28, 0.75, 14), hm, 0, 0.36, 0));
+      hg.add(mesh(new THREE.CylinderGeometry(d.hw * 0.64, d.hw * 0.64, 0.12, 18), toonMat(a.band ?? 0xc9a24a, 0.5), 0, 0.12, 0));
+    } else if (type === 'scar') {    // the lightning-bolt scar on the forehead
+      if (typeof document === 'undefined') return;
+      const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+      x.strokeStyle = '#b0231c'; x.fillStyle = '#d63a2a'; x.lineWidth = 7; x.lineJoin = 'round'; x.beginPath(); x.moveTo(40, 4); x.lineTo(22, 30); x.lineTo(36, 30); x.lineTo(18, 60); x.stroke();
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -4, toneMapped: false }));
+      m.position.set(0.1, d.hh * 0.9, d.hd / 2 + 0.012); head.add(m);
+    } else if (type === 'houseScarf') {   // striped Hogwarts house scarf: colour + stripe
+      const A = toonMat(a.color ?? 0x9b1c1c, 0.85, { surface: 'knit' }), B = toonMat(a.stripe ?? 0xe0b432, 0.85, { surface: 'knit' }), n = 6;
+      for (let i = 0; i < n; i++) spine.add(mesh(rbox(d.tw * 0.96, 0.46 / n * 1.04, d.td * 1.2, 0.04), i % 2 ? B : A, 0, d.torsoH - 0.02 - i * 0.46 / n, 0));
+      const tail = new THREE.Group(); tail.position.set(d.tw * 0.22, d.torsoH - 0.16, d.td / 2 + 0.1); spine.add(tail);
+      for (let i = 0; i < 9; i++) tail.add(mesh(rbox(0.42, 0.14, 0.09, 0.03), i % 2 ? B : A, 0, -0.07 - i * 0.14, 0));
+      this.secondary.push({ node: tail, kind: 'tuft', dyn: new SecondOrder(1.5, 0.3, 0, [0, 0, 0]), amount: 1.1 });
     } else if (type === 'robe') {   // judge's gown: black box around the torso that flows to the thighs, white jabot at the collar
       const rm = toonMat(color ?? 0x15151c, 0.8, { surface: 'fabric' });
       spine.add(mesh(rbox(d.tw * 1.16, d.torsoH + 1.5, d.td * 1.3, 0.2), rm, 0, (d.torsoH - 1.5) / 2, 0));
@@ -288,6 +330,38 @@ export class Character {
       const robe = (this.spec.accessories || []).some((q) => (typeof q === 'string' ? q : q.type) === 'robe');
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.47), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
       m.position.set(0, d.torsoH * (robe ? 0.6 : 0.33), robe ? d.td * 0.65 + 0.07 : d.td / 2 + 0.03); spine.add(m);
+    } else if (type === 'halo') {   // golden angel ring floating above the head (emissive, so it blooms)
+      const gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(color ?? 0xffd54a).multiplyScalar(2.4), toneMapped: false });
+      const r = Math.max(d.hw, d.hd) * 0.5 + 0.12;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.075, 10, 40), gm); ring.rotation.x = Math.PI / 2 - 0.12; ring.position.set(0, d.hh + 0.52, 0); head.add(ring);
+      const glow = new THREE.Mesh(new THREE.TorusGeometry(r, 0.2, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffe28a, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+      glow.rotation.copy(ring.rotation); glow.position.copy(ring.position); head.add(glow);
+    } else if (type === 'fedora') {   // black fedora with a white band (MJ)
+      const g = new THREE.Group(); head.add(g);
+      const hm = toonMat(color ?? 0x0c0c10, 0.6, { surface: 'fabric' });
+      g.add(mesh(rbox(d.hw * 1.5, 0.1, d.hd * 1.5, 0.05), hm, 0, d.hh * 0.9, 0.05));
+      g.add(mesh(rbox(d.hw * 1.04, 0.5, d.hd * 1.04, 0.14), hm, 0, d.hh + 0.12, 0));
+      g.add(mesh(rbox(d.hw * 1.07, 0.14, d.hd * 1.07, 0.04), toonMat(0xf4f0e6, 0.5), 0, d.hh + 0.0, 0));
+      g.rotation.x = -0.08;
+    } else if (type === 'gloveR') {   // one sparkly white glove (right hand)
+      const e = this.joints.elbowR; if (!e) return;
+      e.add(mesh(rbox(0.98, 0.5, 0.98, 0.14), toonMat(0xffffff, 0.2, { emissive: 0x8a8aa0, metalness: 0.3 }), 0, -0.79, 0));
+      e.add(mesh(new THREE.OctahedronGeometry(0.1), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), 0.2, -0.95, 0.5));
+    } else if (type === 'headphones') {
+      const hm = toonMat(color ?? 0x1b1b22, 0.4);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(d.hw * 0.56, 0.07, 8, 28, Math.PI), hm); band.position.set(0, d.hh * 0.5, 0); head.add(band);
+      for (const s of [-1, 1]) head.add(mesh(rbox(0.24, 0.62, 0.62, 0.1), hm, s * (d.hw / 2 + 0.1), d.hh * 0.5, 0));
+    } else if (type === 'wings') {   // small white angel wings on the back
+      const wm = toonMat(0xffffff, 0.7, { emissive: 0x555560 });
+      for (const s of [-1, 1]) {
+        const w = new THREE.Group(); w.position.set(s * 0.45, d.torsoH * 0.7, -d.td / 2 - 0.08); w.rotation.set(0, s * 0.35, s * -0.4); spine.add(w);
+        for (let k = 0; k < 3; k++) w.add(mesh(rbox(0.28, 1.5 - k * 0.3, 0.1, 0.05), wm, s * (0.2 + k * 0.28), 0.8 - k * 0.25, 0));
+      }
+    } else if (type === 'gnomeHat') {   // tall pointed hat with a band (forest-village folk)
+      const hm = toonMat(color ?? 0x7a4fd6, 0.6, { surface: 'fabric' });
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(d.hw * 0.62, 1.7, 14), hm); cone.position.set(0, d.hh + 0.72, 0); cone.rotation.z = 0.08; cone.castShadow = true; head.add(cone);
+      head.add(mesh(new THREE.CylinderGeometry(d.hw * 0.78, d.hw * 0.78, 0.1, 18), hm, 0, d.hh * 0.98, 0));
+      head.add(mesh(new THREE.CylinderGeometry(d.hw * 0.56, d.hw * 0.58, 0.16, 16), toonMat(0xf2c14e, 0.5), 0, d.hh + 0.16, 0));
     } else if (type === 'sash') {
       const s = mesh(rbox(0.22, d.torsoH * 1.35, 0.05, 0.03), toonMat(color ?? 0x8b2a1d), 0, d.torsoH / 2, d.td / 2 + 0.02);
       s.rotation.z = 0.78; spine.add(s);

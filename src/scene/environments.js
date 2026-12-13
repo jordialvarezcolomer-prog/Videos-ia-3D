@@ -21,6 +21,10 @@ import { SKY_ENVIRONMENTS } from './skyleague.js';
 import { PETRYK_ENVIRONMENTS } from './petryk.js';
 import { COURT_ENVIRONMENTS } from './court.js';
 import { LUMEN_ENVIRONMENTS } from './lumen.js';
+import { MEME_ENVIRONMENTS } from './memes.js';
+import { HOG_ENVIRONMENTS } from './hogwarts.js';
+import { HEAVEN_ENVIRONMENTS } from './heaven.js';
+import { HIVE_ENVIRONMENTS } from './hive.js';
 
 const M = (c, r = 0.75, e) => toonMat(c, r, e);
 const place = (g, o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); g.add(o); return o; };
@@ -458,7 +462,7 @@ export const ENVIRONMENTS = {
   },
 };
 
-Object.assign(ENVIRONMENTS, SKY_ENVIRONMENTS, PETRYK_ENVIRONMENTS, COURT_ENVIRONMENTS, LUMEN_ENVIRONMENTS); // Sky League: skyLeague (hook), skyBrazil … skyEgypt, skyFinal
+Object.assign(ENVIRONMENTS, SKY_ENVIRONMENTS, PETRYK_ENVIRONMENTS, COURT_ENVIRONMENTS, HEAVEN_ENVIRONMENTS, MEME_ENVIRONMENTS, HIVE_ENVIRONMENTS, HOG_ENVIRONMENTS, LUMEN_ENVIRONMENTS); // Sky League, Petryk, Court, Heaven (Legends), Memes
 
 export function buildEnvironment(name) {
   const f = ENVIRONMENTS[name];

@@ -14,10 +14,37 @@ import json, re, subprocess, sys, tempfile, os
 from pocketsphinx import Decoder, get_model_path
 
 EXTRA = {  # ARPAbet for words the en-us dictionary lacks
+    'potter': 'P AA T ER',
+    'beaters': 'B IY T ER Z',
+    'beavers': 'B IY V ER Z',
+    'chasers': 'CH EY S ER Z',
+    'snitch': 'S N IH CH',
+    'patronum': 'P AH T R OW N AH M',
+    'expecto': 'EH K S P EH K T OW',
+    'protego': 'P R OW T EY G OW',
+    'expelliarmus': 'EH K S P EH L IY AA R M AH S',
+    'kedavra': 'K AH D AE V R AH',
+    'avada': 'AH V AA D AH',
+    'voldemort': 'V OW L D AH M AO R',
+    'firebolt': 'F AY ER B OW L T',
+    'snape': 'S N EY P',
+    'dumbledore': 'D AH M B AH L D AO R',
+    'hagrid': 'HH AE G R IH D',
+    'weasley': 'W IY Z L IY',
+    'granger': 'G R EY N JH ER',
+    'hermione': 'HH ER M AY AH N IY',
+    'hufflepuff': 'HH AH F AH L P AH F',
+    'ravenclaw': 'R EY V AH N K L AO',
+    'slytherin': 'S L IH DH ER IH N',
+    'gryffindor': 'G R IH F IH N D AO R',
+    'bludgers': 'B L AH JH ER Z',
+    'quaffle': 'K W AA F AH L',
+    'quidditch': 'K W IH D IH CH',
+    'hogwarts': 'HH AO G W AO R T S',
     'colosseums': 'K AA L AH S IY AH M Z', 'capoeira': 'K AA P OW EY R AH', 'samba': 'S AA M B AH',
     'flipflops': 'F L IH P F L AA P S', 'floodlights': 'F L AH D L AY T S', 'argentina': 'AA R JH AH N T IY N AH',
     'netherlands': 'N EH DH ER L AH N D Z', 'tongs': 'T AO NG Z', 'mummy': 'M AH M IY', 'pyramids': 'P IH R AH M IH D Z',
-    'bandages': 'B AE N D IH JH IH Z', 'concedes': 'K AH N S IY D Z', 'unbelievable': 'AH N B IH L IY V AH B AH L', 'offside': 'AO F S AY D', 'trembles': 'T R EH M B AH L Z', 'petryk': 'P EH T R IH K', 'huus': 'HH UW Z', 'cabbages': 'K AE B IH JH IH Z',
+    'bandages': 'B AE N D IH JH IH Z', 'concedes': 'K AH N S IY D Z', 'unbelievable': 'AH N B IH L IY V AH B AH L', 'offside': 'AO F S AY D', 'trembles': 'T R EH M B AH L Z', 'petryk': 'P EH T R IH K', 'kobe': 'K OW B IY', 'gianna': 'JH IY AA N AH', 'jota': 'ZH OW T AH', 'diogo': 'D IY OW G OW', 'maradona': 'M AA R AH D OW N AH', 'avicii': 'AH V IY CH IY', 'hawking': 'HH AO K IH NG', 'mamba': 'M AA M B AH', "liverpool's": 'L IH V ER P UW L Z', 'moonwalk': 'M UW N W AO K', 'thriller': 'TH R IH L ER', 'bryant': 'B R AY AH N T',  'huus': 'HH UW Z', 'cabbages': 'K AE B IH JH IH Z', 'dop': 'D AA P', 'sahur': 'S AH HH UH R', 'skibidi': 'S K IH B IH D IY', 'ohio': 'OW HH AY OW', 'palmer': 'P AA M ER',
 }
 
 def parse(script):
