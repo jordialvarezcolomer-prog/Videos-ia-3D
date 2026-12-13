@@ -1051,3 +1051,6 @@ export * from './props_court.js';
 export * from './props_memes.js';
 export * from './props_heaven.js';
 export { hiveHouse, hiveBalcony } from './hive.js';
+export * from './props_hog.js';
+export * from './props_hogspells.js';
+export * from './props_hogplaces.js';

@@ -283,6 +283,37 @@ export const CLIPS = {
     ],
   }),
 
+  broomFly: posed('broomFly', {
+    category: 'action', loop: true, duration: 1.6,
+    description: 'Flying a broom: seated astride, leaning into the wind, both hands on the handle, legs hanging, a gentle sway and head scanning ahead (use with the broom prop and `ride`).',
+    keys: [
+      { t: 0, pose: { 'hips.py': -0.05, 'hipL.rx': -1.2, 'hipR.rx': -1.3, 'kneeL.rx': 1.1, 'kneeR.rx': 1.25, 'hipL.rz': -0.08, 'hipR.rz': 0.08, 'spine.rx': 0.5, 'head.rx': -0.42, 'shoulderL.rx': -1.2, 'shoulderR.rx': -1.2, 'shoulderL.rz': 0.14, 'shoulderR.rz': -0.14, 'elbowL.rx': 0.75, 'elbowR.rx': 0.75, 'spine.rz': 0.04 } },
+      { t: 0.8, pose: { 'hips.py': -0.08, 'spine.rx': 0.56, 'head.rx': -0.36, 'spine.rz': -0.05, 'head.ry': 0.08, 'hipL.rx': -1.25, 'hipR.rx': -1.22 } },
+      { t: 1.6, pose: { 'hips.py': -0.05, 'spine.rx': 0.5, 'head.rx': -0.42, 'spine.rz': 0.04, 'head.ry': 0, 'hipL.rx': -1.2, 'hipR.rx': -1.3 } },
+    ],
+  }),
+
+  castForward: posed('castForward', {
+    category: 'action', loop: false, duration: 0.45,
+    description: 'Wand duel: lunge with the front knee bent, wand arm thrust straight forward at shoulder height, off hand pulled back (hold the pose while the beam runs).',
+    keys: [
+      { t: 0, pose: { ...ARMS_REST } },
+      { t: 0.14, i: 'ease', e: 'limbStrike', pose: { 'shoulderR.rx': -1.58, 'shoulderR.rz': -0.06, 'elbowR.rx': 0.12, 'shoulderL.rx': 0.35, 'shoulderL.rz': 0.5, 'elbowL.rx': 0.6, 'spine.rx': 0.16, 'head.rx': -0.08, 'hipL.rx': -0.55, 'kneeL.rx': 0.85, 'hipR.rx': 0.28, 'kneeR.rx': 0.28, 'hips.py': -0.28 } },
+      { t: 0.45, pose: { 'shoulderR.rx': -1.62, 'spine.rx': 0.2 } },
+    ],
+  }),
+
+  castStrain: posed('castStrain', {
+    category: 'action', loop: true, duration: 0.3,
+    description: 'Holding a spell against a stronger one: the lunge pose with the whole body trembling from the effort, head down.',
+    keys: [
+      { t: 0, pose: { ...ARMS_REST, 'shoulderR.rx': -1.6, 'shoulderR.rz': -0.06, 'elbowR.rx': 0.2, 'shoulderL.rx': 0.35, 'shoulderL.rz': 0.55, 'elbowL.rx': 0.7, 'spine.rx': 0.26, 'head.rx': 0.12, 'hipL.rx': -0.62, 'kneeL.rx': 0.95, 'hipR.rx': 0.34, 'kneeR.rx': 0.34, 'hips.py': -0.36, 'head.rz': 0.04, 'spine.rz': 0.03 } },
+      { t: 0.1, pose: { 'head.rz': -0.05, 'spine.rz': -0.03, 'shoulderR.rx': -1.55, 'hips.py': -0.4 } },
+      { t: 0.2, pose: { 'head.rz': 0.05, 'spine.rz': 0.03, 'shoulderR.rx': -1.63, 'hips.py': -0.34 } },
+      { t: 0.3, pose: { 'head.rz': 0.04, 'spine.rz': 0.03, 'shoulderR.rx': -1.6, 'hips.py': -0.36 } },
+    ],
+  }),
+
   sixSeven: posed('sixSeven', {
     category: 'gesture', loop: true, duration: 0.7, mask: ['arms'],
     description: 'The 6-7 meme: both forearms out in front, palms up, bouncing alternately up and down like scales (one hand rises while the other drops).',
