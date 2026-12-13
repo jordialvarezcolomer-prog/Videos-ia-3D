@@ -1054,3 +1054,4 @@ export { hiveHouse, hiveBalcony } from './hive.js';
 export * from './props_hog.js';
 export * from './props_hogspells.js';
 export * from './props_hogplaces.js';
+export * from './props_hoghall.js';

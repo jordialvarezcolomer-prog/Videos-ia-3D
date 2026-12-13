@@ -106,12 +106,12 @@ export const LIGHTING = {
     bloom: { strength: 0.3, radius: 0.5, threshold: 2.0 },
   },
   hogForest: {
-    desc: 'Forbidden Forest: blue-green moon shafts through heavy mist, almost black trunks, glowing eyes.',
-    sun: { color: 0x7fb0c8, intensity: 0.9, pos: [30, 80, -40] },
-    hemi: { sky: 0x1f3a4a, ground: 0x0a120f, intensity: 0.7 },
-    sky: { top: 0x04070f, mid: 0x0c1a24, bottom: 0x1c3a38, sunGlow: 0x7fb0c8, sunDir: [0.2, 0.6, -0.5] },
-    fog: { color: 0x15262a, density: 0.012 }, exposure: 1.1, fill: 0.3, rim: 1.2, env: 0.3,
-    bloom: { strength: 0.4, radius: 0.6, threshold: 1.5 },
+    desc: 'Forbidden Forest: cold blue moon from behind the trees, deep teal haze, a bright enough ambient so every layer reads, rim light on trunks.',
+    sun: { color: 0xa8ccff, intensity: 2.8, pos: [30, 90, -80] },
+    hemi: { sky: 0x3d5f8a, ground: 0x0e1a16, intensity: 0.9 },
+    sky: { top: 0x070d1e, mid: 0x15294a, bottom: 0x2a4a5a, sunGlow: 0x9ec4ff, sunDir: [0.2, 0.7, -0.6] },
+    fog: { color: 0x1c3140, density: 0.0062 }, exposure: 1.12, fill: 0.55, rim: 1.6, env: 0.35,
+    bloom: { strength: 0.45, radius: 0.65, threshold: 1.35 },
   },
   hogDungeon: {
     desc: 'Snape\'s dungeon: cold stone, green cauldron glow and a few torches, almost no daylight.',
