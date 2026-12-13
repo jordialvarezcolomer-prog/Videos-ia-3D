@@ -1,6 +1,6 @@
 # Atlas visual de la biblioteca
 
-> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-12.
+> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-13.
 
 El atlas existe para que la IA **vea** cada recurso antes de combinarlo. Antes de escribir o corregir un guion de beats:
 
@@ -234,6 +234,9 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 | `kick` | motions_action.jpg | fila 1 | Right-foot kick (football). Wind-up 0.18 s: plant left foot, right thigh back, knee folded, torso coils (spine |
 | `plant` | motions_action.jpg | fila 2 | Crouch and plant / pat the soil (agriculture). Weight goes down with a weightShift ease (heavy body), right ha |
 | `dig` | motions_action.jpg | fila 3 | Digging / hoeing loop (agriculture, construction). Both hands together on an implied handle: lift high (antici |
+| `broomFly` | motions_action.jpg | fila 4 | Flying a broom: seated astride, leaning into the wind, both hands on the handle, legs hanging, a gentle sway a |
+| `castForward` | motions_action.jpg | fila 5 | Wand duel: lunge with the front knee bent, wand arm thrust straight forward at shoulder height, off hand pulle |
+| `castStrain` | motions_action.jpg | fila 6 | Holding a spell against a stronger one: the lunge pose with the whole body trembling from the effort, head dow |
 
 ### expressions
 
@@ -384,11 +387,21 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 | `cityDay` | palette.jpg | fila 4 | Sky City hook: brightDay with a thinner haze (density 0.0009) so a city 500 studs wide is still readable from  |
 | `celestial` | palette.jpg | fila 4 | Heavenly hook (Sky League v4): crisp noon sun, deep saturated blue sky fading to white at the horizon, a whisp |
 | `overcast` | palette.jpg | fila 4 | Grey English afternoon (Sky League · England): soft cool key, silver sky, light haze; still readable and PBR-r |
+| `hogDusk` | palette.jpg | fila 4 | Hogwarts at sunset: low orange sun behind the towers, violet-blue sky bounce, long cool shadows, warm haze ove |
+| `hogNight` | palette.jpg | fila 4 | Dark Mark night: storm-blue moonlight from behind, deep indigo sky with a sickly green glow on the horizon, co |
+| `hogDawn` | palette.jpg | fila 4 | Hogwarts at dawn after the battle: pink-gold sun rising over the lake, soft mist, clean cool shadows. |
+| `hogHall` | palette.jpg | fila 4 | Great Hall: floating candles and torches (warm point lights in the set), cool moonlight from the tall windows, |
+| `hogForest` | palette.jpg | fila 4 | Forbidden Forest: blue-green moon shafts through heavy mist, almost black trunks, glowing eyes. |
+| `hogDungeon` | palette.jpg | fila 4 | Snape's dungeon: cold stone, green cauldron glow and a few torches, almost no daylight. |
+| `hogStation` | palette.jpg | fila 4 | Platform Nine and Three-Quarters: bright steamy morning through the glass roof, warm steam haze, red train. |
 | `goldenHour` | palette.jpg | fila 4 | Low warm sun, long shadows (v1 ancestors flashback). |
 | `warmInterior` | palette.jpg | fila 4 | Inside the giant tree (v2): warm amber bounce, green canopy light from above. |
 | `softIndoor` | palette.jpg | fila 4 | Classroom / living room (v3), cinematic: warm window key with real soft shadows, gentle sky bounce (no flat wa |
 | `jail` | palette.jpg | fila 4 | Petryk jail: cool dim concrete, one warm bulb and a window of daylight (the cell bulb is a PointLight in the p |
 | `court` | palette.jpg | fila 4 | Petryk courtroom: warm window light from the sides, polished wood, chandeliers (PointLights in the prop). |
+| `heaven` | palette.jpg | fila 4 | Heavenly town above the clouds: low golden-pink sun, peach/blue sky, warm haze, strong bloom (halos, gold rims |
+| `hiveDay` | palette.jpg | fila 4 | Inside the giant tree by day (hive reference): amber-gold haze, sun shafts from the skylight, saturated greens |
+| `hiveNight` | palette.jpg | fila 4 | Inside the giant tree at night: deep blue-violet air, glowing mushrooms and lantern, fireflies, stars through  |
 | `nightGlow` | palette.jpg | fila 4 | Glowing-mushroom street (v2 night shots): dark teal ambience, emissive props carry the light. |
 | `storm` | palette.jpg | fila 4 | Ominous night: something blocks the moon. Cold low key, deep blue-violet sky, dense fog; faces still readable  |
 
