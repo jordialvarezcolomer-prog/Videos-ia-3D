@@ -188,8 +188,11 @@ export const HIVE_ENVIRONMENTS = {
     // night: the well opens onto a starry void at the bottom, crossed by ladders/bridges (seen from above)
     bridge(100, 3.4, 0, 5, 0, 0.5, nightWeb); bridge(96, 3.4, 0, 6, 0, 1.6, nightWeb); bridge(92, 3.4, 0, 7, 0, 2.7, nightWeb);
     for (let k = 0; k < 6; k++) { const a = (k + 0.5) * Math.PI / 3; bridge(32, 2.6, Math.cos(a) * 30, 5.5, Math.sin(a) * 30, -a - Math.PI / 2, nightWeb); }
-    { const RW = rng(77); for (let k = 0; k < 13; k++) { const a = RW() * Math.PI, off = (RW() - 0.5) * 70, len = 46 + RW() * 40, y = k < 10 ? 30 + RW() * 76 : 120 + RW() * 14, ox = -Math.sin(a) * off, oz = Math.cos(a) * off; if (k >= 10 && Math.abs(off) < 22) continue; bridge(len, 1.8 + RW() * 0.8, ox, y, oz, a, nightWeb); } }
-    nightWeb.traverse((o) => { if (o.isMesh && o.material.emissive) { o.material = o.material.clone(); o.material.emissive.set(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.85; o.material.needsUpdate = true; } });
+    { const RW = rng(77), ropeM = new THREE.MeshBasicMaterial({ color: 0xa89868, toneMapped: false }), rungG = new THREE.BoxGeometry(0.22, 0.22, 1.9), railG = new THREE.BoxGeometry(1, 0.2, 0.2);
+      const ladder = (len, x, y, z, ry, tilt) => { const L = new THREE.Group(); for (const sd of [-1, 1]) { const rl = new THREE.Mesh(railG, ropeM); rl.scale.x = len; rl.position.z = sd * 0.95; L.add(rl); } for (let q = 0; q <= len / 1.3; q++) { const rg = new THREE.Mesh(rungG, ropeM); rg.position.x = -len / 2 + q * 1.3; L.add(rg); } L.position.set(x, y, z); L.rotation.set(0, ry, tilt); nightWeb.add(L); };
+      for (let k = 0; k < 16; k++) { const a = RW() * Math.PI, off = (RW() - 0.5) * 80, len = 40 + RW() * 50, y = 28 + RW() * 66; ladder(len, -Math.sin(a) * off, y, Math.cos(a) * off, a, (RW() - 0.5) * 0.25); }
+      for (let k = 0; k < 2; k++) { const a = RW() * Math.PI, off = 20 + RW() * 20; bridge(50 + RW() * 30, 3.0, -Math.sin(a) * off, 25 + RW() * 70, Math.cos(a) * off, a, nightWeb); } }
+    nightWeb.traverse((o) => { if (o.isMesh && o.material.emissive && o.material.map) { o.material = o.material.clone(); o.material.emissive.set(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.85; o.material.needsUpdate = true; } });
     const starFloor = new THREE.Mesh(new THREE.CircleGeometry(R_TRUNK, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: false })); starFloor.rotation.x = -Math.PI / 2; starFloor.position.y = -4; starFloor.visible = false; g.add(starFloor);
 
     /* ── tiers ── */
@@ -234,6 +237,10 @@ export const HIVE_ENVIRONMENTS = {
 
     // houses
     const capMats = CAPS.map((c) => { const t = capTexture(c); if (c[0] === 'dots') t.repeat.set(3, 1); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, flatShading: true, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0 }); });
+    const giants = new THREE.Group(); giants.visible = false; g.add(giants);
+    { const RG = rng(303), capG = new THREE.SphereGeometry(1, 7, 4, 0, 6.2832, 0, 1.5), stemG = new THREE.CylinderGeometry(0.3, 0.42, 1, 8), stemM2 = S(0xf2e6c8, 0.7);
+      for (let i = 2; i < 8; i++) for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.2832 + RG() * 0.5 + i, ri = rIn(a, i), sc = 5 + RG() * 6, x = Math.cos(a) * (ri + 2.5 + RG() * 4), z = Math.sin(a) * (ri + 2.5 + RG() * 4), y = tierY(i) + 0.15 + 0.25 * Math.sin(a * 4 + i);
+        const m = new THREE.Group(), cap = new THREE.Mesh(capG, capMats[(k * 3 + i) % capMats.length]); cap.scale.set(sc, sc * 0.75, sc); cap.position.y = sc * 0.9; cap.castShadow = true; const st = new THREE.Mesh(stemG, stemM2); st.scale.set(sc, sc * 0.9, sc); st.position.y = sc * 0.45; m.add(st, cap); m.position.set(x, y, z); m.rotation.y = RG() * 6; giants.add(m); } }
     const wallCols = [0xf6ecd6, 0xdfe8c8, 0xf2dcb0, 0xe8f0f6, 0xf6d8d0, 0xd8f0e0].map((c) => new THREE.Color(c)), doorCols = [0xc8312f, 0xff8a1e, 0x19a89c, 0x8a5cff, 0x2f7ad8, 0xe0509a].map((c) => new THREE.Color(c));
     const T = archetypes(glowWin, capMats), per = T.map(() => []), wts = [0.28, 0.2, 0.14, 0.14, 0.14, 0.1];
     const pickT = () => { let u = R(), k = 0; while (k < 5 && u > wts[k]) { u -= wts[k]; k++; } return k; };
@@ -352,7 +359,7 @@ export const HIVE_ENVIRONMENTS = {
         night.on = !!p.night; hero.on = !!p.hero; const n = night.on;
         capMats.forEach((m) => { m.emissiveIntensity = n ? 0.75 : 0.16; }); glowWin.forEach((m) => { m.emissiveIntensity = n ? 2.0 : 0.9; });
         glM.emissiveIntensity = n ? 0.8 : 0.5; lanLight.intensity = n ? 260 : 120;
-        sky.material.map = n ? starTex : null; floor.visible = !n; sunO.visible = !n; starFloor.visible = n; starFloor.material.map = n ? starTex : null; starFloor.material.needsUpdate = true; nightWeb.visible = n; sky.material.color.set(n ? 0xffffff : 0xfff6dc); sky.material.needsUpdate = true;
+        sky.material.map = n ? starTex : null; floor.visible = !n; sunO.visible = !n; starFloor.visible = n; starFloor.material.map = n ? starTex : null; starFloor.material.needsUpdate = true; nightWeb.visible = n; giants.visible = n; sky.material.color.set(n ? 0xffffff : 0xfff6dc); sky.material.needsUpdate = true;
         flies.material.opacity = n ? 0.85 : 0.4; flies2.visible = n; petals.visible = !n; rayM.opacity = n ? 0.0 : 0.06;
         wallM.color.set(n ? 0xb8a8c8 : 0xffffff); ceil.material.color.set(n ? 0x8a96d0 : 0xffffff); grassM.color.set(n ? 0xffffff : 0xffffff); grassM.emissive.set(n ? 0xffffff : 0x000000); grassM.emissiveMap = grassM.map; grassM.emissiveIntensity = n ? 0.7 : 0; grassM.needsUpdate = true; lipM.color.set(n ? 0xc0d8c0 : 0xffffff); lipM.emissive.set(n ? 0xffffff : 0x000000); lipM.emissiveMap = lipM.map; lipM.emissiveIntensity = n ? 0.4 : 0; lipM.needsUpdate = true; walkM.emissive.set(n ? 0xffffff : 0x000000); walkM.emissiveMap = walkM.map; walkM.emissiveIntensity = n ? 0.35 : 0; walkM.needsUpdate = true; underM.color.set(n ? 0x7a86b8 : 0xffffff);
         streetWall.material.color.set(n ? 0x8a80b0 : 0xffffff); floor.material.color.set(n ? 0x8a80b0 : 0xffffff);

@@ -52,7 +52,7 @@ const SEGS = [
       h4: { type: 'hiveHouse', at: [4, 0, -48], ry: 0, opts: { kind: 0, size: 2.9, color: 0x4aa8e8 } },
     },
     actions: [[0, 'gnome', 'moveTo', [[-10, -41]], { style: 'walk' }], [0, 'bee', 'express', 'happy']],
-    shots: [{ t: 8.4, ...cam([-21, 3.6, -31], [-24, 3.6, -30], [-8, 6, -44], [-3, 6.5, -45], { fov: 66 }) }] },
+    shots: [{ t: 8.4, ...cam([-16, 4.2, -22], [-19, 4.2, -21], [-8, 7, -44], [-3, 7.5, -45], { fov: 64 }) }] },
 ];
 
 export function buildScenes() {
