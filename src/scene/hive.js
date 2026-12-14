@@ -18,7 +18,7 @@ const cv = (w, h, f, rep) => { const c = document.createElement('canvas'); c.wid
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const mk = (geo, mat, x = 0, y = 0, z = 0, role, glow) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.updateMatrix(); if (role) m.userData.role = role; if (glow) m.userData.glow = glow; return m; };
 const tierY = (i) => Y0 + i * PITCH;
-const tierW = (i) => (i === 0 ? 16 : 8 + i * 0.3);
+const tierW = (i) => (i === 0 ? 30 : i === 1 ? 20 : i === 2 ? 14 : 8 + i * 0.3);
 const wob = (a, i) => 3.0 * Math.sin(3 * a + i * 1.7) + 2.0 * Math.sin(5 * a + i * 0.9 + 2) + 1.1 * Math.sin(9 * a + i * 2.3);
 const rIn = (a, i) => rN - tierW(i) - wob(a, i);
 
