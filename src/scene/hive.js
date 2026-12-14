@@ -18,7 +18,7 @@ const cv = (w, h, f, rep) => { const c = document.createElement('canvas'); c.wid
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const mk = (geo, mat, x = 0, y = 0, z = 0, role, glow) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.updateMatrix(); if (role) m.userData.role = role; if (glow) m.userData.glow = glow; return m; };
 const tierY = (i) => Y0 + i * PITCH;
-const tierW = (i) => (i === 0 ? 16 : 10 + i * 0.5);
+const tierW = (i) => (i === 0 ? 16 : 8 + i * 0.3);
 const wob = (a, i) => 3.0 * Math.sin(3 * a + i * 1.7) + 2.0 * Math.sin(5 * a + i * 0.9 + 2) + 1.1 * Math.sin(9 * a + i * 2.3);
 const rIn = (a, i) => rN - tierW(i) - wob(a, i);
 
@@ -249,7 +249,7 @@ export const HIVE_ENVIRONMENTS = {
       for (let row = 0; row < rows; row++) {
         const N = Math.floor(6.2832 * (rN - W + 4.5) / 9);
         for (let k = 0; k < N; k++) {
-          const a = (k / N) * 6.2832 + R() * 0.03, rr = rIn(a, i) + 5.2 + (R() - 0.5) * 1.6, t = pickT(), s = (t === 5 ? 1.1 : 1.45) + R() * 0.5, y = tierY(i) + 0.15 + 0.25 * Math.sin(a * 4 + i);
+          const a = (k / N) * 6.2832 + R() * 0.03, rr = rIn(a, i) + 4.3 + (R() - 0.5) * 1.6, t = pickT(), s = (t === 5 ? 1.1 : 1.45) + R() * 0.5, y = tierY(i) + 0.15 + 0.25 * Math.sin(a * 4 + i);
           const m = new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * rr, y, Math.sin(a) * rr), new THREE.Quaternion().setFromAxisAngle(Y, -a - Math.PI / 2 + (R() - 0.5) * 0.5), new THREE.Vector3(s, s, s));
           per[t].push({ m, cap: Math.floor(R() * CAPS.length), wall: wallCols[Math.floor(R() * 6)], door: doorCols[Math.floor(R() * 6)] });
         }
@@ -359,9 +359,9 @@ export const HIVE_ENVIRONMENTS = {
         night.on = !!p.night; hero.on = !!p.hero; const n = night.on;
         capMats.forEach((m) => { m.emissiveIntensity = n ? 0.75 : 0.16; }); glowWin.forEach((m) => { m.emissiveIntensity = n ? 2.0 : 0.9; });
         glM.emissiveIntensity = n ? 0.8 : 0.5; lanLight.intensity = n ? 260 : 120;
-        sky.material.map = n ? starTex : null; floor.visible = !n; sunO.visible = !n; starFloor.visible = n; starFloor.material.map = n ? starTex : null; starFloor.material.needsUpdate = true; nightWeb.visible = n; giants.visible = n; sky.material.color.set(n ? 0xffffff : 0xfff6dc); sky.material.needsUpdate = true;
+        sky.material.map = n ? starTex : null; floor.visible = !n; sunO.visible = !n; starFloor.visible = n; starFloor.material.map = n ? starTex : null; starFloor.material.needsUpdate = true; nightWeb.visible = n; giants.visible = n; dragon.visible = !n; lady.visible = !n; sky.material.color.set(n ? 0xffffff : 0xfff6dc); sky.material.needsUpdate = true;
         flies.material.opacity = n ? 0.85 : 0.4; flies2.visible = n; petals.visible = !n; rayM.opacity = n ? 0.0 : 0.06;
-        wallM.color.set(n ? 0xb8a8c8 : 0xffffff); ceil.material.color.set(n ? 0x8a96d0 : 0xffffff); grassM.color.set(n ? 0xffffff : 0xffffff); grassM.emissive.set(n ? 0xffffff : 0x000000); grassM.emissiveMap = grassM.map; grassM.emissiveIntensity = n ? 0.7 : 0; grassM.needsUpdate = true; lipM.color.set(n ? 0xc0d8c0 : 0xffffff); lipM.emissive.set(n ? 0xffffff : 0x000000); lipM.emissiveMap = lipM.map; lipM.emissiveIntensity = n ? 0.4 : 0; lipM.needsUpdate = true; walkM.emissive.set(n ? 0xffffff : 0x000000); walkM.emissiveMap = walkM.map; walkM.emissiveIntensity = n ? 0.35 : 0; walkM.needsUpdate = true; underM.color.set(n ? 0x7a86b8 : 0xffffff);
+        wallM.color.set(n ? 0xe0b890 : 0xffffff); ceil.material.color.set(n ? 0x8a96d0 : 0xffffff); grassM.color.set(n ? 0xffffff : 0xffffff); grassM.emissive.set(n ? 0xffffff : 0x000000); grassM.emissiveMap = grassM.map; grassM.emissiveIntensity = n ? 0.7 : 0; grassM.needsUpdate = true; lipM.color.set(n ? 0xc0d8c0 : 0xffffff); lipM.emissive.set(n ? 0xffffff : 0x000000); lipM.emissiveMap = lipM.map; lipM.emissiveIntensity = n ? 0.4 : 0; lipM.needsUpdate = true; walkM.emissive.set(n ? 0xffffff : 0x000000); walkM.emissiveMap = walkM.map; walkM.emissiveIntensity = n ? 0.35 : 0; walkM.needsUpdate = true; underM.color.set(n ? 0x7a86b8 : 0xffffff);
         streetWall.material.color.set(n ? 0x8a80b0 : 0xffffff); floor.material.color.set(n ? 0x8a80b0 : 0xffffff);
       },
     };
