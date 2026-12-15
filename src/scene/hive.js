@@ -80,8 +80,8 @@ function glassTexture() {
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       let d1 = 9, d2 = 9, id = 0;
       for (let k = 0; k < pts.length; k++) for (const o of [-1, 0, 1]) { const dx = pts[k][0] + o - i / W, dy = pts[k][1] - j / H, d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; id = k; } else if (d < d2) d2 = d; }
-      const edge = Math.sqrt(d2) - Math.sqrt(d1), p = (j * W + i) * 4, h = (id * 53 % 100) / 100, line = edge < 0.022;
-      img.data[p] = line ? 74 : 255; img.data[p + 1] = line ? 30 : 95 + h * 105; img.data[p + 2] = line ? 8 : 6 + h * 36; img.data[p + 3] = 255;
+      const edge = Math.sqrt(d2) - Math.sqrt(d1), p = (j * W + i) * 4, h = (id * 53 % 100) / 100, line = edge < 0.02, cen = Math.max(0, 1 - Math.sqrt(d1) * 4.2) * 0.5;
+      img.data[p] = line ? 74 : 255; img.data[p + 1] = line ? 30 : Math.min(235, 85 + h * 125 + cen * 25); img.data[p + 2] = line ? 8 : Math.min(120, 4 + h * 40 + cen * 20); img.data[p + 3] = 255;
     }
     x.putImageData(img, 0, 0);
   }, [2, 1]);
@@ -268,7 +268,7 @@ export const HIVE_ENVIRONMENTS = {
     prof[0][0] = 0.15; prof[prof.length - 1][0] = 0.3;
     lan.add(new THREE.Mesh(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 40), glM));
     const bars = S(0x6a3a18, 0.55);
-    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, pts = prof.filter((_, j) => j % 2 === 0 || j === prof.length - 1).map(([r, y]) => new THREE.Vector3(Math.cos(a) * (r + 0.25), y, Math.sin(a) * (r + 0.25))); const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.2, 5, false), bars); lan.add(tube); }
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, pts = prof.filter((_, j) => j % 2 === 0 || j === prof.length - 1).map(([r, y]) => new THREE.Vector3(Math.cos(a) * (r + 0.25), y, Math.sin(a) * (r + 0.25))); const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.13, 5, false), bars); lan.add(tube); }
     for (const [yy, rr] of [[0.8, RL + 0.1], [5.5, RL * 0.89], [10.3, RL * 0.55], [-7, RL * 0.5 + 1.4]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.32, 6, 40), bars); t.rotation.x = Math.PI / 2; t.position.y = yy; lan.add(t); }
     // teal scalloped collar
     const col = new THREE.LatheGeometry([new THREE.Vector2(3.5, 12.6), new THREE.Vector2(7, 10.8), new THREE.Vector2(11.2, 8.4)], 40), cp = col.attributes.position;
@@ -362,7 +362,7 @@ export const HIVE_ENVIRONMENTS = {
       configure: (p) => {
         night.on = !!p.night; hero.on = !!p.hero; const n = night.on;
         capMats.forEach((m) => { m.emissiveIntensity = n ? 0.75 : 0.16; }); glowWin.forEach((m) => { m.emissiveIntensity = n ? 2.0 : 0.9; });
-        glM.emissiveIntensity = n ? 0.8 : 0.5; lanLight.intensity = n ? 260 : 120;
+        glM.emissiveIntensity = n ? 0.95 : 0.7; lanLight.intensity = n ? 260 : 120;
         sky.material.map = n ? starTex : null; floor.visible = !n; sunO.visible = !n; starFloor.visible = n; starFloor.material.map = n ? starTex : null; starFloor.material.needsUpdate = true; nightWeb.visible = n; giants.visible = n; nightRim.visible = n; dragon.visible = !n; lady.visible = !n; sky.material.color.set(n ? 0xffffff : 0xfff6dc); sky.material.needsUpdate = true;
         flies.material.opacity = n ? 0.85 : 0.4; flies2.visible = n; petals.visible = !n; rayM.opacity = n ? 0.0 : 0.06;
         wallM.color.set(n ? 0xe0b890 : 0xffffff); ceil.material.color.set(n ? 0x8a96d0 : 0xffffff); grassM.color.set(n ? 0xffffff : 0xffffff); grassM.emissive.set(n ? 0xffffff : 0x000000); grassM.emissiveMap = grassM.map; grassM.emissiveIntensity = n ? 0.7 : 0; grassM.needsUpdate = true; lipM.color.set(n ? 0xc0d8c0 : 0xffffff); lipM.emissive.set(n ? 0xffffff : 0x000000); lipM.emissiveMap = lipM.map; lipM.emissiveIntensity = n ? 0.4 : 0; lipM.needsUpdate = true; walkM.emissive.set(n ? 0xffffff : 0x000000); walkM.emissiveMap = walkM.map; walkM.emissiveIntensity = n ? 0.35 : 0; walkM.needsUpdate = true; underM.color.set(n ? 0x7a86b8 : 0xffffff);
