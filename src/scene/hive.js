@@ -273,12 +273,12 @@ export const HIVE_ENVIRONMENTS = {
     // teal scalloped collar
     const col = new THREE.LatheGeometry([new THREE.Vector2(3.5, 12.6), new THREE.Vector2(7, 10.8), new THREE.Vector2(14.6, 8.0)], 40), cp = col.attributes.position;
     for (let k = 0; k < cp.count; k++) { const x = cp.getX(k), z = cp.getZ(k), r = Math.hypot(x, z); if (r > 12) { const a = Math.atan2(z, x), sc = 1 + 0.07 * Math.cos(a * 10); cp.setX(k, x * sc); cp.setZ(k, z * sc); cp.setY(k, cp.getY(k) - 0.9 * Math.abs(Math.cos(a * 5)) + 0.4); } } col.computeVertexNormals();
-    lan.add(new THREE.Mesh(col, S(0x1f9a9c, 0.6, { side: THREE.DoubleSide, emissive: 0x0f6a6a, emissiveIntensity: 0.6 })));
-    for (let k = 0; k < 16; k++) { const a2 = k / 16 * Math.PI * 2, bl = new THREE.Mesh(LG, S(k % 2 ? 0x167884 : 0x1a8a94, 0.6, { side: THREE.DoubleSide, emissive: 0x0a4a52, emissiveIntensity: 0.5 })); bl.scale.set(3.0, 3.0, 1); bl.position.set(Math.cos(a2) * 12.4, 8.2, Math.sin(a2) * 12.4); bl.rotation.set(0, -a2 + Math.PI / 2, 0); bl.rotateX(-1.4); lan.add(bl); }
+    lan.add(new THREE.Mesh(col, S(0x16909c, 0.7, { side: THREE.DoubleSide, emissive: 0x0a5560, emissiveIntensity: 0.6 })));
+    for (let k = 0; k < 16; k++) { const a2 = k / 16 * Math.PI * 2, bl = new THREE.Mesh(LG, S(k % 2 ? 0x12808e : 0x16909c, 0.7, { side: THREE.DoubleSide, emissive: 0x0a5560, emissiveIntensity: 0.6 })); bl.scale.set(2.6, 2.4, 1); bl.position.set(Math.cos(a2) * 12.2, 8.0, Math.sin(a2) * 12.2); bl.rotation.set(0, -a2 + Math.PI / 2, 0); bl.rotateX(-1.4); lan.add(bl); }
     for (const [yy, rr] of [[-6.2, RL * 0.62], [4.4, RL * 0.93]]) { const gb = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.42, 6, 40), S(0xd8a830, 0.35, { emissive: 0x6a4a08, emissiveIntensity: 0.5 })); gb.rotation.x = Math.PI / 2; gb.position.y = yy; lan.add(gb); }
     const spire = new THREE.Mesh(new THREE.ConeGeometry(4.2, 7.5, 16), S(0xe6b432, 0.45, { emissive: 0xa07818, emissiveIntensity: 0.9 })); spire.position.y = 16.2; lan.add(spire);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(1.9, 14, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe27a).multiplyScalar(1.5), toneMapped: false })); bulb.position.y = 20.4; lan.add(bulb);
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x66e8d8).multiplyScalar(1.4), toneMapped: false })); tip.position.y = -22; lan.add(tip);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x66e8d8).multiplyScalar(1.4), toneMapped: false })); tip.position.y = -22; lan.add(tip);
     // balcony
     const woodM = S(0xb86a28, 0.7), deckM = new THREE.MeshStandardMaterial({ map: plankTexture('#d68a3a', 'rgba(70,30,5,0.8)', 4), roughness: 0.8 });
     const deck = new THREE.Mesh(new THREE.RingGeometry(RL - 0.5, RL + 3, 40), deckM); deck.rotation.x = -Math.PI / 2; deck.position.y = -1.4; deck.material.side = THREE.DoubleSide; lan.add(deck);
@@ -299,7 +299,7 @@ export const HIVE_ENVIRONMENTS = {
     for (const [bx, bz, h, ry] of [[-24, -14, 125, 0.4], [26, 16, 140, -0.6], [-6, -36, 100, 1.2], [8, 38, 110, 0.2]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.4, h, 0.25), beamM); b.position.set(bx, H_TOP - h / 2 - 4, bz); b.rotation.y = ry; g.add(b); const rg = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.28, 6, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); rg.position.set(bx, H_TOP - h - 4, bz); g.add(rg); }
     const strM = new THREE.MeshBasicMaterial({ color: 0xf6f0d8, transparent: true, opacity: 0.35 });
     for (let k = 0; k < 16; k++) { const a = R() * 6.28, rr = 6 + R() * 42, h = 28 + R() * (H_TOP - 50), b = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, h, 4), strM); b.position.set(Math.cos(a) * rr, H_TOP - h / 2, Math.sin(a) * rr); g.add(b);
-      const bu = new THREE.Mesh(new THREE.SphereGeometry(0.55 + R() * 0.5, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color([0xff7ac8, 0x7ae0ff, 0xffd24a, 0xa890ff, 0x8aff7a][k % 5]).multiplyScalar(1.5), toneMapped: false })); bu.position.set(b.position.x, H_TOP - h, b.position.z); g.add(bu); }
+      const bu = new THREE.Mesh(new THREE.SphereGeometry(0.28 + R() * 0.22, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color([0xff7ac8, 0x7ae0ff, 0xffd24a, 0xa890ff, 0x8aff7a][k % 5]).multiplyScalar(1.5), toneMapped: false })); bu.position.set(b.position.x, H_TOP - h, b.position.z); if (Math.hypot(b.position.x + 16, b.position.z - 28) < 15) { bu.visible = false; b.visible = false; } g.add(bu); }
     // god rays
     const rayTex = cv(8, 64, (x, W, H) => { const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(255,240,170,0.9)'); gr.addColorStop(1, 'rgba(255,240,170,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H); });
     const rayM = new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false }), rays = [];
@@ -311,7 +311,7 @@ export const HIVE_ENVIRONMENTS = {
       const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: col, size, map: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true, fog: false })); pts.frustumCulled = false;
       const upd = (t) => { for (let i = 0; i < n; i++) { pa[i * 3] = base[i * 3] + Math.sin(t * 0.4 + i) * spread; pa[i * 3 + 1] = base[i * 3 + 1] + Math.sin(t * 0.3 + i * 1.7) * spread * 1.4; pa[i * 3 + 2] = base[i * 3 + 2] + Math.cos(t * 0.35 + i * 0.7) * spread; } geo.attributes.position.needsUpdate = true; };
       upd(0); g.add(pts); live.push(upd); return pts; };
-    const flies = mkPoints(420, 0xfff0a0, 0.55, 2.5), flies2 = mkPoints(160, 0x9affb0, 0.9, 3);
+    const flies = mkPoints(420, 0xfff0a0, 0.55, 2.5), flies2 = mkPoints(160, 0x9affb0, 0.4, 3);
     const petalN = 150, petals = new THREE.InstancedMesh(new THREE.CircleGeometry(0.6, 8), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false }), petalN), pbase = [], pcols = [0xff7ac8, 0x6ae0ff, 0xb08aff, 0xaaff5a, 0xffa0d8].map((c) => new THREE.Color(c));
     for (let i = 0; i < petalN; i++) { const a = R() * 6.28, rr = 8 + R() * 38; pbase.push([Math.cos(a) * rr, 30 + R() * (H_TOP - 50), Math.sin(a) * rr, R() * 6]); petals.setColorAt(i, pcols[i % 5]); }
     petals.frustumCulled = false; g.add(petals);
