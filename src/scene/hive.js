@@ -74,17 +74,17 @@ function barkTexture(night) {
   }, [6, 1]);
 }
 function glassTexture() {
-  const r = rng(11), pts = Array.from({ length: 17 }, () => [r(), r()]);
+  const r = rng(11), pts = Array.from({ length: 10 }, () => [r(), r()]);
   return cv(512, 512, (x, W, H) => {
     const img = x.createImageData(W, H);
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       let d1 = 9, d2 = 9, id = 0;
-      for (let k = 0; k < pts.length; k++) for (const o of [-1, 0, 1]) { const dx = pts[k][0] + o - i / W, dy = pts[k][1] - j / H, d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; id = k; } else if (d < d2) d2 = d; }
+      for (let k = 0; k < pts.length; k++) for (const o of [-1, 0, 1]) for (const o2 of [-1, 0, 1]) { const dx = pts[k][0] + o - i / W, dy = pts[k][1] + o2 - j / H, d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; id = k; } else if (d < d2) d2 = d; }
       const edge = Math.sqrt(d2) - Math.sqrt(d1), p = (j * W + i) * 4, h = (id * 53 % 100) / 100, line = edge < 0.02, cen = Math.max(0, 1 - Math.sqrt(d1) * 4.2) * 0.5;
       img.data[p] = line ? 74 : 255; img.data[p + 1] = line ? 30 : Math.min(235, 85 + h * 125 + cen * 25); img.data[p + 2] = line ? 8 : Math.min(120, 4 + h * 40 + cen * 20); img.data[p + 3] = 255;
     }
     x.putImageData(img, 0, 0);
-  }, [2, 1]);
+  }, [5, 3]);
 }
 const wingTexture = (c1, c2) => cv(128, 64, (x, W, H) => { x.clearRect(0, 0, W, H); const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.beginPath(); x.ellipse(W / 2, H / 2, W / 2 - 2, H / 2 - 3, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(30,60,90,0.8)'; x.lineWidth = 1.2; for (let i = 1; i < 6; i++) { x.beginPath(); x.moveTo(4, H / 2); x.lineTo(W - 6, H * i / 6); x.stroke(); } for (let i = 1; i < 9; i++) { x.beginPath(); x.moveTo(i * W / 9, 3); x.quadraticCurveTo(i * W / 9 + 6, H / 2, i * W / 9, H - 3); x.stroke(); } });
 
@@ -271,13 +271,13 @@ export const HIVE_ENVIRONMENTS = {
     for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, pts = prof.filter((_, j) => j % 2 === 0 || j === prof.length - 1).map(([r, y]) => new THREE.Vector3(Math.cos(a) * (r + 0.25), y, Math.sin(a) * (r + 0.25))); const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.13, 5, false), bars); lan.add(tube); }
     for (const [yy, rr] of [[0.8, RL + 0.1], [5.5, RL * 0.89], [10.3, RL * 0.55], [-7, RL * 0.5 + 1.4]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.32, 6, 40), bars); t.rotation.x = Math.PI / 2; t.position.y = yy; lan.add(t); }
     // teal scalloped collar
-    const col = new THREE.LatheGeometry([new THREE.Vector2(3.5, 12.6), new THREE.Vector2(7, 10.8), new THREE.Vector2(11.2, 8.4)], 40), cp = col.attributes.position;
-    for (let k = 0; k < cp.count; k++) { const x = cp.getX(k), z = cp.getZ(k), r = Math.hypot(x, z); if (r > 10) { const a = Math.atan2(z, x), sc = 1 + 0.07 * Math.cos(a * 10); cp.setX(k, x * sc); cp.setZ(k, z * sc); cp.setY(k, cp.getY(k) - 0.9 * Math.abs(Math.cos(a * 5)) + 0.4); } } col.computeVertexNormals();
+    const col = new THREE.LatheGeometry([new THREE.Vector2(3.5, 12.6), new THREE.Vector2(7, 10.8), new THREE.Vector2(14.6, 8.0)], 40), cp = col.attributes.position;
+    for (let k = 0; k < cp.count; k++) { const x = cp.getX(k), z = cp.getZ(k), r = Math.hypot(x, z); if (r > 12) { const a = Math.atan2(z, x), sc = 1 + 0.07 * Math.cos(a * 10); cp.setX(k, x * sc); cp.setZ(k, z * sc); cp.setY(k, cp.getY(k) - 0.9 * Math.abs(Math.cos(a * 5)) + 0.4); } } col.computeVertexNormals();
     lan.add(new THREE.Mesh(col, S(0x1f9a9c, 0.6, { side: THREE.DoubleSide, emissive: 0x0f6a6a, emissiveIntensity: 0.6 })));
-    for (let k = 0; k < 16; k++) { const a2 = k / 16 * Math.PI * 2, bl = new THREE.Mesh(LG, S(k % 2 ? 0x1f9a9c : 0x2fb8a8, 0.55, { side: THREE.DoubleSide, emissive: 0x0f6a6a, emissiveIntensity: 0.6 })); bl.scale.set(2.2, 3.8, 1); bl.position.set(Math.cos(a2) * 9.8, 8.6, Math.sin(a2) * 9.8); bl.rotation.set(0, -a2 + Math.PI / 2, 0); bl.rotateX(-1.05); lan.add(bl); }
+    for (let k = 0; k < 16; k++) { const a2 = k / 16 * Math.PI * 2, bl = new THREE.Mesh(LG, S(k % 2 ? 0x167884 : 0x1a8a94, 0.6, { side: THREE.DoubleSide, emissive: 0x0a4a52, emissiveIntensity: 0.5 })); bl.scale.set(3.0, 3.0, 1); bl.position.set(Math.cos(a2) * 12.4, 8.2, Math.sin(a2) * 12.4); bl.rotation.set(0, -a2 + Math.PI / 2, 0); bl.rotateX(-1.4); lan.add(bl); }
     for (const [yy, rr] of [[-6.2, RL * 0.62], [4.4, RL * 0.93]]) { const gb = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.42, 6, 40), S(0xd8a830, 0.35, { emissive: 0x6a4a08, emissiveIntensity: 0.5 })); gb.rotation.x = Math.PI / 2; gb.position.y = yy; lan.add(gb); }
-    const spire = new THREE.Mesh(new THREE.ConeGeometry(4.2, 7.5, 16), S(0xc79a3a, 0.5, { emissive: 0x6a4a10, emissiveIntensity: 0.4 })); spire.position.y = 16.2; lan.add(spire);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(1.9, 14, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe27a).multiplyScalar(1.5), toneMapped: false })); bulb.position.y = 21.2; lan.add(bulb);
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(4.2, 7.5, 16), S(0xe6b432, 0.45, { emissive: 0xa07818, emissiveIntensity: 0.9 })); spire.position.y = 16.2; lan.add(spire);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(1.9, 14, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe27a).multiplyScalar(1.5), toneMapped: false })); bulb.position.y = 20.4; lan.add(bulb);
     const tip = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x66e8d8).multiplyScalar(1.4), toneMapped: false })); tip.position.y = -22; lan.add(tip);
     // balcony
     const woodM = S(0xb86a28, 0.7), deckM = new THREE.MeshStandardMaterial({ map: plankTexture('#d68a3a', 'rgba(70,30,5,0.8)', 4), roughness: 0.8 });
