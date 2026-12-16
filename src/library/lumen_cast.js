@@ -16,17 +16,17 @@ const HAIR = [0x2b1b10, 0x4a2f1a, 0x7a5230, 0xc9a24a, 0x16110d, 0xa23c1e, 0x8a8a
 export const MIRA = variant('noah', {
   id: 'mira', name: 'Mira', hair: 'messy',
   colors: { skin: 0xf2c59b, hair: 0xa8461f, shirt: 0xd9890f, sleeve: 0xd9890f, inner: 0xfff0c4, belt: 0x5a3a1e, buckle: 0xe0b040, pants: 0x3a3f66, shoes: 0x4a2d16 },
-  accessories: [{ type: 'robe', color: 0xe09a14, trim: 0xfff0c4 }, { type: 'wizHat', color: 0xe8a018, band: 0x7a2f1a }, { type: 'scarf', color: 0xfff0c4 }],
+  accessories: [{ type: 'robe', color: 0xe09a14, trim: 0xfff0c4 }, { type: 'wizHat', color: 0xe8a018, band: 0x7a2f1a }, 'specs'],
 });
 export const TOBI = variant('leo', {
   id: 'tobi', name: 'Tobi', hair: 'spiky',
   colors: { skin: 0xc68a5a, hair: 0x16110d, shirt: 0x14a3a8, sleeve: 0x14a3a8, inner: 0xd8f6f4, pants: 0x2d3a5a, shoes: 0xf2f2f2 },
   accessories: [{ type: 'robe', color: 0x13979c, trim: 0xd8f6f4 }, { type: 'wizHat', color: 0x127f86, band: 0xf0e6c8 }, 'backpack'],
 });
-export const VEYRA = variant('granny', {
-  id: 'veyra', name: 'Directora Veyra', hair: 'bun',
-  colors: { skin: 0xf0cfb0, hair: 0xe6e8f2, shirt: 0x4a3a98, sleeve: 0x4a3a98, inner: 0xffffff, pants: 0x2a2450, shoes: 0x2a2450 },
-  accessories: [{ type: 'robe', color: 0x4a3a98, trim: 0xe0b040 }, { type: 'wizHat', color: 0x3a2a7a, band: 0xe0b040 }, { type: 'scarf', color: 0xe0b040 }],
+export const VEYRA = variant('elder', {
+  id: 'veyra', name: 'Maestro Orvan', hair: 'long',
+  colors: { skin: 0xf0cfb0, hair: 0xf2f2f6, shirt: 0x4a3a98, sleeve: 0x4a3a98, inner: 0xffffff, pants: 0x2a2450, shoes: 0x2a2450 },
+  accessories: [{ type: 'robe', color: 0x4a3a98, trim: 0xe0b040 }, { type: 'wizHat', color: 0x3a2a7a, band: 0xe0b040 }, { type: 'beard', color: 0xf4f4f8 }],
 });
 export const UMBRA = variant('elder', {
   id: 'umbra', name: 'Umbra', hair: 'none',
@@ -41,7 +41,7 @@ const racer = (id, name, house, i, hair) => variant('pip', {
 export const KESH = racer('kesh', 'Kesh', 'marea', 3, 'spiky');
 export const BRYN = racer('bryn', 'Bryn', 'cometa', 1, 'short');
 export const OLA = racer('ola', 'Ola', 'abeto', 4, 'bun');
-export const MIRA_RACER = variant(MIRA, { id: 'mira_r', accessories: [{ type: 'robe', color: 0xe09a14, trim: 0xfff0c4 }, 'goggles', { type: 'wizHat', color: 0xe8a018, band: 0x7a2f1a }] });
+export const MIRA_RACER = variant(MIRA, { id: 'mira_r', accessories: [{ type: 'robe', color: 0xe09a14, trim: 0xfff0c4 }, { type: 'wizHat', color: 0xe8a018, band: 0x7a2f1a }, 'specs'] });
 
 /** a student of any house, varied (used for the hall and the stands' front rows) */
 export function studentSpec(house = 'alba', i = 0) {
@@ -50,5 +50,15 @@ export function studentSpec(house = 'alba', i = 0) {
     id: 'st_' + house + i, hair: ['short', 'bun', 'messy', 'spiky', 'short', 'bun'][i % 6],
     colors: { skin: SKIN[i % SKIN.length], hair: HAIR[(i * 3 + 1) % HAIR.length], shirt: H.color, sleeve: H.color, inner: H.light, pants: 0x2a2f44, shoes: 0x2a1a0a },
     accessories: [{ type: 'robe', color: H.color, trim: H.light }, { type: 'wizHat', color: H.dark, band: H.light }, ...(i % 3 === 0 ? [{ type: 'scarf', color: H.light }] : [])],
+  });
+}
+
+/** a broom rider of any house (robe, house-coloured pointed hat, goggles) */
+export function riderSpec(house = 'alba', i = 0) {
+  const H = HOUSES[house];
+  return variant('pip', {
+    id: 'rid_' + house + i, hair: ['spiky', 'short', 'bun', 'messy'][i % 4],
+    colors: { skin: SKIN[(i * 2 + 1) % SKIN.length], hair: HAIR[(i * 3 + 2) % HAIR.length], shirt: H.color, sleeve: H.dark, inner: H.light, belt: 0x2a1a0a, buckle: 0xd9b24a, pants: 0x2a2f44, shoes: 0x3a2614 },
+    accessories: [{ type: 'robe', color: H.color, trim: H.light }, 'goggles', { type: 'wizHat', color: H.dark, band: H.light }],
   });
 }

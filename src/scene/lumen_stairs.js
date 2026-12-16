@@ -111,7 +111,7 @@ export function portraitSpots() {
 // ─────────────────────────────── THE ATRIUM ───────────────────────────────
 export function lumenStairs({ seed = 3, swingAt = Infinity, swingDur = 2.2, backAt = Infinity, portraits = 26 } = {}) {
   const R = rng(seed), g = new THREE.Group(), B = new Builder();
-  const stone = M(0xcfc3aa, 0.92, { surface: 'stone' }), stoneD = M(0x9a8e78, 0.92, { surface: 'stone' }), wood = M(0x5a3a1c, 0.6, { surface: 'wood' }), brass = M(0xd9a93a, 0.3, { metalness: 0.85 }), floorM = M(0x8a7f6e, 0.8, { surface: 'stone', repeat: 1 });
+  const stone = M(0xcfc3aa, 0.92, { surface: 'ashlar' }), stoneD = M(0x9a8e78, 0.92, { surface: 'ashlar' }), wood = M(0x5a3a1c, 0.6, { surface: 'wood' }), brass = M(0xd9a93a, 0.3, { metalness: 0.85 }), floorM = M(0x8a7f6e, 0.8, { surface: 'ashlar', repeat: 1 });
   const mats = { stone, stoneD, wood, brass }, SZ = 56, H = 170;
   // floor: chequerboard marble
   { const tex = cv(512, 512, (x, w, h) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { x.fillStyle = (i + j) % 2 ? '#d8cfba' : '#6e6554'; x.fillRect(i * 64, j * 64, 64, 64); } }); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(9, 9);

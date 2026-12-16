@@ -322,6 +322,12 @@ export class Character {
       const bm = toonMat(color ?? 0xe8e8ee, 0.9, { surface: 'fabric' }), g = new THREE.Group(); head.add(g);
       g.add(mesh(rbox(d.hw * 1.02, 0.5, 0.3, 0.12), bm, 0, 0.12, d.hd / 2 + 0.05));
       g.add(mesh(rbox(d.hw * 0.8, 1.1, 0.28, 0.14), bm, 0, -0.55, d.hd / 2 + 0.07)); g.add(mesh(rbox(d.hw * 0.4, 0.8, 0.24, 0.1), bm, 0, -1.3, d.hd / 2 + 0.09));
+    } else if (type === 'specs') {   // square brass-rimmed spectacles with amber lenses and a bridge (colour option = lens)
+      const g = new THREE.Group(); g.position.set(0, d.hh / 2 + 0.06, d.hd / 2 + 0.035); head.add(g);
+      const fm = toonMat(0xc89a3a, 0.35, { metalness: 0.8 }), lm = new THREE.MeshStandardMaterial({ color: color ?? 0xffd68a, transparent: true, opacity: 0.38, roughness: 0.05, metalness: 0.1, emissive: 0x3a2400 });
+      for (const sx of [-1, 1]) { const x0 = sx * 0.25; g.add(mesh(rbox(0.36, 0.04, 0.04, 0.015), fm, x0, 0.17, 0)); g.add(mesh(rbox(0.36, 0.04, 0.04, 0.015), fm, x0, -0.15, 0)); g.add(mesh(rbox(0.04, 0.34, 0.04, 0.015), fm, x0 - 0.18, 0.01, 0)); g.add(mesh(rbox(0.04, 0.34, 0.04, 0.015), fm, x0 + 0.18, 0.01, 0)); const gl = new THREE.Mesh(new THREE.PlaneGeometry(0.33, 0.3), lm); gl.position.set(x0, 0.01, 0.005); g.add(gl); g.add(mesh(rbox(0.04, 0.04, d.hd * 0.7, 0.015), fm, sx * (d.hw / 2 + 0.03), 0.17, -d.hd * 0.34)); }
+      g.add(mesh(rbox(0.14, 0.04, 0.04, 0.015), fm, 0, 0.15, 0));
+      this.face.o.eyeSize *= 0.9;
     } else if (type === 'wig') {   // white curled judge's wig
       const wm = toonMat(0xf3f1ea, 0.9, { surface: 'fabric' }), g = new THREE.Group(); head.add(g);
       const ball = (r, x, y, z) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), wm); m.position.set(x, y, z); m.castShadow = true; g.add(m); };

@@ -54,6 +54,6 @@ export const LUMEN_ENVIRONMENTS = {
   lumenCitadel() {
     const c = lumenCitadel({}), g = new THREE.Group(); g.add(c);
     const mt = lumenMountains({ radius: 1300, height: 420, color: 0x44546e, seed: 3 }); mt.position.y = -60; g.add(mt);
-    return { group: g, update: (t) => c.userData.tick(t), shadowExtent: 220, lighting: 'cragDay', lens: 'epic', ground: 0, far: 4000, spots: {}, cameraBounds: null };
+    return { group: g, update: (t) => c.userData.tick(t), shadowExtent: 190, lighting: 'cragDay', lens: 'epic', ground: 0, far: 4000, spots: {}, cameraBounds: null };
   },
 };

@@ -57,7 +57,7 @@ export function lumenForest({ seed = 8, trees = 230 } = {}) {
 export const HALL = { W: 78, z0: 46, z1: -170, H: 74, tableX: [-27, -9, 9, 27], tableZ: [30, -120] };
 export function lumenHall({ seed = 5, snuffAt = Infinity, snuffEnd = Infinity, relightAt = Infinity, relightEnd = Infinity, cheerAt = Infinity, cheerEnd = Infinity, fans = true } = {}) {
   const R = rng(seed), g = new THREE.Group(), B = new Builder(), { W, z0, z1, H } = HALL;
-  const stone = M(0xb9ab94, 0.92, { surface: 'stone' }), stoneD = M(0x8a7d68, 0.92, { surface: 'stone' }), wood = M(0x6a4528, 0.6, { surface: 'wood' }), woodD = M(0x3f2a16, 0.6, { surface: 'wood' }), brass = M(0xd9a93a, 0.3, { metalness: 0.85 }), floorM = M(0x7e725f, 0.8, { surface: 'stone', repeat: 1 });
+  const stone = M(0xb9ab94, 0.9, { surface: 'ashlar' }), stoneD = M(0x8a7d68, 0.9, { surface: 'ashlar' }), wood = M(0x6a4528, 0.6, { surface: 'wood' }), woodD = M(0x3f2a16, 0.6, { surface: 'wood' }), brass = M(0xd9a93a, 0.3, { metalness: 0.85 }), floorM = M(0x7e725f, 0.8, { surface: 'stone', repeat: 1 });
   const Lz = z0 - z1, cz = (z0 + z1) / 2;
   const ft = cv(512, 512, (x) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { x.fillStyle = (i + j) % 2 ? '#8a7d68' : '#5f5546'; x.fillRect(i * 64, j * 64, 64, 64); } }); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(W / 16, Lz / 16);
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, Lz), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.4, metalness: 0.05 })); fl.rotation.x = -Math.PI / 2; fl.position.z = cz; fl.receiveShadow = true; g.add(fl);

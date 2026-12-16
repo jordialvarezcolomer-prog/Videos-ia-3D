@@ -6,7 +6,7 @@
  * carrera, escaleras errantes, bosque de niebla, gran salón con el techo de estrellas, duelo épico contra Umbra y amanecer.
  * Casas: ALBA (sol, ámbar), MAREA (ola, turquesa), COMETA (cometa, violeta), ABETO (abeto, verde).
  */
-import { MIRA, MIRA_RACER, TOBI, VEYRA, UMBRA, KESH, BRYN, OLA, studentSpec } from '../../src/library/lumen_cast.js';
+import { MIRA, MIRA_RACER, TOBI, VEYRA, UMBRA, KESH, BRYN, OLA, studentSpec, riderSpec } from '../../src/library/lumen_cast.js';
 import { trackPoint, RINGS } from '../../src/scene/lumen_stadium.js';
 import { portraitSpots } from '../../src/scene/lumen_stairs.js';
 import { FOREST } from '../../src/scene/lumen_places.js';
@@ -14,12 +14,14 @@ import { FOREST } from '../../src/scene/lumen_places.js';
 export const MUSIC_FILE = new URL('./music.mp3', import.meta.url).pathname;
 export const DURATION = 89;
 const P = Math.PI, snap = (t) => Math.round(t * 30) / 30;
-const STARTS = { H1_castle: 0, H2_sport: 3.4, H3_duel: 6.4, B_stadium: 10, C_stairs: 25, D_forest: 38, E_hall: 48, F_duel: 57, G_dawn: 84, END: 89 };
+const STARTS = { H1_castle: 0, H2_sport: 3, H3_duel: 6, S0_castle: 9, B_stadium: 11.5, C_stairs: 24.5, D_forest: 35.5, E_hall: 45, F_duel: 53, G_dawn: 81, END: 89 };
+/** the first versions of C/D/E/F were authored on a different clock: their authored start times are kept so their cue times stay valid */
+const AUTH = { C_stairs: 25, D_forest: 38, E_hall: 48, F_duel: 57, G_dawn: 84 };
 
 function segment(id, environment, lighting, fill) {
   const ids = Object.keys(STARTS), i = ids.indexOf(id), t0 = STARTS[id], t1 = STARTS[ids[i + 1]];
   const S = { id, environment, lighting, t0, t1, cast: {}, props: {}, actions: [], shots: [], envParams: {} };
-  const L = (t) => +(t - t0).toFixed(3);
+  const L = (t) => +(t - (AUTH[id] ?? t0)).toFixed(3);
   const c = {
     S, t0, t1, L,
     cast: (k, spec, at, heading = 0, o = {}) => { S.cast[k] = { spec, at, heading, idle: 'idle', ...o }; },
@@ -37,36 +39,43 @@ const talk = (c, t, k, d) => c.at(t, k, 'talk', d);
 const WAND_UP = [0, 0, 0], WAND_FWD = [P, 0, 0];
 const easeOut = (u) => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
 
-// ───────────── the race: deterministic paths for the four brooms ─────────────
-const RACE = { t0: 12.2, a0: -0.25 };
-const OMEGA = { mira: (u) => (u < 5 ? 0.62 : 0.78), kesh: (u) => (u < 5 ? 0.69 : 0.64), bryn: () => 0.66, ola: () => 0.65 };
+// ───────────── the race: deterministic paths for the brooms ─────────────
+const RACE = { t0: 13.2, a0: -0.25 };
+const OMEGA = { mira: (u) => (u < 4.5 ? 0.71 : 0.9), kesh: (u) => (u < 4.5 ? 0.79 : 0.74), bryn: () => 0.76, ola: () => 0.75 };
 const LANE = { mira: 0.985, kesh: 1.025, bryn: 0.95, ola: 1.0 };
 const A_FIN = 2 * P - 0.35;
 const SS = {};
 for (const k of Object.keys(OMEGA)) { let a = RACE.a0, fin = null; const arr = []; for (let i = 0; i <= 600; i++) { const u = i * 0.05, w = OMEGA[k](u); if (a >= A_FIN && fin === null) fin = u; const dec = fin === null ? 1 : Math.exp(-(u - fin) * 0.9); a += w * dec * 0.05; arr.push(a); } SS[k] = { arr, fin }; }
+// extra riders scattered around the oval (they keep circling): angle = a0 + off + w·u
+const HOUSE_LIST = ['alba', 'marea', 'cometa', 'abeto'];
+const EX = {}; [[-0.10, 0.75, 0.90], [-0.18, 0.72, 1.06], [-0.28, 0.76, 0.97], [0.12, 0.73, 1.08], [0.26, 0.77, 0.92], [-0.40, 0.74, 1.02], [0.40, 0.71, 0.88], [-0.06, 0.78, 1.09], [0.34, 0.75, 1.04], [-0.5, 0.73, 0.94]].forEach(([off, w, lane], i) => { EX['x' + i] = { off, w, lane, house: HOUSE_LIST[(i + 1) % 4], i }; });
 const ang = (k, u) => { const i = Math.max(0, Math.min(599, Math.floor(u / 0.05))), f = u / 0.05 - i; return SS[k].arr[i] * (1 - f) + SS[k].arr[i + 1] * f; };
-const pos = (k, u) => { const a = ang(k, u), p = trackPoint(a, LANE[k]); return [p[0], p[1] + (k === 'mira' ? 0.4 : 0), p[2]]; };
+const pos = (k, u) => { if (EX[k]) { const e = EX[k], p = trackPoint(RACE.a0 + e.off + e.w * u, e.lane); return [p[0], p[1] + 0.2, p[2]]; } const a = ang(k, u), p = trackPoint(a, LANE[k]); return [p[0], p[1] + (k === 'mira' ? 0.4 : 0), p[2]]; };
 const tan = (k, u) => { const a = pos(k, u), b = pos(k, u + 0.08), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1; return d.map((v) => v / l); };
 const add = (p, v, k = 1) => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k];
 const side = (T) => [-T[2], 0, T[0]];
 const T_FIN = RACE.t0 + SS.mira.fin;
 const passTime = (k, a) => { for (let u = 0; u < 30; u += 0.02) if (ang(k, u) >= a) return RACE.t0 + u; return RACE.t0 + 30; };
-const U = (t) => t - RACE.t0;
 const inEllipse = (v) => (v[0] / 132) ** 2 + (v[2] / 82) ** 2;
-// cameras tied to the race (u = race time; the hook uses an offset so the pack is already mid-race)
+const orbPos = (u, a0 = 1.2) => { const a = a0 + 0.95 * u, p = trackPoint(a, 0.9); return [p[0], p[1] + 5 + Math.sin(u * 2.6) * 2.2, p[2]]; };
+// FAR cameras (the whole pack in perspective): all positions are tied to the same race clock as the brooms
 const mkRace = (uOff = 0, tBase = RACE.t0) => {
   const Uo = (t) => t - tBase + uOff;
-  const chaseBack = (k, t0, t1, { d = 9, h = 3, s = 0, look = 8, fov } = {}) => { const mk = (t) => { const u = Uo(t), p = pos(k, u), T = tan(k, u), N = side(T), c0 = add(add(p, T, -d), N, s); return [[c0[0], p[1] + h, c0[2]], add(p, T, look)]; }; const a = mk(t0), b = mk(t1); return camL(a[0], b[0], [a[1][0], a[1][1] + 1.6, a[1][2]], [b[1][0], b[1][1] + 1.6, b[1][2]], fov ? { fov } : {}); };
-  const chaseFront = (k, t0, t1, { d = 7.5, h = 1.8, s = 0, fov } = {}) => { const mk = (t) => { const u = Uo(t), p = pos(k, u), T = tan(k, u), N = side(T), c0 = add(add(p, T, d), N, s); return [[c0[0], p[1] + h, c0[2]], [p[0], p[1] + 1.6, p[2]]]; }; const a = mk(t0), b = mk(t1); return camL(a[0], b[0], a[1], b[1], fov ? { fov } : {}); };
-  const ringShot = (i, { dist = 20, s = 6, lift = 0, fov } = {}) => { const r = RINGS[i], p = r.pos, T = r.dir, N = side(T), ca = add(add(p, T, dist), N, s), cb = add(add(p, T, dist), N, -s), c0 = inEllipse(ca) < inEllipse(cb) ? ca : cb; return cam([c0[0], p[1] + lift, c0[2]], [c0[0] - T[0] * 3, p[1] + lift + 0.8, c0[2] - T[2] * 3], [p[0], p[1], p[2]], [p[0], p[1], p[2]], fov ? { fov } : {}); };
-  const sideShot = (k, t0, t1, { d = 14, h = 2.5, fov = 52 } = {}) => { const um = Uo((t0 + t1) / 2), p = pos(k, um), T = tan(k, um), N = side(T), c1 = add(p, N, d), c2 = add(p, N, -d), cc = inEllipse(c1) < inEllipse(c2) ? c1 : c2, a = pos(k, Uo(t0)), b = pos(k, Uo(t1)); return cam([cc[0], p[1] + h, cc[2]], [cc[0], p[1] + h, cc[2]], [a[0], a[1] + 1.8, a[2]], [b[0], b[1] + 1.8, b[2]], { fov, ease: 'linear' }); };
-  return { chaseBack, chaseFront, ringShot, sideShot, Uo };
+  const inward = (p, d, h) => { const T = [0, 0, 1], c1 = [p[0] * (1 - d / 100), 0, p[2] * (1 - d / 100)]; return [c1[0], p[1] + h, c1[2]]; };
+  const farSide = (k, t0, t1, { d = 58, h = 26, fov = 58 } = {}) => { const um = Uo((t0 + t1) / 2), p = pos(k, um), T = tan(k, um), N = side(T), c1 = add(p, N, d), c2 = add(p, N, -d), cc = inEllipse(c1) < inEllipse(c2) ? c1 : c2, a = pos(k, Uo(t0)), b = pos(k, Uo(t1)); return cam([cc[0], p[1] + h, cc[2]], [cc[0] + (b[0] - a[0]) * 0.02, p[1] + h + 1, cc[2] + (b[2] - a[2]) * 0.02], [a[0], a[1] + 1, a[2]], [b[0], b[1] + 1, b[2]], { fov, ease: 'linear' }); };
+  const farBack = (k, t0, t1, { d = 30, h = 12, s = 4, look = 20, fov = 60 } = {}) => { const mk = (t) => { const u = Uo(t), p = pos(k, u), T = tan(k, u), N = side(T), c0 = add(add(p, T, -d), N, s); return [[c0[0], p[1] + h, c0[2]], add(p, T, look)]; }; const a = mk(t0), b = mk(t1); return camL(a[0], b[0], [a[1][0], a[1][1] + 1, a[1][2]], [b[1][0], b[1][1] + 1, b[1][2]], { fov }); };
+  const ringFar = (i, { dist = 38, s = 12, lift = -1, fov = 58 } = {}) => { const r = RINGS[i], p = r.pos, T = r.dir, N = side(T), ca = add(add(p, T, dist), N, s), cb = add(add(p, T, dist), N, -s), c0 = inEllipse(ca) < inEllipse(cb) ? ca : cb; return cam([c0[0], p[1] + lift + 6, c0[2]], [c0[0] - T[0] * 2, p[1] + lift + 7, c0[2] - T[2] * 2], [p[0], p[1], p[2]], [p[0], p[1], p[2]], { fov }); };
+  /** a high camera on the opposite stand that pans with a rider */
+  const hiWide = (k, t0, t1, { h = 46, back = 70, fov = 60 } = {}) => { const um = Uo((t0 + t1) / 2), p = pos(k, um), c = [p[0] * 0.3, h, p[2] * 0.3], a = pos(k, Uo(t0)), b = pos(k, Uo(t1)); return cam(c, c, [a[0], a[1], a[2]], [b[0], b[1], b[2]], { fov, ease: 'linear' }); };
+  return { farSide, farBack, ringFar, hiWide, Uo };
 };
 const BROOMS = { mira: ['alba', 0xffd56a, MIRA_RACER], kesh: ['marea', 0x6fe8f0, KESH], bryn: ['cometa', 0xc9a8ff, BRYN], ola: ['abeto', 0x9be8a0, OLA] };
-/** four riders on brooms following the race line from segment start; `uOff` shifts the race clock (the hook starts mid-race) */
-function addRiders(c, uOff = 0, tRace = RACE.t0) {
-  Object.keys(BROOMS).forEach((k, i) => {
-    const [house, col, spec] = BROOMS[k], u0 = tRace > c.t0 ? 0 : uOff, p0 = pos(k, u0), T0 = tan(k, u0);
+const BCOL = { alba: 0xffd56a, marea: 0x6fe8f0, cometa: 0xc9a8ff, abeto: 0x9be8a0 };
+/** the pack of riders on brooms (4 named + 10 extras) and the glowing orb that circles the track; `uOff` shifts the race clock */
+function addRiders(c, uOff = 0, tRace = RACE.t0, { extras = 10 } = {}) {
+  const all = [...Object.keys(BROOMS).map((k) => [k, ...BROOMS[k]]), ...Object.keys(EX).slice(0, extras).map((k) => [k, EX[k].house, BCOL[EX[k].house], riderSpec(EX[k].house, EX[k].i)])];
+  all.forEach(([k, house, col, spec], i) => {
+    const u0 = tRace > c.t0 ? 0 : uOff, p0 = pos(k, u0), T0 = tan(k, u0);
     c.prop('g_' + k, 'lumenBroom', [p0[0], p0[1], p0[2]], { size: 1.25, color: col, accent: 0xffffff, seed: i + 1 }, { face: 'path', ry: Math.atan2(T0[0], T0[2]) });
     c.cast(k, spec, [p0[0], p0[2]], Math.atan2(T0[0], T0[2]), { idle: 'broomSit' });
     c.t0a(k, 'ride', 'g_' + k, [0, -0.3, -0.7]); c.t0a(k, 'play', 'broomSit', { blend: 0 });
@@ -74,84 +83,84 @@ function addRiders(c, uOff = 0, tRace = RACE.t0) {
     c.at(c.t0, null, 'propPath', 'g_' + k, keys);
   });
   c.t0a('mira', 'express', 'determined'); c.t0a('kesh', 'express', 'smug'); c.t0a('bryn', 'express', 'determined'); c.t0a('ola', 'express', 'neutral');
+  // the orb everyone chases: a sphere of light looping through the rings
+  const ok = [[0, ...orbPos(uOff)]]; for (let t = c.t0 + 0.2; t <= c.t1 + 0.01; t += 0.2) ok.push([+(t - c.t0).toFixed(3), ...orbPos((t - c.t0) + uOff + (tRace > c.t0 ? 0 : 0))]);
+  c.prop('orb', 'energyOrb', [ok[0][1], ok[0][2], ok[0][3]], { radius: 1.2, color: 0xffe08a, trail: 12, glow: 1.4 }); c.at(c.t0, null, 'propPath', 'orb', ok);
 }
 
 // ───────────── the duel stage: shared by the hook glimpse and the real duel ─────────────
 const MT = [-5.6, 4.75, 0.9], UT = [5.7, 5.3, 0.9];       // wand tips of Mira (−X) and Umbra (+X)
-function duelCast(c, { mass = true, massStart = -1 } = {}) {
+function duelCast(c, { mass = true, massStart = -1, reach = 1.2 } = {}) {
   c.cast('mira', MIRA, [-10, 0], P / 2, { idle: 'idle' }); c.cast('umb', UMBRA, [10, 0], -P / 2, { idle: 'idle' });
   c.cast('tobi', TOBI, [-17, 7], P / 2, { idle: 'idle' }); c.cast('veyra', VEYRA, [-30, -9], P / 2, { idle: 'idle' });
   [['alba', 0, -33, -15], ['marea', 1, -27, -17.5], ['cometa', 2, -36, -9], ['abeto', 3, -34, -3], ['alba', 4, -26, -5], ['marea', 5, -30, -19.5]].forEach(([h, i, x, z], k) => { c.cast('s' + k, studentSpec(h, i + 1), [x, z], P / 2 - 0.3, { idle: 'idle' }); c.t0a('s' + k, 'express', 'fear'); });
   for (const [who, key, color, ch0, ch1] of [['mira', 'wM', 0xffe0a0, 1e9, 1e9 + 1], ['umb', 'wU', 0xa07bff, 1e9, 1e9 + 1], ['tobi', 'wT', 0x9fe8ff, 1e9, 1e9 + 1], ['veyra', 'wV', 0xcfd8ff, 1e9, 1e9 + 1]]) { c.prop(key, 'lumenWand', [0, 0, 0], { color, chargeAt: ch0, chargeEnd: ch1, glow: 1 }); c.t0a(who, 'hold', key, 'handR', [0, 0.2, 0], WAND_UP); }
   c.t0a('mira', 'express', 'determined'); c.t0a('tobi', 'express', 'fear'); c.t0a('veyra', 'express', 'determined'); c.t0a('umb', 'express', 'smug');
-  if (mass) c.prop('umbraMass', 'umbra', [22, 1, -4], { size: 13, start: c.L(massStart), grow: 2.6, tendrils: 18, endAt: 1e9, reach: 1.2 });
+  if (mass) c.prop('umbraMass', 'umbra', [22, 1, -4], { size: 13, start: c.L(massStart), grow: 2.6, tendrils: 18, endAt: 1e9, reach });
 }
 const aimBoth = (c, t) => { c.at(t, 'umb', 'hold', 'wU', 'handR', [0, 0.45, 0], WAND_FWD); c.at(t, 'mira', 'hold', 'wM', 'handR', [0, 0.45, 0], WAND_FWD); };
-const pointLoop = (c, t0, t1, who) => { for (let t = t0; t < t1; t += 1.05) c.at(t, who, 'overlay', 'point'); };
+const pointLoop = () => {};
 
 // ═════════════════════════════════ SEGMENTS ═════════════════════════════════
 export const SEGMENTS = [
-  // ═══ HOOK 1 · 0–3.4 · el baluarte de Lumengarde, plano épico ═══
+  // ═══ HOOK 1 · 0–3 · el baluarte de Lumengarde, plano lejano en perspectiva (casi quieto) ═══
   segment('H1_castle', 'lumenCitadel', 'cragDay', (c) => {
-    c.shot(0, cam([-215, 132, 245], [-165, 158, 205], [0, 205, 0], [6, 222, 0], { ease: 'cameraGentle', fov: 62 }));
+    c.shot(0, cam([-430, 175, 540], [-410, 180, 520], [0, 205, 0], [4, 207, 0], { ease: 'cameraGentle', fov: 38 }));
   }),
 
-  // ═══ HOOK 2 · 3.4–6.4 · la carrera de los aros (relámpagos) ═══
+  // ═══ HOOK 2 · 3–6 · la carrera de aros: muchos jinetes en escoba y la esfera de luz, desde lejos ═══
   segment('H2_sport', 'lumenStadium', 'stadiumDusk', (c) => {
-    const R = mkRace(4.2, c.t0), t = c.t0;
+    const R = mkRace(1.2, c.t0), t = c.t0;
     c.env({ cheerAt: 0, cheerEnd: 99 });
-    addRiders(c, 4.2, c.t0);
-    c.shot(t, { ...R.ringShot(2, { dist: 19, s: 6, lift: -2.5, fov: 58 }), ease: 'linear' });
-    c.shot(t + 0.8, R.chaseFront('mira', t + 0.8, t + 1.7, { d: 7, h: 1.8, s: 1.2, fov: 46 }));
-    c.shot(t + 1.7, R.sideShot('kesh', t + 1.7, t + 2.4, { d: 12, h: 1.8, fov: 46 }));
-    c.shot(t + 2.4, R.chaseBack('mira', t + 2.4, t + 3.0, { d: 7, h: 2.2, s: 1.6, look: 8, fov: 52 }));
+    addRiders(c, 1.2, c.t0, { extras: 10 });
+    { const m0 = pos('mira', 1.2), m1 = pos('mira', 2.7), m2 = pos('mira', 4.2); const c1 = [m0[0] * 0.1 - 20, 62, m0[2] * 0.1 + 100]; c.shot(t, cam(c1, [c1[0] + 3, c1[1] + 1, c1[2]], [m0[0], 14, m0[2]], [m1[0], 14, m1[2]], { fov: 62, ease: 'linear' })); const c2 = [-m1[0] * 0.55, 46, -m1[2] * 0.55 + 20]; c.shot(t + 1.5, cam(c2, [c2[0], c2[1] + 1, c2[2]], [m1[0], 14, m1[2]], [m2[0], 14, m2[2]], { fov: 62, ease: 'linear' })); }
   }),
 
-  // ═══ HOOK 3 · 6.4–10 · el choque de conjuros ═══
+  // ═══ HOOK 3 · 6–9 · el choque de poderes, en perspectiva ═══
   segment('H3_duel', 'lumenTerrace', 'duelNight', (c) => {
     c.env({ snuffAt: 0, snuffEnd: 0.5 });
-    duelCast(c, { massStart: -2 });
+    duelCast(c, { massStart: -2, reach: 0.85 });
     const t = c.t0, mid = [-1.2, 5.0, 0.9];
-    aimBoth(c, t - 0.05); c.t0a('mira', 'overlay', 'point'); c.t0a('umb', 'overlay', 'point'); pointLoop(c, t + 0.9, c.t1, 'mira'); pointLoop(c, t + 0.95, c.t1, 'umb');
+    aimBoth(c, t - 0.05); c.t0a('mira', 'play', 'castFwd', { blend: 0 }); c.t0a('umb', 'play', 'castFwd', { blend: 0 });
     c.t0a('mira', 'express', 'angry'); c.t0a('umb', 'express', 'angry');
     c.prop('bM', 'lightBeam', [0, 0, 0], { from: MT, to: mid, radius: 0.55, color: 0xffcf6a, core: 0xfff4d0, start: 0, end: 99 });
     c.prop('bU', 'lightBeam', [0, 0, 0], { from: UT, to: mid, radius: 0.7, color: 0x9a6bff, core: 0xe6d8ff, start: 0, end: 99 });
     c.prop('sM', 'sigil', [MT[0] + 1.6, 4.8, 0.9], { radius: 3.6, color: 0xffd56a, start: 0, end: 99, facing: [1, 0, 0] }); c.prop('sU', 'sigil', [UT[0] - 1.6, 5.3, 0.9], { radius: 4.2, color: 0xa070ff, start: 0, end: 99, facing: [-1, 0, 0] });
     c.prop('ring', 'shockRing', [mid[0], 0, mid[2]], { at: 0.2, radius: 20, count: 4, gap: 0.5, color: 0xffe9b0 });
     c.prop('arcs', 'boltArc', [0, 0, 0], { from: mid, to: [-3, 0.3, 5], start: 0, end: 99, color: 0xffe0a0, jag: 1.0 }); c.prop('arcs2', 'boltArc', [0, 0, 0], { from: mid, to: [3.5, 0.3, -3], start: 0, end: 99, color: 0xb08cff, jag: 1.0 });
-    c.shot(t, { type: 'push', subject: 'mira', framing: 'close', az: 0.95, el: 0.0, dist: 6.5, push: 0.08 });
-    c.shot(t + 0.85, { type: 'push', subject: 'umb', framing: 'close', az: -1.0, el: -0.05, dist: 6.5, push: 0.08 });
-    c.shot(t + 1.7, cam([0, 6, 18], [0, 5.6, 14], [-1, 5, 0.9], [-1, 5, 0.9], { fov: 50 }));
-    c.shot(t + 2.55, cam([-1, 4.4, 8], [-1, 5, 5], [-1.2, 5, 0.9], [-1.2, 5, 0.9], { fov: 56 }));
+    c.shot(t, cam([-5, 8.5, 64], [-2, 8, 58], [-1, 5, 0.9], [-1, 5, 0.9], { fov: 50 }));
+    c.shot(t + 1.5, cam([-34, 16, 52], [-28, 15, 48], [-1, 5, 0.9], [-1, 5, 0.9], { fov: 50 }));
   }),
 
-  // ═══ 10–25 · LA CARRERA DE LOS AROS (en escoba) ═══
+  // ═══ 9–11.5 · el castillo otra vez: empieza la historia ═══
+  segment('S0_castle', 'lumenCitadel', 'cragDay', (c) => {
+    c.shot(9, cam([360, 235, 470], [330, 240, 440], [0, 205, 0], [-4, 208, 0], { ease: 'cameraGentle', fov: 40 }));
+  }),
+
+  // ═══ 11.5–24.5 · LA CARRERA DE LOS AROS: todo desde lejos, cámaras combinadas ═══
   segment('B_stadium', 'lumenStadium', 'stadiumDusk', (c) => {
-    const R = mkRace(0);
-    c.env({ cheerAt: c.L(T_FIN - 1.0), cheerEnd: 99 });
-    addRiders(c, 0, RACE.t0);
-    c.shot(10, { type: 'push', subject: 'mira', framing: 'medium', az: 0.7, el: -0.02, dist: 8.5, push: 0.1 });
-    c.at(11.0, 'kesh', 'express', 'smug'); c.at(11.0, 'kesh', 'lookAt', 'mira');
-    c.shot(11.0, { type: 'push', subject: 'kesh', framing: 'close', az: 0.5, el: -0.02, dist: 8.2, push: 0.1 });
-    c.at(RACE.t0 - 0.1, 'kesh', 'lookAt', null);
+    const R = mkRace(0), T = c.t0;
+    c.env({ cheerAt: c.L(T_FIN - 1.2), cheerEnd: 99 });
+    addRiders(c, 0, RACE.t0, { extras: 8 });
     const p1 = passTime('mira', RINGS[1].a), p3 = passTime('mira', RINGS[3].a), p5 = passTime('mira', RINGS[5].a), p7 = passTime('mira', RINGS[7].a);
-    c.shot(RACE.t0, R.sideShot('mira', RACE.t0, RACE.t0 + 1.3, { d: 13, h: 2.4, fov: 46 }));
-    c.shot(RACE.t0 + 1.3, R.chaseBack('bryn', RACE.t0 + 1.3, p1 - 0.6, { d: 7, h: 2.4, s: 2, look: 8, fov: 50 }));
-    c.shot(p1 - 0.6, R.ringShot(1, { dist: 18, s: 6, lift: -2.5, fov: 56 }));
-    c.shot(p1 + 0.6, R.chaseFront('kesh', p1 + 0.6, p1 + 1.8, { d: 7, h: 1.7, s: 1.2, fov: 44 }));
-    c.at(p1 + 0.6, 'kesh', 'express', 'smug'); c.at(p1 + 0.6, 'mira', 'express', 'determined');
-    c.shot(p1 + 1.8, R.sideShot('mira', p1 + 1.8, p1 + 3.0, { d: 12, h: 2.2, fov: 44 }));
-    c.shot(p1 + 3.0, R.chaseFront('mira', p1 + 3.0, p5 - 0.8, { d: 7, h: 1.7, s: -1.2, fov: 46 }));
-    c.at(p5 - 2.0, 'kesh', 'express', 'angry'); c.at(p5 - 2.0, 'mira', 'express', 'joy');
-    c.shot(p5 - 0.8, R.ringShot(5, { dist: 17, s: 6, lift: -2, fov: 56 }));
-    c.shot(p5 + 0.4, R.chaseBack('mira', p5 + 0.4, p5 + 1.5, { d: 6.5, h: 2.0, s: -2.2, look: 7, fov: 46 }));
-    c.shot(p5 + 1.5, R.sideShot('kesh', p5 + 1.5, p7 - 0.7, { d: 12, h: 1.6, fov: 44 }));
-    c.shot(p7 - 0.7, R.ringShot(7, { dist: 20, s: 7, lift: -2.5, fov: 56 }));
-    c.at(T_FIN - 0.1, null, 'fx', 'confetti', { center: [96, 8, -20], count: 300, spread: 28, height: 36, duration: 5 });
+    const g0 = pos('mira', 0), gT = tan('mira', 0);
+    // the grid seen from a distance: every rider lined up, the orb overhead
+    c.shot(T, cam([g0[0] * 0.3, g0[1] + 20, g0[2] * 0.3 + 4], [g0[0] * 0.32, g0[1] + 21, g0[2] * 0.32 + 3], [g0[0], g0[1] + 1, g0[2] - 2], [g0[0], g0[1] + 1, g0[2] - 2], { fov: 58, ease: 'cameraGentle' }));
+    c.at(RACE.t0 - 0.2, 'kesh', 'express', 'smug');
+    const list = [
+      [RACE.t0, R.farSide('mira', RACE.t0, p1 - 0.9, { d: 46, h: 22, fov: 58 })],
+      [p1 - 0.9, R.ringFar(1, { dist: 54, s: 14, lift: -2 })],
+      [p1 + 0.9, R.hiWide('mira', p1 + 0.9, p3 - 0.8, { h: 28, back: 26, fov: 58 })],
+      [p3 - 0.8, R.ringFar(3, { dist: 56, s: 15, lift: -1 })],
+      [p3 + 0.9, R.farBack('kesh', p3 + 0.9, p5 - 0.9, { d: 34, h: 13, s: 6, look: 22, fov: 60 })],
+      [p5 - 0.9, R.ringFar(5, { dist: 54, s: 14, lift: -1.5 })],
+      [p5 + 0.9, R.farSide('mira', p5 + 0.9, p7 - 0.8, { d: 42, h: 14, fov: 56 })],
+      [p7 - 0.8, R.ringFar(7, { dist: 58, s: 15, lift: -1 })],
+      [T_FIN + 0.9, R.hiWide('mira', T_FIN + 0.9, c.t1 - 0.4, { h: 28, back: 26, fov: 58 })],
+    ].sort((a, b) => a[0] - b[0]); let last = T; for (const [t, spec] of list) if (t >= last + 1.0 && t < c.t1 - 0.5) { c.shot(t, spec); last = t; }
+    c.at(p1 + 0.9, 'kesh', 'express', 'smug'); c.at(p5 - 1.8, 'kesh', 'express', 'angry'); c.at(p5 - 1.8, 'mira', 'express', 'joy');
+    c.at(T_FIN - 0.1, null, 'fx', 'confetti', { center: [96, 8, -20], count: 320, spread: 30, height: 38, duration: 5 });
     c.at(T_FIN + 0.4, 'mira', 'overlay', 'cheer'); c.at(T_FIN + 0.2, 'mira', 'express', 'joy'); c.at(T_FIN + 0.5, 'kesh', 'express', 'sad'); c.at(T_FIN + 1.0, 'bryn', 'express', 'sad');
-    c.shot(T_FIN + 0.5, R.sideShot('mira', T_FIN + 0.5, T_FIN + 1.8, { d: 9, h: 1.8, fov: 46 }));
-    const fp = pos('mira', U(T_FIN));
-    c.shot(c.t1 - 1.5, cam([fp[0] * 0.78, 7, fp[2] * 0.78], [fp[0] * 0.8, 8, fp[2] * 0.8], [fp[0] * 1.32, 30, fp[2] * 1.32], [fp[0] * 1.3, 40, fp[2] * 1.3], { fov: 68 }));
   }),
 
   // ═══ 25–38 · LAS ESCALERAS ERRANTES ═══
@@ -277,18 +286,18 @@ export const SEGMENTS = [
     // ── stage business ──
     c.at(57.4, 'mira', 'faceTo', { x: 10, z: 0 }); c.at(58.1, 'umb', 'express', 'angry'); c.at(58.1, 'umb', 'overlay', 'pointUp');
     c.at(58.1, 'tobi', 'express', 'shock'); c.at(60.4, 'mira', 'express', 'determined'); c.at(61.0, 'veyra', 'overlay', 'pointUp'); c.at(61.0, 'veyra', 'faceTo', { x: 0, z: 0 });
-    c.at(62.0, 'umb', 'hold', 'wU', 'handR', [0, 0.45, 0], WAND_FWD); c.at(62.0, 'umb', 'overlay', 'point'); c.at(62.0, 'umb', 'express', 'smug'); c.at(62.8, 'umb', 'overlay', 'point'); c.at(63.6, 'umb', 'overlay', 'point');
-    c.at(63.7, 'mira', 'hold', 'wM', 'handR', [0, 0.45, 0], WAND_FWD); c.at(63.7, 'mira', 'overlay', 'point'); c.at(63.7, 'mira', 'express', 'angry');
-    pointLoop(c, 64.7, 72.9, 'mira'); pointLoop(c, 64.7, 72.9, 'umb'); for (let t = 71.0; t < 72.9; t += 1.05) c.at(t, 'tobi', 'overlay', 'point');
+    c.at(62.0, 'umb', 'hold', 'wU', 'handR', [0, 0.45, 0], WAND_FWD); c.at(62.0, 'umb', 'play', 'castFwd', { blend: 0.25 }); c.at(62.0, 'umb', 'express', 'smug');
+    c.at(63.7, 'mira', 'hold', 'wM', 'handR', [0, 0.45, 0], WAND_FWD); c.at(63.7, 'mira', 'play', 'castFwd', { blend: 0.25 }); c.at(63.7, 'mira', 'express', 'angry');
+    c.at(71.0, 'tobi', 'play', 'castFwd', { blend: 0.25 });
     c.at(71.0, 'tobi', 'hold', 'wT', 'handR', [0, 0.45, 0], WAND_FWD); c.at(71.0, 'tobi', 'express', 'determined');
     c.at(67.9, 'mira', 'express', 'fear'); c.at(69.0, 'umb', 'express', 'joy'); c.at(70.4, 'mira', 'express', 'sad'); c.at(70.4, 'umb', 'express', 'angry');
     // thrown: float up, slide back, lie flat
-    c.at(72.9, 'mira', 'express', 'shock'); c.at(72.9, 'mira', 'float', 3.4, 0.07); c.at(72.9, 'umb', 'express', 'joy');
+    c.at(72.9, 'mira', 'play', 'idle', { blend: 0.05 }); c.at(72.9, 'mira', 'express', 'shock'); c.at(72.9, 'mira', 'float', 3.4, 0.07); c.at(72.9, 'umb', 'express', 'joy');
     for (let k = 1; k <= 18; k++) c.at(72.9 + k * 0.045, 'mira', 'setPosition', -10 - 11 * easeOut(k / 18), 0.5, P / 2);
     c.at(73.35, 'mira', 'float', 0, 0.12); c.at(73.45, 'mira', 'lie', 1); c.at(73.1, 'tobi', 'express', 'shock'); c.at(73.4, 'umb', 'express', 'smug');
     c.at(73.0, 'mira', 'hold', 'wM', 'handR', [0, 0.2, 0], WAND_UP);
     // she rises: determination, the wand lifted to the sky
-    c.at(75.0, 'mira', 'express', 'determined'); c.at(75.8, 'mira', 'lie', 0); c.at(76.0, 'mira', 'overlay', 'pointUp'); c.at(76.0, 'mira', 'express', 'angry');
+    c.at(75.0, 'mira', 'express', 'determined'); c.at(75.8, 'mira', 'lie', 0); c.at(76.0, 'mira', 'play', 'castUp', { blend: 0.3 }); c.at(76.0, 'mira', 'express', 'angry');
     c.at(78.0, 'mira', 'express', 'joy'); c.at(78.0, 'tobi', 'express', 'surprise'); c.at(78.4, 'umb', 'express', 'fear'); c.at(78.4, 'umb', 'overlay', 'panicArms');
     c.at(80.8, 'umb', 'overlay', 'reactShock'); c.at(80.8, 'umb', 'express', 'shock'); c.at(81.6, 'umb', 'hide');
     for (let k = 0; k < 6; k++) { c.at(81.4 + k * 0.06, 's' + k, 'express', 'joy'); c.at(81.6 + k * 0.08, 's' + k, 'overlay', 'cheer'); }
@@ -320,13 +329,13 @@ export const SEGMENTS = [
     c.shot(79.6, { type: 'push', subject: 'umb', framing: 'close', az: -1.0, el: 0.1, dist: 6.5, push: 0.1 });
     c.shot(80.3, cam([18, 3.2, 18], [14, 4, 14], [10, 5.5, 0], [10, 5.5, 0], { fov: 58 }));
     c.shot(81.2, cam([-12, 3, 26], [-10, 18, 34], [-8, 6, 0], [-2, 34, -20], { fov: 66, ease: 'cameraGentle' }));
-    c.shot(82.6, { type: 'push', subject: 'mira', framing: 'medium', az: 0.5, el: -0.05, dist: 9, push: 0.08 });
+    c.shot(82.6, cam([-18, 6, 34], [-16, 9, 42], [-16, 4, 2], [-14, 10, 0], { fov: 60, ease: 'cameraGentle' }));
   }),
 
-  // ═══ 84–89 · AMANECER: el baluarte, las estrellas de vuelta ═══
+  // ═══ 81–89 · AMANECER: el baluarte, las estrellas de vuelta ═══
   segment('G_dawn', 'lumenCitadel', 'relitDawn', (c) => {
-    c.prop('whale2', 'lightSpirit', [0, 0, 0], { length: 70, start: 0, end: 99, rise: 0.4, color: 0xffe2a8, rimColor: 0xfff6dc, deep: 0xff9a5a, path: [[0, -330, 250, 120], [2.6, -90, 255, -40], [5.6, 220, 280, -200]] });
-    c.shot(84, cam([-310, 150, 350], [-270, 190, 330], [0, 200, 0], [4, 214, 0], { ease: 'cameraGentle', fov: 62 }));
+    c.prop('whale2', 'lightSpirit', [0, 0, 0], { length: 80, start: 0, end: 99, rise: 0.4, color: 0xffe2a8, rimColor: 0xfff6dc, deep: 0xff9a5a, path: [[0, -420, 250, 150], [3, -120, 262, -20], [8, 260, 290, -240]] });
+    c.shot(81, cam([-300, 160, 420], [-262, 178, 392], [0, 205, 0], [4, 214, 0], { ease: 'cameraGentle', fov: 42 }));
   }),
 ];
 

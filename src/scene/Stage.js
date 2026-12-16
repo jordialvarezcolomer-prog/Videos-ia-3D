@@ -167,10 +167,10 @@ export const LIGHTING = {
   },
   cragDay: {
     desc: 'Dramatic afternoon over the crag: warm low gold sun breaking through towering clouds, blue-grey sky, haze in the valley, long cold shadows, strong bloom on the sun and lamps.',
-    sun: { color: 0xffd9a0, intensity: 3.3, pos: [-140, 90, 110] },
-    hemi: { sky: 0x8fb4e0, ground: 0x4a4a3a, intensity: 0.9 },
+    sun: { color: 0xffe0b0, intensity: 3.8, pos: [-140, 90, 110] },
+    hemi: { sky: 0x8fb4e0, ground: 0x3a3a30, intensity: 0.7 },
     sky: { top: 0x2a5aa8, mid: 0x6f9ad0, bottom: 0xe8d4b8, sunGlow: 0xffe6b0, sunDir: [-0.6, 0.35, 0.7] },
-    fog: { color: 0xa8bcd0, density: 0.0016 }, exposure: 1.02, fill: 0.45, rim: 1.3, env: 0.7,
+    fog: { color: 0xa8bcd0, density: 0.0005 }, exposure: 1.0, fill: 0.45, rim: 1.3, env: 0.7,
     bloom: { strength: 0.3, radius: 0.6, threshold: 1.6 },
   },
   auroraNight: {
@@ -218,7 +218,7 @@ export const LIGHTING = {
     sun: { color: 0xffd9a8, intensity: 2.8, pos: [-80, 50, 110] },
     hemi: { sky: 0x9fd8ff, ground: 0x6a5a4a, intensity: 1.0 },
     sky: { top: 0x2a4fa8, mid: 0xf0a888, bottom: 0xffd9a0, sunGlow: 0xfff0c0, sunDir: [-0.6, 0.2, 0.7] },
-    fog: { color: 0xf0c9a8, density: 0.0018 }, exposure: 1.1, fill: 0.5, rim: 1.2, env: 0.6,
+    fog: { color: 0xf0c9a8, density: 0.0004 }, exposure: 1.05, fill: 0.5, rim: 1.2, env: 0.6,
     bloom: { strength: 0.25, radius: 0.5, threshold: 1.7 },
   },
   heaven: {
