@@ -107,7 +107,7 @@ export function lightBeam({ from = [0, 3, 0], to = [0, 3, 20], radius = 0.45, co
   const g = new THREE.Group(), outer = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 20, 1, true), beamMat(color, 1.2)), inner = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 16, 1, true), beamMat(core, 1.8, 1.6));
   [outer, inner].forEach((m) => { m.frustumCulled = false; m.renderOrder = 5; g.add(m); });
   const L = between(outer, from, to); between(inner, from, to);
-  const fl = flare ? glowSprite(color, radius * 9, 0.9) : null, fl0 = flare ? glowSprite(core, radius * 6, 0.8) : null;
+  const fl = flare ? glowSprite(color, radius * 6, 0.6) : null, fl0 = flare ? glowSprite(core, radius * 3.5, 0.5) : null;
   if (fl) { fl.position.set(...to); fl0.position.set(...from); g.add(fl, fl0); }
   g.userData.tick = (t) => {
     const a = env(t, start, end, rise, fall) * strength, vis = a > 0.001; g.visible = vis; if (!vis) return;
@@ -116,7 +116,7 @@ export function lightBeam({ from = [0, 3, 0], to = [0, 3, 20], radius = 0.45, co
     // re-seat the cylinders so growing beams stay attached at `from`
     const A = new THREE.Vector3(...from), B = new THREE.Vector3(...to), d = B.clone().sub(A);
     for (const m of [outer, inner]) m.position.copy(A).addScaledVector(d, 0.5 * reach);
-    if (fl) { fl.position.copy(A).addScaledVector(d, reach); fl.material.opacity = a * 0.8; fl0.material.opacity = a * 0.7; fl.scale.setScalar(radius * (8 + Math.sin(t * 40) * 1.2)); }
+    if (fl) { fl.position.copy(A).addScaledVector(d, reach); fl.material.opacity = a * 0.55; fl0.material.opacity = a * 0.45; fl.scale.setScalar(radius * (5.5 + Math.sin(t * 40) * 0.8)); }
   };
   g.userData.tick(-9);
   return g;

@@ -26,7 +26,7 @@ const flightEnd = (f) => { const L = f.steps * RUN, d = [-Math.sin(f.h), -Math.c
 export function stairsHeight(x, z) {
   let y = 0;
   for (const [, [cx, cy, cz]] of Object.entries(LANDINGS)) if (Math.abs(x - cx) <= 7 && Math.abs(z - cz) <= 7) y = Math.max(y, cy);
-  for (const f of Object.values(FLIGHTS)) { if (f.moving) continue; const dx = x - f.at[0], dz = z - f.at[2], fx = -Math.sin(f.h), fz = -Math.cos(f.h), along = dx * fx + dz * fz, side = dx * -fz + dz * fx; if (Math.abs(side) <= WIDTH / 2 && along >= -0.4 && along <= f.steps * RUN + 0.4) y = Math.max(y, f.at[1] + Math.min(f.steps, Math.max(0, Math.floor(along / RUN) + 1)) * RISE); }
+  for (const f of Object.values(FLIGHTS)) { if (f.moving) continue; const dx = x - f.at[0], dz = z - f.at[2], fx = -Math.sin(f.h), fz = -Math.cos(f.h), along = dx * fx + dz * fz, side = dx * -fz + dz * fx; if (Math.abs(side) <= WIDTH / 2 && along >= -0.4 && along <= f.steps * RUN + 0.4) y = Math.max(y, f.at[1] + Math.min(f.steps, Math.max(0, along / RUN + 0.5)) * RISE); }
   return y;
 }
 
@@ -91,12 +91,12 @@ export function portrait({ who = 0, w = 5.2, h = 6.6, seed = 1, period = 5 } = {
   const frame = new THREE.Group();
   frame.add(mesh(new THREE.BoxGeometry(w + 1.1, h + 1.1, 0.5), gold, 0, 0, -0.1)); frame.add(mesh(new THREE.BoxGeometry(w + 0.5, h + 0.5, 0.56), wood, 0, 0, -0.08));
   const tex = [0, 1, 2].map((q) => portraitTex(k, q, who * 3 + 1));
-  const mat = new THREE.MeshStandardMaterial({ map: tex[0], roughness: 0.7, emissive: 0x151515, emissiveMap: tex[0] });
-  const pic = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); pic.position.z = 0.2; frame.add(pic);
+  const mats = tex.map((t) => new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, emissive: 0x151515, emissiveMap: t, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mats[0]); pic.position.z = 0.3; frame.add(pic);
   const plate = mesh(new THREE.BoxGeometry(w * 0.7, 0.55, 0.12), gold, 0, -h / 2 - 0.9, 0.05); frame.add(plate);
-  const nm = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.66, 0.46), new THREE.MeshBasicMaterial({ map: cv(256, 36, (x, ww, hh) => { x.fillStyle = '#3a2408'; x.font = '900 24px "Arial Black", Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(k.n, ww / 2, hh / 2 + 1, ww - 10); }), transparent: true })); nm.position.set(0, -h / 2 - 0.9, 0.13); frame.add(nm);
+  const nm = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.66, 0.46), new THREE.MeshBasicMaterial({ map: cv(256, 36, (x, ww, hh) => { x.fillStyle = '#3a2408'; x.font = '900 24px "Arial Black", Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(k.n, ww / 2, hh / 2 + 1, ww - 10); }), transparent: true })); nm.position.set(0, -h / 2 - 0.9, 0.16); frame.add(nm);
   g.add(frame); const ph = R() * period, cur = { f: -1 };
-  g.userData.tick = (t) => { const u = ((t + ph) % period) / period; const f = u > 0.8 && u < 0.86 ? 1 : u > 0.9 && u < 0.97 ? 2 : 0; if (f !== cur.f) { cur.f = f; mat.map = tex[f]; mat.emissiveMap = tex[f]; mat.needsUpdate = true; } frame.rotation.z = Math.sin(t * 0.7 + ph) * 0.006; };
+  g.userData.tick = (t) => { const u = ((t + ph) % period) / period; const f = u > 0.8 && u < 0.86 ? 1 : u > 0.9 && u < 0.97 ? 2 : 0; if (f !== cur.f) { cur.f = f; pic.material = mats[f]; } };
   g.userData.tick(0);
   return g;
 }

@@ -94,6 +94,15 @@ export const CLIPS = {
     ],
   }),
 
+  broomSit: posed('broomSit', {
+    category: 'idle', loop: true, duration: 3,
+    description: 'Riding a flying broom: seated astride, legs hanging forward and bent, torso leaning into the wind, both hands gripping the shaft ahead.',
+    keys: [
+      { t: 0, pose: { 'hips.py': -0.55, 'hipL.rx': -0.75, 'hipR.rx': -0.55, 'kneeL.rx': 1.05, 'kneeR.rx': 0.8, 'shoulderL.rx': -1.2, 'shoulderR.rx': -1.2, 'shoulderL.rz': 0.12, 'shoulderR.rz': -0.12, 'elbowL.rx': 0.35, 'elbowR.rx': 0.35, 'spine.rx': -0.28, 'head.rx': 0.2 } },
+      { t: 1.5, pose: { 'hips.py': -0.55, 'hipL.rx': -0.8, 'hipR.rx': -0.5, 'kneeL.rx': 1.1, 'kneeR.rx': 0.75, 'shoulderL.rx': -1.25, 'shoulderR.rx': -1.15, 'shoulderL.rz': 0.12, 'shoulderR.rz': -0.12, 'elbowL.rx': 0.4, 'elbowR.rx': 0.3, 'spine.rx': -0.32, 'head.rx': 0.24 } },
+    ],
+  }),
+
   // ═══════════════════════ LOCOMOTION ONE-SHOTS ═══════════════════════
   jump: posed('jump', {
     category: 'locomotion', duration: 1.25, blendIn: 0.8,

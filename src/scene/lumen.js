@@ -9,6 +9,7 @@ import { starDome, aurora } from './props_lumenfx.js';
 import { rng, M } from './lumen_common.js';
 import { lumenStadium, STADIUM } from './lumen_stadium.js';
 import { lumenStairs, stairsHeight } from './lumen_stairs.js';
+import { lumenCitadel } from './lumen_citadel.js';
 import { lumenForest, lumenHall, lumenTerrace } from './lumen_places.js';
 
 export const LUMEN_ENVIRONMENTS = {
@@ -49,5 +50,10 @@ export const LUMEN_ENVIRONMENTS = {
   lumenTerrace() {
     const t = lumenTerrace({}); const g = new THREE.Group(); g.add(t);
     return { group: g, update: (tt) => t.userData.tick(tt), configure: (p) => t.userData.cfg(p), shadowExtent: 75, lighting: 'duelNight', lens: 'epic', ground: 0, far: 3500, spots: { center: [0, 0] }, cameraBounds: null };
+  },
+  lumenCitadel() {
+    const c = lumenCitadel({}), g = new THREE.Group(); g.add(c);
+    const mt = lumenMountains({ radius: 1300, height: 420, color: 0x44546e, seed: 3 }); mt.position.y = -60; g.add(mt);
+    return { group: g, update: (t) => c.userData.tick(t), shadowExtent: 220, lighting: 'cragDay', lens: 'epic', ground: 0, far: 4000, spots: {}, cameraBounds: null };
   },
 };

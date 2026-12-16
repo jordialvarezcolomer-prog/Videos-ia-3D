@@ -1061,3 +1061,5 @@ export * from './props_hog.js';
 export * from './props_hogspells.js';
 export * from './props_hogplaces.js';
 export * from './props_hoghall.js';
+export * from './props_lumenspells.js';
+export * from './lumen_citadel.js';

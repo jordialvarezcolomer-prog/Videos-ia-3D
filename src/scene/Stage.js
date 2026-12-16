@@ -165,6 +165,14 @@ export const LIGHTING = {
     sky: { top: 0x9ec8ff, mid: 0xcfe4ff, bottom: 0xf2ead8, sunGlow: 0xfff0d0, sunDir: [-0.5, 1, 0.3] },
     fog: { color: 0xe8dcc4, near: 90, far: 320 }, exposure: 1.08, fill: 0.6, rim: 0.5, env: 0.5,
   },
+  cragDay: {
+    desc: 'Dramatic afternoon over the crag: warm low gold sun breaking through towering clouds, blue-grey sky, haze in the valley, long cold shadows, strong bloom on the sun and lamps.',
+    sun: { color: 0xffd9a0, intensity: 3.3, pos: [-140, 90, 110] },
+    hemi: { sky: 0x8fb4e0, ground: 0x4a4a3a, intensity: 0.9 },
+    sky: { top: 0x2a5aa8, mid: 0x6f9ad0, bottom: 0xe8d4b8, sunGlow: 0xffe6b0, sunDir: [-0.6, 0.35, 0.7] },
+    fog: { color: 0xa8bcd0, density: 0.0016 }, exposure: 1.02, fill: 0.45, rim: 1.3, env: 0.7,
+    bloom: { strength: 0.3, radius: 0.6, threshold: 1.6 },
+  },
   auroraNight: {
     desc: 'Lumengarde at night: green-teal auroras, a cold green moon key from the front, deep blue sky with a green glow on the horizon, mist (FogExp2), bloom on the lamps.',
     sun: { color: 0xd6f0ff, intensity: 2.6, pos: [-90, 100, 150] },
