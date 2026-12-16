@@ -200,7 +200,7 @@ export const SEGMENTS = [
   segment('D_forest', 'lumenForest', 'mistForest', (c) => {
     const px = (z) => FOREST.pathX(z);
     c.cast('mira', MIRA, [px(30) - 1.5, 30], P, { idle: 'idle' }); c.cast('tobi', TOBI, [px(34) + 1.6, 34], P, { idle: 'idle' });
-    c.prop('wM', 'lumenWand', [0, 0, 0], { color: 0xffe0a0, chargeAt: 0, chargeEnd: 2 }); c.prop('wT', 'lumenWand', [0, 0, 0], { color: 0x9fe8ff, glow: 0.9, chargeAt: 0, chargeEnd: 2 });
+    c.prop('wM', 'lumenWand', [0, 0, 0], { color: 0xffe0a0, glow: 0.4, chargeAt: 0, chargeEnd: 2 }); c.prop('wT', 'lumenWand', [0, 0, 0], { color: 0x9fe8ff, glow: 0.35, chargeAt: 0, chargeEnd: 2 });
     c.t0a('mira', 'hold', 'wM', 'handR', [0, 0.2, 0], WAND_UP); c.t0a('tobi', 'hold', 'wT', 'handR', [0, 0.2, 0], WAND_UP);
     c.prop('shard', 'starFragment', [FOREST.clearing[0], 1.8, FOREST.clearing[1]], { size: 1.3, intensity: 220, dimAt: c.L(45.4), dimEnd: c.L(46.9) });
     c.prop('umbra', 'umbra', [0, 4, -118], { size: 11, start: c.L(44.4), grow: 3.0, tendrils: 12, endAt: 999 });
