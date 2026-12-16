@@ -1,6 +1,6 @@
 # Atlas visual de la biblioteca
 
-> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-13.
+> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-16.
 
 El atlas existe para que la IA **vea** cada recurso antes de combinarlo. Antes de escribir o corregir un guion de beats:
 
@@ -199,8 +199,9 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 | `idleNervous` | motions_idle.jpg | fila 3 | Anxious idle: hunched, hands together, weight shifts side to side. |
 | `hang` | motions_idle.jpg | fila 4 | Hanging from a bar (reference v1 "grabbed onto its branch"). Arms overhead, legs swing as a damped pendulum, t |
 | `sit` | motions_idle.jpg | fila 5 | Seated on a chair/sofa of seat height ≈ 2 studs (place root at the seat front edge). |
-| `idleSad` | motions_idle.jpg | fila 6 | Slumped idle (pairs with the sad expression). |
-| `sitGround` | motions_idle.jpg | fila 7 | Sitting on the ground after a fall. |
+| `broomSit` | motions_idle.jpg | fila 6 | Riding a flying broom: seated astride, legs hanging forward and bent, torso leaning into the wind, both hands  |
+| `idleSad` | motions_idle.jpg | fila 7 | Slumped idle (pairs with the sad expression). |
+| `sitGround` | motions_idle.jpg | fila 8 | Sitting on the ground after a fall. |
 | `jump` | motions_locomotion.jpg | fila 1 | Vertical jump. Anticipation crouch 0.2 s (arms swing back) → launch 0.12 s (stretch, arms swing through) → bal |
 | `jumpForward` | motions_locomotion.jpg | fila 2 | Jump travelling 3.5 studs forward; horizontal travel is linear only while airborne (ballistic), eased on take- |
 | `turnAround` | motions_locomotion.jpg | fila 3 | 180° turn in place. Reference does this in 8 frames as a rigid whip; here: 2-frame counter-turn anticipation,  |
@@ -391,7 +392,7 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 | `hogNight` | palette.jpg | fila 4 | Dark Mark night: storm-blue moonlight from behind, deep indigo sky with a sickly green glow on the horizon, co |
 | `hogDawn` | palette.jpg | fila 4 | Hogwarts at dawn after the battle: pink-gold sun rising over the lake, soft mist, clean cool shadows. |
 | `hogHall` | palette.jpg | fila 4 | Great Hall: floating candles and torches (warm point lights in the set), cool moonlight from the tall windows, |
-| `hogForest` | palette.jpg | fila 4 | Forbidden Forest: blue-green moon shafts through heavy mist, almost black trunks, glowing eyes. |
+| `hogForest` | palette.jpg | fila 4 | Forbidden Forest: cold blue moon from behind the trees, deep teal haze, a bright enough ambient so every layer |
 | `hogDungeon` | palette.jpg | fila 4 | Snape's dungeon: cold stone, green cauldron glow and a few torches, almost no daylight. |
 | `hogStation` | palette.jpg | fila 4 | Platform Nine and Three-Quarters: bright steamy morning through the glass roof, warm steam haze, red train. |
 | `goldenHour` | palette.jpg | fila 4 | Low warm sun, long shadows (v1 ancestors flashback). |
@@ -399,6 +400,13 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 | `softIndoor` | palette.jpg | fila 4 | Classroom / living room (v3), cinematic: warm window key with real soft shadows, gentle sky bounce (no flat wa |
 | `jail` | palette.jpg | fila 4 | Petryk jail: cool dim concrete, one warm bulb and a window of daylight (the cell bulb is a PointLight in the p |
 | `court` | palette.jpg | fila 4 | Petryk courtroom: warm window light from the sides, polished wood, chandeliers (PointLights in the prop). |
+| `cragDay` | palette.jpg | fila 4 | Dramatic afternoon over the crag: warm low gold sun breaking through towering clouds, blue-grey sky, haze in t |
+| `auroraNight` | palette.jpg | fila 4 | Lumengarde at night: green-teal auroras, a cold green moon key from the front, deep blue sky with a green glow |
+| `stadiumDusk` | palette.jpg | fila 4 | Race at sunset: low orange sun from the left, violet-blue sky fading to peach, warm haze, long shadows over th |
+| `candleHall` | palette.jpg | fila 4 | Great hall by candle- and star-light: warm amber key, soft violet-blue fill from the starry ceiling, light haz |
+| `mistForest` | palette.jpg | fila 4 | Fog forest at night: cold cyan moon through thick layered mist, deep green shadows, dense exponential haze. |
+| `duelNight` | palette.jpg | fila 4 | The night the stars go out: blue-violet moon key, cold sky with bright stars, a hint of rim light for the duel |
+| `relitDawn` | palette.jpg | fila 4 | The stars are back and a new dawn glows: warm gold key, rose-teal sky, soft haze. |
 | `heaven` | palette.jpg | fila 4 | Heavenly town above the clouds: low golden-pink sun, peach/blue sky, warm haze, strong bloom (halos, gold rims |
 | `hiveDay` | palette.jpg | fila 4 | Inside the giant tree by day (hive reference): amber-gold haze, sun shafts from the skylight, saturated greens |
 | `hiveNight` | palette.jpg | fila 4 | Inside the giant tree at night: deep blue-violet air, glowing mushrooms and lantern, fireflies, stars through  |
