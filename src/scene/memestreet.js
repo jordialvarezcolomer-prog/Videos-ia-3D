@@ -59,6 +59,14 @@ function dressing(g) {
   [[-58, -1], [-114, 1], [-170, -1], [-226, 1]].forEach(([z, s], i) => put(g, P.car({ color: [0xe94b3c, 0x2d63c8, 0xf3c623, 0x3fae5a][i], seed: i }), s * 6.2, 0, z, 0));
   for (let z = 56; z > STREET.end + 24; z -= 28) g.add(P.stringLights({ a: [-10.6, 10.2, z - 14], b: [10.6, 10.2, z - 14], sag: 1.6, n: 26, seed: Math.round(z) }));
   for (const z of [-58, -114, -170]) for (const s of [-1, 1]) put(g, P.bench({}), s * 9.4, 0.05, z, s > 0 ? -Math.PI / 2 : Math.PI / 2);
+  // street furniture and small life: hydrants, mailboxes, bikes, dogs, pigeons, bins, planters
+  for (let i = 0; i < 14; i++) { const z = 50 - i * 22 + R() * 6, s = i % 2 ? 1 : -1; if (Math.abs(((z + 30) % 56)) < 8) continue; put(g, P.hydrant(), s * 8.9, 0.05, z); }
+  for (let i = 0; i < 10; i++) { const z = 30 - i * 29 + R() * 5, s = i % 2 ? 1 : -1; put(g, P.mailbox({ color: [0xe94b3c, 0x2d63c8, 0xf3c623][i % 3] }), s * 11.6, 0.05, z, s > 0 ? Math.PI / 2 : -Math.PI / 2); }
+  for (let i = 0; i < 8; i++) { const z = 22 - i * 33, s = i % 2 ? -1 : 1; put(g, P.bicycle({ color: [0xe94b3c, 0x2d63c8, 0xf3c623, 0x3fae5a][i % 4] }), s * 11.2, 0.05, z + 3, s > 0 ? Math.PI / 2 : -Math.PI / 2); }
+  for (let i = 0; i < 8; i++) { const z = 10 - i * 32 + R() * 6, s = i % 2 ? 1 : -1; put(g, P.dog({ color: [0xc8894a, 0xf3ece0, 0x3a2a1c, 0xd9b27a][i % 4] }), s * 10.2, 0.05, z, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0.55); }
+  for (let i = 0; i < 18; i++) { const z = 40 - i * 15 + R() * 5, s = i % 2 ? 1 : -1; put(g, P.pigeon({}), s * (9.2 + R() * 2.4), 0.05, z, R() * 6.28, 0.28); }
+  // a far skyline closing the street, with warm lit windows
+  for (let i = 0; i < 16; i++) { const a = -1 + (i / 15) * 2, h = 50 + R() * 110; put(g, P.skyscraper({ w: 18 + R() * 12, h, d: 18 + R() * 10, color: [0xbfe0ff, 0xe8d8c8, 0xd0c4f0, 0xf4e4c0][i % 4], seed: 80 + i }), a * 150, 0, -420 - R() * 60); }
 }
 
 function plotYard(g, p, { fence = true, beds = true } = {}) {
@@ -70,8 +78,7 @@ export const MEMESTREET_ENVIRONMENTS = {
   memeStreet() {
     const g = new THREE.Group(); groundAndSky(g); street(g); dressing(g);
     // 0 Petryk: pastel house, fence, name sign
-    { const p = PLOTS[0], [x, z] = p.at(0, 0); put(g, P.house({ w: 26, h: 13, d: 14, color: 0xffd9a0, roof: 0x3a6fd0, seed: 7, wall: 'stucco' }), x, 0, z, p.ry); plotYard(g, p);
-      const [sx, sz] = p.at(11, 24); put(g, P.nameSign({ text: 'PETRYK', w: 5.6, h: 1.8, post: true }), sx, 0, sz, p.ry); }
+    { const p = PLOTS[0], [x, z] = p.at(0, 0); put(g, P.rabbitHouse({}), x, 0, z, p.ry); plotYard(g, p, { beds: false }); }
     // 1 six seven
     { const p = PLOTS[1], [x, z] = p.at(0, -2); put(g, P.house67({}), x, 0, z, p.ry);
       for (const lx of [-15, 15]) { const [bx, bz] = p.at(lx, 15); put(g, P.bush({ size: 2.1, seed: lx + 70 }), bx, 0, bz); } }

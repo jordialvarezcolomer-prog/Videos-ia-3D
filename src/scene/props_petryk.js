@@ -259,7 +259,7 @@ export function soupBowl({ soup = 0xb6dc7a, empty = false } = {}) {
  *  mode: 'idle' (sway, some wave), 'cheer' (arms up, hopping), 'run' (full gait; move the prop with propPath).
  *  `turnAt` (local seconds): everybody swings round to face `face` over ~0.45 s; `from`: initial yaw (default: away from `face`).
  *  area = [x0,z0,x1,z1] rectangle, or `ring:[r0,r1]` around the prop origin. `spacing` = minimum distance between people. */
-export function crowd({ count = 40, area = [-10, -10, 10, 10], ring = null, seed = 7, face = [0, 0], turnAt = Infinity, from = null, mode = 'idle', speed = 1, clear = [], spacing = 3.6, templates = 12, wave = 0.25, facing = null } = {}) {
+export function crowd({ count = 40, area = [-10, -10, 10, 10], ring = null, seed = 7, face = [0, 0], turnAt = Infinity, from = null, mode = 'idle', speed = 1, clear = [], spacing = 3.6, templates = 12, wave = 0.25, facing = null, plain = false } = {}) {
   const R = rng(seed), spots = [], yaw = [];
   const faceYaw = (x, z) => Math.atan2(face[0] - x, face[1] - z);
   let guard = 0;
@@ -272,7 +272,7 @@ export function crowd({ count = 40, area = [-10, -10, 10, 10], ring = null, seed
     spots.push([x, z]); yaw.push(facing ?? faceYaw(x, z));
   }
   const roles = ['mom', 'dad', 'kid', 'grandma', 'mailman', 'kid', 'kid', 'mom', 'dad', 'kid', 'kid', 'grandma'];
-  const tpl = Array.from({ length: templates }, (_, i) => new Character(petrykSpec(roles[i % roles.length], i + 20)).root);
+  const tpl = Array.from({ length: templates }, (_, i) => new Character(petrykSpec(roles[i % roles.length], i + 20, plain)).root);
   const g = new THREE.Group(), people = [];
   spots.forEach(([x, z], i) => {
     const root = tpl[Math.floor(R() * tpl.length)].clone(true), J = {};

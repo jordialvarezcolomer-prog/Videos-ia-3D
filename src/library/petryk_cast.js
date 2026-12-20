@@ -21,7 +21,10 @@ const base = (b, id, i, o = {}) => variant(b, {
   kit: kit(o.text ?? 'PETRYK', o.textColor), proportions: o.proportions,
 });
 
-export const petrykSpec = (role, i = 0) => {
+export const petrykSpec = (role, i = 0, plain = false) => {
+  const sp = petrykSpec0(role, i); if (plain && sp.kit) sp.kit = { ...sp.kit, chestText: '' }; return sp;
+};
+const petrykSpec0 = (role, i = 0) => {
   switch (role) {
     case 'mom': return base('leo', 'mom' + i, i + 0, { hair: 'bun' });
     case 'dad': return base('milo', 'dad' + i, i + 3, { hair: 'short', accessories: ['glasses'] });

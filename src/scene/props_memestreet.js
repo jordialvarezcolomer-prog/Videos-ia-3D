@@ -68,6 +68,31 @@ export function husHouse({ w = 26, h = 14, d = 15, bounces = [], heights = [], d
   return shadowed(root);
 }
 
+// ───────────────────────────── 1 · Petryk: the rabbit house ─────────────────────────────
+export function rabbitHouse({ w = 24, h = 12, d = 14 } = {}) {
+  const g = new THREE.Group(), fur = M(0xf3ece0, 0.9, { surface: 'stucco', repeat: 3 }), pink = M(0xffb3c7, 0.8), white = M(0xffffff, 0.6);
+  g.add(mesh(rbox(w, h, d, 0.8), fur, 0, h / 2 + 0.6, 0)); g.add(mesh(rbox(w + 1.2, 0.9, d + 1.2, 0.3), M(0xc9a97a, 0.85, { surface: 'stone' }), 0, 0.45, 0));
+  // two big ears (rounded slabs, pink inside), tilted outwards, with a little bend
+  for (const sx of [-1, 1]) {
+    const ear = new THREE.Group(); ear.position.set(sx * w * 0.24, h + 0.6, -1); ear.rotation.z = -sx * 0.18; g.add(ear);
+    ear.add(mesh(rbox(5.2, 15, 2.6, 1.2), fur, 0, 7.5, 0)); ear.add(mesh(rbox(3.2, 12.6, 0.5, 0.8), pink, 0, 7.6, 1.2));
+    const tip = mesh(new THREE.SphereGeometry(1.0, 10, 8), fur, sx * 0.5, 15.2, 0); ear.add(tip);
+  }
+  // face on the front: eyes, nose, whiskers, a big smile with two buck teeth around the door
+  const z = d / 2 + 0.05;
+  for (const sx of [-1, 1]) { g.add(mesh(new THREE.SphereGeometry(1.7, 16, 12), white, sx * 5.2, h - 1.8, z + 0.2)); const pu = mesh(new THREE.SphereGeometry(0.85, 12, 10), M(0x1d1620, 0.3), sx * 5.0, h - 1.9, z + 1.4); g.add(pu); g.add(mesh(new THREE.SphereGeometry(0.28, 8, 6), white, sx * 4.7, h - 1.4, z + 2.0)); for (const dy of [-0.7, 0, 0.7]) { const wh = mesh(rbox(5.2, 0.12, 0.12, 0.04), M(0x5a4a3a, 0.6), sx * 10.3, 3.9 + dy * 1.1, z + 0.6); wh.rotation.z = sx * dy * 0.2; g.add(wh); } }
+  g.add(mesh(new THREE.SphereGeometry(1.2, 14, 10), M(0xff6f9a, 0.4), 0, 5.8, z + 1.0));
+  g.add(mesh(rbox(3.4, 5.6, 0.4, 0.2), M(0x8a5a2a, 0.6, { surface: 'wood' }), 0, 3.4, z + 0.2));
+  for (const sx of [-1, 1]) g.add(mesh(rbox(1.6, 2.4, 0.5, 0.25), white, sx * 1.0, 6.1 - 0.8, z + 0.7));
+  for (const sx of [-1, 1]) windowAt(g, sx * 8.0, 4.4, 3, 3.2, z, 0xffffff);
+  // fluffy tail at the back, carrot garden at the front
+  g.add(mesh(new THREE.SphereGeometry(3.2, 14, 10), white, 0, 4.2, -d / 2 - 2.2));
+  const R = rng(9); const carrots = new THREE.Group(); g.add(carrots);
+  for (let i = 0; i < 30; i++) { const c = new THREE.Group(); c.position.set(-9 + (i % 10) * 2, 0, z + 5 + Math.floor(i / 10) * 1.8 + R() * 0.4); const body = mesh(new THREE.ConeGeometry(0.34, 1.1, 8), M(0xf28a1c, 0.6), 0, 0.5, 0); body.rotation.x = Math.PI; c.add(body); for (let k = 0; k < 3; k++) { const lf = mesh(new THREE.ConeGeometry(0.16, 0.9, 5), M(0x3fae3a, 0.7), (k - 1) * 0.14, 1.4, 0); lf.rotation.z = (k - 1) * 0.35; c.add(lf); } carrots.add(c); }
+  const nm = sign('PETRYK', 8, 2.4, { bg: '#ffd1de', ink: '#7a2a4a', glow: '#ffb3c7', size: 0.7 }); nm.position.set(0, h + 0.2, z + 1.2); nm.scale.setScalar(0.8); g.add(nm);
+  return shadowed(g);
+}
+
 // ───────────────────────────── 6 · mewing ─────────────────────────────
 export function mewingShop({ w = 24, h = 11, d = 14 } = {}) {
   const g = new THREE.Group();
@@ -124,6 +149,10 @@ export function funeralHome({ w = 28, h = 13, d = 15 } = {}) {
   // lilies along the front
   const R = rng(17);
   for (let i = 0; i < 26; i++) { const x = (i / 25 - 0.5) * (w - 2), fl = new THREE.Group(); fl.position.set(x, 0, z + 5.6 + R() * 1.4); fl.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0 + R() * 0.5, 5), M(0x2f6a3a, 0.8), 0, 0.6, 0)); fl.add(mesh(new THREE.SphereGeometry(0.34, 8, 6), M(0xffffff, 0.6), 0, 1.3, 0)); g.add(fl); }
+  const bigF = cv(512, 512, (x, W, H) => { x.fillStyle = '#0d0d12'; x.fillRect(0, 0, W, H); x.strokeStyle = '#ffffff'; x.lineWidth = 16; x.strokeRect(14, 14, W - 28, H - 28); x.fillStyle = '#ffffff'; x.shadowColor = '#bcd6ff'; x.shadowBlur = 40; x.font = '900 400px "Arial Black", Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('F', W / 2, H * 0.55); });
+  const bf = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 9.6), new THREE.MeshBasicMaterial({ map: bigF, toneMapped: false })); bf.position.set(0, h + 10.6, z + 1.0); g.add(bf);
+  g.add(mesh(rbox(10.4, 10.4, 0.6, 0.2), M(0x1c1c24, 0.5), 0, h + 10.6, z + 0.6));
+  for (const sx of [-1, 1]) g.add(mesh(rbox(0.5, 5.6, 0.5, 0.1), M(0x1c1c24, 0.5), sx * 4.4, h + 3.4, z + 0.6));
   const nm = sign('REST IN PEACE', 11, 1.6, { bg: '#16161c', ink: '#e8e6e0', glow: '#fff', size: 0.58 }); nm.position.set(0, 7.2, z + 4.0); g.add(nm);
   return shadowed(g);
 }
