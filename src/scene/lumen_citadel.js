@@ -11,6 +11,26 @@ import { sweepBeam, fogLayer } from './props_lumenfx.js';
 import { cumulus } from './skyrock.js';
 
 const N0 = noise2(11), N1 = noise2(23);
+/** terrain/rock material: vertex colours + a world-space (no UV stretching on cliffs) procedural detail: colour grain, strata, cracks and a real bump from the same field */
+function rockMaterial({ bump = 1.0, scale = 1.0 } = {}) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, vertexColors: true });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'varying vec3 vWP;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = `varying vec3 vWP;
+      float hh(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(hh(i), hh(i + vec3(1,0,0)), f.x), mix(hh(i + vec3(0,1,0)), hh(i + vec3(1,1,0)), f.x), f.y), mix(mix(hh(i + vec3(0,0,1)), hh(i + vec3(1,0,1)), f.x), mix(hh(i + vec3(0,1,1)), hh(i + vec3(1,1,1)), f.x), f.y), f.z); }
+      float rock(vec3 p){ p *= ${scale.toFixed(2)}; float n = vn(p * 0.5) * 0.55 + vn(p * 1.5) * 0.3 + vn(p * 4.3) * 0.12 + vn(p * 11.0) * 0.03;
+        float strata = 0.5 + 0.5 * sin(p.y * 1.9 + vn(p * 0.25) * 7.0); float cr = pow(1.0 - abs(2.0 * vn(p * 0.9 + 7.0) - 1.0), 12.0); return n * 0.8 + strata * 0.2 - cr * 0.22; }
+      vec3 perturbH(vec3 sp, vec3 sn, vec2 d, float fd){ vec3 sx = normalize(dFdx(sp)), sy = normalize(dFdy(sp)); vec3 r1 = cross(sy, sn), r2 = cross(sn, sx); float det = dot(sx, r1) * fd; vec3 g = sign(det) * (d.x * r1 + d.y * r2); return normalize(abs(det) * sn - g); }
+      ` + sh.fragmentShader;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float rk = rock(vWP); diffuseColor.rgb *= 0.45 + 1.15 * rk;')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { float h0 = rock(vWP); normal = perturbH(-vViewPosition, normal, vec2(dFdx(h0), dFdy(h0)) * ' + (bump * 20).toFixed(1) + ', faceDirection); }');
+  };
+  m.customProgramCacheKey = () => 'rockmat' + bump + scale;
+  return m;
+}
+
 /** crag height field: a steep massif, summit plateau near the origin, ridged noise for spires */
 export function citadelHeight(x, z) {
   const r = Math.hypot(x * 0.9, z * 1.15), massif = 170 * Math.exp(-Math.pow(r / 230, 2.1));
@@ -22,15 +42,24 @@ export function citadelHeight(x, z) {
 
 export function lumenCitadel({ seed = 9, litWindows = 0.55, beam = true, beamStrength = 0.4 } = {}) {
   const R = rng(seed), g = new THREE.Group(), B = new Builder(), W = new Windows(); W.R = rng(seed + 4);
-  // ── terrain, painted by height and slope ──
-  { const S = 900, seg = 220, geo = new THREE.PlaneGeometry(S, S, seg, seg); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
-    for (let i = 0; i < p.count; i++) p.setY(i, citadelHeight(p.getX(i), p.getZ(i)));
+  // ── terrain: a coarse outer skirt + a dense inner mesh (1.3-stud grid) with real rock detail, strata, cracks, moss and grass ──
+  const rockTint = (c, x, y, z, up) => {
+    const n = fbm(N1, x * 0.08, z * 0.08, 3), band = Math.sin(y * 0.62 + fbm(N0, x * 0.03, z * 0.03, 3) * 6.0), crack = Math.pow(1 - Math.abs(2 * fbm(N0, x * 0.42 + 5, z * 0.42 + 5, 3) - 1), 9), grain = fbm(N1, x * 1.7, z * 1.7, 2), patch = fbm(N0, x * 0.11 + 20, z * 0.11, 3);
+    if (up < 0.8) { c.setRGB(0.3 + n * 0.1, 0.25 + n * 0.08, 0.2 + n * 0.06); c.multiplyScalar(0.86 + band * 0.12); c.multiplyScalar(1 - crack * 0.42); if (y < 110 && patch > 0.55) c.lerp(new THREE.Color(0x4f7a38), Math.min(0.55, (patch - 0.55) * 2.2)); if (up > 0.6) c.lerp(new THREE.Color(0x58823a), 0.25 * (0.8 - up) * 5 * (grain > 0.45 ? 1 : 0.4)); }
+    else if (y > 175) { c.setRGB(0.34 + n * 0.08, 0.32 + n * 0.08, 0.28 + n * 0.06); c.multiplyScalar(0.9 + band * 0.08); c.multiplyScalar(1 - crack * 0.3); }
+    else { c.setRGB(0.14 + n * 0.07, 0.28 + n * 0.12, 0.09 + n * 0.04); if (patch > 0.6) c.lerp(new THREE.Color(0x5a4a30), Math.min(0.7, (patch - 0.6) * 3)); c.multiplyScalar(0.9 + grain * 0.28); }
+    c.multiplyScalar(0.9 + (grain - 0.5) * 0.35);
+  };
+  const detailH = (x, z) => ((fbm(N1, x * 0.33, z * 0.33, 3) - 0.5) * 2.4 + (fbm(N0, x * 0.95, z * 0.95, 2) - 0.5) * 0.9);
+  const buildTerrain = (S, seg, inner) => {
+    const geo = new THREE.PlaneGeometry(S, S, seg, seg); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let y = citadelHeight(x, z); if (inner) { const e = Math.min(1, Math.max(0, (S / 2 - Math.max(Math.abs(x), Math.abs(z))) / 18)); y += detailH(x, z) * e * e; } else y -= 3.5; p.setY(i, y); }
     geo.computeVertexNormals(); const nn = geo.attributes.normal;
-    for (let i = 0; i < p.count; i++) { const y = p.getY(i), up = nn.getY(i), n = fbm(N1, p.getX(i) * 0.08, p.getZ(i) * 0.08, 3);
-      if (up < 0.72) c.setHex(n > 0.5 ? 0x7d7468 : 0x625a50); else if (y > 150) c.setHex(0x8a8274); else if (y > 60) c.setRGB(0.27 + n * 0.1, 0.36 + n * 0.12, 0.2); else c.setRGB(0.2 + n * 0.06, 0.3 + n * 0.1, 0.16);
-      if (up >= 0.72 && y > 40) c.lerp(new THREE.Color(0x5a8a3c), 0.25 * n); { const f = 0.8 + 0.4 * fbm(N0, p.getX(i) * 0.35, p.getZ(i) * 0.35, 3) + (fbm(N1, p.getX(i) * 0.9 + 9, p.getZ(i) * 0.9, 2) - 0.5) * 0.25; c.multiplyScalar(f); } col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    for (let i = 0; i < p.count; i++) { rockTint(c, p.getX(i), p.getY(i), p.getZ(i), nn.getY(i)); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const t = new THREE.Mesh(geo, M(0xffffff, 0.95, { surface: 'stone', repeat: 130, vertexColors: true })); t.receiveShadow = true; t.castShadow = true; g.add(t); }
+    const t = new THREE.Mesh(geo, rockMaterial({ bump: inner ? 1.0 : 0.8, scale: inner ? 0.55 : 0.35 })); t.receiveShadow = true; t.castShadow = !inner; return t;
+  };
+  g.add(buildTerrain(900, 200, false)); g.add(buildTerrain(380, 290, true));
   const stone = stoneMat(0xb2a690), stoneD = stoneMat(0x8c8272), stoneM = stoneMat(0x9aa088), stoneW = stoneMat(0xc8bca2);
   const roofs = [slateMat(0x2e4a58), slateMat(0x3b3f5c), slateMat(0x4a3b52), slateMat(0x2f5240)], gold = M(0xd9a93a, 0.3, { metalness: 0.8 });
   const Hh = citadelHeight;
@@ -67,7 +96,15 @@ export function lumenCitadel({ seed = 9, litWindows = 0.55, beam = true, beamStr
   // ── pines on the slopes ──
   { const pm = M(0x254a30, 0.9, { surface: 'foliage' }), pm2 = M(0x2d5a36, 0.9, { surface: 'foliage' }), wood = M(0x5a3a1e, 0.8, { surface: 'bark' }), trunk = new THREE.CylinderGeometry(0.4, 0.7, 4, 6);
     let n = 0; for (let i = 0; i < 2600 && n < 520; i++) { const x = (R() - 0.5) * 760, z = (R() - 0.5) * 760, y = Hh(x, z); if (y < -30 || y > 130 || Math.hypot(x, z) < 108) continue; const e = 2; const nx = Hh(x + e, z) - Hh(x - e, z), nz = Hh(x, z + e) - Hh(x, z - e); if (Math.hypot(nx, nz) / (2 * e) > 0.9) continue; const s = 1.5 + R() * 2.2; B.add(trunk, wood, { x, y: y + 2 * s, z, s }); [[5.5, 8, 3], [4.2, 7, 7.5], [2.8, 6, 12]].forEach(([r, h, yy], k) => B.add(new THREE.ConeGeometry(r, h, 7, 1), k % 2 ? pm : pm2, { x, y: y + yy * s + h / 2 * s, z, s, uv: [1, 1] })); n++; } }
-  { const rk = M(0x6f675b, 0.95, { surface: 'cliff', repeat: 1 }); for (let i = 0; i < 260; i++) { const a = R() * 6.283, rr = 70 + R() * 140, x = Math.cos(a) * rr * 1.1, z = Math.sin(a) * rr * 0.9, y = Hh(x, z), sc = 2 + R() * 6; B.add(new THREE.DodecahedronGeometry(1, 0), rk, { x, y: y + sc * 0.3, z, s: [sc * (0.8 + R() * 0.8), sc * (0.6 + R() * 0.7), sc * (0.8 + R() * 0.8)], rx: R() * 3, ry: R() * 3, rz: R() * 3, uv: [1.2, 1.2] }); } }
+  { const rk = M(0x6f675b, 0.95, { surface: 'cliff', repeat: 1 }); for (let i = 0; i < 480; i++) { const a = R() * 6.283, rr = 60 + R() * 150, x = Math.cos(a) * rr * 1.1, z = Math.sin(a) * rr * 0.9, y = Hh(x, z), sc = 2 + R() * 6; B.add(new THREE.DodecahedronGeometry(1, 0), rk, { x, y: y + sc * 0.3, z, s: [sc * (0.8 + R() * 0.8), sc * (0.6 + R() * 0.7), sc * (0.8 + R() * 0.8)], rx: R() * 3, ry: R() * 3, rz: R() * 3, uv: [1.2, 1.2] }); } }
+  { // undergrowth between the trees: grass tufts, shrubs, flat stones and fallen branches
+    const tuft = M(0x5d8f3a, 0.95, { surface: 'foliage', repeat: 1 }), tuft2 = M(0x7aa648, 0.95, { surface: 'foliage', repeat: 1 }), shrub = M(0x2f5f34, 0.95, { surface: 'foliage', repeat: 1 }), shrub2 = M(0x4a7a3a, 0.95, { surface: 'foliage', repeat: 1 }), flat = M(0x78705f, 0.95, { surface: 'cliff', repeat: 1 }), branch = M(0x4a3420, 0.9, { surface: 'bark', repeat: 1 });
+    const spot = () => { for (let k = 0; k < 12; k++) { const x = (R() - 0.5) * 360, z = (R() - 0.5) * 360, y = Hh(x, z); if (Math.hypot(x, z) < 100 || y < -30 || y > 150) continue; const nx = Hh(x + 1.5, z) - Hh(x - 1.5, z), nz = Hh(x, z + 1.5) - Hh(x, z - 1.5); const sl = Math.hypot(nx, nz) / 3; return { x, z, y: y + detailH(x, z) * 0.5, sl }; } return null; };
+    for (let i = 0; i < 1500; i++) { const q = spot(); if (!q || q.sl > 0.8) continue; const s2 = 0.9 + R() * 1.3; for (let k = 0; k < 5; k++) { const a = k * 1.26 + R(); B.add(new THREE.ConeGeometry(0.32, 2.4, 4), k % 2 ? tuft : tuft2, { x: q.x + Math.cos(a) * 0.5 * s2, y: q.y + 1.0 * s2, z: q.z + Math.sin(a) * 0.5 * s2, rx: Math.sin(a) * 0.4, rz: -Math.cos(a) * 0.4, s: s2, uv: [1, 1] }); } }
+    for (let i = 0; i < 360; i++) { const q = spot(); if (!q || q.sl > 0.9) continue; const s2 = 1.2 + R() * 2.0; B.add(new THREE.IcosahedronGeometry(1, 1), R() < 0.5 ? shrub : shrub2, { x: q.x, y: q.y + s2 * 0.55, z: q.z, s: [s2 * 1.2, s2 * 0.8, s2 * 1.1], ry: R() * 6, uv: [2, 2] }); }
+    for (let i = 0; i < 700; i++) { const q = spot(); if (!q) continue; const s2 = 0.5 + R() * 1.6; B.add(new THREE.DodecahedronGeometry(1, 0), flat, { x: q.x, y: q.y + s2 * 0.25, z: q.z, s: [s2 * 1.4, s2 * 0.6, s2 * 1.1], rx: (R() - 0.5) * 0.5, ry: R() * 6, rz: (R() - 0.5) * 0.5, uv: [1, 1] }); }
+    for (let i = 0; i < 120; i++) { const q = spot(); if (!q || q.sl > 0.6) continue; B.add(new THREE.CylinderGeometry(0.22, 0.3, 5 + R() * 4, 6), branch, { x: q.x, y: q.y + 0.4, z: q.z, rz: Math.PI / 2 + (R() - 0.5) * 0.2, ry: R() * 6, uv: [0.5, 1] }); }
+  }
   B.build(g); W.build(g);
   // ── valley lake, mist, clouds ──
   const lk = lake({ color: 0x1a4a58, opacity: 0.88, y: -60 }); g.add(lk);

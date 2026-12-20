@@ -40,17 +40,18 @@ const WAND_UP = [0, 0, 0], WAND_FWD = [P, 0, 0];
 const easeOut = (u) => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
 
 // ───────────── the race: deterministic paths for the brooms ─────────────
-const RACE = { t0: 5.7, a0: -0.25 };
-const OMEGA = { mira: (u) => (u < 4.5 ? 0.52 : 0.66), kesh: (u) => (u < 4.5 ? 0.58 : 0.54), bryn: () => 0.55, ola: () => 0.54 };
+const RACE = { t0: 2.8, a0: -0.25 };
+const OMEGA = { mira: (u) => (u < 5.5 ? 0.46 : 0.58), kesh: (u) => (u < 5.5 ? 0.51 : 0.48), bryn: () => 0.49, ola: () => 0.48 };
 const LANE = { mira: 0.985, kesh: 1.025, bryn: 0.95, ola: 1.0 };
 const A_FIN = 2 * P - 0.35;
 const SS = {};
 for (const k of Object.keys(OMEGA)) { let a = RACE.a0, fin = null; const arr = []; for (let i = 0; i <= 600; i++) { const u = i * 0.05, w = OMEGA[k](u); if (a >= A_FIN && fin === null) fin = u; const dec = fin === null ? 1 : Math.exp(-(u - fin) * 0.9); a += w * dec * 0.05; arr.push(a); } SS[k] = { arr, fin }; }
 // extra riders scattered around the oval (they keep circling): angle = a0 + off + w·u
 const HOUSE_LIST = ['alba', 'marea', 'cometa', 'abeto'];
-const EX = {}; [[-0.10, 0.55, 0.90], [-0.18, 0.52, 1.06], [-0.28, 0.56, 0.97], [0.12, 0.53, 1.08], [0.26, 0.57, 0.92], [-0.40, 0.54, 1.02], [0.40, 0.51, 0.88], [-0.06, 0.58, 1.09], [0.34, 0.55, 1.04], [-0.5, 0.53, 0.94]].forEach(([off, w, lane], i) => { EX['x' + i] = { off, w, lane, house: HOUSE_LIST[(i + 1) % 4], i }; });
+const EX = {}; [[-0.10, 0.55, 0.90], [-0.18, 0.52, 1.06], [-0.28, -0.60, 1.12], [0.12, 0.53, 1.08], [0.26, 0.57, 0.92], [-0.40, -0.58, 0.84], [0.40, 0.51, 0.88], [-0.06, 0.58, 1.09], [0.34, -0.62, 1.14], [-0.5, 0.53, 0.94]].forEach(([off, w, lane], i) => { EX['x' + i] = { off, w, lane, house: HOUSE_LIST[(i + 1) % 4], i }; });
 const ang = (k, u) => { const i = Math.max(0, Math.min(599, Math.floor(u / 0.05))), f = u / 0.05 - i; return SS[k].arr[i] * (1 - f) + SS[k].arr[i + 1] * f; };
-const pos = (k, u) => { if (EX[k]) { const e = EX[k], p = trackPoint(RACE.a0 + e.off + e.w * u, e.lane); return [p[0], p[1] + 0.2, p[2]]; } const a = ang(k, u), p = trackPoint(a, LANE[k]); return [p[0], p[1] + (k === 'mira' ? 0.4 : 0), p[2]]; };
+const weave = (k, u) => { const h = (k.charCodeAt(0) + (k.charCodeAt(1) || 0) * 3) % 7; return { lane: 0.035 * Math.sin(u * 1.35 + h), up: 3.2 * Math.sin(u * 1.1 + h * 1.7) + 1.5 * Math.sin(u * 2.3 + h) }; };
+const pos = (k, u) => { const w = weave(k, u); if (EX[k]) { const e = EX[k], p = trackPoint(RACE.a0 + e.off + e.w * u + 0.2 * Math.sin(0.8 * u + e.i), e.lane + w.lane * 1.6); return [p[0], p[1] + 0.2 + w.up * 1.3, p[2]]; } const a = ang(k, u), p = trackPoint(a, LANE[k] + w.lane); return [p[0], p[1] + (k === 'mira' ? 0.4 : 0) + w.up * 0.9, p[2]]; };
 const tan = (k, u) => { const a = pos(k, u), b = pos(k, u + 0.08), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1; return d.map((v) => v / l); };
 const add = (p, v, k = 1) => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k];
 const side = (T) => [-T[2], 0, T[0]];
@@ -67,15 +68,18 @@ const mkRace = (uOff = 0, tBase = RACE.t0) => {
   const ringFar = (i, { dist = 38, s = 12, lift = -1, fov = 58 } = {}) => { const r = RINGS[i], p = r.pos, T = r.dir, N = side(T), ca = add(add(p, T, dist), N, s), cb = add(add(p, T, dist), N, -s), c0 = inEllipse(ca) < inEllipse(cb) ? ca : cb; return cam([c0[0], p[1] + lift + 6, c0[2]], [c0[0] - T[0] * 2, p[1] + lift + 7, c0[2] - T[2] * 2], [p[0], p[1], p[2]], [p[0], p[1], p[2]], { fov }); };
   /** a high camera on the opposite stand that pans with a rider */
   const hiWide = (k, t0, t1, { h = 46, back = 70, fov = 60 } = {}) => { const um = Uo((t0 + t1) / 2), p = pos(k, um), c = [p[0] * 0.3, h, p[2] * 0.3], a = pos(k, Uo(t0)), b = pos(k, Uo(t1)); return cam(c, c, [a[0], a[1], a[2]], [b[0], b[1], b[2]], { fov, ease: 'linear' }); };
-  return { farSide, farBack, ringFar, hiWide, Uo };
+  /** a camera that follows the ball from inside the oval */
+  const ballCam = (t0, t1, { h = 30, k = 0.35, fov = 58 } = {}) => { const a = ballAt(t0), b = ballAt(t1), m = ballAt((t0 + t1) / 2), c = [m[0] * k, h, m[2] * k]; return cam(c, c, a, b, { fov, ease: 'linear' }); };
+  return { farSide, farBack, ringFar, hiWide, ballCam, Uo };
 };
+let ballTimeline = [], ballAt = () => [0, 10, 0];
 const BROOMS = { mira: ['alba', 0xffd56a, MIRA_RACER], kesh: ['marea', 0x6fe8f0, KESH], bryn: ['cometa', 0xc9a8ff, BRYN], ola: ['abeto', 0x9be8a0, OLA] };
 const BCOL = { alba: 0xffd56a, marea: 0x6fe8f0, cometa: 0xc9a8ff, abeto: 0x9be8a0 };
 /** the pack of riders on brooms (4 named + 10 extras) and the glowing orb that circles the track; `uOff` shifts the race clock */
 function addRiders(c, uOff = 0, tRace = RACE.t0, { extras = 10 } = {}) {
   const all = [...Object.keys(BROOMS).map((k) => [k, ...BROOMS[k]]), ...Object.keys(EX).slice(0, extras).map((k) => [k, EX[k].house, BCOL[EX[k].house], riderSpec(EX[k].house, EX[k].i)])];
   all.forEach(([k, house, col, spec], i) => {
-    const u0 = tRace > c.t0 ? 0 : uOff, p0 = pos(k, u0), T0 = tan(k, u0);
+    const u0 = tRace > c.t0 ? 0 : (c.t0 - tRace) + uOff, p0 = pos(k, u0), T0 = tan(k, u0);
     c.prop('g_' + k, 'lumenBroom', [p0[0], p0[1], p0[2]], { size: 1.25, color: col, accent: 0xffffff, seed: i + 1 }, { face: 'path', ry: Math.atan2(T0[0], T0[2]) });
     c.cast(k, spec, [p0[0], p0[2]], Math.atan2(T0[0], T0[2]), { idle: 'broomSit' });
     c.t0a(k, 'ride', 'g_' + k, [0, -0.3, -0.7]); c.t0a(k, 'play', 'broomSit', { blend: 0 });
@@ -83,12 +87,24 @@ function addRiders(c, uOff = 0, tRace = RACE.t0, { extras = 10 } = {}) {
     c.at(c.t0, null, 'propPath', 'g_' + k, keys);
   });
   c.t0a('mira', 'express', 'determined'); c.t0a('kesh', 'express', 'smug'); c.t0a('bryn', 'express', 'determined'); c.t0a('ola', 'express', 'neutral');
-  // the game ball: passed from rider to rider (arcs between brooms), held in front of whoever has it
-  const ids = all.map((r) => r[0]), riderAt = (k, t) => (t < tRace ? pos(k, u0g) : pos(k, (t - tRace) + uOff)), u0g = tRace > c.t0 ? 0 : uOff;
-  const seq = ['mira', 'x0', 'kesh', 'x3', 'bryn', 'x1', 'ola', 'x5', 'mira', 'x2', 'kesh', 'x6', 'bryn', 'x4', 'mira', 'x7', 'ola', 'x0', 'kesh', 'mira', 'x3', 'bryn', 'x1', 'mira'].filter((k) => ids.includes(k));
-  const HOLD = 0.35, PASS = 0.9, hp = (k, t) => { const p = riderAt(k, t), T = tan(k, Math.max(0, (t - tRace) + uOff)); return [p[0] + T[0] * 2.4, p[1] + 1.9, p[2] + T[2] * 2.4]; };
-  const bk = []; for (let t = c.t0; t <= c.t1 + 0.01; t += 0.1) { const e = t - c.t0, cyc = HOLD + PASS, i = Math.floor(e / cyc), ph = e - i * cyc, A = seq[i % seq.length], Bn = seq[(i + 1) % seq.length]; let q; if (ph < HOLD) q = hp(A, t); else { const u = (ph - HOLD) / PASS, a0 = hp(A, t), b0 = hp(Bn, t + 0.0), arc = Math.sin(u * Math.PI) * 4.5; q = [a0[0] + (b0[0] - a0[0]) * u, a0[1] + (b0[1] - a0[1]) * u + arc, a0[2] + (b0[2] - a0[2]) * u]; } bk.push([+e.toFixed(3), ...q]); }
-  c.prop('ball', 'playBall', [bk[0][1], bk[0][2], bk[0][3]], { radius: 1.1 }); c.at(c.t0, null, 'propPath', 'ball', bk);
+  // the game ball: a little match. Riders pass it (arcs), then somebody SHOOTS it through a ring, a team-mate catches it on the far side
+  const ids = all.map((r) => r[0]), u0g = tRace > c.t0 ? 0 : (c.t0 - tRace) + uOff, riderAt = (k, t) => (t < tRace ? pos(k, u0g) : pos(k, (t - tRace) + uOff));
+  const rAt = (k, t) => { const p = riderAt(k, t), T = tan(k, Math.max(0, (t < tRace ? u0g : (t - tRace) + uOff))); return [p[0] + T[0] * 2.4, p[1] + 1.9, p[2] + T[2] * 2.4]; };
+  ballTimeline = []; { const order = ['mira', 'x0', 'kesh', 'x3', 'bryn', 'x1', 'ola', 'x7', 'x4', 'mira', 'x6', 'kesh', 'x9', 'bryn', 'mira', 'x3', 'ola', 'x1'].filter((k) => ids.includes(k)); let t = c.t0, hold = order[0], n = 0;
+    const near = (pt) => RINGS.map((r, i) => [Math.hypot(r.pos[0] - pt[0], r.pos[1] - pt[1], r.pos[2] - pt[2]), i]).sort((x, y) => x[0] - y[0])[0];
+    while (t < c.t1 + 0.5 && n < 60) { n++; const next = order[n % order.length]; const hp = rAt(hold, t); ballTimeline.push({ t0: t, t1: t + 0.3, kind: 'hold', k: hold }); t += 0.3;
+      if (n % 3 === 0) { // shot at the nearest ring and a catch behind it
+        const [d, ri] = near(rAt(hold, t)), R = RINGS[ri], dur = Math.min(1.5, Math.max(0.7, d / 34)), exit = add(R.pos, R.dir, 7), cdur = 0.7;
+        ballTimeline.push({ t0: t, t1: t + dur, kind: 'ring', from: hold, ring: ri, via: R.pos, exit }); t += dur;
+        ballTimeline.push({ t0: t, t1: t + cdur, kind: 'catch', exit, to: next }); t += cdur; hold = next;
+      } else { const dist = Math.hypot(...rAt(hold, t).map((v, i) => v - rAt(next, t + 0.8)[i])), dur = Math.min(1.3, Math.max(0.55, dist / 36)); ballTimeline.push({ t0: t, t1: t + dur, kind: 'pass', from: hold, to: next }); t += dur; hold = next; } } }
+  ballAt = (t) => { const e = ballTimeline.find((x) => t >= x.t0 && t < x.t1) || ballTimeline[ballTimeline.length - 1], u = Math.min(1, Math.max(0, (t - e.t0) / (e.t1 - e.t0 || 1)));
+    if (e.kind === 'hold') return rAt(e.k, t);
+    if (e.kind === 'pass') { const a = rAt(e.from, e.t0), b = rAt(e.to, e.t1); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + Math.sin(u * Math.PI) * 4.5, a[2] + (b[2] - a[2]) * u]; }
+    if (e.kind === 'ring') { const a = rAt(e.from, e.t0); if (u < 0.78) { const w = u / 0.78; return [a[0] + (e.via[0] - a[0]) * w, a[1] + (e.via[1] - a[1]) * w + Math.sin(w * Math.PI) * 2.5, a[2] + (e.via[2] - a[2]) * w]; } const w = (u - 0.78) / 0.22; return [e.via[0] + (e.exit[0] - e.via[0]) * w, e.via[1] + (e.exit[1] - e.via[1]) * w, e.via[2] + (e.exit[2] - e.via[2]) * w]; }
+    const b = rAt(e.to, e.t1); return [e.exit[0] + (b[0] - e.exit[0]) * u, e.exit[1] + (b[1] - e.exit[1]) * u + Math.sin(u * Math.PI) * 3, e.exit[2] + (b[2] - e.exit[2]) * u]; };
+  const bk = []; for (let t = c.t0; t <= c.t1 + 0.01; t += 0.1) bk.push([+(t - c.t0).toFixed(3), ...ballAt(t)]);
+  c.prop('ball', 'playBall', [bk[0][1], bk[0][2], bk[0][3]], { radius: 1.2 }); c.at(c.t0, null, 'propPath', 'ball', bk);
 }
 
 // ───────────── the duel stage: shared by the hook glimpse and the real duel ─────────────
@@ -147,24 +163,23 @@ export const SEGMENTS = [
   segment('B_stadium', 'lumenStadium', 'stadiumDusk', (c) => {
     const R = mkRace(0), T = c.t0;
     c.env({ cheerAt: c.L(T_FIN - 1.2), cheerEnd: 99 });
-    addRiders(c, 0, RACE.t0, { extras: 8 });
-    const p1 = passTime('mira', RINGS[1].a), p3 = passTime('mira', RINGS[3].a), p5 = passTime('mira', RINGS[5].a), p7 = passTime('mira', RINGS[7].a);
-    const g0 = pos('mira', 0), gT = tan('mira', 0);
-    // the grid seen from a distance: every rider lined up, the orb overhead
-    c.shot(T, cam([g0[0] * 0.3, g0[1] + 20, g0[2] * 0.3 + 4], [g0[0] * 0.32, g0[1] + 21, g0[2] * 0.32 + 3], [g0[0], g0[1] + 1, g0[2] - 2], [g0[0], g0[1] + 1, g0[2] - 2], { fov: 58, ease: 'cameraGentle' }));
-    c.at(RACE.t0 - 0.2, 'kesh', 'express', 'smug');
-    const list = [
-      [RACE.t0, R.farSide('mira', RACE.t0, p1 - 0.9, { d: 46, h: 22, fov: 58 })],
-      [p1 - 0.9, R.ringFar(1, { dist: 54, s: 14, lift: -2 })],
-      [p1 + 0.9, R.hiWide('mira', p1 + 0.9, p3 - 0.8, { h: 28, back: 26, fov: 58 })],
-      [p3 - 0.8, R.ringFar(3, { dist: 56, s: 15, lift: -1 })],
-      [p3 + 0.9, R.farBack('kesh', p3 + 0.9, p5 - 0.9, { d: 34, h: 13, s: 6, look: 22, fov: 60 })],
-      [p5 - 0.9, R.ringFar(5, { dist: 54, s: 14, lift: -1.5 })],
-      [p5 + 0.9, R.farSide('mira', p5 + 0.9, p7 - 0.8, { d: 42, h: 14, fov: 56 })],
-      [p7 - 0.8, R.ringFar(7, { dist: 58, s: 15, lift: -1 })],
-      [T_FIN + 0.9, R.hiWide('mira', T_FIN + 0.9, c.t1 - 0.4, { h: 28, back: 26, fov: 58 })],
-    ].sort((a, b) => a[0] - b[0]); let last = T; for (const [t, spec] of list) if (t >= last + 1.0 && t < c.t1 - 0.5) { c.shot(t, spec); last = t; }
-    c.at(p1 + 0.9, 'kesh', 'express', 'smug'); c.at(p5 - 1.8, 'kesh', 'express', 'angry'); c.at(p5 - 1.8, 'mira', 'express', 'joy');
+    addRiders(c, 0, RACE.t0, { extras: 10 });
+    const pr = RINGS.map((r, i) => [passTime('mira', r.a), i]).filter(([t]) => t > T + 0.8 && t < T_FIN + 0.5);
+    const names = ['mira', 'kesh', 'bryn', 'ola', 'x0', 'x3', 'x6', 'x1'];
+    // cut every ~1.3 s, alternating far camera types; ring cameras are timed to Mira passing a ring
+    let t = T, n = 0;
+    while (t < c.t1 - 0.5) {
+      const nr = pr.find(([pt]) => pt - 0.7 >= t - 0.1), rs = nr ? nr[0] - 0.7 : Infinity;
+      let spec, d = 1.3;
+      if (nr && rs - t < 0.45) { t = rs; d = 1.4; spec = R.ringFar(nr[1], { dist: 50 + (n % 3) * 4, s: 14 * (n % 2 ? -1 : 1), lift: -1 }); }
+      else {
+        if (nr && rs - t < 1.9) d = rs - t; d = Math.min(d, c.t1 - t);
+        if (t > T_FIN + 0.2) spec = [R.hiWide('mira', t, t + d, { h: 30, back: 26, fov: 58 }), R.farSide('mira', t, t + d, { d: 36, h: 14, fov: 54 }), R.ballCam(t, t + d, { h: 26, fov: 56 })][n % 3];
+        else { const k = names[n % names.length], m = n % 5; spec = [R.farSide(k, t, t + d, { d: 44 + (n % 3) * 6, h: 20 + (n % 2) * 8, fov: 56 }), R.ballCam(t, t + d, { h: 26, k: 0.3, fov: 58 }), R.farBack(k, t, t + d, { d: 30, h: 12, s: 5 * (n % 2 ? 1 : -1), look: 20, fov: 60 }), R.hiWide(k, t, t + d, { h: 30, back: 26, fov: 58 }), R.ballCam(t, t + d, { h: 18, k: 0.55, fov: 54 })][m]; }
+      }
+      c.shot(t, spec); t += d; n++;
+    }
+    c.at(RACE.t0 + 3, 'kesh', 'express', 'smug'); c.at(T_FIN - 2.5, 'kesh', 'express', 'angry'); c.at(T_FIN - 2.5, 'mira', 'express', 'joy');
     c.at(T_FIN - 0.1, null, 'fx', 'confetti', { center: [96, 8, -20], count: 320, spread: 30, height: 38, duration: 5 });
     c.at(T_FIN + 0.4, 'mira', 'overlay', 'cheer'); c.at(T_FIN + 0.2, 'mira', 'express', 'joy'); c.at(T_FIN + 0.5, 'kesh', 'express', 'sad'); c.at(T_FIN + 1.0, 'bryn', 'express', 'sad');
   }),
@@ -350,11 +365,32 @@ export const SEGMENTS = [
   }),
 ];
 
+// retention: no shot lasts more than ~1.7 s. Longer ones are cut into 1–1.5 s pieces, every piece from a different angle around the same subject
+const rotY = (p, t, th) => { const dx = p[0] - t[0], dz = p[2] - t[2], c = Math.cos(th), s = Math.sin(th); return [t[0] + dx * c + dz * s, p[1], t[2] - dx * s + dz * c]; };
+const ALT = [0, 0.5, -0.45, 0.9, -0.8, 0.3, -0.25];
+function splitLong(shots, dur, max = 1.75, step = 1.3) {
+  const out = [], L3 = (a, b, u) => a.map((v, j) => v + (b[j] - v) * u);
+  shots.forEach((s, i) => {
+    const end = shots[i + 1]?.t ?? dur, d = end - s.t;
+    if (d <= max || s.type === 'crashZoom') { out.push(s); return; }
+    const n = Math.max(2, Math.round(d / step));
+    for (let k = 0; k < n; k++) {
+      const t = +(s.t + d * k / n).toFixed(3), u0 = k / n, u1 = (k + 1) / n;
+      if (s.from && Array.isArray(s.from.pos)) {
+        const fp = L3(s.from.pos, s.to.pos, u0), tp = L3(s.from.pos, s.to.pos, u1), ft = L3(s.from.target, s.to.target, u0), tt = L3(s.from.target, s.to.target, u1), th = ALT[k % ALT.length];
+        out.push({ ...s, t, ease: 'linear', fov: (s.fov ?? 68) * (k % 2 ? 0.9 : 1.0), from: { pos: rotY(fp, ft, th), target: ft }, to: { pos: rotY(tp, tt, th + 0.1), target: tt } });
+      } else out.push({ ...s, t, az: (s.az ?? 0) + [0, 0.35, -0.3, 0.6][k % 4], dist: s.dist ? s.dist * (k % 2 ? 0.85 : 1) : s.dist, push: (s.push ?? 0.1) * 0.7 });
+    }
+  });
+  return out;
+}
+
 // ─────────────── build: segments → scenes (local clocks) ───────────────
 export function buildScenes() {
   return SEGMENTS.map((S) => {
     const duration = +(snap(S.t1) - snap(S.t0)).toFixed(3);
-    const shots = S.shots.slice().sort((a, b) => a.t - b.t); if (shots[0].t !== 0) shots[0].t = 0;
+    let shots = S.shots.slice().sort((a, b) => a.t - b.t); if (shots[0].t !== 0) shots[0].t = 0;
+    if (!/^(H\d|B_)/.test(S.id)) shots = splitLong(shots, duration);
     return {
       captionStyle: 'pop1', keepScenery: true, lines: shots.map((s, i) => ({ line: i + 1, t: s.t })), envParams: S.envParams,
       id: 'lu_' + S.id, title: 'Lumengarde · ' + S.id, description: S.id, environment: S.environment, lighting: S.lighting,
