@@ -41,6 +41,14 @@ export const LIGHTING = {
     fog: { color: 0xcbe5ff, density: 0.004 }, exposure: 1.1, fill: 0.55, rim: 1.1, env: 0.55,
     bloom: { strength: 0.22, radius: 0.45, threshold: 2.2 },
   },
+  memeDusk: {
+    desc: 'Meme Street: late-afternoon gold, warm low sun with long soft shadows, saturated blue sky fading to peach, light haze, lamps and bulbs glowing (bloom).',
+    sun: { color: 0xffd9a0, intensity: 3.0, pos: [-90, 46, 70] },
+    hemi: { sky: 0x8cc8ff, ground: 0x6a8a4a, intensity: 0.95 },
+    sky: { top: 0x2b78e0, mid: 0x8fc4ff, bottom: 0xffd9b0, sunGlow: 0xffe2b0, sunDir: [-0.75, 0.28, -0.6] },
+    fog: { color: 0xf4d8b8, density: 0.0014 }, exposure: 1.02, fill: 0.55, rim: 1.2, env: 0.6,
+    bloom: { strength: 0.3, radius: 0.5, threshold: 1.5 },
+  },
   goldenCity: {
     desc: 'Golden hour over the field city: warm low sun #ffe4b5 (2.6) from a diagonal for long shadows, vivid sky/turf-green bounce hemisphere (#6ec6ff / #2d5a27, 0.9), sky-blue exponential haze (#bfe3ff, 0.0035), bloom on the floodlights.',
     sun: { color: 0xffe4b5, intensity: 2.6, pos: [-130, 62, 92] },
