@@ -74,9 +74,21 @@ function plotYard(g, p, { fence = true, beds = true } = {}) {
   if (beds) for (const lx of [-11, 11]) { const [bx, bz] = p.at(lx, 11); put(g, P.flowerBed({ length: 6, width: 1.4, seed: p.k * 9 + lx }), bx, 0, bz, p.ry); const [sx, sz] = p.at(lx * 1.35, 17); put(g, P.bush({ size: 1.8, seed: p.k + lx }), sx, 0, sz); }
 }
 
-export const MEMESTREET_ENVIRONMENTS = {
-  memeStreet() {
-    const g = new THREE.Group(); groundAndSky(g); street(g); dressing(g);
+const NEON = [0xff3ea5, 0x3ef0ff, 0xffc83e, 0x8a5bff, 0x3eff9a, 0xff6a3e, 0x3ea0ff, 0xff3e5a];
+const FRONT = [[24, 13], [34, 26], [26, 15], [26, 12], [34, 13], [24, 11], [26, 12], [28, 13]];   // [width, roof height] of each plot
+function neon(g) {   // glowing frames: roof edge, kerb-side strip, plus a few coloured lights down the street
+  PLOTS.forEach((p) => {
+    const [w, h] = FRONT[p.k], col = NEON[p.k], mat = new THREE.MeshBasicMaterial({ color: col, toneMapped: false });
+    const bar = (lx, ly, lz, bw, bh, bd) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat); const [x, z] = p.at(lx, lz); m.position.set(x, ly, z); m.rotation.y = p.ry; g.add(m); };
+    bar(0, h + 1.6, 8.0, w + 1, 0.28, 0.28); bar(-w / 2, h * 0.5 + 0.8, 8.0, 0.28, h, 0.28); bar(w / 2, h * 0.5 + 0.8, 8.0, 0.28, h, 0.28);
+    bar(0, 0.35, 22.5, w + 4, 0.2, 0.3);                                   // glowing line at the kerb
+  });
+  [[-20, 0xff3ea5], [-70, 0x3ef0ff], [-125, 0xffc83e], [-180, 0xff3ea5], [-225, 0x3ef0ff]].forEach(([z, c], i) => { const L = new THREE.PointLight(c, 420, 80, 1.7); L.position.set(i % 2 ? 9 : -9, 11, z); g.add(L); });
+}
+
+function buildStreet({ houses = true, night = false } = {}) {
+    const g = new THREE.Group(); groundAndSky(g); street(g); dressing(g); if (night) neon(g);
+    if (houses) {
     // 0 Petryk: pastel house, fence, name sign
     { const p = PLOTS[0], [x, z] = p.at(0, 0); put(g, P.rabbitHouse({}), x, 0, z, p.ry); plotYard(g, p, { beds: false }); }
     // 1 six seven
@@ -95,9 +107,15 @@ export const MEMESTREET_ENVIRONMENTS = {
     { const p = PLOTS[6], [x, z] = p.at(0, 0); put(g, P.npcHouse({}), x, 0, z, p.ry); plotYard(g, p); }
     // 7 funeral home
     { const p = PLOTS[7], [x, z] = p.at(0, 0); put(g, P.funeralHome({}), x, 0, z, p.ry); }
+    } else PLOTS.forEach((p) => plotYard(g, p, { fence: p.k % 2 === 0, beds: p.k !== 0 }));
     // the gate over the street's start
     put(g, P.welcomeGate({ text: 'MEME STREET', w: 24, h: 4.4, post: 10 }), 0, 0, 30, 0);
     const spots = { gate: [0, 36], start: [0, 24] }; PLOTS.forEach((p, i) => { spots['house' + i] = p.at(0, 22); });
-    return { group: g, lighting: 'memeDusk', lens: 'epic', ground: 0, spots, cameraBounds: { x: [-200, 200], z: [-400, 200] } };
-  },
+    return { group: g, lighting: night ? 'memeNight' : 'memeDusk', lens: 'epic', ground: 0, spots, cameraBounds: { x: [-200, 200], z: [-400, 200] } };
+}
+
+export const MEMESTREET_ENVIRONMENTS = {
+  memeStreet: () => buildStreet({}),
+  memeStreetNight: () => buildStreet({ night: true }),
+  memeStreetBare: () => buildStreet({ houses: false }),
 };

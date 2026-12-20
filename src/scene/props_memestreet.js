@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toonMat } from '../rig/Character.js';
+import * as P from './props.js';
 import { rng } from '../core/spring.js';
 
 const M = (c, r = 0.75, e = {}) => toonMat(c, r, e);
@@ -176,4 +177,31 @@ export function stringLights({ a = [-10, 9, 0], b = [10, 9, 0], sag = 1.4, n = 2
   g.add(bulbs);
   g.userData.tick = (t) => { bulbs.material.color.setScalar(0.85 + 0.15 * Math.sin(t * 3)); };
   return g;
+}
+
+// ───────────────────────────── one wrapper for any house of the street (reactions) ─────────────────────────────
+/** house `k` (0 rabbit, 1 six-seven, 2 HUS, 3 flat house + log-man, 4 ice stadium, 5 mewing, 6 NPC, 7 funeral) that can
+ *  `shakes` (local times; tremble decaying over ~1 s, `amp` studs) and `jumps` ([time, height]) as a whole. */
+export function streetHouse({ k = 0, shakes = [], amp = 0.35, jumps = [], knocks = [], bounces = [], heights = [] } = {}) {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  let h;
+  if (k === 0) h = P.rabbitHouse({});
+  else if (k === 1) { h = P.house67({}); h.position.z = -2; }
+  else if (k === 2) h = P.husHouse({ bounces, heights, dur: 0.22 });
+  else if (k === 3) { h = new THREE.Group(); h.add(P.house({ w: 26, h: 12, d: 14, color: 0x9fc2e8, roof: 0x2a3550, seed: 4, wall: 'stucco' })); const ck = P.clockSign({ text: '3:00 AM', w: 6.4, h: 2.4 }); ck.position.set(0, 9.0, 8.3); h.add(ck); const lg = P.tungBat({ s: 1.5, knocks }); lg.position.set(0, 12.2, -0.5); h.add(lg); }
+  else if (k === 4) { h = P.iceStadium({}); h.position.z = -3; }
+  else if (k === 5) h = P.mewingShop({});
+  else if (k === 6) h = P.npcHouse({});
+  else h = P.funeralHome({});
+  body.add(h);
+  const ticks = []; h.traverse((o) => { if (o.userData && o.userData.tick) ticks.push(o.userData.tick); });
+  root.userData.tick = (t) => {
+    for (const f of ticks) f(t);
+    let x = 0, z = 0, rz = 0, y = 0;
+    for (const s0 of shakes) { const u = t - s0; if (u >= 0 && u < 1.4) { const d = Math.exp(-3.2 * u); x += Math.sin(u * 46) * amp * d; z += Math.cos(u * 38) * amp * 0.5 * d; rz += Math.sin(u * 41) * 0.012 * (amp / 0.35) * d; } }
+    for (const [j0, jh] of jumps) { const u = (t - j0) / 0.34; if (u >= 0 && u <= 1) y = Math.max(y, jh * Math.sin(Math.PI * u)); }
+    body.position.set(x, y, z); body.rotation.z = rz;
+  };
+  root.userData.tick(-99);
+  return root;
 }
