@@ -215,3 +215,12 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Entorno `hiveTree` (src/scene/hive.js): tronco R=62, 10 terrazas onduladas concéntricas (más anchas arriba), pasarela de tablas, barandilla de cuerda, flequillo de musgo, helechos/enredaderas en 8 verdes, ~1000 casas instanciadas en 14 esquemas de color (rayas/lunares), linterna de vidrio emplomado con collar turquesa festoneado, tragaluz con borde de hojas y puentes, bambú, cintas cian, bichos (libélula, mariquitas), luciérnagas, pétalos.
 - Plan por segmentos: A_day (balcón), A2_up (contrapicado, sin balcón), B_night, C_street. Cámaras = pos from/to, target from/to.
 - Pendiente de afinar: casas más saturadas y grandes, noche más colorida (setas brillantes), vegetación del primer plano, calle con más detalle. Ver hive-compare-v2.jpg.
+
+## Meme Street v2 (episodio `episodes/memestreet/`, idea del usuario 2026-12-20)
+- Misma idea que Memes ("In this town, every house is a meme") pero en **una calle larga** (env `memeStreet`, `src/scene/memestreet.js`, iluminación `memeDusk`) con 8 casas en 4 pares: Petryk, six seven, **HUS**, Tung Tung Sahur, Cole Palmer, mewing, NPC, Press F. Sin Ohio. Sin Skibidi (no se dibuja; el usuario eligió NPC en su lugar).
+- **HUS** = el meme "who's" del usuario: casa (`husHouse`, props_memestreet.js) que da un bote por cada "HUS" del narrador (4 seguidos rápidos + 1 en "jumps"), con polvo y confeti. Los botes se sincronizan con `TW(11,k)` del alineado.
+- Props nuevos: `husHouse`, `mewingShop`, `npcHouse`, `funeralHome`, `streetLamp`, `stringLights`. Reparto: `src/library/memestreet_cast.js` (mewer, npc, mourner).
+- Audio del usuario (85 s, un solo bloque): `narration.mp3` → `voice.flac`; `align.py` con un solo bloque (`### 01_ALL`, copia del guion en el scratchpad); EXTRA añadidas: hus, petryk, sahur, mewing, tung, sigma, npc, jawline, mourners, neighbour.
+- Render: `SS=2 node tools/episode.mjs episodes/memestreet/episode.mjs --render --jobs 4 --music-db -8 --duck` → `renders/memestreet.mp4`; recomprimido a `renders/memestreet_final.mp4` (crf 23, -16.1 LUFS).
+- Lección: coches aparcados y mourners en fila tapaban cámaras de acera; mantener coches entre pares de casas y colas cortas.
+- Límite de contenido: no se dibujan personajes/universos protegidos (p. ej. Harry Potter, Skibidi Toilet) ni versiones "con otro nombre"; usar memes genéricos o personajes originales.
