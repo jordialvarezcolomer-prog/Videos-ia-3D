@@ -68,27 +68,54 @@ export function glider({ house = 'alba', size = 1, bank = 0.18, seed = 1 } = {})
   return g;
 }
 
-/** instanced spectators (bodies tinted per house sector, heads in skin tones). They sway; at cheerAt..cheerEnd they jump with arms up. */
-export function lumenCrowd(seed, rowsData, { cheerAt = Infinity, cheerEnd = Infinity, baseCheer = 0.15 } = {}) {
+/** instanced spectators: blocky wizards (robe body, box head with eyes, pointed hat with brim and band, two arms). `seated` puts the arms forward on the table.
+ *  They sway; at cheerAt..cheerEnd they jump / raise both arms. */
+export function lumenCrowd(seed, rowsData, { cheerAt = Infinity, cheerEnd = Infinity, baseCheer = 0.15, seated = false } = {}) {
   const R = rng(seed), n = rowsData.length;
-  const bodyG = new THREE.BoxGeometry(1.1, 1.5, 0.7); bodyG.translate(0, 0.75, 0);
-  const armG = new THREE.BoxGeometry(0.34, 1.2, 0.34); armG.translate(0, 0.6, 0);
-  const headG = new THREE.SphereGeometry(0.46, 10, 8); headG.translate(0, 0, 0);
-  const bodies = new THREE.InstancedMesh(bodyG, new THREE.MeshStandardMaterial({ roughness: 0.8 }), n), heads = new THREE.InstancedMesh(headG, new THREE.MeshStandardMaterial({ roughness: 0.6 }), n), arms = new THREE.InstancedMesh(armG, new THREE.MeshStandardMaterial({ roughness: 0.8 }), n * 2);
-  [bodies, heads, arms].forEach((m) => { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; });
-  const SK = [0xf6d2b0, 0xf2c59b, 0xe0a878, 0xc68a5a, 0xa8693c, 0x7a4a2a].map((c) => new THREE.Color(c)), col = new THREE.Color(), d = new THREE.Object3D();
-  rowsData.forEach((p, i) => { const h = HOUSES[p.house]; col.set(h.color).multiplyScalar(0.8 + R() * 0.35); if (R() < 0.18) col.set(h.light).multiplyScalar(0.85); bodies.setColorAt(i, col); arms.setColorAt(i * 2, col); arms.setColorAt(i * 2 + 1, col); heads.setColorAt(i, SK[Math.floor(R() * SK.length)]); p.ph = R() * 6.28; p.sp = 2.2 + R() * 2; p.js = R(); });
-  const g = new THREE.Group(); g.add(bodies, heads, arms);
+  const bodyG = new THREE.BoxGeometry(1.15, seated ? 1.6 : 1.5, 0.75); bodyG.translate(0, seated ? 0.8 : 0.75, 0);
+  const hem = new THREE.BoxGeometry(1.3, 0.35, 0.9); hem.translate(0, seated ? 0.15 : 0.1, 0);
+  const armG = new THREE.BoxGeometry(0.4, 1.15, 0.4); armG.translate(0, -0.52, 0);
+  const handG = new THREE.BoxGeometry(0.36, 0.36, 0.36); handG.translate(0, -1.2, 0);
+  const headG = new THREE.BoxGeometry(0.95, 0.95, 0.95);
+  const brimG = new THREE.CylinderGeometry(0.98, 1.02, 0.09, 14);
+  const hatG = new THREE.ConeGeometry(0.58, 1.65, 10); hatG.translate(0, 0.85, 0);
+  const bandG = new THREE.CylinderGeometry(0.6, 0.62, 0.2, 10);
+  const eyeG = new THREE.BoxGeometry(0.13, 0.17, 0.05);
+  const mat = (r) => new THREE.MeshStandardMaterial({ roughness: r });
+  const bodies = new THREE.InstancedMesh(bodyG, mat(0.8), n), hems = new THREE.InstancedMesh(hem, mat(0.8), n), heads = new THREE.InstancedMesh(headG, mat(0.6), n), arms = new THREE.InstancedMesh(armG, mat(0.8), n * 2), hands = new THREE.InstancedMesh(handG, mat(0.6), n * 2);
+  const brims = new THREE.InstancedMesh(brimG, mat(0.85), n), hats = new THREE.InstancedMesh(hatG, mat(0.85), n), bands = new THREE.InstancedMesh(bandG, new THREE.MeshStandardMaterial({ color: 0xe0b040, roughness: 0.4, metalness: 0.6 }), n), eyes = new THREE.InstancedMesh(eyeG, new THREE.MeshBasicMaterial({ color: 0x1a1410 }), n * 2);
+  const all = [bodies, hems, heads, arms, hands, brims, hats, bands, eyes];
+  all.forEach((m) => { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; });
+  const SK = [0xf6d2b0, 0xf2c59b, 0xe0a878, 0xc68a5a, 0xa8693c, 0x7a4a2a].map((c) => new THREE.Color(c)), col = new THREE.Color(), col2 = new THREE.Color(), d = new THREE.Object3D(), tmp = new THREE.Object3D();
+  rowsData.forEach((p, i) => {
+    const h = HOUSES[p.house]; col.set(h.color).multiplyScalar(0.8 + R() * 0.3); if (R() < 0.18) col.set(h.light).multiplyScalar(0.85);
+    bodies.setColorAt(i, col); arms.setColorAt(i * 2, col); arms.setColorAt(i * 2 + 1, col); col2.copy(col).multiplyScalar(0.7); hems.setColorAt(i, col2);
+    const sk = SK[Math.floor(R() * SK.length)]; heads.setColorAt(i, sk); hands.setColorAt(i * 2, sk); hands.setColorAt(i * 2 + 1, sk);
+    col2.set(h.color).multiplyScalar(0.55 + R() * 0.3); hats.setColorAt(i, col2); brims.setColorAt(i, col2);
+    p.ph = R() * 6.28; p.sp = 2.2 + R() * 2; p.js = R(); p.tilt = (R() - 0.5) * 0.25;
+  });
+  const g = new THREE.Group(); g.add(...all);
   g.userData.cfg = (o = {}) => { if (o.cheerAt !== undefined) cheerAt = o.cheerAt; if (o.cheerEnd !== undefined) cheerEnd = o.cheerEnd; };
+  const put = (m, idx, parent, x, y, z, o = {}) => { tmp.position.set(x, y, z); tmp.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0); tmp.scale.set(1, 1, 1); tmp.updateMatrix(); tmp.matrix.premultiply(parent); m.setMatrixAt(idx, tmp.matrix); };
   g.userData.tick = (t) => {
     const ch = smooth(clamp01((t - cheerAt) / 0.5)) * (1 - smooth(clamp01((t - cheerEnd) / 0.8)));
     rowsData.forEach((p, i) => {
-      const k = Math.max(ch, baseCheer * (0.5 + 0.5 * Math.sin(t * 0.7 + p.ph * 3))), jump = Math.abs(Math.sin(t * p.sp + p.ph)) * 0.9 * ch * (0.5 + p.js * 0.5) + Math.sin(t * 1.3 + p.ph) * 0.04;
-      d.position.set(p.x, p.y + jump, p.z); d.rotation.set(0, p.ry, Math.sin(t * 1.1 + p.ph) * 0.05); d.scale.setScalar(p.s); d.updateMatrix(); bodies.setMatrixAt(i, d.matrix);
-      const hp = new THREE.Vector3(0, 1.85 * p.s, 0).applyEuler(d.rotation).add(d.position); d.position.copy(hp); d.scale.setScalar(p.s); d.updateMatrix(); heads.setMatrixAt(i, d.matrix);
-      for (const s of [0, 1]) { const sg = s ? 1 : -1, up = k * 2.5; d.position.set(p.x, p.y + jump, p.z); d.rotation.set(0, p.ry, 0); d.translateX(sg * 0.7 * p.s); d.translateY(1.1 * p.s); d.rotation.set(0, p.ry, sg * (0.15 + up * 0.55) * -1 * (up > 0.01 ? 1 : 0) + (up > 0.01 ? 0 : sg * 0.1)); d.scale.setScalar(p.s); d.updateMatrix(); arms.setMatrixAt(i * 2 + s, d.matrix); }
+      const k = Math.max(ch, baseCheer * (0.5 + 0.5 * Math.sin(t * 0.7 + p.ph * 3))), jump = Math.abs(Math.sin(t * p.sp + p.ph)) * (seated ? 0.35 : 0.9) * ch * (0.5 + p.js * 0.5) + Math.sin(t * 1.3 + p.ph) * 0.04;
+      d.position.set(p.x, p.y + jump, p.z); d.rotation.set(0, p.ry, Math.sin(t * 1.1 + p.ph) * 0.05); d.scale.setScalar(p.s); d.updateMatrix(); const M0 = d.matrix.clone();
+      bodies.setMatrixAt(i, M0); put(hems, i, M0, 0, 0, 0);
+      const hy = (seated ? 1.6 : 1.5) + 0.5, look = Math.sin(t * 0.5 + p.ph) * 0.5 + p.tilt;
+      put(heads, i, M0, 0, hy, 0, { ry: look }); put(brims, i, M0, 0, hy + 0.5, 0, { ry: look, rz: p.tilt * 0.4 });
+      put(hats, i, M0, 0, hy + 0.5, 0, { ry: look, rz: p.tilt * 0.4 }); put(bands, i, M0, 0, hy + 0.62, 0, { ry: look, rz: p.tilt * 0.4 });
+      for (const s of [-1, 1]) { const ex = new THREE.Matrix4().makeRotationY(look); tmp.position.set(s * 0.22, hy + 0.05, 0.49); tmp.rotation.set(0, 0, 0); tmp.updateMatrix(); tmp.matrix.premultiply(ex).premultiply(M0); eyes.setMatrixAt(i * 2 + (s > 0 ? 1 : 0), tmp.matrix); }
+      for (const s of [0, 1]) {
+        const sg = s ? 1 : -1, arm = new THREE.Matrix4();
+        d.position.set(0, (seated ? 1.5 : 1.4), 0); d.position.x = sg * 0.78; d.rotation.set(0, 0, 0); d.updateMatrix(); arm.copy(M0).multiply(d.matrix);
+        if (seated) { d.rotation.set(-1.25 - ch * 1.7 - k * 0.2, 0, sg * (0.05 + ch * 0.25), 'XYZ'); } else { d.rotation.set(0, 0, sg * (0.12 + k * 2.4 * 0.55 * (ch > 0.01 ? 1 : 0.1) + ch * 1.4)); }
+        d.position.set(0, 0, 0); d.updateMatrix(); arm.multiply(d.matrix);
+        arms.setMatrixAt(i * 2 + s, arm); hands.setMatrixAt(i * 2 + s, arm);
+      }
     });
-    bodies.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = arms.instanceMatrix.needsUpdate = true;
+    all.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
   };
   g.userData.tick(0);
   return g;

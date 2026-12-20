@@ -102,9 +102,9 @@ export function lumenHall({ seed = 5, snuffAt = Infinity, snuffEnd = Infinity, r
   // students
   // the first part of the hall (door → middle) is made of REAL 3D characters in robes and pointed hats; the far end is instanced
   const reals = [], far = []; const realSeats = {};
-  seats.forEach((st) => { if (st.z <= 36 && st.z >= -18) (realSeats[st.house] ||= []).push([st.x, st.y - 0.1, st.z, st.ry]); else far.push(st); });
+  seats.forEach((st) => { if (st.z <= 40 && st.z >= -30) (realSeats[st.house] ||= []).push([st.x, st.y - 0.1, st.z, st.ry]); else far.push(st); });
   if (fans) Object.entries(realSeats).forEach(([house, list], hi) => { const rc = seatedCrowd({ seats: list, specs: Array.from({ length: 12 }, (_, i) => studentSpec(house, i + hi * 3)), seed: 20 + hi, fidget: 0.3, lookAt: [0, -150], cheerAt, cheerEnd }); g.add(rc); reals.push(rc); });
-  let cr = null; if (fans) { cr = lumenCrowd(seed + 2, far, { cheerAt, cheerEnd, baseCheer: 0.04 }); g.add(cr); }
+  let cr = null; if (fans) { cr = lumenCrowd(seed + 2, far, { cheerAt, cheerEnd, baseCheer: 0.04, seated: true }); g.add(cr); }
   g.userData.tick = (t) => { cr?.userData.tick(t); reals.forEach((r) => r.userData.tick(t)); stars.userData.tick(t); bg.children.forEach((b) => b.userData.tick?.(t)); cand.children.forEach((q) => { q.position.y = q.userData.y0 + Math.sin(t * 0.7 + q.userData.ph) * 0.5; }); lights.forEach((l, i) => { l.material.opacity = 0.8 + 0.12 * Math.sin(t * 6 + i * 1.7) * Math.sin(t * 2.3 + i); }); };
   g.userData.seats = seats; g.userData.cfg = (o = {}) => { stars.userData.cfg(o); cr?.userData.cfg(o); reals.forEach((r) => r.userData.cfg?.(o)); };
   return g;
