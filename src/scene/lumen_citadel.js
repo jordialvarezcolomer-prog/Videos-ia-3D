@@ -28,9 +28,9 @@ export function lumenCitadel({ seed = 9, litWindows = 0.55, beam = true, beamStr
     geo.computeVertexNormals(); const nn = geo.attributes.normal;
     for (let i = 0; i < p.count; i++) { const y = p.getY(i), up = nn.getY(i), n = fbm(N1, p.getX(i) * 0.08, p.getZ(i) * 0.08, 3);
       if (up < 0.72) c.setHex(n > 0.5 ? 0x7d7468 : 0x625a50); else if (y > 150) c.setHex(0x8a8274); else if (y > 60) c.setRGB(0.27 + n * 0.1, 0.36 + n * 0.12, 0.2); else c.setRGB(0.2 + n * 0.06, 0.3 + n * 0.1, 0.16);
-      if (up >= 0.72 && y > 40) c.lerp(new THREE.Color(0x5a8a3c), 0.25 * n); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+      if (up >= 0.72 && y > 40) c.lerp(new THREE.Color(0x5a8a3c), 0.25 * n); { const f = 0.8 + 0.4 * fbm(N0, p.getX(i) * 0.35, p.getZ(i) * 0.35, 3) + (fbm(N1, p.getX(i) * 0.9 + 9, p.getZ(i) * 0.9, 2) - 0.5) * 0.25; c.multiplyScalar(f); } col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const t = new THREE.Mesh(geo, M(0xffffff, 0.95, { surface: 'cliff', repeat: 80, vertexColors: true })); t.receiveShadow = true; t.castShadow = true; g.add(t); }
+    const t = new THREE.Mesh(geo, M(0xffffff, 0.95, { surface: 'stone', repeat: 130, vertexColors: true })); t.receiveShadow = true; t.castShadow = true; g.add(t); }
   const stone = stoneMat(0xb2a690), stoneD = stoneMat(0x8c8272), stoneM = stoneMat(0x9aa088), stoneW = stoneMat(0xc8bca2);
   const roofs = [slateMat(0x2e4a58), slateMat(0x3b3f5c), slateMat(0x4a3b52), slateMat(0x2f5240)], gold = M(0xd9a93a, 0.3, { metalness: 0.8 });
   const Hh = citadelHeight;

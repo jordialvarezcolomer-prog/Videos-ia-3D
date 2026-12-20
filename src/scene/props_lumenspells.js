@@ -14,12 +14,12 @@ const ADD = THREE.AdditiveBlending;
 const ramp = (t, a, b) => (isFinite(a) ? clamp01((t - a) / (isFinite(b) ? Math.max(0.01, b - a) : 1)) : 0);
 const wnd = (t, a, b, r = 0.15, f = 0.3) => (t < a - 1e-6 || t > b + f ? 0 : smooth(clamp01((t - a) / r)) * (1 - smooth(clamp01((t - b) / f))));
 
-export function lumenWand({ length = 1.9, color = 0xffe6a0, glow = 1, chargeAt = Infinity, chargeEnd = Infinity, light = true, wood = 0x4a2f1a } = {}) {
+export function lumenWand({ length = 2.6, color = 0xffe6a0, glow = 1, chargeAt = Infinity, chargeEnd = Infinity, light = true, wood = 0x4a2f1a } = {}) {
   const g = new THREE.Group(), W = M(wood, 0.5, { surface: 'wood' });
-  g.add(mesh(new THREE.CylinderGeometry(0.06, 0.1, length, 8), W, 0, length / 2, 0));
-  g.add(mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.45, 8), M(0xd9a93a, 0.3, { metalness: 0.8 }), 0, 0.3, 0));
+  g.add(mesh(new THREE.CylinderGeometry(0.08, 0.13, length, 8), W, 0, length / 2, 0));
+  g.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.55, 8), M(0xd9a93a, 0.3, { metalness: 0.8 }), 0, 0.3, 0));
   for (let i = 0; i < 3; i++) g.add(mesh(new THREE.TorusGeometry(0.085, 0.022, 5, 10), M(0xd9a93a, 0.3, { metalness: 0.8 }), 0, 0.9 + i * 0.28, 0).rotateX(Math.PI / 2));
-  const tip = new THREE.Mesh(new THREE.OctahedronGeometry(0.15, 0), new THREE.MeshStandardMaterial({ color: 0xfffbe8, emissive: color, emissiveIntensity: 2, roughness: 0.1 })); tip.position.y = length + 0.1; tip.scale.y = 1.5; g.add(tip);
+  const tip = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), new THREE.MeshStandardMaterial({ color: 0xfffbe8, emissive: color, emissiveIntensity: 2, roughness: 0.1 })); tip.position.y = length + 0.1; tip.scale.y = 1.5; g.add(tip);
   const gl = glowSprite(color, 0.9, 0.5); gl.position.y = length + 0.1; g.add(gl);
   const L = light ? new THREE.PointLight(color, 0, 22, 1.8) : null; if (L) { L.position.y = length + 0.2; g.add(L); }
   g.userData.tick = (t) => { const c = ramp(t, chargeAt, chargeEnd), k = (0.5 + 0.5 * smooth(c)) * glow * (0.93 + 0.07 * Math.sin(t * 11)); tip.material.emissiveIntensity = 1.2 + 3.4 * k; gl.material.opacity = 0.3 + 0.45 * k; gl.scale.setScalar(0.7 + 1.3 * k * (0.4 + 0.6 * smooth(c))); if (L) L.intensity = 4 + 45 * k * (0.3 + 0.7 * smooth(c)); };
@@ -95,5 +95,25 @@ export function energyOrb({ radius = 0.9, color = 0xffd56a, core = 0xffffff, tra
   g.add(glowSprite(color, radius * 6 * glow, 0.5));
   const tr = []; for (let i = 0; i < trail; i++) { const s = glowSprite(color, radius * (3.4 - i * 0.2), 0.5 - i * 0.035); s.position.z = -(i + 1) * radius * 1.3; g.add(s); tr.push(s); }
   g.userData.tick = (t) => { h.scale.setScalar(1 + Math.sin(t * 17) * 0.1); tr.forEach((s, i) => { s.position.x = Math.sin(t * 9 - i * 0.8) * 0.12 * i; s.position.y = Math.cos(t * 8 - i) * 0.12 * i; }); };
+  return g;
+}
+
+/** a ring of dark spikes that erupt along a line (from → to on the ground) one after another, stay, then shatter */
+export function groundSpikes({ from = [0, 0], to = [10, 0], start = 0, dur = 0.7, hold = 1.2, count = 12, color = 0x14081f, rim = 0x9a6bff, height = 5, seed = 4 } = {}) {
+  const R = rng(seed), g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.3, emissive: rim, emissiveIntensity: 0.35, flatShading: true });
+  const items = Array.from({ length: count }, (_, i) => { const u = (i + 0.5) / count, x = from[0] + (to[0] - from[0]) * u + (R() - 0.5) * 3, z = from[1] + (to[1] - from[1]) * u + (R() - 0.5) * 3, h = height * (0.7 + R() * 0.8), m = new THREE.Mesh(new THREE.ConeGeometry(0.55 + R() * 0.5, 1, 6), mat); m.castShadow = true; m.position.set(x, 0, z); m.rotation.set((R() - 0.5) * 0.35, R() * 6, (R() - 0.5) * 0.35); g.add(m); return { m, u, h }; });
+  g.userData.tick = (t) => items.forEach(({ m, u, h }) => { const a = start + u * dur, rise = smooth(clamp01((t - a) / 0.14)), fall = smooth(clamp01((t - (a + hold)) / 0.25)); const k = rise * (1 - fall); m.visible = k > 0.001; m.scale.set(1 + fall * 0.8, Math.max(0.001, h * k), 1 + fall * 0.8); m.position.y = h * k / 2; });
+  g.userData.tick(-9);
+  return g;
+}
+
+/** the game ball: a leather-and-gold ball with a faint glow; move it with propPath (rider to rider) */
+export function playBall({ radius = 1.1, color = 0xffd56a } = {}) {
+  const g = new THREE.Group(), tex = cv(256, 128, (x, w, h) => { x.fillStyle = '#7a3a1a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#f2c14a'; x.lineWidth = 6; for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(i * w / 8, 0); x.quadraticCurveTo(i * w / 8 + 18, h / 2, i * w / 8, h); x.stroke(); } x.beginPath(); x.moveTo(0, h / 2); x.lineTo(w, h / 2); x.stroke(); }), spin = new THREE.Group();
+  spin.add(new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 14), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, emissive: color, emissiveIntensity: 0.25 })));
+  g.add(spin, glowSprite(color, radius * 5, 0.35));
+  const tr = []; for (let i = 0; i < 8; i++) { const s = glowSprite(color, radius * (2.4 - i * 0.2), 0.4 - i * 0.04); s.position.z = -(i + 1) * radius * 1.4; g.add(s); tr.push(s); }
+  g.userData.radius = radius; g.userData.spin = spin;
+  g.userData.tick = (t) => { spin.rotation.set(t * 5, t * 3, 0); };
   return g;
 }

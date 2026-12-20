@@ -14,7 +14,7 @@ import { FOREST } from '../../src/scene/lumen_places.js';
 export const MUSIC_FILE = new URL('./music.mp3', import.meta.url).pathname;
 export const DURATION = 89;
 const P = Math.PI, snap = (t) => Math.round(t * 30) / 30;
-const STARTS = { H1_castle: 0, H2_sport: 3, H3_duel: 6, S0_castle: 9, B_stadium: 11.5, C_stairs: 24.5, D_forest: 35.5, E_hall: 45, F_duel: 53, G_dawn: 81, END: 89 };
+const STARTS = { H1_castle: 0, H2_sport: 1, H3_duel: 2, H4_hall: 3, B_stadium: 4, C_stairs: 19, D_forest: 30, E_hall: 40, F_duel: 48, G_dawn: 81, END: 89 };
 /** the first versions of C/D/E/F were authored on a different clock: their authored start times are kept so their cue times stay valid */
 const AUTH = { C_stairs: 25, D_forest: 38, E_hall: 48, F_duel: 57, G_dawn: 84 };
 
@@ -40,15 +40,15 @@ const WAND_UP = [0, 0, 0], WAND_FWD = [P, 0, 0];
 const easeOut = (u) => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
 
 // ───────────── the race: deterministic paths for the brooms ─────────────
-const RACE = { t0: 13.2, a0: -0.25 };
-const OMEGA = { mira: (u) => (u < 4.5 ? 0.71 : 0.9), kesh: (u) => (u < 4.5 ? 0.79 : 0.74), bryn: () => 0.76, ola: () => 0.75 };
+const RACE = { t0: 5.7, a0: -0.25 };
+const OMEGA = { mira: (u) => (u < 4.5 ? 0.52 : 0.66), kesh: (u) => (u < 4.5 ? 0.58 : 0.54), bryn: () => 0.55, ola: () => 0.54 };
 const LANE = { mira: 0.985, kesh: 1.025, bryn: 0.95, ola: 1.0 };
 const A_FIN = 2 * P - 0.35;
 const SS = {};
 for (const k of Object.keys(OMEGA)) { let a = RACE.a0, fin = null; const arr = []; for (let i = 0; i <= 600; i++) { const u = i * 0.05, w = OMEGA[k](u); if (a >= A_FIN && fin === null) fin = u; const dec = fin === null ? 1 : Math.exp(-(u - fin) * 0.9); a += w * dec * 0.05; arr.push(a); } SS[k] = { arr, fin }; }
 // extra riders scattered around the oval (they keep circling): angle = a0 + off + w·u
 const HOUSE_LIST = ['alba', 'marea', 'cometa', 'abeto'];
-const EX = {}; [[-0.10, 0.75, 0.90], [-0.18, 0.72, 1.06], [-0.28, 0.76, 0.97], [0.12, 0.73, 1.08], [0.26, 0.77, 0.92], [-0.40, 0.74, 1.02], [0.40, 0.71, 0.88], [-0.06, 0.78, 1.09], [0.34, 0.75, 1.04], [-0.5, 0.73, 0.94]].forEach(([off, w, lane], i) => { EX['x' + i] = { off, w, lane, house: HOUSE_LIST[(i + 1) % 4], i }; });
+const EX = {}; [[-0.10, 0.55, 0.90], [-0.18, 0.52, 1.06], [-0.28, 0.56, 0.97], [0.12, 0.53, 1.08], [0.26, 0.57, 0.92], [-0.40, 0.54, 1.02], [0.40, 0.51, 0.88], [-0.06, 0.58, 1.09], [0.34, 0.55, 1.04], [-0.5, 0.53, 0.94]].forEach(([off, w, lane], i) => { EX['x' + i] = { off, w, lane, house: HOUSE_LIST[(i + 1) % 4], i }; });
 const ang = (k, u) => { const i = Math.max(0, Math.min(599, Math.floor(u / 0.05))), f = u / 0.05 - i; return SS[k].arr[i] * (1 - f) + SS[k].arr[i + 1] * f; };
 const pos = (k, u) => { if (EX[k]) { const e = EX[k], p = trackPoint(RACE.a0 + e.off + e.w * u, e.lane); return [p[0], p[1] + 0.2, p[2]]; } const a = ang(k, u), p = trackPoint(a, LANE[k]); return [p[0], p[1] + (k === 'mira' ? 0.4 : 0), p[2]]; };
 const tan = (k, u) => { const a = pos(k, u), b = pos(k, u + 0.08), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1; return d.map((v) => v / l); };
@@ -83,9 +83,12 @@ function addRiders(c, uOff = 0, tRace = RACE.t0, { extras = 10 } = {}) {
     c.at(c.t0, null, 'propPath', 'g_' + k, keys);
   });
   c.t0a('mira', 'express', 'determined'); c.t0a('kesh', 'express', 'smug'); c.t0a('bryn', 'express', 'determined'); c.t0a('ola', 'express', 'neutral');
-  // the orb everyone chases: a sphere of light looping through the rings
-  const ok = [[0, ...orbPos(uOff)]]; for (let t = c.t0 + 0.2; t <= c.t1 + 0.01; t += 0.2) ok.push([+(t - c.t0).toFixed(3), ...orbPos((t - c.t0) + uOff + (tRace > c.t0 ? 0 : 0))]);
-  c.prop('orb', 'energyOrb', [ok[0][1], ok[0][2], ok[0][3]], { radius: 1.2, color: 0xffe08a, trail: 12, glow: 1.4 }); c.at(c.t0, null, 'propPath', 'orb', ok);
+  // the game ball: passed from rider to rider (arcs between brooms), held in front of whoever has it
+  const ids = all.map((r) => r[0]), riderAt = (k, t) => (t < tRace ? pos(k, u0g) : pos(k, (t - tRace) + uOff)), u0g = tRace > c.t0 ? 0 : uOff;
+  const seq = ['mira', 'x0', 'kesh', 'x3', 'bryn', 'x1', 'ola', 'x5', 'mira', 'x2', 'kesh', 'x6', 'bryn', 'x4', 'mira', 'x7', 'ola', 'x0', 'kesh', 'mira', 'x3', 'bryn', 'x1', 'mira'].filter((k) => ids.includes(k));
+  const HOLD = 0.35, PASS = 0.9, hp = (k, t) => { const p = riderAt(k, t), T = tan(k, Math.max(0, (t - tRace) + uOff)); return [p[0] + T[0] * 2.4, p[1] + 1.9, p[2] + T[2] * 2.4]; };
+  const bk = []; for (let t = c.t0; t <= c.t1 + 0.01; t += 0.1) { const e = t - c.t0, cyc = HOLD + PASS, i = Math.floor(e / cyc), ph = e - i * cyc, A = seq[i % seq.length], Bn = seq[(i + 1) % seq.length]; let q; if (ph < HOLD) q = hp(A, t); else { const u = (ph - HOLD) / PASS, a0 = hp(A, t), b0 = hp(Bn, t + 0.0), arc = Math.sin(u * Math.PI) * 4.5; q = [a0[0] + (b0[0] - a0[0]) * u, a0[1] + (b0[1] - a0[1]) * u + arc, a0[2] + (b0[2] - a0[2]) * u]; } bk.push([+e.toFixed(3), ...q]); }
+  c.prop('ball', 'playBall', [bk[0][1], bk[0][2], bk[0][3]], { radius: 1.1 }); c.at(c.t0, null, 'propPath', 'ball', bk);
 }
 
 // ───────────── the duel stage: shared by the hook glimpse and the real duel ─────────────
@@ -96,6 +99,9 @@ function duelCast(c, { mass = true, massStart = -1, reach = 1.2 } = {}) {
   [['alba', 0, -33, -15], ['marea', 1, -27, -17.5], ['cometa', 2, -36, -9], ['abeto', 3, -34, -3], ['alba', 4, -26, -5], ['marea', 5, -30, -19.5]].forEach(([h, i, x, z], k) => { c.cast('s' + k, studentSpec(h, i + 1), [x, z], P / 2 - 0.3, { idle: 'idle' }); c.t0a('s' + k, 'express', 'fear'); });
   for (const [who, key, color, ch0, ch1] of [['mira', 'wM', 0xffe0a0, 1e9, 1e9 + 1], ['umb', 'wU', 0xa07bff, 1e9, 1e9 + 1], ['tobi', 'wT', 0x9fe8ff, 1e9, 1e9 + 1], ['veyra', 'wV', 0xcfd8ff, 1e9, 1e9 + 1]]) { c.prop(key, 'lumenWand', [0, 0, 0], { color, chargeAt: ch0, chargeEnd: ch1, glow: 1 }); c.t0a(who, 'hold', key, 'handR', [0, 0.2, 0], WAND_UP); }
   c.t0a('mira', 'express', 'determined'); c.t0a('tobi', 'express', 'fear'); c.t0a('veyra', 'express', 'determined'); c.t0a('umb', 'express', 'smug');
+  // everybody is a wizard with a wand: the students and Orvan hold theirs towards the dome and keep the shield up
+  [0xffd56a, 0x9fe8ff, 0xc9a8ff, 0x9be8a0, 0xffd56a, 0x9fe8ff].forEach((col, k) => { c.prop('wS' + k, 'lumenWand', [0, 0, 0], { color: col, glow: 0.8 }); c.t0a('s' + k, 'hold', 'wS' + k, 'handR', [0, 0.45, 0], WAND_FWD); c.t0a('s' + k, 'play', 'castFwd', { blend: 0 }); });
+  c.t0a('veyra', 'hold', 'wV', 'handR', [0, 0.45, 0], WAND_FWD); c.t0a('veyra', 'play', 'castFwd', { blend: 0 });
   if (mass) c.prop('umbraMass', 'umbra', [22, 1, -4], { size: 13, start: c.L(massStart), grow: 2.6, tendrils: 18, endAt: 1e9, reach });
 }
 const aimBoth = (c, t) => { c.at(t, 'umb', 'hold', 'wU', 'handR', [0, 0.45, 0], WAND_FWD); c.at(t, 'mira', 'hold', 'wM', 'handR', [0, 0.45, 0], WAND_FWD); };
@@ -103,20 +109,20 @@ const pointLoop = () => {};
 
 // ═════════════════════════════════ SEGMENTS ═════════════════════════════════
 export const SEGMENTS = [
-  // ═══ HOOK 1 · 0–3 · el baluarte de Lumengarde, plano lejano en perspectiva (casi quieto) ═══
+  // ═══ HOOK 1 · 0–1 s · el baluarte de Lumengarde, plano lejano en perspectiva ═══
   segment('H1_castle', 'lumenCitadel', 'cragDay', (c) => {
-    c.shot(0, cam([-430, 175, 540], [-410, 180, 520], [0, 205, 0], [4, 207, 0], { ease: 'cameraGentle', fov: 38 }));
+    c.shot(0, cam([-430, 175, 540], [-420, 177, 530], [0, 205, 0], [2, 206, 0], { ease: 'linear', fov: 38 }));
   }),
 
-  // ═══ HOOK 2 · 3–6 · la carrera de aros: muchos jinetes en escoba y la esfera de luz, desde lejos ═══
+  // ═══ HOOK 2 · 1–2 s · el juego de las escobas: muchos jinetes, la pelota y los aros ═══
   segment('H2_sport', 'lumenStadium', 'stadiumDusk', (c) => {
-    const R = mkRace(1.2, c.t0), t = c.t0;
     c.env({ cheerAt: 0, cheerEnd: 99 });
     addRiders(c, 1.2, c.t0, { extras: 10 });
-    { const m0 = pos('mira', 1.2), m1 = pos('mira', 2.7), m2 = pos('mira', 4.2); const c1 = [m0[0] * 0.1 - 20, 62, m0[2] * 0.1 + 100]; c.shot(t, cam(c1, [c1[0] + 3, c1[1] + 1, c1[2]], [m0[0], 14, m0[2]], [m1[0], 14, m1[2]], { fov: 62, ease: 'linear' })); const c2 = [-m1[0] * 0.55, 46, -m1[2] * 0.55 + 20]; c.shot(t + 1.5, cam(c2, [c2[0], c2[1] + 1, c2[2]], [m1[0], 14, m1[2]], [m2[0], 14, m2[2]], { fov: 62, ease: 'linear' })); }
+    const m0 = pos('mira', 1.2), m1 = pos('mira', 2.2), c1 = [m0[0] * 0.1 - 20, 62, m0[2] * 0.1 + 100];
+    c.shot(c.t0, cam(c1, [c1[0] + 2, c1[1] + 0.5, c1[2]], [m0[0], 14, m0[2]], [m1[0], 14, m1[2]], { fov: 62, ease: 'linear' }));
   }),
 
-  // ═══ HOOK 3 · 6–9 · el choque de poderes, en perspectiva ═══
+  // ═══ HOOK 3 · 2–3 s · el enfrentamiento: los dos poderes chocan, en perspectiva ═══
   segment('H3_duel', 'lumenTerrace', 'duelNight', (c) => {
     c.env({ snuffAt: 0, snuffEnd: 0.5 });
     duelCast(c, { massStart: -2, reach: 0.85 });
@@ -126,15 +132,15 @@ export const SEGMENTS = [
     c.prop('bM', 'lightBeam', [0, 0, 0], { from: MT, to: mid, radius: 0.55, color: 0xffcf6a, core: 0xfff4d0, start: 0, end: 99 });
     c.prop('bU', 'lightBeam', [0, 0, 0], { from: UT, to: mid, radius: 0.7, color: 0x9a6bff, core: 0xe6d8ff, start: 0, end: 99 });
     c.prop('sM', 'sigil', [MT[0] + 1.6, 4.8, 0.9], { radius: 3.6, color: 0xffd56a, start: 0, end: 99, facing: [1, 0, 0] }); c.prop('sU', 'sigil', [UT[0] - 1.6, 5.3, 0.9], { radius: 4.2, color: 0xa070ff, start: 0, end: 99, facing: [-1, 0, 0] });
-    c.prop('ring', 'shockRing', [mid[0], 0, mid[2]], { at: 0.2, radius: 20, count: 4, gap: 0.5, color: 0xffe9b0 });
+    c.prop('ring', 'shockRing', [mid[0], 0, mid[2]], { at: 0.1, radius: 20, count: 3, gap: 0.3, color: 0xffe9b0 });
     c.prop('arcs', 'boltArc', [0, 0, 0], { from: mid, to: [-3, 0.3, 5], start: 0, end: 99, color: 0xffe0a0, jag: 1.0 }); c.prop('arcs2', 'boltArc', [0, 0, 0], { from: mid, to: [3.5, 0.3, -3], start: 0, end: 99, color: 0xb08cff, jag: 1.0 });
-    c.shot(t, cam([-5, 8.5, 64], [-2, 8, 58], [-1, 5, 0.9], [-1, 5, 0.9], { fov: 50 }));
-    c.shot(t + 1.5, cam([-34, 16, 52], [-28, 15, 48], [-1, 5, 0.9], [-1, 5, 0.9], { fov: 50 }));
+    c.shot(t, cam([-5, 8.5, 64], [-3, 8.2, 61], [-1, 5, 0.9], [-1, 5, 0.9], { fov: 50 }));
   }),
 
-  // ═══ 9–11.5 · el castillo otra vez: empieza la historia ═══
-  segment('S0_castle', 'lumenCitadel', 'cragDay', (c) => {
-    c.shot(9, cam([360, 235, 470], [330, 240, 440], [0, 205, 0], [-4, 208, 0], { ease: 'cameraGentle', fov: 40 }));
+  // ═══ HOOK 4 · 3–4 s · el gran salón con todos en las mesas ═══
+  segment('H4_hall', 'lumenHall', 'candleHall', (c) => {
+    c.cast('veyra', VEYRA, [0, -151], 0, { lift: 3.2, idle: 'idle' }); c.prop('wV', 'lumenWand', [0, 0, 0], { color: 0xcfd8ff, glow: 0.8 }); c.t0a('veyra', 'hold', 'wV', 'handR', [0, 0.2, 0], WAND_UP);
+    c.shot(c.t0, cam([0, 17, 42], [0, 19, 36], [0, 22, -100], [0, 24, -100], { ease: 'linear', fov: 66 }));
   }),
 
   // ═══ 11.5–24.5 · LA CARRERA DE LOS AROS: todo desde lejos, cámaras combinadas ═══
@@ -202,6 +208,7 @@ export const SEGMENTS = [
     c.cast('mira', MIRA, [px(30) - 1.5, 30], P, { idle: 'idle' }); c.cast('tobi', TOBI, [px(34) + 1.6, 34], P, { idle: 'idle' });
     c.prop('wM', 'lumenWand', [0, 0, 0], { color: 0xffe0a0, glow: 0.4, chargeAt: 0, chargeEnd: 2 }); c.prop('wT', 'lumenWand', [0, 0, 0], { color: 0x9fe8ff, glow: 0.35, chargeAt: 0, chargeEnd: 2 });
     c.t0a('mira', 'hold', 'wM', 'handR', [0, 0.2, 0], WAND_UP); c.t0a('tobi', 'hold', 'wT', 'handR', [0, 0.2, 0], WAND_UP);
+    c.prop('wU', 'lumenWand', [0, 0, 0], { color: 0xa07bff, glow: 0.6 }); c.t0a('umb', 'hold', 'wU', 'handR', [0, 0.2, 0], WAND_UP);
     c.prop('shard', 'starFragment', [FOREST.clearing[0], 1.8, FOREST.clearing[1]], { size: 1.3, intensity: 220, dimAt: c.L(45.4), dimEnd: c.L(46.9) });
     c.prop('umbra', 'umbra', [0, 4, -118], { size: 11, start: c.L(44.4), grow: 3.0, tendrils: 12, endAt: 999 });
     c.cast('umb', UMBRA, [0, -112], 0, { idle: 'idle', hidden: true }); c.t0a('umb', 'express', 'angry');
@@ -214,11 +221,11 @@ export const SEGMENTS = [
     c.at(42.8, 'mira', 'express', 'surprise'); c.at(42.8, 'tobi', 'express', 'surprise'); c.at(43.8, 'mira', 'express', 'happy');
     c.shot(43.5, { type: 'push', subject: 'mira', framing: 'medium', az: 0.45, el: 0.05, dist: 9, push: 0.1 });
     c.at(44.4, 'umb', 'show'); c.at(44.4, 'umb', 'moveTo', [[0, -92]], { style: 'walk' });
-    c.at(44.6, 'tobi', 'overlay', 'point'); c.at(44.6, 'tobi', 'faceTo', { x: 0, z: -110 }); c.at(44.7, 'tobi', 'express', 'fear');
+    c.at(44.6, 'tobi', 'faceTo', { x: 0, z: -110 }); c.at(44.6, 'tobi', 'hold', 'wT', 'handR', [0, 0.45, 0], WAND_FWD); c.at(44.6, 'tobi', 'play', 'castFwd', { blend: 0.2 }); c.at(44.7, 'tobi', 'express', 'fear');
     c.shot(44.4, cam([px(-52) - 3, 3.4, -52], [px(-52) - 1.5, 4.2, -56], [0, 5.5, -110], [0, 6.2, -108], { fov: 56 }));
-    c.at(45.4, 'mira', 'express', 'fear'); c.at(45.4, 'mira', 'faceTo', { x: 0, z: -110 });
+    c.at(45.4, 'mira', 'express', 'fear'); c.at(45.4, 'mira', 'faceTo', { x: 0, z: -110 }); c.at(45.4, 'mira', 'hold', 'wM', 'handR', [0, 0.45, 0], WAND_FWD); c.at(45.4, 'mira', 'play', 'castFwd', { blend: 0.2 });
     c.shot(45.9, { type: 'push', subject: 'umb', framing: 'cowboy', az: 0.3, el: -0.12, dist: 13, push: 0.12 });
-    c.at(46.2, 'umb', 'overlay', 'pointUp');
+    c.at(46.2, 'umb', 'hold', 'wU', 'handR', [0, 0.45, 0], WAND_FWD); c.at(46.2, 'umb', 'play', 'castFwd', { blend: 0.2 });
     c.shot(46.9, { type: 'crashZoom', subject: 'mira', framing: 'close', az: 0.35, el: 0.04, dist: 7.5 });
     c.at(46.9, 'mira', 'express', 'shock');
   }),
@@ -251,10 +258,12 @@ export const SEGMENTS = [
     c.env({ snuffAt: L(57.3), snuffEnd: L(60.6), relightAt: L(81.0), relightEnd: L(83.0), runeAt: L(73.8) });
     duelCast(c, { massStart: 57.9 });
     c.at(57.8, 'umb', 'show'); c.S.cast.umb.hidden = true;
-    c.prop('dome', 'lumenShield', [-37, 0, -15], { radius: 13.5, color: 0x9fe8ff, start: L(61.2), end: L(82.4), grow: 0.9, fall: 1.0, strength: 0.9, ripples: [{ t: L(62.3), at: [14, 8, 4] }, { t: L(62.9), at: [12, 6, 8] }, { t: L(63.4), at: [14, 9, 2] }, { t: L(67.4), at: [10, 7, 6] }, { t: L(70.9), at: [13, 8, 3] }] });
+    c.prop('dome', 'lumenShield', [-37, 0, -15], { radius: 13.5, color: 0x9fe8ff, start: L(61.2), end: L(83.4), grow: 0.9, fall: 1.0, strength: 0.9, ripples: [{ t: L(62.3), at: [14, 8, 4] }, { t: L(62.9), at: [12, 6, 8] }, { t: L(63.4), at: [14, 9, 2] }, { t: L(67.4), at: [10, 7, 6] }, { t: L(70.9), at: [13, 8, 3] }] });
     // ground runes under Umbra when he arrives; golden ones under Mira later
     c.prop('gU', 'sigil', [10, 0.15, 0], { radius: 9, color: 0xa070ff, start: L(57.6), end: L(65.0), facing: [0, 1, 0], spin: 0.5 });
     c.prop('gM', 'sigil', [-10, 0.15, 0], { radius: 8, color: 0xffd56a, start: L(74.4), end: L(83.6), facing: [0, 1, 0], spin: 0.7 });
+    c.prop('spikes', 'groundSpikes', [0, 0, 0], { from: [8, 0.5], to: [-8.5, 0.5], start: L(59.4), dur: 0.8, hold: 1.0, count: 14, height: 5.5 });
+    c.prop('spikeHit', 'shockRing', [-8.5, 0, 0.5], { at: L(60.3), radius: 16, count: 2, gap: 0.25, color: 0xffd56a });
     c.prop('arrive', 'shockRing', [10, 0, 0], { at: L(58.0), radius: 26, count: 2, gap: 0.3, color: 0xb08cff });
     // Umbra's lightning against the dome
     [[62.2, [-26.5, 5, -8]], [62.7, [-28, 9, -12]], [63.1, [-25.5, 7, -4]], [63.5, [-27, 4, -10]]].forEach(([t, to], i) => c.prop('bolt' + i, 'boltArc', [0, 0, 0], { from: UT, to, color: 0xb48cff, start: L(t), end: L(t + 0.55), jag: 1.4, forks: 3 }));
@@ -279,7 +288,7 @@ export const SEGMENTS = [
     c.prop('rubble', 'debris', [0, 0, 0], { center: [-8, 1.5, 0.5], count: 50, spread: 11, up: 12, start: L(72.9), size: 0.7, seed: 3 });
     // the light answers: a column of gold rises from her wand and the whale of light swims in
     c.prop('sky', 'lightBeam', [0, 0, 0], { from: [-9.6, 4.2, 1.0], to: [-12, 150, -6], radius: 0.8, color: 0xffd56a, core: 0xfff6d8, start: L(76.2), end: L(81.4), rise: 0.5, fall: 1.0, flare: true, strength: 0.8 });
-    c.prop('whale', 'lightSpirit', [0, 0, 0], { length: 26, start: L(77.2), end: L(83.6), rise: 0.9, fall: 1.2, path: [[L(76.8), -50, 56, 40], [L(77.8), -32, 30, 20], [L(78.8), -16, 20, 12], [L(79.6), -4, 24, 9], [L(80.2), 5, 13, 4], [L(80.8), 10.5, 4.2, 0.6], [L(81.6), 26, 16, -16], [L(83.8), 62, 46, -52]] });
+    c.prop('whale', 'lightSpirit', [0, 0, 0], { length: 26, start: L(77.2), end: L(90), rise: 0.9, fall: 1.2, path: [[L(76.8), -50, 56, 40], [L(77.8), -32, 30, 20], [L(78.8), -16, 20, 12], [L(79.6), -4, 24, 9], [L(80.2), 5, 13, 4], [L(80.8), 10.5, 4.2, 0.6], [L(81.6), 26, 16, -16], [L(83.8), 62, 46, -52], [L(90), 90, 70, -80]] });
     c.prop('hit', 'shockRing', [10, 0, 0], { at: L(80.8), radius: 36, count: 4, gap: 0.12, color: 0xfff0c8 });
     c.prop('rubble2', 'debris', [0, 0, 0], { center: [10, 2, 0], count: 44, spread: 16, up: 15, start: L(80.8), size: 0.45, seed: 9, color: 0x2a2438 });
     Object.assign(c.S.props.umbraMass.opts, { endAt: L(80.9), endDur: 1.3 });
@@ -292,12 +301,12 @@ export const SEGMENTS = [
     c.at(71.0, 'tobi', 'hold', 'wT', 'handR', [0, 0.45, 0], WAND_FWD); c.at(71.0, 'tobi', 'express', 'determined');
     c.at(67.9, 'mira', 'express', 'fear'); c.at(69.0, 'umb', 'express', 'joy'); c.at(70.4, 'mira', 'express', 'sad'); c.at(70.4, 'umb', 'express', 'angry');
     // thrown: float up, slide back, lie flat
-    c.at(72.9, 'mira', 'play', 'idle', { blend: 0.05 }); c.at(72.9, 'mira', 'express', 'shock'); c.at(72.9, 'mira', 'float', 3.4, 0.07); c.at(72.9, 'umb', 'express', 'joy');
+    c.at(72.9, 'mira', 'play', 'fallSit', { blend: 0.04 }); c.at(72.9, 'mira', 'express', 'shock'); c.at(72.9, 'mira', 'float', 2.6, 0.07); c.at(72.9, 'umb', 'express', 'joy');
     for (let k = 1; k <= 18; k++) c.at(72.9 + k * 0.045, 'mira', 'setPosition', -10 - 11 * easeOut(k / 18), 0.5, P / 2);
-    c.at(73.35, 'mira', 'float', 0, 0.12); c.at(73.45, 'mira', 'lie', 1); c.at(73.1, 'tobi', 'express', 'shock'); c.at(73.4, 'umb', 'express', 'smug');
+    c.at(73.35, 'mira', 'float', 0, 0.12); c.at(73.1, 'tobi', 'express', 'shock'); c.at(73.4, 'umb', 'express', 'smug');
     c.at(73.0, 'mira', 'hold', 'wM', 'handR', [0, 0.2, 0], WAND_UP);
     // she rises: determination, the wand lifted to the sky
-    c.at(75.0, 'mira', 'express', 'determined'); c.at(75.8, 'mira', 'lie', 0); c.at(76.0, 'mira', 'play', 'castUp', { blend: 0.3 }); c.at(76.0, 'mira', 'express', 'angry');
+    c.at(75.0, 'mira', 'express', 'determined'); c.at(75.8, 'mira', 'play', 'idle', { blend: 0.3 }); c.at(76.1, 'mira', 'play', 'castUp', { blend: 0.35 }); c.at(76.0, 'mira', 'express', 'angry');
     c.at(78.0, 'mira', 'express', 'joy'); c.at(78.0, 'tobi', 'express', 'surprise'); c.at(78.4, 'umb', 'express', 'fear'); c.at(78.4, 'umb', 'overlay', 'panicArms');
     c.at(80.8, 'umb', 'overlay', 'reactShock'); c.at(80.8, 'umb', 'express', 'shock'); c.at(81.6, 'umb', 'hide');
     for (let k = 0; k < 6; k++) { c.at(81.4 + k * 0.06, 's' + k, 'express', 'joy'); c.at(81.6 + k * 0.08, 's' + k, 'overlay', 'cheer'); }
@@ -329,7 +338,9 @@ export const SEGMENTS = [
     c.shot(79.6, { type: 'push', subject: 'umb', framing: 'close', az: -1.0, el: 0.1, dist: 6.5, push: 0.1 });
     c.shot(80.3, cam([18, 3.2, 18], [14, 4, 14], [10, 5.5, 0], [10, 5.5, 0], { fov: 58 }));
     c.shot(81.2, cam([-12, 3, 26], [-10, 18, 34], [-8, 6, 0], [-2, 34, -20], { fov: 66, ease: 'cameraGentle' }));
-    c.shot(82.6, cam([-18, 6, 34], [-16, 9, 42], [-16, 4, 2], [-14, 10, 0], { fov: 60, ease: 'cameraGentle' }));
+    c.shot(82.6, { type: 'push', subject: 'mira', framing: 'close', az: 0.9, el: -0.02, dist: 6.5, push: 0.08 });
+    c.shot(84.4, { type: 'push', subject: 'veyra', framing: 'medium', az: 0.9, el: -0.05, dist: 9, push: 0.08 });
+    c.shot(85.8, cam([-16, 3, 36], [-12, 12, 46], [-14, 8, 0], [0, 82, -20], { fov: 64, ease: 'cameraGentle' }));
   }),
 
   // ═══ 81–89 · AMANECER: el baluarte, las estrellas de vuelta ═══
