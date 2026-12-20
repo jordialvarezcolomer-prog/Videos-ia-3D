@@ -4,7 +4,7 @@
 
 **Context.** You have no previous context. This is the voiceover of a short vertical animated video. The narrator is a friendly guy in his twenties, speaking in first person, like a mate walking you down his weird street where every house is a different internet meme.
 
-**Task.** Read the 36 numbered lines below, in order, as separate audio takes (one file per block). Do not read brackets or numbers. Brackets are directions for you.
+**Task.** Read the 27 numbered lines below, in order, as separate audio takes (one file per block). Do not read brackets or numbers. Brackets are directions for you.
 
 **Voice.** Young male, relaxed British (southern English) accent, warm and a bit cheeky, close-mic studio quality. No reverb, no music, no background noise.
 
@@ -64,6 +64,6 @@
 24. [deadpan] Nobody remembers who died. Respect.
 
 ### 09_OUTRO
-25. [excited; wrapping up, quick] That's my street. Eight houses. Eight memes.
+25. [excited; wrapping up, quick] That's my street. Seven houses. Seven memes.
 26. [deadpan; resigned] And my rent is somehow due in every one of them.
 27. [warm; final; slow] In this town, every house is a meme. Come on in.
