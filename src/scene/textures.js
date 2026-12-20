@@ -83,6 +83,28 @@ KINDS.foliage = (() => {
   };
 })();
 KINDS.stone.albedo = [0.85, 1.0];
+
+// weathered ashlar masonry: 7 courses per tile, blocks of random width, deep mortar joints, chipped faces, per-block tone and
+// vertical rain streaks (darker toward the joints and under ledges)
+KINDS.ashlar = (() => {
+  const hash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const n = fbm(201, 16, 3), chip = fbm(203, 64, 2), streak = fbm(205, 8, 3);
+  const cellOf = (u, v) => { const row = Math.floor(v * 7), fy = v * 7 - row, wCount = 3 + Math.floor(hash(row, 1) * 2), off = hash(row, 2), x = (u * wCount + off) , id = Math.floor(x), fx = x - id; return { row, fy, fx, id: id * 17 + row * 31, wCount }; };
+  return {
+    h: (u, v) => { const c = cellOf(u, v); const m = c.fx < 0.035 || c.fx > 0.965 || c.fy < 0.06 || c.fy > 0.94; const edge = Math.min(c.fx, 1 - c.fx, c.fy * 0.7, (1 - c.fy) * 0.7); const rounded = Math.min(1, edge * 9); return m ? 0.02 : (0.45 + 0.25 * rounded + 0.18 * chip(u, v) + 0.12 * n(u, v)); },
+    strength: 5.0, rough: [0.05, 0.25], normalScale: 1.0, albedo: [0.55, 1.0],
+    tone: (u, v) => { const c = cellOf(u, v); const m = c.fx < 0.035 || c.fx > 0.965 || c.fy < 0.06 || c.fy > 0.94; const blk = 0.62 + 0.3 * hash(c.id, 5); const st = streak(u * 3, v * 0.4); return m ? 0.22 : Math.min(1, blk * (0.78 + 0.3 * st) * (0.88 + 0.12 * chip(u, v)) - c.fy * 0.06); },
+  };
+})();
+// sedimentary rock face: horizontal strata of different hardness, vertical cracks, loose grain
+KINDS.cliff = (() => {
+  const n = fbm(211, 6, 4), g = fbm(213, 48, 2), w = fbm(215, 3, 3);
+  return {
+    h: (u, v) => { const band = 0.5 + 0.5 * Math.sin((v * 14 + w(u, v) * 3.2) * Math.PI), crack = Math.pow(1 - Math.abs(Math.sin((u * 5 + n(u, v) * 2.4) * Math.PI)), 6); return Math.min(1, band * 0.45 + n(u, v) * 0.35 + g(u, v) * 0.2 - crack * 0.35 + 0.2); },
+    strength: 5.5, rough: [0.1, 0.25], normalScale: 1.1, albedo: [0.6, 1.0],
+    tone: (u, v) => { const band = 0.5 + 0.5 * Math.sin((v * 14 + w(u, v) * 3.2) * Math.PI); return Math.min(1, 0.55 + 0.25 * band + 0.2 * n(u, v) + 0.1 * g(u, v) - 0.15 * Math.pow(1 - Math.abs(Math.sin((u * 5 + n(u, v) * 2.4) * Math.PI)), 6)); },
+  };
+})();
 export const SURFACES = Object.keys(KINDS);
 
 /** Build (once) and return { normalMap, roughnessMap, normalScale, rough } for a kind. Null outside a browser. */

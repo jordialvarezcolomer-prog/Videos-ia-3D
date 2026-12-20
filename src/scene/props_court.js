@@ -165,6 +165,7 @@ export function seatedCrowd({ seats = [], specs = [], seed = 3, standAt = Infini
   });
   const seatedHip = SEAT + 0.5;
   g.userData.count = people.length;
+  g.userData.cfg = (o = {}) => { if (o.cheerAt !== undefined) cheerAt = o.cheerAt; if (o.cheerEnd !== undefined) cheerEnd = o.cheerEnd; if (o.standAt !== undefined) standAt = o.standAt; if (o.sitAt !== undefined) sitAt = o.sitAt; };
   g.userData.tick = (t) => {
     people.forEach((p, i) => {
       const { J } = p;

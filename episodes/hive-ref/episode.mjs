@@ -28,17 +28,17 @@ const BEE = variant('milo', { id: 'bee', name: 'Bee', hair: 'bun', accessories: 
 const LADY = variant('milo', { id: 'lady', name: 'Lady', hair: 'messy', accessories: [], colors: { hair: 0x3a2412, shirt: 0xa84ad6, sleeve: 0xb868e0, cuff: 0xd9a0f0, inner: undefined, pants: 0x9a40c8, shoes: 0x5a2a7a, belt: undefined, buckle: undefined } });
 const SEGS = [
   { id: 'A_day', start: 0, end: 2.6, lighting: 'hiveDay', envParams: { night: false, hero: true },
-    cast: { kid: { spec: KID, at: [-28.2, -6.6], heading: P / 2 + 0.15, lift: 98.7, idle: 'idle' } },
-    props: { balcony: { type: 'hiveBalcony', at: [-26, 98.5, -9], ry: 0, opts: { r: 12 } } },
+    cast: { kid: { spec: KID, at: [-40.2, -6.6], heading: P / 2 + 0.15, lift: 98.7, idle: 'idle' } },
+    props: { balcony: { type: 'hiveBalcony', at: [-38, 98.5, -9], ry: 0, opts: { r: 12 } } },
     actions: [[0, 'kid', 'lookAt', [0, 104, 0]]],
     // pull-back: starts 3 studs behind the kid and retreats 7 studs while rising a little (the lantern barely changes)
-    shots: [{ t: 0.0, ...cam([-31.4, 104.6, -5.4], [-38.6, 106.2, -5.4], [-4, 105, -2], [-4, 106, -2], { fov: 84 }) }] },
+    shots: [{ t: 0.0, ...cam([-43.4, 104.6, -5.4], [-50.6, 106.2, -5.4], [-4, 105, -2], [-4, 106, -2], { fov: 84 }) }] },
   { id: 'A2_up', start: 2.6, end: 4.4, lighting: 'hiveDay', envParams: { night: false }, cast: {}, props: {}, actions: [],
     shots: [{ t: 2.6, ...cam([-34, 8, -30], [-34, 26, -30], [4, 105, 4], [2, 160, 2], { fov: 78 }) }] },
   { id: 'B_night', start: 4.4, end: 8.4, lighting: 'hiveNight', envParams: { night: true }, cast: {}, props: {}, actions: [],
     shots: [
-      { t: 4.4, ...cam([8, 106, 29], [5, 109, 21], [0, 112, 0], [0, 113, 0], { fov: 72 }) },
-      { t: 6.2, ...cam([38, 44, 38], [35, 52, 35], [0, 176, 0], [0, 176, 0], { roll: 0.9, fov: 100 }) },
+      { t: 4.4, ...cam([-18, 105, 30], [-13, 108, 25], [0, 111, 0], [0, 112, 0], { fov: 70 }) },
+      { t: 6.2, ...cam([-37, 162, 26], [-34, 158, 24], [4, 96, -2], [4, 92, -2], { roll: -0.12, fov: 72 }) },
     ] },
   { id: 'C_street', start: 8.4, end: 10.4, lighting: 'hiveDay', envParams: { night: false },
     cast: {
@@ -52,7 +52,7 @@ const SEGS = [
       h4: { type: 'hiveHouse', at: [4, 0, -48], ry: 0, opts: { kind: 0, size: 2.9, color: 0x4aa8e8 } },
     },
     actions: [[0, 'gnome', 'moveTo', [[-10, -41]], { style: 'walk' }], [0, 'bee', 'express', 'happy']],
-    shots: [{ t: 8.4, ...cam([-21, 3.6, -31], [-24, 3.6, -30], [-8, 6, -44], [-3, 6.5, -45], { fov: 70 }) }] },
+    shots: [{ t: 8.4, ...cam([-16, 4.2, -22], [-19, 4.2, -21], [-8, 7, -44], [-3, 7.5, -45], { fov: 64 }) }] },
 ];
 
 export function buildScenes() {

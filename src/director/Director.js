@@ -67,6 +67,7 @@ export class Director {
     if (this.env.configure) this.env.configure(script.envParams || {});
     this.stage.camera.far = this.env.far || 800; this.stage.camera.near = this.env.far ? 1 : 0.1; this.stage.camera.updateProjectionMatrix();   // huge sets (the sky island) need a long view
     this.stage.setLighting(script.lighting || this.env.lighting);
+    { const sc = this.stage.sun.shadow.camera, e = this.env.shadowExtent || 40; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.far = e * 5 + 120; sc.updateProjectionMatrix(); const ms = e > 100 ? 4096 : 2048, sh = this.stage.sun.shadow; if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); sh.map?.dispose(); sh.map = null; } }
     this.cast = {};
     this.anim = {};
     let seed = 1;
