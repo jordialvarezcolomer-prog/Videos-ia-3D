@@ -1,6 +1,6 @@
 # Atlas visual de la biblioteca
 
-> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-16.
+> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-20.
 
 El atlas existe para que la IA **vea** cada recurso antes de combinarlo. Antes de escribir o corregir un guion de beats:
 
@@ -199,9 +199,11 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 | `idleNervous` | motions_idle.jpg | fila 3 | Anxious idle: hunched, hands together, weight shifts side to side. |
 | `hang` | motions_idle.jpg | fila 4 | Hanging from a bar (reference v1 "grabbed onto its branch"). Arms overhead, legs swing as a damped pendulum, t |
 | `sit` | motions_idle.jpg | fila 5 | Seated on a chair/sofa of seat height ≈ 2 studs (place root at the seat front edge). |
-| `broomSit` | motions_idle.jpg | fila 6 | Riding a flying broom: seated astride, legs hanging forward and bent, torso leaning into the wind, both hands  |
-| `idleSad` | motions_idle.jpg | fila 7 | Slumped idle (pairs with the sad expression). |
-| `sitGround` | motions_idle.jpg | fila 8 | Sitting on the ground after a fall. |
+| `castFwd` | motions_idle.jpg | fila 6 | Duelling stance: wide braced legs, right arm held straight forward at shoulder height (never lowers), left arm |
+| `castUp` | motions_idle.jpg | fila 7 | Wand raised to the sky and held there (never lowers), chest open, head tilted back. |
+| `broomSit` | motions_idle.jpg | fila 8 | Riding a flying broom: seated astride, legs hanging forward and bent, torso leaning into the wind, both hands  |
+| `idleSad` | motions_idle.jpg | fila 9 | Slumped idle (pairs with the sad expression). |
+| `sitGround` | motions_idle.jpg | fila 10 | Sitting on the ground after a fall. |
 | `jump` | motions_locomotion.jpg | fila 1 | Vertical jump. Anticipation crouch 0.2 s (arms swing back) → launch 0.12 s (stretch, arms swing through) → bal |
 | `jumpForward` | motions_locomotion.jpg | fila 2 | Jump travelling 3.5 studs forward; horizontal travel is linear only while airborne (ballistic), eased on take- |
 | `turnAround` | motions_locomotion.jpg | fila 3 | 180° turn in place. Reference does this in 8 frames as a rigid whip; here: 2-frame counter-turn anticipation,  |
@@ -377,6 +379,8 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 | `concrete` | textures.jpg | fila 3, col 2 |  |
 | `paint` | textures.jpg | fila 3, col 3 |  |
 | `foliage` | textures.jpg | fila 3, col 4 |  |
+| `ashlar` | textures.jpg | fila 3, col 5 |  |
+| `cliff` | textures.jpg | fila 3, col 6 |  |
 
 ### lighting
 

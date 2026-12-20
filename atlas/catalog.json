@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16",
+ "generated": "2026-12-20",
  "how": "Each entry points to the sheet (atlas/<sheet>.jpg) and the row/cell where the asset is drawn.",
  "entries": {
   "motions": {
@@ -48,9 +48,27 @@
     "loop": true,
     "desc": "Seated on a chair/sofa of seat height ≈ 2 studs (place root at the seat front edge)."
    },
-   "broomSit": {
+   "castFwd": {
     "sheet": "atlas/motions_idle.jpg",
     "row": 6,
+    "category": "idle",
+    "verb": "play",
+    "duration": 3,
+    "loop": true,
+    "desc": "Duelling stance: wide braced legs, right arm held straight forward at shoulder height (never lowers), left arm out for balance."
+   },
+   "castUp": {
+    "sheet": "atlas/motions_idle.jpg",
+    "row": 7,
+    "category": "idle",
+    "verb": "play",
+    "duration": 3,
+    "loop": true,
+    "desc": "Wand raised to the sky and held there (never lowers), chest open, head tilted back."
+   },
+   "broomSit": {
+    "sheet": "atlas/motions_idle.jpg",
+    "row": 8,
     "category": "idle",
     "verb": "play",
     "duration": 3,
@@ -59,7 +77,7 @@
    },
    "idleSad": {
     "sheet": "atlas/motions_idle.jpg",
-    "row": 7,
+    "row": 9,
     "category": "idle",
     "verb": "play",
     "duration": 4,
@@ -68,7 +86,7 @@
    },
    "sitGround": {
     "sheet": "atlas/motions_idle.jpg",
-    "row": 8,
+    "row": 10,
     "category": "idle",
     "verb": "play",
     "duration": 3,
@@ -1206,6 +1224,16 @@
     "sheet": "atlas/textures.jpg",
     "row": 3,
     "col": 4
+   },
+   "ashlar": {
+    "sheet": "atlas/textures.jpg",
+    "row": 3,
+    "col": 5
+   },
+   "cliff": {
+    "sheet": "atlas/textures.jpg",
+    "row": 3,
+    "col": 6
    }
   },
   "lighting": {
