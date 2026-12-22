@@ -214,4 +214,8 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 ## Colmena (hive) — réplica de la referencia v2 (@zaylento.yt), primeros 10 s
 - Entorno `hiveTree` (src/scene/hive.js): tronco R=62, 10 terrazas onduladas concéntricas (más anchas arriba), pasarela de tablas, barandilla de cuerda, flequillo de musgo, helechos/enredaderas en 8 verdes, ~1000 casas instanciadas en 14 esquemas de color (rayas/lunares), linterna de vidrio emplomado con collar turquesa festoneado, tragaluz con borde de hojas y puentes, bambú, cintas cian, bichos (libélula, mariquitas), luciérnagas, pétalos.
 - Plan por segmentos: A_day (balcón), A2_up (contrapicado, sin balcón), B_night, C_street. Cámaras = pos from/to, target from/to.
-- Pendiente de afinar: casas más saturadas y grandes, noche más colorida (setas brillantes), vegetación del primer plano, calle con más detalle. Ver hive-compare-v2.jpg.
+- **v19: la réplica pasa a Blender/Cycles (`blender/hive/`, ver su README).** Three.js (`hive.js`) queda solo como versión ligera: retocarlo de la v7 a la v18 no bastó porque la geometría era de otro tipo.
+- Lo que era en realidad la referencia: terrazas en arcos sueltos y ondulados sobre corteza (no anillos completos), casas grandes y saturadas, las "cintas cian" son cascadas, la cámara de la toma 1 es un travelling hacia atrás que cierra el zoom (la linterna no cambia de tamaño), la toma 3 orbita unos 40° y termina en fundido, la 4 es casi cenital.
+- Cortes medidos: 2,60 / 4,467 / 6,317 / 8,367 / 10,267 s. Subtítulos medidos a 60 fps en `blender/hive/words.json` (Outfit ExtraBold, rebote de 0,2 s con pico de 1,5×).
+- Método que funciona para copiar una referencia: medir posiciones en el fotograma, colocar la cámara con `aim()`/`unproject()`, comparar siempre lado a lado y ajustar el color por toma con `post.py fit`.
+- El usuario pide fidelidad máxima: no entregar sin comparar fotograma a fotograma y decir las diferencias que queden.
