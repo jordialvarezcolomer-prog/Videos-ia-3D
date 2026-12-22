@@ -113,7 +113,7 @@ function buildStreet({ houses = true, night = false, sport = false } = {}) {
     { const p = PLOTS[7], [x, z] = p.at(0, 0); put(g, P.funeralHome({}), x, 0, z, p.ry); }
     } else PLOTS.forEach((p) => plotYard(g, p, { fence: p.k % 2 === 0, beds: p.k !== 0 }));
     // the gate over the street's start
-    put(g, sport ? P.welcomeGate({ text: 'SPORT STREET', w: 22, h: 4.4, post: 10 }) : P.welcomeGate({ text: 'MEME STREET', w: 24, h: 4.4, post: 10 }), 0, 0, 30, 0);
+    if (!sport) put(g, P.welcomeGate({ text: 'MEME STREET', w: 24, h: 4.4, post: 10 }), 0, 0, 30, 0);
     const spots = { gate: [0, 36], start: [0, 24] }; PLOTS.forEach((p, i) => { spots['house' + i] = p.at(0, 22); });
     return { group: g, lighting: night ? 'memeNight' : sport ? 'champDay' : 'memeDusk', lens: 'epic', ground: 0, spots, cameraBounds: { x: [-200, 200], z: [-400, 200] } };
 }
