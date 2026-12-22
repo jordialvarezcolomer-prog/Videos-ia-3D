@@ -1056,6 +1056,7 @@ export * from './lumen_stairs.js';
 export * from './lumen_places.js';
 export * from './props_memes.js';
 export * from './props_memestreet.js';
+export * from './props_sportstreet.js';
 export * from './props_heaven.js';
 export { hiveHouse, hiveBalcony } from './hive.js';
 export * from './props_hog.js';
