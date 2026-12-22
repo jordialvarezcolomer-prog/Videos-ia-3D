@@ -12,16 +12,22 @@ import { portraitSpots } from '../../src/scene/lumen_stairs.js';
 import { FOREST } from '../../src/scene/lumen_places.js';
 
 export const MUSIC_FILE = new URL('./music.mp3', import.meta.url).pathname;
-export const DURATION = 89;
+export const DURATION = 83.6;
+export const AUDIO = new URL('./voice.wav', import.meta.url).pathname;
 const P = Math.PI, snap = (t) => Math.round(t * 30) / 30;
-const STARTS = { H1_castle: 0, H2_sport: 1, H3_duel: 2, H4_hall: 3, B_stadium: 4, C_stairs: 13, D_forest: 24, E_hall: 34, F_duel: 42, G_dawn: 75, END: 83 };
+const STARTS = { H1_castle: 0, H2_sport: 1, H3_duel: 2, H4_hall: 3, B_stadium: 4, C_stairs: 14.4, D_forest: 25.4, E_hall: 35.4, F_duel: 43.4, G_dawn: 75.6, END: 83.6 };
 /** the first versions of C/D/E/F were authored on a different clock: their authored start times are kept so their cue times stay valid */
 const AUTH = { C_stairs: 25, D_forest: 38, E_hall: 48, F_duel: 57, G_dawn: 84 };
+
+/** the duel's tail is stretched to the narration: she lies there while the shadow wins, then rises, then the light answers.
+ *  piecewise-linear map authored time → played time */
+const warp = (K) => (t) => { if (t <= K[0][0]) return t; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [a, b] = K[i - 1], [c, d] = K[i]; return b + (t - a) / (c - a) * (d - b); } return t - K[K.length - 1][0] + K[K.length - 1][1]; };
+const WARP = { F_duel: warp([[57, 57], [73.8, 73.8], [75, 78.3], [76.1, 79.7], [77.2, 84.2], [81, 86.9], [83, 88.0], [90, 89.2]]) };
 
 function segment(id, environment, lighting, fill) {
   const ids = Object.keys(STARTS), i = ids.indexOf(id), t0 = STARTS[id], t1 = STARTS[ids[i + 1]];
   const S = { id, environment, lighting, t0, t1, cast: {}, props: {}, actions: [], shots: [], envParams: {} };
-  const L = (t) => +(t - (AUTH[id] ?? t0)).toFixed(3);
+  const W = WARP[id], L = (t) => +((W ? W(t) : t) - (AUTH[id] ?? t0)).toFixed(3);
   const c = {
     S, t0, t1, L,
     cast: (k, spec, at, heading = 0, o = {}) => { S.cast[k] = { spec, at, heading, idle: 'idle', ...o }; },
@@ -40,9 +46,9 @@ const WAND_REST = [1.2, 0, 0], WAND_FWD = [P, 0, 0];
 const easeOut = (u) => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
 
 // ───────────── the race: deterministic paths for the brooms ─────────────
-const RACE = { t0: 2.8, a0: -0.25 };
-const SPD = 1.5;   // the race is shorter and faster: it is a quick match
-const OMEGA = { mira: (u) => SPD * (u < 3.8 ? 0.46 : 0.58), kesh: (u) => SPD * (u < 3.8 ? 0.51 : 0.48), bryn: () => SPD * 0.49, ola: () => SPD * 0.48 };
+const RACE = { t0: 4, a0: -0.25 };
+const SPD = 1.23;   // the race is shorter and faster: it is a quick match
+const OMEGA = { mira: (u) => SPD * (u < 5.5 / SPD ? 0.46 : 0.58), kesh: (u) => SPD * (u < 5.5 / SPD ? 0.51 : 0.48), bryn: () => SPD * 0.49, ola: () => SPD * 0.48 };
 const LANE = { mira: 0.985, kesh: 1.025, bryn: 0.95, ola: 1.0 };
 const A_FIN = 2 * P - 0.35;
 const SS = {};
@@ -57,7 +63,7 @@ const tan = (k, u) => { const a = pos(k, u), b = pos(k, u + 0.08), d = [b[0] - a
 const add = (p, v, k = 1) => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k];
 const side = (T) => [-T[2], 0, T[0]];
 // the knock: at UF a rider is blasted off her broom and falls to the turf (the broom flies on without her)
-const UF = 3.9, FALL_K = 'x8', G_FALL = 46;
+const UF = 8.3, FALL_K = 'x8', G_FALL = 46;
 const fallPos = (u) => { const p0 = pos(FALL_K, UF), T = tan(FALL_K, UF), N = side(T), t = Math.max(0, u - UF), run = 9 * (1 - Math.exp(-1.6 * t)) / 1.6 * 1.6, kick = -8 * t, y = Math.max(0.15, p0[1] - 0.4 + 8 * t - 0.5 * G_FALL * t * t); return [p0[0] + T[0] * run + N[0] * kick, y, p0[2] + T[2] * run + N[2] * kick]; };
 const T_LAND = (() => { for (let t = 0.3; t < 4; t += 0.02) if (fallPos(UF + t)[1] <= 0.16) return t; return 1.2; })();
 const T_FIN = RACE.t0 + SS.mira.fin;
@@ -374,8 +380,9 @@ export const SEGMENTS = [
     c.shot(72.9, { type: 'push', subject: 'mira', framing: 'close', az: 0.7, el: 0.0, dist: 6, push: 0.25 });
     c.shot(73.4, cam([-21, 3.2, 16], [-24, 4, 12], [-16, 1.6, 0.5], [-20, 1.0, 0.5], { fov: 62 }));
     c.shot(74.2, cam([-19, 1.6, 5], [-18.4, 2.2, 3.4], [-20, 1.2, 0.5], [-20, 1.2, 0.5], { fov: 46 }));
-    c.shot(75.2, { type: 'push', subject: 'tobi', framing: 'medium', az: 0.8, el: 0.0, dist: 7, push: 0.08 });
-    c.shot(76.0, cam([-12, 1.6, 12], [-12, 2.2, 10], [-10, 5, 0.5], [-10, 8, 0.5], { fov: 60 }));
+    c.shot(75.0, { type: 'push', subject: 'mira', framing: 'close', az: 0.55, el: 0.05, dist: 6, push: 0.12 });
+    c.shot(76.1, { type: 'push', subject: 'mira', framing: 'medium', az: 0.5, el: -0.3, dist: 7.5, push: 0.1 });
+    c.shot(76.9, cam([-12, 1.6, 12], [-12, 2.2, 10], [-10, 5, 0.5], [-10, 8, 0.5], { fov: 60 }));
     c.shot(77.0, cam([-14, 2.5, 26], [-12, 3, 24], [-20, 24, 14], [-8, 20, 8], { fov: 66 }));
     c.shot(78.4, cam([-30, 7, 22], [-8, 9, 24], [-6, 11, 0], [6, 8, 0], { fov: 64 }));
     c.shot(79.6, { type: 'push', subject: 'umb', framing: 'close', az: -1.0, el: 0.1, dist: 6.5, push: 0.1 });
