@@ -76,17 +76,20 @@ const clip = makeClip({
     }
     // ───────── 4 · SURF: a wave runs down the street (22–28) ─────────
     if (inSeg(22, 28)) {
-      const z0 = pl[3].z + 70, z1 = pl[3].z - 60;
+      const z0 = pl[3].z + 70, V = 24, zw = (dt) => z0 - V * dt;      // wave front travels at V studs/s from 22.2 s
       c.prop('wave', { type: 'surfWave', at: [0, 0, z0], ry: 0, opts: { w: 15, h: 7 } });
-      c.prop('board', { type: 'surfboard', at: [0, 0.8, z0 - 3.2], ry: 0, face: 'path', opts: {} });
-      c.cast('surfer', { spec: surfer(), at: [0, z0 - 3.2], heading: P, idle: 'idle' }); c.t0('surfer', 'express', 'joy'); c.at(22.0, 'surfer', 'ride', 'board', [0, 0.5, 0]);
-      c.at(22.2, null, 'propPath', 'wave', [[0, 0, 0, z0], [5.4, 0, 0, z1]]);
-      c.at(22.2, null, 'propPath', 'board', [[0, 0, 1.2, z0 - 1.6], [1.5, 0.0, 1.6, z0 - 20], [2.8, 3.2, 1.6, z0 - 40], [4.0, -3.0, 1.6, z0 - 62], [5.4, 0, 1.4, z1 - 1.6]]);
+      c.prop('board', { type: 'surfboard', at: [0, 2.6, z0 - 3.9], ry: 0, face: 'path', opts: {} });
+      c.cast('surfer', { spec: surfer(), at: [0, z0 - 3.9], heading: P, idle: 'idle' }); c.t0('surfer', 'express', 'joy'); c.at(22.0, 'surfer', 'ride', 'board', [0, 0.55, 0]);
+      c.at(22.2, null, 'propPath', 'wave', [[0, 0, 0, z0], [5.4, 0, 0, z0 - V * 5.4]]);
+      const bk = []; for (let i = 0; i <= 9; i++) { const dt = i * 0.6; bk.push([dt, 3.4 * Math.sin(dt * 1.3), 2.6 + 0.3 * Math.sin(dt * 3), zw(dt) - 3.9]); }
+      c.at(22.2, null, 'propPath', 'board', bk);
+      for (const t of [24.0, 26.0]) c.at(t, 'surfer', 'play', 'jump');
       fans(c, 3, 6, -11, 11, 23, 22.5, 2);
-      c.shot(22.0, cam([-9, 5, z0 + 12], [-8, 5.6, z0 - 8], [0, 4, z0 - 30], [0, 5, z0 - 40]));
-      c.shot(23.6, cam([9, 4, z0 - 24], [8, 5, z0 - 44], [0, 3, z0 - 60], [0, 3, z0 - 80]));
-      c.shot(25.0, cam([0, 4, z0 - 100], [0, 5.5, z0 - 92], [0, 4, z0 - 52], [0, 4, z0 - 70]));
-      c.shot(26.2, cam([-10, 22, pl[3].z + 30], [10, 30, pl[3].z - 30], [0, 2, pl[3].z - 30], [0, 2, pl[3].z - 70]));
+      const w = (t) => zw(t - 22.2);
+      c.shot(22.0, cam([0, 3.2, w(22.2) - 30], [0, 3.6, w(23.4) - 56], [0, 3.8, w(22.2) - 8], [0, 4.2, w(23.4) - 16]));          // wave rolling at the lens, surfer in front
+      c.shot(23.4, cam([17, 4.6, w(23.4) - 6], [17, 4.8, w(24.8) - 6], [0, 3.6, w(23.4) - 2], [0, 3.6, w(24.8) - 2]));          // side profile, tracking
+      c.shot(24.8, cam([8, 8.0, w(24.8) + 26], [6, 8.6, w(26.2) + 26], [0, 3.4, w(24.8) - 6], [0, 3.6, w(26.2) - 6]));          // from behind, over the crest
+      c.shot(26.2, cam([-6, 22, w(26.2) + 30], [8, 34, w(27.6) + 20], [0, 2, w(26.2) - 30], [0, 2, w(27.6) - 30]));              // crane over the street
     }
     // ───────── 5 · F1 LUXE: pit stop, WOW (28–36) ─────────
     if (inSeg(28, 36)) {
