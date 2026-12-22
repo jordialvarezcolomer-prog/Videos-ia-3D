@@ -49,6 +49,14 @@ export const LIGHTING = {
     fog: { color: 0x1a1838, density: 0.0022 }, exposure: 1.1, fill: 0.5, rim: 0.7, env: 0.3,
     bloom: { strength: 0.62, radius: 0.6, threshold: 0.95 },
   },
+  champDay: {
+    desc: 'Championship day: high bright sun, crisp blue sky, long clean shadows, light haze, strong colour; stadium-poster look.',
+    sun: { color: 0xfff1d8, intensity: 3.1, pos: [-70, 60, 55] },
+    hemi: { sky: 0x8ccfff, ground: 0x6a8a4a, intensity: 1.0 },
+    sky: { top: 0x2476e8, mid: 0x7fbfff, bottom: 0xdff0ff, sunGlow: 0xfff0c8, sunDir: [-0.6, 0.45, -0.6] },
+    fog: { color: 0xd8ecff, density: 0.0011 }, exposure: 1.05, fill: 0.55, rim: 1.1, env: 0.65,
+    bloom: { strength: 0.2, radius: 0.5, threshold: 1.9 },
+  },
   memeDusk: {
     desc: 'Meme Street: late-afternoon gold, warm low sun with long soft shadows, saturated blue sky fading to peach, light haze, lamps and bulbs glowing (bloom).',
     sun: { color: 0xffd9a0, intensity: 3.0, pos: [-90, 46, 70] },

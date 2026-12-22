@@ -86,9 +86,13 @@ function neon(g) {   // glowing frames: roof edge, kerb-side strip, plus a few c
   [[-20, 0xff3ea5], [-70, 0x3ef0ff], [-125, 0xffc83e], [-180, 0xff3ea5], [-225, 0x3ef0ff]].forEach(([z, c], i) => { const L = new THREE.PointLight(c, 420, 80, 1.7); L.position.set(i % 2 ? 9 : -9, 11, z); g.add(L); });
 }
 
-function buildStreet({ houses = true, night = false } = {}) {
+function buildStreet({ houses = true, night = false, sport = false } = {}) {
     const g = new THREE.Group(); groundAndSky(g); street(g); dressing(g); if (night) neon(g);
-    if (houses) {
+    if (sport) {
+      const mk = [() => P.footballHouse({}), () => P.hoopHouse({}), () => P.boxingHouse({}), () => P.surfHouse({}), () => P.f1House({}), () => P.skateHouse({}), () => P.tennisHouse({}), () => P.rugbyHouse({})];
+      PLOTS.forEach((p) => { const [x, z] = p.at(0, 0); put(g, mk[p.k](), x, 0, z, p.ry); plotYard(g, p, { fence: false, beds: p.k % 2 === 0 }); });
+      for (let z = 60; z > STREET.end + 14; z -= 40) g.add(P.sportBanners({ a: [-10.6, 12, z - 20], b: [10.6, 12, z - 20], sag: 1.6, n: 12, seed: Math.round(z) }));
+    } else if (houses) {
     // 0 Petryk: pastel house, fence, name sign
     { const p = PLOTS[0], [x, z] = p.at(0, 0); put(g, P.rabbitHouse({}), x, 0, z, p.ry); plotYard(g, p, { beds: false }); }
     // 1 six seven
@@ -109,13 +113,14 @@ function buildStreet({ houses = true, night = false } = {}) {
     { const p = PLOTS[7], [x, z] = p.at(0, 0); put(g, P.funeralHome({}), x, 0, z, p.ry); }
     } else PLOTS.forEach((p) => plotYard(g, p, { fence: p.k % 2 === 0, beds: p.k !== 0 }));
     // the gate over the street's start
-    put(g, P.welcomeGate({ text: 'MEME STREET', w: 24, h: 4.4, post: 10 }), 0, 0, 30, 0);
+    put(g, sport ? P.welcomeGate({ text: 'SPORT STREET', w: 22, h: 4.4, post: 10 }) : P.welcomeGate({ text: 'MEME STREET', w: 24, h: 4.4, post: 10 }), 0, 0, 30, 0);
     const spots = { gate: [0, 36], start: [0, 24] }; PLOTS.forEach((p, i) => { spots['house' + i] = p.at(0, 22); });
-    return { group: g, lighting: night ? 'memeNight' : 'memeDusk', lens: 'epic', ground: 0, spots, cameraBounds: { x: [-200, 200], z: [-400, 200] } };
+    return { group: g, lighting: night ? 'memeNight' : sport ? 'champDay' : 'memeDusk', lens: 'epic', ground: 0, spots, cameraBounds: { x: [-200, 200], z: [-400, 200] } };
 }
 
 export const MEMESTREET_ENVIRONMENTS = {
   memeStreet: () => buildStreet({}),
   memeStreetNight: () => buildStreet({ night: true }),
   memeStreetBare: () => buildStreet({ houses: false }),
+  sportStreet: () => buildStreet({ sport: true }),
 };
