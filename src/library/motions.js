@@ -94,6 +94,32 @@ export const CLIPS = {
     ],
   }),
 
+  castFwd: posed('castFwd', {
+    category: 'idle', loop: true, duration: 3,
+    description: 'Duelling stance: wide braced legs, right arm held straight forward at shoulder height (never lowers), left arm out for balance.',
+    keys: [
+      { t: 0, pose: { ...STAND, 'shoulderR.rx': -1.62, 'shoulderR.rz': 0.14, 'elbowR.rx': 0.06, 'shoulderL.rx': 0.25, 'shoulderL.rz': 0.55, 'elbowL.rx': 0.5, 'spine.ry': -0.1, 'spine.rx': -0.04, 'head.rx': -0.04, 'hipL.rx': -0.14, 'hipR.rx': 0.12, 'kneeL.rx': 0.2, 'kneeR.rx': 0.12 } },
+      { t: 1.5, pose: { ...STAND, 'shoulderR.rx': -1.56, 'shoulderR.rz': 0.12, 'elbowR.rx': 0.1, 'shoulderL.rx': 0.2, 'shoulderL.rz': 0.6, 'elbowL.rx': 0.45, 'spine.ry': -0.12, 'spine.rx': -0.06, 'head.rx': -0.02, 'hipL.rx': -0.16, 'hipR.rx': 0.14, 'kneeL.rx': 0.24, 'kneeR.rx': 0.14 } },
+    ],
+  }),
+  castUp: posed('castUp', {
+    category: 'idle', loop: true, duration: 3,
+    description: 'Wand raised to the sky and held there (never lowers), chest open, head tilted back.',
+    keys: [
+      { t: 0, pose: { ...STAND, 'shoulderR.rx': -2.55, 'shoulderR.rz': 0.22, 'elbowR.rx': 0.04, 'shoulderL.rz': 0.35, 'head.rx': -0.3, 'spine.rx': -0.1 } },
+      { t: 1.5, pose: { ...STAND, 'shoulderR.rx': -2.5, 'shoulderR.rz': 0.24, 'elbowR.rx': 0.08, 'shoulderL.rz': 0.4, 'head.rx': -0.34, 'spine.rx': -0.12 } },
+    ],
+  }),
+
+  broomSit: posed('broomSit', {
+    category: 'idle', loop: true, duration: 3,
+    description: 'Riding a flying broom: seated astride, legs hanging forward and bent, torso leaning into the wind, both hands gripping the shaft ahead.',
+    keys: [
+      { t: 0, pose: { 'hips.py': -0.55, 'hipL.rx': -0.75, 'hipR.rx': -0.55, 'kneeL.rx': 1.05, 'kneeR.rx': 0.8, 'shoulderL.rx': -1.2, 'shoulderR.rx': -1.2, 'shoulderL.rz': 0.12, 'shoulderR.rz': -0.12, 'elbowL.rx': 0.35, 'elbowR.rx': 0.35, 'spine.rx': -0.28, 'head.rx': 0.2 } },
+      { t: 1.5, pose: { 'hips.py': -0.55, 'hipL.rx': -0.8, 'hipR.rx': -0.5, 'kneeL.rx': 1.1, 'kneeR.rx': 0.75, 'shoulderL.rx': -1.25, 'shoulderR.rx': -1.15, 'shoulderL.rz': 0.12, 'shoulderR.rz': -0.12, 'elbowL.rx': 0.4, 'elbowR.rx': 0.3, 'spine.rx': -0.32, 'head.rx': 0.24 } },
+    ],
+  }),
+
   // ═══════════════════════ LOCOMOTION ONE-SHOTS ═══════════════════════
   jump: posed('jump', {
     category: 'locomotion', duration: 1.25, blendIn: 0.8,

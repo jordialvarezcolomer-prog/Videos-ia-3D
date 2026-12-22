@@ -11,12 +11,12 @@ import { M, Builder, slateMat, rng, noise2, fbm, cv, glowSprite, HOUSES, HOUSE_I
 import { sweepBeam, fogLayer, motes } from './props_lumenfx.js';
 
 const LAKE_Y = -38;
-const stoneMat = (c = 0xb9b2a4) => M(c, 0.92, { surface: 'stone', repeat: 1 });
+export const stoneMat = (c = 0xb9b2a4) => M(c, 0.9, { surface: 'ashlar', repeat: 1 });
 
 // window quads (merged, vertex-coloured, lit from within)
 let _winTex;
 const winTex = () => _winTex || (_winTex = cv(64, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(6, h); x.lineTo(6, 44); x.quadraticCurveTo(6, 6, w / 2, 4); x.quadraticCurveTo(w - 6, 6, w - 6, 44); x.lineTo(w - 6, h); x.closePath(); x.fill(); x.globalCompositeOperation = 'source-atop'; const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,200,140,0.8)'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(40,20,5,0.75)'; x.fillRect(w / 2 - 2, 0, 4, h); x.fillRect(0, 62, w, 4); }));
-class Windows {
+export class Windows {
   constructor() { this.p = []; this.c = []; this.u = []; this.R = rng(77); }
   /** a window centred at (x,y,z) facing direction angle ry (0 = +Z), size w×h */
   add(x, y, z, ry, w = 1.6, h = 3.4, lit = 0.62, warm = 1) {
@@ -48,9 +48,9 @@ export function lake({ size = 3000, y = LAKE_Y, color = 0x072a34, opacity = 0.8,
   return g;
 }
 
-function cone(B, mat, x, y, z, r, h, seg = 20, ry = 0) { B.add(new THREE.ConeGeometry(r, h, seg, 1), mat, { x, y: y + h / 2, z, ry, uv: [r * 2.2 / 6, h / 4] }); }
-function cyl(B, mat, x, y, z, r0, r1, h, seg = 22, uvk = 1) { B.add(new THREE.CylinderGeometry(r1, r0, h, seg, 1), mat, { x, y: y + h / 2, z, uv: [(r0 + r1) * 3.14 / 7 * uvk, h / 7] }); }
-function box(B, mat, x, y, z, w, h, d, ry = 0) { B.add(new THREE.BoxGeometry(w, h, d), mat, { x, y: y + h / 2, z, ry, uv: [Math.max(w, d) / 8, h / 8] }); }
+export function cone(B, mat, x, y, z, r, h, seg = 20, ry = 0) { B.add(new THREE.ConeGeometry(r, h, seg, 1), mat, { x, y: y + h / 2, z, ry, uv: [r * 2.2 / 6, h / 4] }); }
+export function cyl(B, mat, x, y, z, r0, r1, h, seg = 22, uvk = 1) { B.add(new THREE.CylinderGeometry(r1, r0, h, seg, 1), mat, { x, y: y + h / 2, z, uv: [(r0 + r1) * 3.14 / 15 * uvk, h / 15] }); }
+export function box(B, mat, x, y, z, w, h, d, ry = 0) { B.add(new THREE.BoxGeometry(w, h, d), mat, { x, y: y + h / 2, z, ry, uv: [Math.max(w, d) / 16, h / 16] }); }
 function merlons(B, mat, x0, z0, x1, z1, y, step = 3.2, h = 1.9, thick = 1.5) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.floor(L / step)), a = Math.atan2(x1 - x0, z1 - z0); for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; B.add(new THREE.BoxGeometry(thick, h, step * 0.52), mat, { x: x0 + (x1 - x0) * u, y: y + h / 2, z: z0 + (z1 - z0) * u, ry: a, uv: [0.3, 0.3] }); } }
 
 export function lumenCastle({ seed = 5, reflect = true, flags = true, litWindows = 0.62, beams = true, beamStrength = 0.5 } = {}) {
