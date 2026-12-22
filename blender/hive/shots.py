@@ -84,7 +84,7 @@ def setup():
     o, arms = hero_back(); o.location = (KID.x, KID.y, DECK + .02)
     for a, s in arms: a.rotation_euler = (0, 0, 0)
     df, W = dragonfly(); l1, _ = ladybug('#d81c14', '#2a50d0', 'red'); l2, _ = ladybug('#f07a14', '#e8d8b0', 'org'); street.build(H)
-    foreground(H)
+    foreground(H); night_extras(bpy.data.objects['cam'])
     for ob in bpy.data.objects:
         if ob.name.startswith(('lantern_', 'flies', 'rays')): ob.visible_shadow = False
 def show(names, on):
@@ -95,6 +95,16 @@ def unproject(cam, u, v, z):
     ty = math.tan(cam.data.angle / 2); m = cam.matrix_world; d = m.to_3x3() @ Vector(((u - .5) * 2 * ty * 9 / 16, (.5 - v) * 2 * ty, -1)); o = m.translation; return o + d * ((z - o.z) / d.z)
 def at(cam, u, v, dist):
     ty = math.tan(cam.data.angle / 2); m = cam.matrix_world; return m.translation + m.to_3x3() @ Vector(((u - .5) * 2 * ty * 9 / 16, (.5 - v) * 2 * ty, -1)) * dist
+def night_extras(cam):
+    """branch roots that grip the lantern cap, and the hollow that opens to the night sky (shots 3 and 4)"""
+    b = M([bpy.data.materials['branch']])
+    for a, R, H in BR:
+        P = lambda t: np.array(((.78 + (R - .78) * t) * cos(a + .05 * sin(5 * t)), (.78 + (R - .78) * t) * sin(a + .05 * sin(5 * t)), LAN + 5.45 + H * t ** .92 + .35 * sin(9 * t + a))); q = P(0); b.tube([(.22 * cos(a), .22 * sin(a), LAN + 4.75), (.5 * cos(a), .5 * sin(a), LAN + 4.95), tuple(q), tuple(P(.03))], [.10, .15, .18, .185], 0, 9)
+    b.obj('brroot'); b = M([glowball('nightsky', '#0c3ab0', .55), simple('hollow', '#3a1a0a', .8, 0, 0, .3), glowball('nightstar', '#e8f4ff', 1.2)]); r = random.Random(2)
+    for t, u, v, w, h in ((5.2, .635, .10, 2.3, 4.2), (4.6, .27, .22, 1.8, 3.4), (5.9, .16, .13, 2.0, 3.6)):
+        aim(cam, *lerp(KEYS['S3'], t)); p = at(cam, u, v, 40); a = atan2(p.y, p.x); R = float(wall_r(a, p.z)) - .75; b.X = facing((R * cos(a), R * sin(a), p.z), (-cos(a), -sin(a), 0)); E = [(0, w * cos(q) * (1 + .1 * sin(3 * q)), h * sin(q) * (1 + .06 * sin(5 * q))) for q in np.linspace(0, 2 * pi, 40)]
+        b.add([(.05, y, z) for _, y, z in E[:-1]], [tuple(range(39))], 0, False); b.tube(E, .55, 1, 9, False); [b.ball((.12, r.uniform(-.7, .7) * w, r.uniform(-.7, .7) * h), .07, 2, 6, 5) for _ in range(9)]
+    b.X = Matrix(); b.obj('hollows')
 def foreground(H):
     """big roofs and glowing mushrooms right under the overhead camera, placed where the reference has them"""
     cam = bpy.data.objects['cam']; aim(cam, *lerp(KEYS['S2'], 3.5)); b = M([simple('bp', '#c8812e', .65, 0, .05, .3), simple('rope', '#f0d8a0', .7, .06, .16), simple('bp2', '#a86220', .65, 0, .05, .3)])
@@ -113,7 +123,7 @@ def pose(t):
     if s == 'S5': street.pose(t, cam, aim); return
     aim(cam, *lerp(KEYS[s], t)); S1 = s == 'S1'; night = s in ('S3', 'S4')
     show(('deck', 'flowers', 'hero'), S1); show(('arm',), S1); show(('wall_back', 'terraces_back', 'mossbrackets_back', 'fences_back', 'vines_back'), s not in ('S1', 'S2')); show(('rays',), not night); show(('dbridges',), s == 'S1'); show(('bridge_S2',), s == 'S2'); show(('nbridges',), s in ('S1', 'S4'))
-    show(('fg4_',), s == 'S4')
+    show(('fg4_',), s == 'S4'); show(('brroot',), s in ('S2', 'S3', 'S4')); show(('hollows',), s == 'S3')
     for q in ('S1', 'S2', 'S3', 'S4'): show(('fall_' + q, 'foam_' + q), q == s)
     for ob in bpy.data.objects:
         if ob.name.startswith(('h_', 'tree_')): c = ob.location; ob.hide_render = (s in ('S1', 'S2') and abs(atan2(c.y, c.x)) > pi - .79 and 30 < c.z < 100) or (s == 'S4' and c.z > 82 and c.x < 0)

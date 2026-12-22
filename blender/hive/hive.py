@@ -140,11 +140,11 @@ def build_strings():
 
 def build_flies():
     out = []
-    for g, (col, n, k) in enumerate((('#ffe884', 420, 1.35), ('#8affe8', 200, 1.25), ('#fff8e0', 90, 1.3))):
+    for g, (col, n, k) in enumerate((('#ffe884', 900, 1.35), ('#8affe8', 380, 1.25), ('#fff8e0', 90, 1.3))):
         b = M([glowball('fly%d' % g, col, k)])
         for _ in range(n):
             a = rnd.uniform(0, 6.3); r = 30 * math.sqrt(rnd.random()); p = (r * cos(a), r * sin(a), rnd.uniform(4, 100))
-            if min(math.dist(p, c) for c in ((-23.4, 1.2, 36.5), (-22.6, 7.9, 57), (-21.5, 1, 60), (-18.2, -8, 63), (-20, 3, 96), (-19, -3, 96))) > 13: b.ball(p, rnd.uniform(.04, .12), 0, 10, 7)
+            if min(math.dist(p, c) for c in ((-23.4, 1.2, 36.5), (-22.6, 7.9, 57), (-21.5, 1, 60), (-18.2, -8, 63), (-20, 3, 96), (-19, -3, 96))) > 13: b.ball(p, rnd.uniform(.05, .125), 0, 10, 7)
         out.append(b.obj('flies%d' % g))
     return out
 
