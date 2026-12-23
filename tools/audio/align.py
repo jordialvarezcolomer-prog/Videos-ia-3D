@@ -14,6 +14,8 @@ import json, re, subprocess, sys, tempfile, os
 from pocketsphinx import Decoder, get_model_path
 
 EXTRA = {  # ARPAbet for words the en-us dictionary lacks
+    'gorm': 'G AO R M',
+    'cartload': 'K AA R T L OW D',
     'jawline': 'JH AO L AY N', 'mourners': 'M AO R N ER Z', 'neighbour': 'N EY B ER', 'hus': 'HH AH S', 'petryk': 'P EH T R IH K', 'sahur': 'S AH HH UW R', 'mewing': 'M Y UW IH NG', 'tung': 'T AH NG', 'sigma': 'S IH G M AH', 'npc': 'EH N P IY S IY',
     'potter': 'P AA T ER',
     'beaters': 'B IY T ER Z',
