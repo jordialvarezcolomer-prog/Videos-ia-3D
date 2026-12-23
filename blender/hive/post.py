@@ -2,19 +2,38 @@
 import sys, os, json, subprocess, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); GR = os.path.join(H, 'grade.json'); shot = lambda t: 'S1' if t < 2.599 else 'S2' if t < 4.466 else 'S3' if t < 6.316 else 'S4' if t < 8.366 else 'S5'
-def stats(im): im = im.astype(np.float32) / 255; m = np.ones(im.shape[:2], bool); m[int(im.shape[0] * .69):int(im.shape[0] * .77)] = False; L = cv2.cvtColor(im, cv2.COLOR_BGR2LAB)[m]; return L.mean(0), L.std(0), np.percentile(L[:, 0], [2, 10, 25, 50, 75, 90, 98])
+Q = np.linspace(0, 100, 33); GW, GH = 9, 16
+def lab(im): return cv2.cvtColor(im.astype(np.float32), cv2.COLOR_BGR2LAB)
+def keep(h, w): m = np.ones((h, w), bool); m[int(h * .69):int(h * .78)] = False; return m  # the caption band does not count
+def tone(L, g):
+    out = L.copy()
+    for c in range(3): out[..., c] = np.interp(L[..., c], g['x'][c], g['y'][c])
+    return out
 def grade(im, g):
-    L = cv2.cvtColor(im, cv2.COLOR_BGR2LAB); L[..., 0] = np.interp(L[..., 0], g['x'], g['y']); 
-    for c in (1, 2): L[..., c] = (L[..., c] - g['m'][c]) * g['k'][c] + g['r'][c]
-    return np.clip(cv2.cvtColor(L, cv2.COLOR_LAB2BGR), 0, 1)
-def fit(ref, my, ts, a=.8):
+    """per shot: colour curves matched to the reference, then a soft low-frequency light map"""
+    L = tone(lab(im), g); f = cv2.resize(np.array(g['field'], np.float32), (im.shape[1], im.shape[0]), interpolation=cv2.INTER_CUBIC)
+    return np.clip(cv2.cvtColor((L + f).astype(np.float32), cv2.COLOR_LAB2BGR), 0, 1)
+def fit(ref, my, ts, a=.9, b=.8):
     S = {}
-    for t in ts: S.setdefault(shot(float(t)), []).append((stats(cv2.imread(f'{ref}/{t}.png')), stats(cv2.imread(f'{my}/{t}.png'))))
-    G = json.load(open(GR)) if os.path.exists(GR) else {}
+    for t in ts:
+        r = cv2.imread(f'{ref}/{t}.png'); m = cv2.imread(f'{my}/{t}.png'); m = cv2.resize(m, (r.shape[1], r.shape[0]), interpolation=cv2.INTER_AREA)
+        S.setdefault(shot(float(t)), []).append((lab(r / 255.), lab(m / 255.)))
+    G = {}
     for s, L in S.items():
-        r = [np.mean([x[0][i] for x in L], 0) for i in range(3)]; m = [np.mean([x[1][i] for x in L], 0) for i in range(3)]; k = np.clip(1 + a * (r[1] / m[1] - 1), .92, 1.4)
-        G[s] = dict(m=m[0].tolist(), r=(m[0] + a * (r[0] - m[0])).tolist(), k=k.tolist(), x=[0, *m[2].tolist(), 100], y=np.maximum.accumulate([0, *(m[2] + a * (r[2] - m[2])).tolist(), 100]).tolist()); print(s, {q: np.round(v, 1).tolist() for q, v in G[s].items()})
-    json.dump(G, open(GR, 'w'), indent=1)
+        k = keep(*L[0][0].shape[:2]); g = {'x': [], 'y': []}
+        for c in range(3):
+            r = np.percentile(np.concatenate([x[0][k][:, c] for x in L]), Q); m = np.percentile(np.concatenate([x[1][k][:, c] for x in L]), Q)
+            r = cv2.GaussianBlur(r.astype(np.float32).reshape(-1, 1), (1, 5), 1).ravel(); m = np.maximum.accumulate(m) + np.arange(len(m)) * 1e-4
+            y = np.maximum.accumulate(m + a * (r - m)); lo, hi = (0, 100) if c == 0 else (-128, 127)
+            g['x'].append([lo, *m.tolist(), hi]); g['y'].append([float(y[0] - (m[0] - lo)) if c else 0, *y.tolist(), float(y[-1] + (hi - m[-1])) if c else 100])
+        num = np.zeros((GH, GW, 3)); den = np.zeros((GH, GW, 1)); kk = k[..., None].astype(np.float32)
+        for r, m in L:
+            num += cv2.resize((r - tone(m, g)) * kk, (GW, GH), interpolation=cv2.INTER_AREA); den += cv2.resize(kk, (GW, GH), interpolation=cv2.INTER_AREA)[..., None]
+        f = cv2.GaussianBlur((num / np.maximum(den, .3)).astype(np.float32), (0, 0), .9) * b
+        g['field'] = np.clip(f, (-11, -8, -9), (11, 8, 9)).round(2).tolist(); G[s] = g
+        err = lambda h: float(np.mean([np.abs(x[0][k].mean(0) - h(x[1])[k].mean(0)) for x in L]))
+        print(s, 'mean LAB error', round(err(lambda m: m), 2), '->', round(err(lambda m: tone(m, g) + cv2.resize(np.array(g['field'], np.float32), (m.shape[1], m.shape[0]), interpolation=cv2.INTER_CUBIC)), 2))
+    json.dump(G, open(GR, 'w'))
 WORDS = json.load(open(os.path.join(H, 'words.json'))) if os.path.exists(os.path.join(H, 'words.json')) else []
 FONT = os.path.join(H, 'caption.ttf') # Outfit ExtraBold (OFL)
 def caption(im, t):
@@ -37,7 +56,7 @@ if __name__ == '__main__':
     if a[0] == 'fit': fit(a[1], a[2], a[3:])
     elif a[0] == 'frame': cv2.imwrite(a[2], (finish(cv2.imread(a[1]), float(a[3])) * 255 + .5).astype(np.uint8))
     else:
-        ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1080x1920', '-r', '30', '-i', '-', '-c:v', 'libx264', '-crf', '20', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709', '-movflags', '+faststart', a[2]], stdin=subprocess.PIPE)
+        ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1080x1920', '-r', '30', '-i', '-', '-c:v', 'libx264', '-crf', '16', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709', '-movflags', '+faststart', a[2]], stdin=subprocess.PIPE)
         for k in range(int(a[3]), int(a[4])):
             im = finish(cv2.imread(f'{a[1]}/{k:04d}.png'), k / 30, cap=False)
             ff.stdin.write((np.clip(caption(im, k / 30), 0, 1) * 255 + .5).astype(np.uint8).tobytes())

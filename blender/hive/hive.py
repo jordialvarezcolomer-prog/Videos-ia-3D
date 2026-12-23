@@ -90,7 +90,7 @@ def build_vines():
 
 BR = [(-2.35, 31, 33), (-1.45, 31, 35), (-.55, 31, 31), (.45, 31, 36), (1.35, 31, 31), (2.2, 31, 34)]
 def build_branches():
-    def f(n, N_, T): p = n.pos(); h = n.noise(p, 1.5, 4, .6); m = n.noise(p, .35, 2); c = n.mix(n.step(m, .42, .58), n.ramp(h, [(.3, '#2e1a06'), (.7, '#5e4214')]), n.ramp(h, [(.3, '#3e4a0e'), (.7, '#6a7a1c')])); return {'color': n.mix(n.mul(N_, .45), c, hexc('#1c1a06')), 'normal': n.bump(h, .15, .8), 'rough': .85}
+    def f(n, N_, T): p = n.pos(); h = n.noise(p, 1.5, 4, .6); m = n.noise(p, .35, 2); c = n.mix(n.step(m, .42, .58), n.ramp(h, [(.3, '#1c0f04'), (.7, '#3c2808')]), n.ramp(h, [(.3, '#222c08'), (.7, '#404c10')])); return {'color': n.mix(n.mul(N_, .45), c, hexc('#1c1a06')), 'normal': n.bump(h, .15, .8), 'rough': .85}
     b = M([mat('branch', f, .85), leafmat(), simple('berry', '#f0641c', .4, .1, .4), simple('berryB', '#2aa4e0', .4, .1, .4), simple('stem', '#3a6a1c', .7)])
     for a, R, H in BR:
         ts = np.linspace(0, 1, 22); P = [((.78 + (R - .78) * t) * cos(a + .05 * sin(5 * t)), (.78 + (R - .78) * t) * sin(a + .05 * sin(5 * t)), LAN + 5.45 + H * t ** .92 + .35 * sin(9 * t + a)) for t in ts]; b.tube(P, [.17 + .2 * t for t in ts], 0, 9)
@@ -112,7 +112,7 @@ def bridge(b, p, q, sag=2.0, w=1.5, bulbs=False, step=.55, big=False):
 def pol(a, r, z): return (r * cos(math.radians(a)), r * sin(math.radians(a)), z)
 def build_bridges():
     b = M([simple('bp', '#c8812e', .65, 0, .05, .3), simple('rope', '#f0d8a0', .7, .06, .16), simple('bp2', '#a86220', .65, 0, .05, .3), glowball('bb', '#ffe8b0', 1.2)])
-    bridge(b, pol(118, 28, 79), pol(8, 29, 62.5), 1.6, 1.7); bridge(b, pol(75, 29, 92), pol(12, 29, 84), 2, 1.5) # behind the lantern, day
+    bridge(b, pol(92, 28, 87), pol(6, 29, 70.5), 1.4, 1.7); bridge(b, pol(75, 29, 92), pol(12, 29, 84), 2, 1.5) # behind the lantern, day
     bridge(b, pol(66, 27.5, 43.5), pol(4, 26, 47), 2.6, 1.4, True); bridge(b, pol(4, 26, 47), pol(-72, 27.5, 43), 2.6, 1.4, True)
     b.obj('dbridges'); b = M([simple('nbp', '#94582a', .65, 0, .03, .3), simple('nrope', '#c8a468', .7, .04, .03), simple('nbp2', '#74401c', .65, 0, .03, .3), b.mats[3]])
     for a0, a1, i, w in ((170, 40, 1, 1.5), (128, -20, 2, 1.5), (205, 330, 1, 1.5), (100, 265, 2, 1.4), (20, 300, 3, 1.3), (240, 78, 0, 1.4), (188, 152, 3, 1.4)): bridge(b, pol(a0, float(lip_r(math.radians(a0), i)) + .3, tz(math.radians(a0), i)), pol(a1, float(lip_r(math.radians(a1), i)) + .3, tz(math.radians(a1), i)), 1.0, w)

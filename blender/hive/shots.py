@@ -59,22 +59,27 @@ def split_back(names, half=.75, z0=30, z1=100):
 def build_deck(cam):
     """plank balcony of the hook with its rail, flowers and berries"""
     b = M([planks('deckp', .8, ('#a8541a', '#d8842c', '#f0a848')), simple('drail', '#7a3a10', .6, 0, 0, .3), simple('rope', '#f0d8a0', .7, .06, .16), simple('dlip', '#8a4a18', .6, 0, 0, .3)])
-    A = np.linspace(-1.5, 1.5, 90); rows = []; uv = []; EX, EY = 10.8, 10.5; Q = lambda a, k, z: (-36 + EX * k * cos(a), EY * k * sin(a), DECK + z)
-    F = [Q(a, 1, 0) for a in A] + [(-70, EY, DECK), (-70, -EY, DECK)]; X0 = 6.0 # planks fan out from a point ahead of the deck
-    G = np.array([[[x, (y0 * (1 - f) + y1 * f), DECK] for f in np.linspace(0, 1, 40)] for x in np.linspace(-70, -25.2, 60) for y0, y1 in [((-1, 1) if x < -36 else (-math.sqrt(max(0, 1 - ((x + 36) / EX) ** 2)), math.sqrt(max(0, 1 - ((x + 36) / EX) ** 2))))] for y0, y1 in [(y0 * EY, y1 * EY)]]); b.grid(G, 0, False, uv=[[(atan2(p[1], X0 - p[0]) * 34, p[0]) for p in r] for r in G])
-    b.tube([Q(a, 1, -.25) for a in A], .34, 3, 10); P = lambda a, z: Q(a, .965, z)
-    ps = np.arange(-1.5, 1.51, .52) + .06
-    for a in ps: b.tube([P(a, 0), P(a, 4.2)], .22, 1, 14); b.ball(P(a, 4.45), .37, 1, 20, 14)
-    b.grid([[P(a, z) for a in A] for z in (0, 1.0)], 1, True); b.tube([P(a, 1.0) for a in A], .3, 1, 10)
-    for a0, a1 in zip(ps[:-1], ps[1:]):
-        for z in (2.5, 3.9): b.tube([P(a0 + (a1 - a0) * u, z - 2.8 * u * (1 - u)) for u in np.linspace(0, 1, 14)], .12, 2, 8)
-    b.obj('deck'); r = random.Random(3); aim(cam, *lerp(KEYS['S1'], 2.4)); mats = [simple('stemG', '#3c8a24', .6), simple('fl0', '#f0641c', .5, .06), simple('fl1', '#e0282c', .5, .06), simple('fl2', '#3f8ff0', .5, .06), simple('fl3', '#fff4e4', .5, .06), simple('ball', '#ffc21c', .35, .2, .7), simple('cr', '#a8601c', .7, 0, 0, .3), leafmat()]; b = M(mats)
+    # the reference balcony is a pointed prow: its floor edge was projected from the frames at 1.8 and 2.4 s
+    EDGE = [(-52, 11.0), (-36, 9.6), (-28.4, 7.7), (-22.6, 5.8), (-14.5, 3.15), (-19.7, -1.9), (-24.5, -6.6), (-32, -10.8), (-52, -12.0)]; TIP = 4
+    left = np.array(EDGE[:TIP + 1]); right = np.array(EDGE[TIP:]); yl = lambda x: np.interp(x, left[:, 0], left[:, 1]); yr = lambda x: np.interp(x, right[::-1, 0], right[::-1, 1])
+    X0 = 6.0; G = np.array([[[x, yr(x) * (1 - f) + yl(x) * f, DECK] for f in np.linspace(0, 1, 40)] for x in np.linspace(-70, -14.5, 70)]); b.grid(G, 0, False, uv=[[(atan2(p[1], X0 - p[0]) * 34, p[0]) for p in row] for row in G])
+    Q = lambda p, z: (float(p[0]), float(p[1]), DECK + z); posts = []
+    for p0, p1 in zip(EDGE[:-1], EDGE[1:]):
+        p0, p1 = np.array(p0), np.array(p1); L = np.linalg.norm(p1 - p0); n = max(1, int(round(L / 6.8)))
+        posts += [p0 * (1 - k / n) + p1 * k / n for k in range(n)]
+    posts.append(np.array(EDGE[-1]))
+    for p in posts: b.tube([Q(p, 0), Q(p, 2.45)], .34, 1, 16); b.ball(Q(p, 2.75), .52, 1, 20, 14); b.tube([Q(p, 2.2), Q(p, 2.34)], .44, 1, 16)
+    b.tube([Q(p, -.25) for p in posts], .34, 3, 10); b.tube([Q(p, .4) for p in posts], .36, 1, 10)
+    for p0, p1 in zip(posts[:-1], posts[1:]):
+        for z, sag in ((1.2, .35), (2.05, .45)): b.tube([Q(p0 * (1 - u) + p1 * u, z - 4 * sag * u * (1 - u)) for u in np.linspace(0, 1, 16)], .2, 2, 10)
+    b.obj('deck'); r = random.Random(3); aim(cam, *lerp(KEYS['S1'], 2.4)); mats = [simple('stemG', '#3c8a24', .6), simple('fl0', '#f0641c', .5, .06), simple('fl1', '#e0282c', .5, .06), simple('fl2', '#f04a6a', .5, .06), simple('fl3', '#fff4e4', .5, .06), simple('ball', '#ffc21c', .35, .2, .7), simple('cr', '#a8601c', .7, 0, 0, .3), leafmat()]; b = M(mats)
     for k in range(20):
-        q = unproject(cam, r.uniform(.55, .82), r.uniform(.885, .93), DECK); x, y = q.x, q.y; h = r.uniform(.7, 1.7); b.tube([(x, y, DECK), (x + r.uniform(-.2, .2), y + r.uniform(-.2, .2), DECK + h)], .035, 0, 4); c = 1 + r.randrange(4); X = b.X; b.X = Matrix.Translation((x, y, DECK + h)) @ Matrix.Rotation(-.5, 4, 'Y')
-        for q in range(6): b.ball((.2 * cos(q * pi / 3), .2 * sin(q * pi / 3), 0), (.15, .15, .05), c, 8, 5)
-        b.ball((0, 0, .04), .1, 5, 8, 6); b.X = X
+        q = unproject(cam, r.uniform(.70, .90), r.uniform(.862, .895), DECK); x, y = q.x, q.y; h = r.uniform(.45, 1.2); b.tube([(x, y, DECK), (x + r.uniform(-.2, .2), y + r.uniform(-.2, .2), DECK + h)], .035, 0, 4); c = 1 + r.randrange(4); X = b.X; b.X = Matrix.Translation((x, y, DECK + h)) @ Matrix.Rotation(-.5, 4, 'Y')
+        for q in range(6): b.ball((.25 * cos(q * pi / 3), .25 * sin(q * pi / 3), 0), (.19, .19, .06), c, 8, 5)
+        b.ball((0, 0, .04), .13, 5, 8, 6); b.X = X
+        for q in range(3): a = r.uniform(0, 6.3); d = Vector((cos(a), sin(a), 0)); w = Vector((-d.y, d.x, 0)) * .14; p0 = Vector((x, y, DECK)); b.add([p0 - w * .4, p0 + d * .75 + Vector((0, 0, h * .6)) - w * 1.3, p0 + d * 1.6 + Vector((0, 0, h * .55)), p0 + d * .75 + Vector((0, 0, h * .6)) + w * 1.3, p0 + w * .4], [(0, 1, 2, 3, 4)], 7, False)
         for q in range(3): a = r.uniform(0, 6.3); b.add([(x, y - .05, DECK), (x, y + .05, DECK), (x + .3 * cos(a), y + .3 * sin(a), DECK + h * .8)], [(0, 1, 2)], 7, False)
-    q = unproject(cam, .84, .965, DECK); cx, cy = q.x, q.y
+    q = unproject(cam, .845, .955, DECK); cx, cy = q.x, q.y
     for s in (-1, 1): b.box((cx + s * .85, cy, DECK + .55), (.12, 1.8, 1.0), 6, b=.03); b.box((cx, cy + s * .85, DECK + .55), (1.8, .12, 1.0), 6, b=.03)
     for k in range(60): b.ball((cx + r.uniform(-.7, .7), cy + r.uniform(-.7, .7), DECK + .95 + r.uniform(0, .3)), .2, 2, 9, 7)
     b.obj('flowers')
