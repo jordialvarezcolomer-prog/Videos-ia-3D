@@ -3,8 +3,8 @@ import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file_
 from shots import *
 CACHE = os.environ.get('HIVE_CACHE', '/tmp/hive_cache'); os.makedirs(CACHE, exist_ok=True)
 def cfg(W, spp, thr=0):
-    S = bpy.context.scene; S.render.engine = 'CYCLES'; c = S.cycles; c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
-    c.max_bounces = 3; c.diffuse_bounces = 1; c.glossy_bounces = 1; c.transparent_max_bounces = 12; c.transmission_bounces = 0; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12
+    S = bpy.context.scene; S.render.engine = 'CYCLES'; c = S.cycles; c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = float(os.environ.get('ADAPT', .03)); c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
+    c.diffuse_bounces = int(os.environ.get('DIFF', 1)); c.max_bounces = c.diffuse_bounces + 3; c.glossy_bounces = 2; c.transparent_max_bounces = 12; c.transmission_bounces = 0; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12
     c.use_fast_gi = True; c.fast_gi_method = 'ADD'; S.render.use_persistent_data = True
     if S.world: S.world.light_settings.distance = 9; S.world.light_settings.ao_factor = .75
     S.render.resolution_x = W; S.render.resolution_y = W * 16 // 9; S.render.resolution_percentage = 100; S.view_settings.view_transform = 'Standard'; S.view_settings.look = 'None'; S.render.image_settings.file_format = 'PNG'

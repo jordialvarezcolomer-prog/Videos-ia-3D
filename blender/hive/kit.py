@@ -202,7 +202,7 @@ def moss(name='moss', bright=False):
     def b(n, N_, T):
         p = n.pos(); a = n.noise(n.scale(p, (1, 1, 0.8)), 0.16, 3, 0.6, 0.6 if not bright else 0.1); f = n.noise(p, 0.95 if not bright else 0.42, 4 if not bright else 2.5, 0.6, 0.5 if not bright else 0.0); z = n.sep(p)[2]
         g = n.ramp(f, [(0.3, '#0b2e0c'), (0.48, '#235c14'), (0.68, '#56951d')]); r = n.ramp(f, [(0.3, '#331405'), (0.52, '#7a3a0c'), (0.72, '#a85a18')])
-        if bright: g = n.ramp(f, [(0.3, '#1f5a10'), (0.5, '#3f8418'), (0.7, '#6aa826')]); r = n.ramp(f, [(0.3, '#5a2c0c'), (0.7, '#94501a')])
+        if bright: g = n.ramp(f, [(0.3, '#163e0e'), (0.5, '#245612'), (0.7, '#3c741a')]); r = n.ramp(f, [(0.3, '#10340c'), (0.5, '#1c4a10'), (0.7, '#2e6416')])  # the street canopy is plain dark green
         c = n.mix(n.step(n.add(a, n.mul(n.sub(f, .5), .3)), 0.46, 0.60), g, r)
         if not bright: c = n.mix(n.mul(n.step(z, 52, 26), 0.55), c, n.ramp(f, [(0.3, '#04241a'), (0.5, '#0a5030'), (0.7, '#1f8a44')]))
         nc = n.mix(n.step(a, 0.45, 0.62), n.ramp(f, [(0.3, '#03150a'), (0.52, '#0d3f12'), (0.7, '#247020')]), n.ramp(f, [(0.3, '#1c0805'), (0.7, '#4c1e0e')])); c = n.mix(N_, c, nc)
