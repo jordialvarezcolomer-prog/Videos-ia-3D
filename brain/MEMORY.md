@@ -244,3 +244,9 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Gorm (`src/scene/props_ogre.js`, `gorm`): rig articulado propio, piel verde moteada, nariz redonda que enrojece, orejas redondas pequeñas, brote de dos hojas en la cabeza, túnica y chaleco marrones; se anima con `keys=[[t,{param}]]` (poses y expresiones). Al usuario le interesa que no haya filamentos colgantes.
 - Valle: env `ogreValley` / `ogreWinter` (`src/scene/ogrevalley.js`), iluminación `ogreWinter`. Props: ogreMill, bakeryRoof, giantPie, barrels, breadPile, ogreBroth, sneezeGust, flyingScarf (nombres `ogre*` porque `windmill`/`soupPot` ya existían).
 - Audio del usuario 76,4 s; subtítulos pop1 palabra a palabra. Render: `SS=2 … --music-db -8 --duck` → `renders/ogre-cold_final.mp4`.
+
+### The Ogre's Cold v2 (feedback del usuario: "ogro durmiendo, estilo Roblox 3D, muchas casas, todo grande, mejor luz")
+- Gorm a escala 1,6, dormido de lado (`lie`, `curl`, `snore`) con ronquidos (`sleepZs`); en la ola de frío dormita sentado en el río. El molino va detrás de su cabeza (el dedo levantado toca las aspas).
+- `ogrevalley.js`: ~650 casas instanciadas, 4200 árboles, campos, montañas nevadas, mercado, andamio, humo. El env devuelve `shadow {size,map,far,dist}` (nuevo `Stage.setShadow`), iluminación `ogreGold`.
+- Cabezas redondeadas (`spec.headRound`, `petrykSpec(..., plain)`). Del vídeo de referencia se tomó solo el formato (gigante dormido, escala, planos aéreos, ritmo), no sus escenas.
+- Salida: `renders/ogre-cold_final2.mp4`.
