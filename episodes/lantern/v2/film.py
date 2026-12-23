@@ -97,7 +97,7 @@ def s02():
 # ═════ 2 · the creature ═════
 @shot('03_rises', 2.5)
 def s03():
-    sky('sunset', (-18, 130, 52))
+    sky('sunset', (-36, 130, 44))
     house(5.6, 17, 'teal', -.25)
     house(-9.0, 21, 'yellow', .35)
     meadow(clear=[(5.6, 16, 5.2), (-9, 20, 5)], road=True)
@@ -117,7 +117,7 @@ def s03():
 
 @shot('04_church', 2.5)
 def s04():
-    sky('dusk', (-22, 130, 60))
+    sky('dusk', (30, 130, 74))
     church(3.0, 30)
     house(-9.5, 27, 'pink', .35, lit=True)
     house(-12, 14, 'blue', .6, lit=True, porch=False)
@@ -282,12 +282,12 @@ def s08():
         k = back(seg(u, .06, .30), 1.3)
         # finger on lips, then the whole class copies
         teacher.act('quiet', t)
-        teacher.pose({'sr': (1.05 * k, -.1 * k, .62 * k), 'er': 2.05 * k, 'sl': (.15, .1, 0), 'waist': (.06 * k, 0, -.06 * k)}, t=t)
+        teacher.pose({'sr': (1.80 * k, .50 * k, .50 * k), 'er': .62 * k, 'sl': (.15, .1, 0), 'waist': (.06 * k, 0, -.06 * k)}, t=t)
         for i, kid in enumerate(kids):
             v = back(seg(u, .38 + i * .08, .56 + i * .08), 1.3)
             kid.act('neutral' if v < .5 else 'quiet', t, look=1 if i % 2 == 0 else -1)
             side = 'sr' if i % 2 else 'sl'
-            kid.pose(SIT, {side: (1.05 * v, -.1 * v, .62 * v), 'e' + side[1]: 2.05 * v, 'sl' if i % 2 else 'sr': (.35, 0, 0),
+            kid.pose(SIT, {side: (1.80 * v, .50 * v, .50 * v), 'e' + side[1]: .62 * v, 'sl' if i % 2 else 'sr': (.35, 0, 0),
                            'el' if i % 2 else 'er': .9, 'neck': (0, 0, .1 * math.sin(i * 2.0))}, t=t)
     return anim
 
@@ -335,9 +335,9 @@ def staff(x, y, color='#6dff9a'):
 @shot('10_old_woman', 2.5)
 def s10():
     legend_set([(0, 3, 4), (-1, -1, 3)])
-    crone = Avatar('crone', (-1.15, 3.6, 0), .7, 1.04)
+    crone = Avatar('crone', (-1.05, 3.6, 0), .45, 1.04)
     boy = Avatar('boy', (1.2, 3.0, 0), -.8, .95)
-    piv, h = staff(-2.05, 3.0)
+    piv, h = staff(-1.72, 3.1)
     h.scale = (.4, .4, .4)
     bake()
     c = camera(40)
@@ -358,10 +358,10 @@ def s10():
 def s11():
     legend_set([(0, 2, 3.4), (0, -.5, 3.2)], sun=False)
     crone = Avatar('crone', (0, 3, 0), 0.0, 1.1)
-    piv, h = staff(.98, 2.75)
+    piv, h = staff(.80, 2.75)
     glow_ = light('POINT', (.9, 1.8, 3.4), '#6dff9a', 0, .3, shadow=False)
     fill = light('POINT', (-1.0, .6, 2.0), '#6dff9a', 0, .5, shadow=False)
-    motes = [live(ico(.04, (0, 0, -5), glow('#c8ffd8', 3.0), 1)) for _ in range(40)]
+    motes = [live(ico(.04, (0, 0, -5), glow('#3dff7a', 1.4), 1)) for _ in range(40)]
     bake()
     c = camera(45)
     d = dolly(c, (.3, -3.8, 1.0), (.12, -2.0, 1.0), (.1, 3, 2.2), (.05, 3, 2.45))
@@ -372,16 +372,16 @@ def s11():
         crone.act('angry', t, talk=t if .3 < u < .85 else None)
         crone.pose({'sr': (1.1 * k, .5 * k, 0), 'er': .9 * k, 'sl': (.5 * k, 1.1 * k, 0), 'el': .7 * k, 'neck': (-.08 * k, 0, 0),
                     'waist': (.08 * (1 - k), 0, 0)}, t=t)
-        piv.location = (.98 + .28 * k, 2.75 - .25 * k, .7 * k)
+        piv.location = (.80 + .14 * k, 2.75 - .25 * k, .7 * k)
         p = seg(u, .28, .7)
-        glow_.data.energy = 650 * p * (1 + .15 * math.sin(t * 21))
-        fill.data.energy = 120 * p
-        h.scale = (.4 + 2.2 * p + .12 * math.sin(t * 17),) * 3
+        glow_.data.energy = 230 * p * (1 + .15 * math.sin(t * 21))
+        fill.data.energy = 35 * p
+        h.scale = (.4 + 1.4 * p + .12 * math.sin(t * 17),) * 3
         for i, m in enumerate(motes):
             a, r = i * 2.4 + t * (1.4 + (i % 5) * .2), .35 + (i % 9) * .14
             z = 1.0 + ((t * (.5 + (i % 4) * .15) + i * .23) % 3.0)
             m.location = (math.cos(a) * r * 1.6, 3 + math.sin(a) * r, z) if p > .05 else (0, 0, -5)
-            m.scale = (.04 * p,) * 3
+            m.scale = (.028 * p,) * 3
     return anim
 
 
@@ -445,7 +445,7 @@ def s13():
 
 @shot('14_hungry', 3.0)
 def s14():
-    sky('dusk', (-18, 130, 48))
+    sky('dusk', (-34, 130, 30))
     meadow('dry', 'green', height=1.3, road=False, deco=False)
     horizon(41)
     palm(-12, 30, 9)
@@ -656,7 +656,10 @@ def s20():
     ch = chair(.2, 3.5)
     with group(ch):
         gran = Avatar('gran', (0, -.05, .02), -.12, 1.06)
-    cloth_ = live(box((.7, .06, .45), (.2, 2.55, 1.38), C('#f4f0e0', .9), (.6, 0, 0)))
+    cyl((.2, 2.56, 1.36), (.2, 2.53, 1.40), .27, .27, C('#a4602c', .6), 24)
+    cyl((.2, 2.53, 1.40), (.2, 2.522, 1.411), .23, .23, C('#f4ecd8', .9), 24)
+    for k_ in range(6):
+        ico(.04, (.2 + math.cos(k_ * 1.047) * .11, 2.50, 1.41 + math.sin(k_ * 1.047) * .09), C('#d6336c', .7), 1)
     bake()
     c = camera(40)
     d = dolly(c, (-1.6, -4.0, 2.5), (-.7, -2.4, 2.3), (.3, 3.3, 1.55), (.25, 3.3, 1.7))
@@ -686,14 +689,13 @@ def s21():
         d(u, t)
         girl.act('fear', 0.5)
         k = seg(u, 0, .25)
-        girl.pose({'neck': (0, .022 * math.sin(t * 34), 0), 'sl': (.5 * k, -.05, .4), 'sr': (.5 * k, -.05, .4), 'el': 1.6 * k, 'er': 1.6 * k,
-                   'hips': (0, 0, -.02 * k)}, t=t)
+        girl.pose(scale_pose(HANDS_UP, k), {'neck': (0, .022 * math.sin(t * 34), 0), 'hips': (0, 0, -.02 * k)}, t=t)
     return anim
 
 
 @shot('22_behind', 2.5)
 def s22():
-    sky('night', (16, 130, 48))
+    sky('night', (30, 130, 56))
     meadow('yellow', 'gold', height=1.35, road=False, deco=False, clear=[(0, 5, 1.7)])
     horizon(81)
     girl = Avatar('girl', (-.4, 5, 0), 0.0)
@@ -716,7 +718,7 @@ def s22():
 
 # ═════ 6 · the alarm (night) ═════
 def night_village(open_=0.0, a_at=(-6.6, 12), b_at=(6.8, 13.5)):
-    sky('night', (-20, 130, 52))
+    sky('night', (26, 130, 66))
     a = house(*a_at, 'pink', .45, lit=True, open_=open_)
     b = house(*b_at, 'teal', -.45, lit=True, open_=open_)
     house(-9, 25, 'yellow', .5, lit=True, porch=False)
@@ -731,7 +733,7 @@ def night_village(open_=0.0, a_at=(-6.6, 12), b_at=(6.8, 13.5)):
 
 @shot('23_run', 2.5)
 def s23():
-    night_village()
+    night_village(a_at=(-10.4, 12), b_at=(10.6, 13.5))
     girl = Avatar('girl')
     mon = Monster((0, 26), 0, 1.15)
     key = live(empty((0, 0, 0)))
@@ -828,12 +830,15 @@ def s26():
         gp = mid + n * (.55 - .9 * pull) - side * .55
         gran.put(gp.x, gp.y, .16, face_out + .15)
         gran.act('fear', t, talk=t if u < .35 else None)
-        gran.pose({'sl': (1.5 - .5 * pull, .1, .4 * pull), 'el': .5 * pull, 'waist': (.22 * (1 - pull), 0, 0)}, t=t)
+        gran.pose({'sl': (1.5 * (1 - pull), .1, .4 * pull), 'el': .5 * pull, 'waist': (.22 * (1 - pull), 0, 0)}, t=t)
         start = mid + n * 3.4 + side * .9
         p = start.lerp(mid - n * .35, seg(u, .02, .74))
         girl.put(p.x, p.y, .16 * seg(u, .4, .6), face_out + math.pi * (1 - seg(u, .55, .72)))
         girl.act('fear', t)
         girl.pose(walk(3.4 * seg(u, .02, .74) * 2, 1.0 - seg(u, .72, .8)), {'sr': (.9 * (1 - pull), .1, 0)}, t=t)
+        if u > .84:   # both are inside once the doors swing shut
+            gran.put(0, -80, 0)
+            girl.put(0, -80, 0)
         shut = back(seg(u, .80, .92), .9)
         for s, h in zip((-1, 1), a['door']):
             h.rotation_euler.z = s * 1.9 * (1 - shut)
@@ -858,9 +863,10 @@ def s27():
         gran.act('fear', t, look=0)
         girl.act('fear', t)
         turn = back(seg(u, .57, .70), 1.2)
-        gran.pose(COWER if u < .0 else {}, {'sl': (1.05, .05, .5), 'el': .65, 'sr': (.5, .1, 0), 'er': 1.0,
-                                            'neck': (0, 0, .55 * turn), 'waist': (.08, 0, .15 * turn)}, t=t)
-        girl.pose(scale_pose(COWER, .85), {'hips': (0, 0, .13 * jolt)}, t=t)
+        # one arm around the girl, the girl's fists under her chin
+        gran.pose({'sl': (.75, -.05, .95), 'el': .55, 'sr': (.25, .12, 0), 'er': .7,
+                   'neck': (0, 0, .55 * turn), 'waist': (.08, 0, .15 * turn)}, t=t)
+        girl.pose(HANDS_UP, {'hips': (0, 0, .13 * jolt), 'neck': (.08, 0, -.25 * turn), 'waist': (.06, 0, 0)}, t=t)
     return anim
 
 

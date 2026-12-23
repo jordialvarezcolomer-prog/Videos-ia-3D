@@ -374,11 +374,16 @@ def shutter_window(x, y, z, w=1.0, h=1.25, lit=False, frame='#6a3416'):
     box((w + .5, .30, .10), (x, y - .15, z - h / 2 - .11), C('#f7f1e3', .8))
 
 
-def door(x, y, w=1.35, h=2.55, color='#1d5fae', open_=0.0, trim='#f7f1e3'):
+def door(x, y, w=1.35, h=2.55, color='#1d5fae', open_=0.0, trim='#f7f1e3', solid=True):
     """double door; returns (left hinge, right hinge). rotate z negative/positive to open inwards"""
     wm = wood_mat('door' + color, color, color, 1.0)
-    box((w + .34, .12, h + .2), (x, y - .03, (h + .2) / 2), C(trim, .8))
-    box((w, .06, h), (x, y - .075, h / 2), C('#120a06', 1.0), bevel=0)
+    if solid:
+        box((w + .34, .12, h + .2), (x, y - .03, (h + .2) / 2), C(trim, .8))
+        box((w, .06, h), (x, y - .075, h / 2), C('#120a06', 1.0), bevel=0)
+    else:
+        for s in (-1, 1):
+            box((.17, .14, h + .2), (x + s * (w / 2 + .085), y - .04, (h + .2) / 2), C(trim, .8))
+        box((w + .34, .14, .18), (x, y - .04, h + .11), C(trim, .8))
     hinges = []
     for s in (-1, 1):
         e = live(empty((x + s * w / 2, y - .14, 0)))
@@ -489,10 +494,22 @@ def house(x, y, color='pink', rot=0.0, w=6.6, d=4.6, h=3.5, lit=False, open_=0.0
     beam = wood_mat()
     f = -d / 2
     with group(root):
-        box((w, d, h), (0, 0, h / 2), wall, bevel=.03)
         base = plaster('#%02x%02x%02x' % tuple(int(c * 150) for c in rgb(WALLS[color])))
-        box((w + .14, d + .14, .75), (0, 0, .375), base, bevel=.02)
-        box((w + .2, d + .2, .10), (0, 0, .80), white)
+        if open_:
+            dx0, hw, dh, deep = -w * .16, .70, 2.6, 2.0
+            box((w, d - deep, h), (0, deep / 2, h / 2), wall, bevel=.02)
+            for a, b in ((-w / 2, dx0 - hw), (dx0 + hw, w / 2)):
+                box((b - a, deep, h), ((a + b) / 2, f + deep / 2, h / 2), wall, bevel=.02)
+                box((b - a + .02, deep + .1, .75), ((a + b) / 2, f + deep / 2, .375), base, bevel=.02)
+                box((b - a + .04, deep + .12, .10), ((a + b) / 2, f + deep / 2, .80), white)
+            box((hw * 2, deep, h - dh), (dx0, f + deep / 2, (h + dh) / 2), wall, bevel=0)
+            box((hw * 2, deep, .1), (dx0, f + deep / 2, .11), wood_mat(), bevel=0)
+            box((hw * 2, .05, dh), (dx0, f + deep - .03, dh / 2), C('#a8641f', .9), bevel=0)
+            light('POINT', (dx0, f + 1.1, 2.1), '#ffa640', 45, .2, shadow=False)
+        else:
+            box((w, d, h), (0, 0, h / 2), wall, bevel=.03)
+            box((w + .14, d + .14, .75), (0, 0, .375), base, bevel=.02)
+            box((w + .2, d + .2, .10), (0, 0, .80), white)
         box((w + .16, d + .16, .16), (0, 0, h - .08), white)
         for sx in (-1, 1):
             box((.24, .24, h), (sx * w / 2, f, h / 2), white)
@@ -505,7 +522,7 @@ def house(x, y, color='pink', rot=0.0, w=6.6, d=4.6, h=3.5, lit=False, open_=0.0
         for i in range(int(w / .7) + 1):
             box((.13, .62, .15), (-w / 2 + .1 + i * .7, f - .28, h - .30), beam, (.0, 0, 0))
         dx = -w * .16
-        out['door'] = door(dx, f, color=door_color, open_=open_)
+        out['door'] = door(dx, f, color=door_color, open_=open_, solid=not open_)
         for wx in (w * .14, w * .36, -w * .40):
             shutter_window(wx, f, 1.95, .95 if wx > -w * .3 else .8, 1.3, lit)
         for sx in (-1, 1):
