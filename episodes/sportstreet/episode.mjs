@@ -76,17 +76,20 @@ const clip = makeClip({
     }
     // ───────── 4 · SURF: a wave runs down the street (22–28) ─────────
     if (inSeg(22, 28)) {
-      const z0 = pl[3].z + 70, z1 = pl[3].z - 60;
+      const z0 = pl[3].z + 70, V = 24, zw = (dt) => z0 - V * dt;      // wave front travels at V studs/s from 22.2 s
       c.prop('wave', { type: 'surfWave', at: [0, 0, z0], ry: 0, opts: { w: 15, h: 7 } });
-      c.prop('board', { type: 'surfboard', at: [0, 0.8, z0 - 3.2], ry: 0, face: 'path', opts: {} });
-      c.cast('surfer', { spec: surfer(), at: [0, z0 - 3.2], heading: P, idle: 'idle' }); c.t0('surfer', 'express', 'joy'); c.at(22.0, 'surfer', 'ride', 'board', [0, 0.5, 0]);
-      c.at(22.2, null, 'propPath', 'wave', [[0, 0, 0, z0], [5.4, 0, 0, z1]]);
-      c.at(22.2, null, 'propPath', 'board', [[0, 0, 1.2, z0 - 1.6], [1.5, 0.0, 1.6, z0 - 20], [2.8, 3.2, 1.6, z0 - 40], [4.0, -3.0, 1.6, z0 - 62], [5.4, 0, 1.4, z1 - 1.6]]);
+      c.prop('board', { type: 'surfboard', at: [0, 2.6, z0 - 3.9], ry: 0, face: 'path', opts: {} });
+      c.cast('surfer', { spec: surfer(), at: [0, z0 - 3.9], heading: P, idle: 'idle' }); c.t0('surfer', 'express', 'joy'); c.at(22.0, 'surfer', 'ride', 'board', [0, 0.55, 0]);
+      c.at(22.2, null, 'propPath', 'wave', [[0, 0, 0, z0], [5.4, 0, 0, z0 - V * 5.4]]);
+      const bk = []; for (let i = 0; i <= 9; i++) { const dt = i * 0.6; bk.push([dt, 3.4 * Math.sin(dt * 1.3), 2.6 + 0.3 * Math.sin(dt * 3), zw(dt) - 3.9]); }
+      c.at(22.2, null, 'propPath', 'board', bk);
+      for (const t of [24.0, 26.0]) c.at(t, 'surfer', 'play', 'jump');
       fans(c, 3, 6, -11, 11, 23, 22.5, 2);
-      c.shot(22.0, cam([-9, 5, z0 + 12], [-8, 5.6, z0 - 8], [0, 4, z0 - 30], [0, 5, z0 - 40]));
-      c.shot(23.6, cam([9, 4, z0 - 24], [8, 5, z0 - 44], [0, 3, z0 - 60], [0, 3, z0 - 80]));
-      c.shot(25.0, cam([0, 4, z0 - 100], [0, 5.5, z0 - 92], [0, 4, z0 - 52], [0, 4, z0 - 70]));
-      c.shot(26.2, cam([-10, 22, pl[3].z + 30], [10, 30, pl[3].z - 30], [0, 2, pl[3].z - 30], [0, 2, pl[3].z - 70]));
+      const w = (t) => zw(t - 22.2);
+      c.shot(22.0, cam([0, 3.2, w(22.2) - 30], [0, 3.6, w(23.4) - 56], [0, 3.8, w(22.2) - 8], [0, 4.2, w(23.4) - 16]));          // wave rolling at the lens, surfer in front
+      c.shot(23.4, cam([17, 4.6, w(23.4) - 6], [17, 4.8, w(24.8) - 6], [0, 3.6, w(23.4) - 2], [0, 3.6, w(24.8) - 2]));          // side profile, tracking
+      c.shot(24.8, cam([8, 8.0, w(24.8) + 26], [6, 8.6, w(26.2) + 26], [0, 3.4, w(24.8) - 6], [0, 3.6, w(26.2) - 6]));          // from behind, over the crest
+      c.shot(26.2, cam([-6, 22, w(26.2) + 30], [8, 34, w(27.6) + 20], [0, 2, w(26.2) - 30], [0, 2, w(27.6) - 30]));              // crane over the street
     }
     // ───────── 5 · F1 LUXE: pit stop, WOW (28–36) ─────────
     if (inSeg(28, 36)) {
@@ -111,25 +114,27 @@ const clip = makeClip({
     if (inSeg(36, 42)) {
       const rf = H[5] + 1.4, wl = 11.8, R = 5.2;
       const P3 = (lx, y) => { const [x, z] = A(5, lx, 3); return [x, y, z]; };
-      c.prop('skb', { type: 'skateboard', at: P3(-wl, rf + R + 0.6), ry: 0, opts: { yaw: pl[5].ry + Math.PI / 2, spins: [[abs(c, 39.2), 0.6]] } });
+      c.prop('skb', { type: 'skateboard', at: P3(-wl, rf + R + 0.6), ry: 0, opts: { yaw: pl[5].ry + Math.PI / 2, spins: [[abs(c, 40.55), 0.65]] } });
       c.cast('skater', { spec: skater(), at: [P3(-wl, 0)[0], P3(-wl, 0)[2]], heading: pl[5].ry + Math.PI / 2, idle: 'idleBouncy', lift: 0, scale: 1.5 }); c.t0('skater', 'express', 'determined'); c.at(36.2, 'skater', 'ride', 'skb', [0, 0.9, 0]);
       const keys = []; const path = [[0, -wl + 0.4, R + 0.6], [0.5, -wl + 1.5, 2.4], [1.0, -wl + 4.4, 0.7], [1.7, -2, 0.1], [2.3, 4, 0.1], [2.8, wl - 4.4, 0.9], [3.2, wl - 1.4, 2.8], [3.6, wl - 0.4, R + 1.6], [4.0, wl - 0.2, R + 3.6], [4.4, wl - 1.0, R + 1.0], [4.9, wl - 2.6, 1.8]];
       path.forEach(([dt, lx, dy]) => { const q = P3(lx, rf + dy); keys.push([dt, q[0], q[1], q[2]]); });
       c.at(36.8, null, 'propPath', 'skb', keys);
       confetti(c, 40.6, 5, 0, 18, 3, 120);
       fans(c, 5, 8, -11, 11, 23, 36.5, 3);
+      const Y = (dy) => rf + dy + 1.6;                          // rider height on the roof
       c.shot(36.0, cam(L(5, 0, 9, 56), L(5, 0, 10, 46), L(5, 0, 15, 4)));
-      c.shot(37.2, cam(L(5, -4, 18, 28), L(5, -2, 18.5, 23), L(5, 0, 14.5, 3)));
-      c.shot(38.7, cam(L(5, 3, 18, 26), L(5, 5, 18.5, 22), L(5, 0, 15, 3)));
-      c.shot(39.6, cam(L(5, 6, 20, 24), L(5, 2, 20.5, 20), L(5, 6, 17, 3)));
-      c.shot(40.8, cam(L(5, 0, 8, 30), L(5, 0, 26, 52), L(5, 0, 15, 3)));
+      c.shot(37.0, cam(L(5, -6, 18, 22), L(5, 2, 18, 20), L(5, -11, Y(4), 3), L(5, -4, Y(0.8), 3)));       // rolls in from the left ramp
+      c.shot(38.2, cam(L(5, -2, 17, 20), L(5, 9, 17, 20), L(5, -4, Y(0.8), 3), L(5, 7.4, Y(1.6), 3)));        // across the deck
+      c.shot(39.5, cam(L(5, 4, 19.5, 20), L(5, 8, 21.5, 20), L(5, 7.4, Y(1.6), 3), L(5, 11.4, Y(5), 3)));    // up the right ramp
+      c.shot(40.4, cam(L(5, 4, 23, 17), L(5, 6, 23.5, 13), L(5, 11.6, Y(8.8), 3)));                          // the 360 in the air
+      c.shot(41.4, cam(L(5, 0, 22, 40), L(5, 0, 32, 58), L(5, 0, 14, 3)));
     }
     // ───────── 7 · TENNIS: match on the roof (42–48) ─────────
     if (inSeg(42, 48)) {
       const rf = H[6] + 1.4, off7 = 8.2;
       const pa = A(6, -off7, 0), pb = A(6, off7, 0);
       c.prop('racketA', { type: 'racket', at: [0, -50, 0], opts: {} }); c.prop('racketB', { type: 'racket', at: [0, -50, 0], opts: {} });
-      c.cast('tn0', { spec: tennisPro(0), at: pa, heading: hd(6, -P / 2), idle: 'idleBouncy', lift: rf }); c.cast('tn1', { spec: tennisPro(1), at: pb, heading: hd(6, P / 2), idle: 'idleBouncy', lift: rf });
+      c.cast('tn0', { spec: tennisPro(0), at: pa, heading: hd(6, -P / 2), idle: 'idleBouncy', lift: rf, scale: 1.5 }); c.cast('tn1', { spec: tennisPro(1), at: pb, heading: hd(6, P / 2), idle: 'idleBouncy', lift: rf, scale: 1.5 });
       c.at(42, 'tn0', 'hold', 'racketA', 'handR', [0, 0, 0], [Math.PI, 0, 0]); c.at(42, 'tn1', 'hold', 'racketB', 'handR', [0, 0, 0], [Math.PI, 0, 0]);
       c.prop('tball', { type: 'tennisBall', at: [pa[0], rf + 3, pa[1]], opts: { r: 0.5 } });
       const hitY = rf + 3.4, ky = rf + 0.6, keys = [[0, ...[pa[0], hitY, pa[1]]]]; let tt = 0;
@@ -139,9 +144,9 @@ const clip = makeClip({
       confetti(c, 47.0, 6, 0, 13, 4, 120);
       fans(c, 6, 8, -11, 11, 23, 42.5, 1);
       c.shot(42.0, cam(L(6, 0, 10, 56), L(6, 0, 11, 46), L(6, 0, 11, 4)));
-      c.shot(43.0, cam(L(6, 0, 21, 28), L(6, 4, 22, 24), L(6, 0, 13.6, 0)));
-      c.shot(44.4, cam(L(6, -8, 19, 24), L(6, -4, 20, 20), L(6, 6, 13.8, 0)));
-      c.shot(45.7, cam(L(6, 8, 19, 24), L(6, 4, 20, 20), L(6, -6, 13.8, 0)));
+      c.shot(43.0, cam(L(6, 0, 18, 20), L(6, 3, 19, 17), L(6, 0, 14.4, 0)));
+      c.shot(44.4, cam(L(6, -14, 17.5, 9), L(6, -12, 17, 5), L(6, 5, 14.8, 0)));
+      c.shot(45.7, cam(L(6, 14, 17.5, 9), L(6, 12, 17, 5), L(6, -5, 14.8, 0)));
       c.shot(46.8, cam(L(6, 0, 30, 36), L(6, 0, 40, 60), L(6, 0, 11, 4)));
     }
     // ───────── 8 · RUGBY: the pile (48–54) ─────────

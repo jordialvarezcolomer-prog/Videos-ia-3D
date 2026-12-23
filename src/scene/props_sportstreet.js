@@ -125,20 +125,44 @@ export function surfHouse({ w = 24, h = 11, d = 14 } = {}) {
   return shadowed(g);
 }
 export function surfWave({ w = 16, h = 7, len = 8 } = {}) {
-  const g = new THREE.Group();
+  const g = new THREE.Group(), R = rng(7);
   // profile in (z, y): back slope -> crest -> forward curl -> underside (front/curl at negative z)
-  const ctrl = [[len, 0.15], [len * 0.7, h * 0.14], [len * 0.45, h * 0.36], [len * 0.2, h * 0.68], [0.6, h * 0.97], [-h * 0.22, h * 1.04], [-h * 0.5, h * 0.9], [-h * 0.66, h * 0.64], [-h * 0.58, h * 0.4], [-h * 0.36, h * 0.28], [-h * 0.1, h * 0.2]];
+  const ctrl = [[len, 0.1], [len * 0.7, h * 0.14], [len * 0.45, h * 0.36], [len * 0.2, h * 0.68], [0.6, h * 0.97], [-h * 0.22, h * 1.04], [-h * 0.5, h * 0.9], [-h * 0.66, h * 0.64], [-h * 0.58, h * 0.4], [-h * 0.36, h * 0.28], [-h * 0.1, h * 0.2]];
   const curve = new THREE.CatmullRomCurve3(ctrl.map(([z, y]) => new THREE.Vector3(0, y, z)));
-  const NU = 28, NV = 40, pos = [], idx = [];
-  for (let j = 0; j <= NV; j++) { const p = curve.getPoint(j / NV); for (let i = 0; i <= NU; i++) { const x = (i / NU - 0.5) * w, edge = Math.pow(Math.abs(i / NU - 0.5) * 2, 6); pos.push(x, p.y * (1 - edge * 0.55), p.z); } }
-  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  const water = new THREE.MeshPhysicalMaterial({ color: 0x18b0e8, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0x0b7aa6, emissiveIntensity: 0.6, side: THREE.DoubleSide, transparent: true, opacity: 0.93 });
+  const NU = 36, NV = 48, pos = [], col = [], idx = [], c = new THREE.Color();
+  const deep = new THREE.Color(0x0a4f78), mid = new THREE.Color(0x14aee6), top = new THREE.Color(0x8ff0ff), white = new THREE.Color(0xf4ffff);
+  for (let j = 0; j <= NV; j++) {
+    const v = j / NV, p = curve.getPoint(v);
+    for (let i = 0; i <= NU; i++) {
+      const u = i / NU - 0.5, edge = Math.pow(Math.abs(u) * 2, 5), ripple = Math.sin(u * 22 + v * 9) * 0.12 * (0.4 + v);
+      pos.push(u * w, Math.max(0.05, p.y * (1 - edge * 0.5) + ripple), p.z + ripple * 0.8);
+      if (v < 0.5) c.copy(mid).lerp(top, Math.pow(v / 0.5, 1.6)); else if (v < 0.72) c.copy(top).lerp(white, (v - 0.5) / 0.22); else c.copy(white).lerp(mid, (v - 0.72) / 0.1).lerp(deep, Math.min(1, (v - 0.78) / 0.22));
+      col.push(c.r, c.g, c.b);
+    }
+  }
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a0 = j * (NU + 1) + i, b0 = a0 + 1, c0 = a0 + NU + 1, d0 = c0 + 1; idx.push(a0, c0, b0, b0, c0, d0); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const water = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.18, metalness: 0.15, emissive: 0x0a6a96, emissiveIntensity: 0.45, side: THREE.DoubleSide });
   const sheet = new THREE.Mesh(geo, water); sheet.castShadow = true; g.add(sheet);
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(w, len + h * 0.8), new THREE.MeshBasicMaterial({ color: 0xbdf1ff, transparent: true, opacity: 0.55, depthWrite: false })); base.rotation.x = -Math.PI / 2; base.position.set(0, 0.12, len * 0.15); g.add(base);
-  const foam = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.6, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), 240), m4 = new THREE.Matrix4(), R = rng(7);
-  for (let i = 0; i < 240; i++) { const lip = i < 150, x = (R() - 0.5) * w * 0.94, u = lip ? 0.52 + R() * 0.2 : 0.99, p = curve.getPoint(Math.min(1, u)), zz = lip ? p.z : -h * 0.55 + R() * 2.4, y = lip ? p.y + 0.1 : 0.3 + R() * 0.5, sc = lip ? 0.5 + R() * 0.9 : 0.8 + R() * 1.3; m4.compose(new THREE.Vector3(x, y, zz), new THREE.Quaternion(), new THREE.Vector3(sc, sc * 0.7, sc)); foam.setMatrixAt(i, m4); }
-  g.add(foam); g.userData.tick = (t) => { foam.position.y = Math.sin(t * 7) * 0.1; };
+  // white-water: a foamy band at the base in front, a long wake behind
+  const foamTex = (wd, ht, n, seed) => { const r = rng(seed); return cv(512, Math.round(512 * ht / wd), (x, W, H) => { x.clearRect(0, 0, W, H); for (let i = 0; i < n; i++) { x.fillStyle = `rgba(255,255,255,${0.2 + r() * 0.5})`; x.beginPath(); x.ellipse(r() * W, r() * H, 2 + r() * 7, 1.5 + r() * 4, r() * 3, 0, 7); x.fill(); } }); };
+  const band = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.05, 5.5), new THREE.MeshBasicMaterial({ map: foamTex(w * 1.05, 5.5, 700, 3), transparent: true, depthWrite: false, toneMapped: false })); band.rotation.x = -Math.PI / 2; band.position.set(0, 0.16, -h * 0.5); g.add(band);
+  const wake = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.0, 30), new THREE.MeshBasicMaterial({ map: foamTex(w, 30, 1400, 5), transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false })); wake.rotation.x = -Math.PI / 2; wake.position.set(0, 0.14, len + 15); g.add(wake);
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.1, len + h * 0.9), new THREE.MeshStandardMaterial({ color: 0x1c9ccc, roughness: 0.2, transparent: true, opacity: 0.8 })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.1, len * 0.2); g.add(sea);
+  // lip foam + spray droplets
+  const lipN = 130, lip = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.3, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), lipN), m4 = new THREE.Matrix4();
+  const lipBase = [];
+  for (let i = 0; i < lipN; i++) { const x = (R() - 0.5) * w * 0.95, v = 0.52 + R() * 0.18, p = curve.getPoint(v), edge = Math.pow(Math.abs(x / w) * 2, 5); lipBase.push([x, p.y * (1 - edge * 0.5) + 0.15, p.z, 0.6 + R() * 0.9, R() * 6.28]); }
+  g.add(lip);
+  const sprN = 90, spr = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 5, 4), new THREE.MeshBasicMaterial({ color: 0xe8ffff, toneMapped: false }), sprN), sprBase = [];
+  for (let i = 0; i < sprN; i++) sprBase.push([(R() - 0.5) * w * 0.9, h * (0.9 + R() * 0.25), -h * (0.1 + R() * 0.45), R() * 6.28, 0.8 + R() * 1.6]);
+  g.add(spr);
+  g.userData.tick = (t) => {
+    lipBase.forEach(([x, y, z, sc, ph], i) => { const k = sc * (0.8 + 0.25 * Math.sin(t * 8 + ph)); m4.compose(new THREE.Vector3(x, y + Math.sin(t * 6 + ph) * 0.12, z), new THREE.Quaternion(), new THREE.Vector3(k, k * 0.7, k)); lip.setMatrixAt(i, m4); }); lip.instanceMatrix.needsUpdate = true;
+    sprBase.forEach(([x, y, z, ph, sp], i) => { const u = (t * sp * 0.6 + ph) % 1, k = 0.4 + 0.6 * (1 - u); m4.compose(new THREE.Vector3(x + Math.sin(ph + t) * 0.4, y + u * 2.4, z - u * 1.6), new THREE.Quaternion(), new THREE.Vector3(k, k, k)); spr.setMatrixAt(i, m4); }); spr.instanceMatrix.needsUpdate = true;
+    wake.material.opacity = 0.75 + Math.sin(t * 5) * 0.1;
+  };
+  g.userData.tick(0);
   return g;
 }
 export function surfboard({ len = 7.2 } = {}) {

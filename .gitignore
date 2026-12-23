@@ -5,3 +5,4 @@ ideas/
 *.mp4
 !docs/img/*.png
 episodes/*/build/
+__pycache__/
