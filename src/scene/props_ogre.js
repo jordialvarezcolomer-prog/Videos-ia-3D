@@ -26,7 +26,7 @@ const std = (map, rough = 0.75, extra = {}) => new THREE.MeshStandardMaterial({ 
 
 /** pose parameters and their defaults */
 const DEF = {
-  x: 0, z: 0, yaw: 0, y: 0, sit: 0, lean: 0, breathe: 1, headX: 0, headY: 0, headZ: 0,
+  x: 0, z: 0, yaw: 0, y: 0, lie: 0, curl: 0, snore: 0, sit: 0, lean: 0, breathe: 1, headX: 0, headY: 0, headZ: 0,
   lsx: 0, lsz: 0.18, lel: -0.15, rsx: 0, rsz: -0.18, rel: -0.15,      // shoulders (pitch, spread) and elbows
   mouth: 0, smile: 1, eyes: 1, brow: 0, red: 0, twitch: 0, sail: 0, scarf: 0, sick: 0, step: 0,
 };
@@ -34,7 +34,8 @@ const DEF = {
 export function gorm({ keys = [], s = 1 } = {}) {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const skinTex = speckle('#7da648', ['rgba(92,128,48,.55)', 'rgba(160,190,88,.45)', 'rgba(70,104,42,.35)', 'rgba(190,205,110,.3)'], 900, 3, 17, 11);
-  const skin = std(skinTex, 0.62), noseMat = std(speckle('#ffffff', ['rgba(220,225,200,.5)'], 300, 3, 10, 4), 0.5);
+  const warts = rng(77);
+  const skin = std(skinTex, 0.62, { bumpScale: 2.4 }), noseMat = std(speckle('#ffffff', ['rgba(220,225,200,.5)'], 300, 3, 10, 4), 0.5);
   const skinCol = new THREE.Color(0x7da648), redCol = new THREE.Color(0xe0524a);
   noseMat.color.copy(skinCol);
   const tunic = std(weave('#9a6a3e', '#b98a58', '#6e4626', 3), 0.92), vest = std(speckle('#5e3a1f', ['rgba(40,22,10,.45)', 'rgba(130,86,48,.4)'], 1400, 2, 9, 8), 0.55);
@@ -44,6 +45,7 @@ export function gorm({ keys = [], s = 1 } = {}) {
   const grp = (p, x = 0, y = 0, z = 0) => { const o = new THREE.Group(); o.position.set(x, y, z); p.add(o); return o; };
 
   const hips = grp(body, 0, 12, 0);
+  const freckle = M(0x688c34, 0.7);
   // legs
   const legs = [-1, 1].map((sx) => {
     const hip = grp(hips, sx * 3.4, 0, 0); add(hip, new THREE.CapsuleGeometry(2.6, 3.4, 8, 20), pants, 0, -2.6, 0);
@@ -87,7 +89,8 @@ export function gorm({ keys = [], s = 1 } = {}) {
     const g = grp(head, sx * 2.15, 1.35, 4.75); add(g, ball(1.2), white);
     const iris = grp(g, 0, 0, 1.05); add(iris, ball(0.6, 1, 1, 0.45), M(0x6a4420, 0.3)); add(iris, ball(0.34, 1, 1, 0.45), dark, 0, 0, 0.2); add(iris, ball(0.13), white, -0.18, 0.22, 0.38);
     const lid = add(g, new THREE.SphereGeometry(1.3, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2), skin); const low = add(g, new THREE.SphereGeometry(1.28, 28, 18, 0, Math.PI * 2, Math.PI * 0.68, Math.PI * 0.32), skin);
-    return { g, iris, lid, low };
+    const lash = add(g, new THREE.TorusGeometry(1.02, 0.13, 8, 24, Math.PI * 0.75).rotateZ(Math.PI * 1.125), dark, 0, 0.15, 0.95);
+    return { g, iris, lid, low, lash };
   });
   const brows = [-1, 1].map((sx) => add(head, new THREE.CapsuleGeometry(0.46, 1.9, 6, 12).rotateZ(Math.PI / 2), M(0x4a5a28, 0.85), sx * 2.3, 3.2, 5.0));
   const nose = grp(head, 0, -0.25, 5.6); add(nose, ball(1.75, 1.05, 0.95, 0.95), noseMat, 0, 0, 0.35); for (const sx of [-1, 1]) { add(nose, ball(0.85), noseMat, sx * 1.35, -0.35, 0); add(nose, ball(0.34, 1, 0.7, 0.6), dark, sx * 0.7, -1.3, 1.05); }
@@ -95,6 +98,7 @@ export function gorm({ keys = [], s = 1 } = {}) {
   const hole = add(mouth, ball(1.0, 1, 1, 0.45), M(0x3a1612, 0.8), 0, 0, -0.1), tongue = add(mouth, ball(0.6, 1.3, 0.6, 0.5), M(0xd0605a, 0.6), 0, -0.3, 0.15);
   const smileArc = add(mouth, new THREE.TorusGeometry(2.3, 0.2, 8, 32, Math.PI * 0.72).rotateZ(Math.PI * 1.14), M(0x46662a, 0.7), 0, 1.9, 0.18);
   const tusks = [-1, 1].map((sx) => add(mouth, new THREE.ConeGeometry(0.36, 1.1, 12), tooth, sx * 1.75, 0.15, 0.3));
+  for (let i = 0; i < 34; i++) { const th = 0.25 + warts() * 1.0, ph = warts() * 6.28, r = 5.55; const yy = r * Math.cos(th) * 0.98, zz = r * Math.sin(th) * Math.sin(ph) * 0.96; if (zz > 2.5 && yy < 4) continue; add(head, ball(0.1 + warts() * 0.17), freckle, r * Math.sin(th) * Math.cos(ph) * 1.08, yy, zz); }
   // sapling on the head
   const sprout = grp(head, 0.4, 5.3, 0); add(sprout, new THREE.CylinderGeometry(0.16, 0.24, 2.4, 8), stemM, 0, 1.1, 0);
   for (const sx of [-1, 1]) { const lf = add(sprout, ball(1.1, 1.3, 0.22, 0.75), leafM, sx * 1.25, 2.35 + sx * 0.2, 0); lf.rotation.z = sx * 0.38; }
@@ -112,16 +116,16 @@ export function gorm({ keys = [], s = 1 } = {}) {
   const val = (k, t) => { const tr = tracks[k]; let i = 0; while (i + 1 < tr.length && tr[i + 1][0] <= t) i++; if (i + 1 >= tr.length) return tr[i][1]; const [t0, a] = tr[i], [t1, b] = tr[i + 1]; const from = Math.max(t0, t1 - Math.min(1.1, t1 - t0)); return a + (b - a) * smooth(clamp01((t - from) / Math.max(1e-3, t1 - from))); };
   root.userData.tick = (t) => {
     const P = {}; for (const k in DEF) P[k] = val(k, t);
-    const br = Math.sin(t * 1.6) * P.breathe;
-    body.position.set(P.x, P.y, P.z); body.rotation.y = P.yaw;
+    const br = Math.sin(t * (1.6 - P.snore * 0.2)) * P.breathe * (1 + P.snore * 1.4);
+    body.position.set(P.x, P.y, P.z); body.rotation.set(0, P.yaw, P.lie * Math.PI / 2, 'YXZ');
     hips.position.y = 12 - P.sit * 7.4 + Math.abs(Math.sin(P.step * Math.PI)) * 0.5;
-    legs.forEach((l, i) => { const sw = Math.sin(P.step * Math.PI + i * Math.PI); l.hip.rotation.x = -P.sit * 1.5 + sw * 0.35; l.knee.rotation.x = P.sit * 0.9 + Math.max(0, -sw) * 0.5; l.hip.rotation.z = (i ? 1 : -1) * P.sit * 0.22; });
+    legs.forEach((l, i) => { const sw = Math.sin(P.step * Math.PI + i * Math.PI); l.hip.rotation.x = -P.sit * 1.5 + sw * 0.35 - P.curl * (i ? 0.55 : 0.3); l.knee.rotation.x = P.sit * 0.9 + Math.max(0, -sw) * 0.5 + P.curl * (i ? 1.0 : 0.6); l.hip.rotation.z = (i ? 1 : -1) * P.sit * 0.22; });
     torso.rotation.x = P.lean + br * 0.012; torso.scale.set(1 + br * 0.012, 1 + br * 0.008, 1 + br * 0.018); torso.rotation.z = Math.sin(P.step * Math.PI) * 0.05 + Math.sin(t * 9) * 0.008 * P.sick;
     neck.rotation.set(P.headX - br * 0.01, P.headY + Math.sin(t * 0.7) * 0.04, P.headZ);
     const A = [[P.lsx, -P.lsz, P.lel], [P.rsx, -P.rsz, P.rel]];
     arms.forEach((a, i) => { const [x, z, e] = A[i]; a.sh.rotation.set(x + br * 0.015, 0, z + (i ? 1 : -1) * br * 0.01); a.el.rotation.x = e; });
     const blink = ((t + 0.6) % 3.3) < 0.13 ? 0 : 1, open = P.eyes * blink;
-    eyes.forEach((e) => { e.lid.rotation.x = -Math.PI * 0.42 + (1 - Math.min(1, open)) * Math.PI * 0.94; e.g.scale.setScalar(1 + Math.max(0, open - 1) * 0.35); e.iris.position.x = Math.sin(t * 0.9) * 0.08; });
+    eyes.forEach((e) => { e.lid.rotation.x = -Math.PI * 0.42 + (1 - Math.min(1, open)) * Math.PI * 0.94; e.g.scale.setScalar(1 + Math.max(0, open - 1) * 0.35); e.iris.position.x = Math.sin(t * 0.9) * 0.08; e.lash.visible = open < 0.12; e.iris.visible = open > 0.22; });
     brows.forEach((b, i) => { const sx = i ? 1 : -1; b.rotation.z = sx * P.brow * 0.42; b.position.y = 3.2 + Math.abs(P.brow) * 0.25 + Math.max(0, P.eyes - 1) * 0.9; });
     const mo = Math.max(0, P.mouth);
     hole.scale.set(1.3 + mo * 1.2, 0.02 + mo * 1.9, 1); hole.position.y = -mo * 0.7; hole.visible = mo > 0.04; tongue.visible = mo > 0.35; tongue.position.y = -mo * 1.9;
@@ -225,5 +229,35 @@ export function flyingScarf({ at = 1e9 } = {}) {
   [[0xd8473a, 0], [0xf2c14a, 1], [0x3a7bd0, 2]].forEach(([c, i]) => r.add(mesh(new THREE.TorusGeometry(5.2 - i * 0.18, 0.95, 14, 48).rotateX(Math.PI / 2), M(c, 0.95, { surface: 'fabric' }), 0, i * 0.95, 0)));
   g.userData.tick = (t) => { const u = Math.max(0, t - at); r.visible = t >= at; r.position.set(u * 30, u * 18 - u * u * 4, u * 6); r.rotation.set(u * 2, u * 3, u * 1.4); };
   g.userData.tick(0);
+  return g;
+}
+
+/** floating "Z"s rising from a sleeper's head */
+export function sleepZs({ n = 4, s = 1, until = 1e9 } = {}) {
+  const g = new THREE.Group();
+  const tex = cv(128, 128, (x, W, H) => { x.clearRect(0, 0, W, H); x.font = '900 104px "Arial Black", Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 16; x.strokeStyle = '#1c3560'; x.strokeText('Z', 64, 68); x.fillStyle = '#ffffff'; x.fillText('Z', 64, 68); });
+  const zs = Array.from({ length: n }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })); g.add(sp); return sp; });
+  g.userData.tick = (t) => { g.visible = t < until; zs.forEach((sp, i) => { const u = ((t * 0.32 + i / n) % 1); sp.position.set(Math.sin(u * 5 + i) * 1.6 - u * 5, u * 13, u * 2); sp.scale.setScalar((1.2 + u * 3.6) * s); sp.material.opacity = Math.sin(Math.PI * u); }); };
+  g.userData.tick(0);
+  return g;
+}
+export function hotBottles({ n = 40, spread = 9, seed = 8 } = {}) {
+  const g = new THREE.Group(), R = rng(seed), red = M(0xd8333a, 0.35, { surface: 'plastic' }), blue = M(0x2f6fd0, 0.35, { surface: 'plastic' }), cap = M(0xf2e9da, 0.4);
+  for (let i = 0; i < n; i++) { const b = new THREE.Group(), m = i % 3 === 2 ? blue : red; b.add(mesh(rbox(1.9, 2.5, 0.85, 0.42), m, 0, 0, 0)); b.add(mesh(new THREE.CylinderGeometry(0.3, 0.45, 0.7, 12), m, 0, 1.5, 0)); b.add(mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.3, 12), cap, 0, 1.95, 0)); for (let k = -1; k <= 1; k++) b.add(mesh(rbox(1.3, 0.13, 0.12, 0.05), cap, 0, k * 0.55, 0.45)); const u = i / n; b.position.set((R() - 0.5) * spread * 2 * (1 - u * 0.6), 0.9 + u * 4.5, (R() - 0.5) * spread * (1 - u * 0.6)); b.rotation.set((R() - 0.5) * 1.2, R() * 6.28, (R() - 0.5) * 1.4); g.add(b); }
+  return g;
+}
+
+/** giant wooden ladle (bowl at the origin, handle toward −x), full of soup */
+export function ladle() {
+  const g = new THREE.Group(), wood = M(0xa06c38, 0.7, { surface: 'wood' });
+  g.add(mesh(new THREE.SphereGeometry(2.6, 28, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M(0xa06c38, 0.7, { surface: 'wood', side: THREE.DoubleSide }), 0, 0, 0));
+  g.add(mesh(new THREE.CircleGeometry(2.45, 28).rotateX(-Math.PI / 2), M(0xf09a28, 0.25, { emissive: 0x5a2800, emissiveIntensity: 0.4 }), 0, -0.15, 0));
+  g.add(mesh(new THREE.TorusGeometry(2.6, 0.22, 10, 36).rotateX(Math.PI / 2), wood, 0, 0, 0));
+  g.add(mesh(new THREE.CylinderGeometry(0.42, 0.55, 14, 12).rotateZ(Math.PI / 2), wood, -9.4, 0.6, 0));
+  return g;
+}
+export function yarnBalls({ n = 14, spread = 8, seed = 6 } = {}) {
+  const g = new THREE.Group(), R = rng(seed), cols = [0xd8473a, 0xf2c14a, 0x3a7bd0];
+  for (let i = 0; i < n; i++) { const b = new THREE.Group(), r = 0.8 + R() * 0.7, c = M(cols[i % 3], 0.95, { surface: 'fabric' }); b.add(mesh(ball(r), c)); for (let k = 0; k < 5; k++) { const t = mesh(new THREE.TorusGeometry(r * 1.02, 0.07, 6, 28), c); t.rotation.set(R() * 3, R() * 3, 0); b.add(t); } b.position.set((R() - 0.5) * spread * 2, r, (R() - 0.5) * spread); g.add(b); }
   return g;
 }

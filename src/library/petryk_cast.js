@@ -22,7 +22,7 @@ const base = (b, id, i, o = {}) => variant(b, {
 });
 
 export const petrykSpec = (role, i = 0, plain = false) => {
-  const sp = petrykSpec0(role, i); if (plain && sp.kit) sp.kit = { ...sp.kit, chestText: '' }; return sp;
+  let sp = petrykSpec0(role, i); if (plain) sp = { ...sp, headRound: 0.45, kit: sp.kit ? { ...sp.kit, chestText: '' } : sp.kit }; return sp;
 };
 const petrykSpec0 = (role, i = 0) => {
   switch (role) {
