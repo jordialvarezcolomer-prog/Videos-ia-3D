@@ -109,7 +109,10 @@ export const SEGMENTS = [
     c.g(t3 + 0.05, { eyes: 0 }); c.g(t3 + 0.85, { eyes: 1, smile: 1.7, mouth: 0.1 }); c.g(t4, { mouth: 0.05 }); c.g(t4 + 1.2, { eyes: 0, smile: 1.2 });
     c.g(t5 - 1.1, {}); c.g(t5 - 0.05, { ...REACH });
     c.g(turns - 0.25, {}); c.g(turns, { rsz: 1.57 }); c.g(turns + 0.35, { rsz: 1.45 }); c.g(finger - 0.2, {}); c.g(finger + 0.05, { rsz: 1.58 }); c.g(finger + 0.45, { rsz: 1.46 });
-    c.mill([[0, 0.35], [c.loc(turns), 3.2], [c.loc(turns) + 0.5, 1.7], [c.loc(finger) + 0.05, 3.6], [c.loc(finger) + 0.6, 2.2]]);
+    // timed so that a sail waits against his fingertip (angle ≡ 0.65 mod a quarter turn) and is flicked away on the word
+    const rest = 0.65, Q = P / 2, tn = c.loc(turns), fg = c.loc(finger), r1 = tn - 0.9, r2 = fg - 0.35;
+    c.mill([[0, (rest + Q) / r1], [r1, 0], [tn, 3.2], [tn + 0.6, (rest + 3 * Q - (rest + Q) - 3.2 * 0.6) / (r2 - tn - 0.6)], [r2, 0], [fg + 0.05, 3.6], [fg + 0.65, 2.2]]);
+    c.S.props.mill.at = [153, 0, -2];
     c.roof();
     // kids bouncing on his belly
     [-9, -4.5, 4.5, 9].forEach((x, i) => { const z = walkZ(x); c.cast('j' + i, villager(i * 2 + 2), [x, z], [24, 46], { lift: onBelly(x, z) }); c.at(t4, 'j' + i, 'express', 'joy'); for (let t = t4 + 0.5 + i * 0.19; t < t5; t += 0.74) c.at(t, 'j' + i, 'play', 'jump'); });
@@ -121,7 +124,7 @@ export const SEGMENTS = [
     c.shot(soft, [-6, 101, -24], [-3, 97, -15], [0, 89, 9], [0, 90, 9], { fov: 52 });
     c.shot(t5, [62, 118, 138], [84, 92, 118], [132, 28, -8], [136, 32, -8], { fov: 58 });
     c.shot(turns, [104, 62, 52], [112, 55, 42], [145, 40, -2], [145, 40, -2], { fov: 52, handheld: 0.15 });
-    c.shot(finger - 0.35, [118, 7, 36], [122, 8, 28], [142, 36, -6], [142, 42, -9], { fov: 66 });
+    c.shot(finger - 0.35, [112, 20, 26], [116, 24, 18], [142, 41, -8], [142, 42, -9], { fov: 58 });
   }),
   // ═══ 6 · "we bake him a pie": the bakery in his tummy ═══
   makeSeg(seg('03_bake'), 'gormInside', (c) => {
