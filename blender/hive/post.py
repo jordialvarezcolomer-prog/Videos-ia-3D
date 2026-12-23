@@ -39,7 +39,6 @@ if __name__ == '__main__':
     else:
         ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1080x1920', '-r', '30', '-i', '-', '-c:v', 'libx264', '-crf', '20', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709', '-movflags', '+faststart', a[2]], stdin=subprocess.PIPE)
         for k in range(int(a[3]), int(a[4])):
-            im = finish(cv2.imread(f'{a[1]}/{k:04d}.png'), k / 30, cap=False); q = (k / 30 - 6.12) / .2
-            if 0 < q < 1: im = im * (1 - q) + finish(cv2.imread(f'{a[1]}/0190.png'), 190 / 30, cap=False) * q # dissolve S3 -> S4 as in the reference
+            im = finish(cv2.imread(f'{a[1]}/{k:04d}.png'), k / 30, cap=False)
             ff.stdin.write((np.clip(caption(im, k / 30), 0, 1) * 255 + .5).astype(np.uint8).tobytes())
         ff.stdin.close(); ff.wait()

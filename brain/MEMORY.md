@@ -219,6 +219,8 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Cortes medidos: 2,60 / 4,467 / 6,317 / 8,367 / 10,267 s. Subtítulos medidos a 60 fps en `blender/hive/words.json` (Outfit ExtraBold, rebote de 0,2 s con pico de 1,5×).
 - Método que funciona para copiar una referencia: medir posiciones en el fotograma, colocar la cámara con `aim()`/`unproject()`, comparar siempre lado a lado y ajustar el color por toma con `post.py fit`.
 - El usuario pide fidelidad máxima: no entregar sin comparar fotograma a fotograma y decir las diferencias que queden.
+- Todos los cortes son secos (el fundido S3→S4 era un error y se quitó). Para sacar fotogramas de la referencia usar ffmpeg `-ss`: `CAP_PROP_POS_MSEC` de OpenCV se equivoca (vídeo de fps variable).
+- Pendiente en v19: más casas pequeñas y terrazas en el plano final de la linterna y en la cenital; puente izquierdo menos empinado, ramas más oscuras, flores, libélula y pelo de la toma 1.
 
 ## Meme Street v2 (episodio `episodes/memestreet/`, idea del usuario 2026-12-20)
 - Misma idea que Memes ("In this town, every house is a meme") pero en **una calle larga** (env `memeStreet`, `src/scene/memestreet.js`, iluminación `memeDusk`) con 8 casas en 4 pares: Petryk, six seven, **HUS**, Tung Tung Sahur, Cole Palmer, mewing, NPC, Press F. Sin Ohio. Sin Skibidi (no se dibuja; el usuario eligió NPC en su lugar).
