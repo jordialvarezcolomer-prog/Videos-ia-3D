@@ -49,6 +49,14 @@ export const LIGHTING = {
     fog: { color: 0x1a1838, density: 0.0022 }, exposure: 1.1, fill: 0.5, rim: 0.7, env: 0.3,
     bloom: { strength: 0.62, radius: 0.6, threshold: 0.95 },
   },
+  ogreWinter: {
+    desc: 'Cold bright winter morning: pale blue sky, low soft sun, blue snow shadows.',
+    sun: { color: 0xffe6c8, intensity: 2.2, pos: [-60, 36, 50] },
+    hemi: { sky: 0xbcd8ff, ground: 0x8a98b0, intensity: 0.8 },
+    sky: { top: 0x5f8fd0, mid: 0xb4cef0, bottom: 0xeaf1fb, sunGlow: 0xfff0d8, sunDir: [-0.7, 0.3, -0.6] },
+    fog: { color: 0xd6e2f2, density: 0.0018 }, exposure: 0.92, fill: 0.45, rim: 1.0, env: 0.45,
+    bloom: { strength: 0.14, radius: 0.45, threshold: 2.4 },
+  },
   champDay: {
     desc: 'Championship day: high bright sun, crisp blue sky, long clean shadows, light haze, strong colour; stadium-poster look.',
     sun: { color: 0xfff1d8, intensity: 3.1, pos: [-70, 60, 55] },
