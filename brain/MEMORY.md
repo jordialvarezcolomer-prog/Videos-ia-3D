@@ -220,7 +220,8 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Método que funciona para copiar una referencia: medir posiciones en el fotograma, colocar la cámara con `aim()`/`unproject()`, comparar siempre lado a lado y ajustar el color por toma con `post.py fit`.
 - El usuario pide fidelidad máxima: no entregar sin comparar fotograma a fotograma y decir las diferencias que queden.
 - Todos los cortes son secos (el fundido S3→S4 era un error y se quitó). Para sacar fotogramas de la referencia usar ffmpeg `-ss`: `CAP_PROP_POS_MSEC` de OpenCV se equivoca (vídeo de fps variable).
-- Pendiente en v19: más casas pequeñas y terrazas en el plano final de la linterna y en la cenital; puente izquierdo menos empinado, ramas más oscuras, flores, libélula y pelo de la toma 1.
+- v20: las tomas de noche llevan un nivel intermedio de pasarelas (`build_low`, solo S3/S4, se construye al final para no mover el azar del resto) y las casas bajas se ven al 72 %. Un objeto con trayectoria medida solo debe verse en su intervalo (la mariquita extrapolada tapaba la linterna): revisar una tira de fotogramas de cada toma antes de entregar.
+- Pendiente: toma 1 (puente izquierdo menos empinado, ramas más oscuras, flores, libélula, pelo en picos); en la linterna las filas de abajo se ven demasiado regulares, falta brillo azulado y la punta inferior es algo larga; tejado turquesa de la calle.
 
 ## Meme Street v2 (episodio `episodes/memestreet/`, idea del usuario 2026-12-20)
 - Misma idea que Memes ("In this town, every house is a meme") pero en **una calle larga** (env `memeStreet`, `src/scene/memestreet.js`, iluminación `memeDusk`) con 8 casas en 4 pares: Petryk, six seven, **HUS**, Tung Tung Sahur, Cole Palmer, mewing, NPC, Press F. Sin Ohio. Sin Skibidi (no se dibuja; el usuario eligió NPC en su lugar).
