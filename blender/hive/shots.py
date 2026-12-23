@@ -141,7 +141,7 @@ def pose(t):
     far = (0, 0, -60); D.location = R.location = O.location = far
     # insects follow screen-space tracks measured on the reference: (u, v, distance) at two times
     for o, sh, t0, a, t1, b_, sc in ((D, 'S1', 1.3, (.97, .195, 22), 2.4, (.68, .23, 22), 1.0), (R, 'S1', 1.3, (.30, .35, 34), 2.4, (.84, .405, 34), 1.25), (O, 'S1', 1.3, (.72, .61, 34), 2.4, (.23, .665, 34), 1.2), (R, 'S2', 2.7, (.05, .47, 11), 3.5, (.36, .52, 11), .75), (O, 'S3', 4.5, (.10, .23, 24), 5.2, (.24, .23, 24), 1.0), (R, 'S4', 6.3, (.38, .42, 37), 7.2, (.42, .445, 37), 1.5), (R, 'S3', 5.9, (.86, .19, 22), 6.3, (.82, .15, 27), 1.1)):
-        if sh != s: continue
-        q = (t - t0) / (t1 - t0); u, v, d = (a[k] + (b_[k] - a[k]) * q for k in range(3)); p = at(cam, u, v, d); e = at(cam, u + (b_[0] - a[0]) * .1, v, d); fly(o, p, e, 0, sc)
+        if sh != s or (o is R and s == 'S3' and t < 5.5): continue  # that ladybug flies in late
+        q = (t - t0) / (t1 - t0); u, v, d = (a[k] + (b_[k] - a[k]) * q for k in range(3)); p = at(cam, u, v, max(d, min(a[2], b_[2]))); e = at(cam, u + (b_[0] - a[0]) * .1, v, d); fly(o, p, e, 0, sc)
     if S1: # breathing + a small look-around
         h = B['hero']; h.rotation_euler = (0, 0, -.16 * sin(min(1, t / 1.3) * pi / 2) + .04 * sin(t * 1.4)); [setattr(a, 'rotation_euler', ((1 if a.location.y > 0 else -1) * (.10 + .03 * sin(t * 2)), .05 * sin(t * 2), 0)) for a in bpy.data.objects if a.name.startswith('arm')]
