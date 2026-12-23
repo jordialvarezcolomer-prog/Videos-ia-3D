@@ -49,6 +49,14 @@ export const LIGHTING = {
     fog: { color: 0x1a1838, density: 0.0022 }, exposure: 1.1, fill: 0.5, rim: 0.7, env: 0.3,
     bloom: { strength: 0.62, radius: 0.6, threshold: 0.95 },
   },
+  ogreGold: {
+    desc: 'Giant valley at golden morning: warm low sun with long crisp shadows, deep blue sky, warm bounce, light aerial haze for scale.',
+    sun: { color: 0xffd8a0, intensity: 3.5, pos: [-62, 44, 46] },
+    hemi: { sky: 0x86b8ff, ground: 0x8a7a3a, intensity: 0.78 },
+    sky: { top: 0x1462d8, mid: 0x62a8f4, bottom: 0xffe2b4, sunGlow: 0xfff0c0, sunDir: [-0.65, 0.3, -0.7] },
+    fog: { color: 0xc9d8ee, density: 0.00085 }, exposure: 1.02, fill: 0.34, rim: 1.35, env: 0.45,
+    bloom: { strength: 0.18, radius: 0.55, threshold: 2.1 },
+  },
   ogreWinter: {
     desc: 'Cold bright winter morning: pale blue sky, low soft sun, blue snow shadows.',
     sun: { color: 0xffe6c8, intensity: 2.2, pos: [-60, 36, 50] },
@@ -359,6 +367,14 @@ export class Stage {
     this.scene.fog = new THREE.Fog(0xffffff, 50, 300);
   }
 
+  /** big sets ask for a wider, finer shadow map: env returns `shadow: { size, map }` (default ±40, 2048²). */
+  setShadow({ size = 40, map = 2048, far = 200, dist = 1 } = {}) {
+    const sh = this.sun.shadow, c = sh.camera;
+    c.left = -size; c.right = size; c.top = size; c.bottom = -size; c.far = far; c.updateProjectionMatrix();
+    if (sh.mapSize.x !== map) { sh.mapSize.set(map, map); sh.map?.dispose(); sh.map = null; }
+    this.shadowDist = dist;
+  }
+
   setLighting(name) {
     const L = typeof name === 'string' ? LIGHTING[name] : name;
     if (!L) throw new Error(`Unknown lighting "${name}"`);
@@ -420,7 +436,7 @@ export class Stage {
   /** keep the shadow frustum centred on the action (tight frustum = crisp soft shadows) */
   focusShadows(center) {
     this.sun.target.position.copy(center);
-    this.sun.position.copy(center).add(this._sunOffset);
+    this.sun.position.copy(center).addScaledVector(this._sunOffset, this.shadowDist || 1);
   }
 
   /**
