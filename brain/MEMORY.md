@@ -238,3 +238,9 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Props en `props_sportstreet.js` (footballHouse, hoopHouse, boxingHouse+boxingRing, surfHouse+surfWave+surfboard, f1House+f1Car, skateHouse+skateboard, tennisHouse+racket+tennisBall, rugbyHouse+rugbyBall, hoopBall, sportBanners); reparto genérico en `library/sport_cast.js` (sin clubes, marcas ni personas reales). `basketball` choca con otro export → se llama `hoopBall`.
 - Primer render solo con música (60 s): `renders/sportstreet_final.mp4`. Pendiente: guion con voz (~85 s), mejorar plano de la ola (cámara dentro de la espuma en ~25 s), personajes más grandes en skate/tenis.
 - Clips 10 s de Meme Street (noche con neón, casas que reaccionan) en `episodes/streetnight` y `episodes/streetreact`; `tools/episode.mjs --sheet` no sirve sin frases de voz (usar un script de fotogramas).
+
+## The Ogre's Cold (historia ORIGINAL, 2026-12-23; `episodes/ogre-cold/`)
+- El usuario pidió primero reconstruir un vídeo de otro creador con un ogro tipo Shrek; no se hizo. Aceptó una historia propia: "el ogro resfriado".
+- Gorm (`src/scene/props_ogre.js`, `gorm`): rig articulado propio, piel verde moteada, nariz redonda que enrojece, orejas redondas pequeñas, brote de dos hojas en la cabeza, túnica y chaleco marrones; se anima con `keys=[[t,{param}]]` (poses y expresiones). Al usuario le interesa que no haya filamentos colgantes.
+- Valle: env `ogreValley` / `ogreWinter` (`src/scene/ogrevalley.js`), iluminación `ogreWinter`. Props: ogreMill, bakeryRoof, giantPie, barrels, breadPile, ogreBroth, sneezeGust, flyingScarf (nombres `ogre*` porque `windmill`/`soupPot` ya existían).
+- Audio del usuario 76,4 s; subtítulos pop1 palabra a palabra. Render: `SS=2 … --music-db -8 --duck` → `renders/ogre-cold_final.mp4`.
