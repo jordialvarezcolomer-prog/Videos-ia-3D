@@ -131,18 +131,18 @@ def lantern():
 # ───────────── insects ─────────────
 def wingmat():
     def f(n, N_, T):
-        p = n.obj(); e = n.new('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); n.put(e.inputs['Vector'], p); e.inputs['Scale'].default_value = 4.2; k = n.step(e.outputs[0], .025, .06); c = n.ramp(n.noise(p, 1.3, 2), [(.35, '#8ad8f0'), (.5, '#c8b8f4'), (.65, '#f4a8e0')])
+        p = n.obj(); e = n.new('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); n.put(e.inputs['Vector'], p); e.inputs['Scale'].default_value = 4.2; k = n.step(e.outputs[0], .025, .06); c = n.ramp(n.noise(p, 1.3, 2), [(.35, '#6cc4ee'), (.5, '#9ab4f0'), (.68, '#d0a4dc')])
         return {'color': n.mix(k, hexc('#0c1420'), c), 'alpha': n.sub(1.0, n.mul(k, .42)), 'emit': (c, n.mul(k, .12)), 'rough': .25}
     return mat('wing', f, .25)
 def wing(b, mi, L=2.2, W=.75, k=18): P = [(L * (.5 - .5 * cos(t)), W * sin(t) * (.55 + .45 * (.5 - .5 * cos(t))), 0) for t in np.linspace(0, 2 * pi, k, endpoint=False)]; b.add(P, [tuple(range(k))], mi, False)
 def dragonfly():
     g = simple('dfg', '#2fb83a', .22, .05, 0, .2, .6); d = simple('dfd', '#0f7a4a', .22, .03, 0, .2, .6); bl = simple('dfb', '#1c86d8', .2, .05, 0, .1, .7); b = M([g, d, bl, wingmat()])
-    b.ball((1.0, 0, 0), (.38, .42, .4), 2, 16, 12); [b.ball((1.15, s * .27, .1), .2, 1, 10, 8) for s in (-1, 1)]; b.ball((.35, 0, .02), (.62, .42, .42), 0); b.ball((-.35, 0, .05), (.42, .32, .32), 0)
+    b.ball((.92, 0, 0), (.3, .32, .31), 2, 16, 12); [b.ball((1.15, s * .27, .1), .2, 1, 10, 8) for s in (-1, 1)]; b.ball((.35, 0, .02), (.62, .31, .31), 0); b.ball((-.35, 0, .05), (.42, .24, .24), 0)
     for k in range(9): b.ball((-.85 - k * .42, 0, .08 + .035 * k), (.25, .19 - .009 * k, .19 - .009 * k), 0 if k % 2 else 1, 12, 8)
     for s in (-1, 1): [b.tube([(.5 - .3 * k, s * .3, -.2), (.55 - .3 * k, s * .5, -.5), (.6 - .3 * k, s * .45, -.75)], .03, 1, 5) for k in range(3)]
     body_ = b.obj('dragonfly'); W = []
     for s in (-1, 1):
-        for x, an in ((.45, .25), (.0, -.3)): w = M([wingmat()]); wing(w, 0, 2.7, .62); o = w.obj('dw'); o.parent = body_; o.location = (x, s * .12, .34); W.append((o, s, an))
+        for x, an in ((.45, .25), (.0, -.3)): w = M([wingmat()]); wing(w, 0, 2.45, .44); o = w.obj('dw'); o.parent = body_; o.location = (x, s * .12, .34); W.append((o, s, an))
     return body_, W
 def ladybug(col='#d81c14', rider='#2a50d0', name='lady'):
     c = simple('lb' + name, col, .18, .03, .05, .1, .7); k = simple('lbk', '#0c0a0c', .2, 0, 0, .1, .7); r = simple('lr' + name, rider, .5); sk = simple('skin', '#e8b088', .5); hr = simple('lbh', '#7a3a14', .6); w = simple('white', '#fff6ea', .4); b = M([c, k, r, sk, hr, w])
@@ -164,8 +164,8 @@ def hero_back():
     # hair: a grooved block with a crown of soft spikes
     b.box((-.06, 0, 4.66), (1.28, 1.34, 1.1), 7, b=.1); rnd = random.Random(4)
     for i in range(4):
-        for j in range(4): x, y = -.48 + i * .27 + rnd.uniform(-.05, .05), -.42 + j * .28 + rnd.uniform(-.05, .05); b.lathe([(.25, -.06), (.17, .1), (.01, .22 + .2 * rnd.random())], 7, 6, c=(x, y, 5.17))
-    X = b.X; b.X = Matrix.Translation((-.62, .28, 5.12)) @ Matrix.Rotation(-.35, 4, 'X') @ Matrix.Scale(1.25, 4); b.grid([[(w * s, .0 + t * .85, .5 * t * (1.3 - t) + .06 * abs(s)) for s in (-1, 0, 1)] for t, w in ((0, .03), (.25, .22), (.55, .25), (.85, .12), (1, .0))], 5); b.X = X
+        for j in range(4): x, y = -.48 + i * .27 + rnd.uniform(-.05, .05), -.42 + j * .28 + rnd.uniform(-.05, .05); b.lathe([(.22, -.08), (.15, .05), (.02, .07 + .1 * rnd.random())], 7, 6, c=(x, y, 5.19))
+    X = b.X; b.X = Matrix.Translation((-.62, .45, 5.05)) @ Matrix.Rotation(.3, 4, 'X') @ Matrix.Scale(.85, 4); b.grid([[(w * s, .0 + t * .6, .55 * t + .06 * abs(s)) for s in (-1, 0, 1)] for t, w in ((0, .04), (.25, .26), (.55, .32), (.85, .2), (1, .0))], 5); b.X = X
     b.box((-.82, 0, 2.62), (.72, 1.5, 1.75), 3, b=.1); b.box((-1.18, -.02, 2.2), (.12, .95, .62), 4, b=.05); b.box((-.84, 0, 3.52), (.78, 1.56, .2), 4, b=.06)
     for y, z, r in ((.62, 3.3, .3), (.28, 2.95, .27), (-.05, 3.02, .26), (.45, 2.62, .3), (.78, 2.72, .27), (-.62, 3.36, .26), (-.36, 3.4, .22), (-.58, 2.62, .25), (.15, 2.68, .24)): b.ball((-1.2, y, z), (.16, r, r * .86), 5, 14, 10)
     b.ball((-.74, .72, 3.86), (.3, .32, .28), 6, 16, 12); arms = []; o = b.obj('hero')
