@@ -5,6 +5,7 @@
 import math, os, random, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
+from mathutils import Vector, Quaternion
 from lib import *
 import lib
 
@@ -690,10 +691,10 @@ def s28():
 def s29():
     interior(lamp=True, window=False)
     girl = Person('girl', (0, 3), 0.0)
-    eyes = empty((.66, 4.4, 3.02))
+    eyes = empty((.72, 4.4, 3.42))
     with group(eyes):
         for dx in (-.2, .2):
-            ico(.085, (.66 + dx, 4.4, 3.02), mat('ceye', (1, .9, .6), .3, emit=(1.0, .75, .25), strength=25), 3)
+            ico(.085, (.72 + dx, 4.4, 3.42), mat('ceye', (1, .9, .6), .3, emit=(1.0, .75, .25), strength=25), 3)
     c = camera(60)
     d = dolly(c, (-0.3, -2.4, 2.2), (-0.1, -1.4, 2.2), (0.2, 3, 2.25))
 
@@ -701,8 +702,14 @@ def s29():
         d(u)
         girl.face('fear')
         k = ease(u / .25)
-        girl.arm(0, 2.35 * k, -.75 * k)
-        girl.arm(1, 2.35 * k, -.75 * k)
+        for i, side in enumerate((-1, 1)):
+            # aim each arm from the shoulder to the front of the mouth
+            hand = Vector((-side * .53, -.60, .40)).normalized()
+            q = Vector((0, 0, -1)).rotation_difference(hand)
+            arm = girl.arms[i]
+            arm.rotation_mode = 'QUATERNION'
+            arm.rotation_quaternion = Quaternion().slerp(q, k)
+            arm.scale = (1, 1, 1 + .15 * k)
         s = 1.0 if u > .5 else 0.0
         eyes.scale = (s, s, s)
     return anim
