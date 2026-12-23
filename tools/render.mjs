@@ -21,7 +21,9 @@ const frameDir = `${out}/${tag}_frames`;
 rmSync(frameDir, { recursive: true, force: true });
 mkdirSync(frameDir, { recursive: true });
 
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// GL=mesa (under xvfb-run): Mesa's llvmpipe is about twice as fast as SwiftShader on heavy sets
+const mesa = process.env.GL === 'mesa';
+const browser = await chromium.launch(mesa ? { headless: false, args: ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-background-networking', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] } : { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1000, height: 1100 } });
 page.on('console', (m) => { if (m.type() === 'error') console.error('[page]', m.text()); });
 page.on('pageerror', (e) => console.error('[pageerror]', e.message));

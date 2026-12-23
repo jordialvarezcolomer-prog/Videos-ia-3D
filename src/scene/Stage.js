@@ -14,6 +14,22 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+/** final film grade: a touch of contrast and saturation, warm highlights, cool shadows, soft vignette */
+const GRADE = {
+  uniforms: { tDiffuse: { value: null }, amount: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float amount; varying vec2 vUv;
+    void main(){ vec4 t = texture2D(tDiffuse, vUv); vec3 c = t.rgb;
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      c = mix(vec3(l), c, 1.0 + 0.16 * amount);
+      c = mix(c, c * c * (3.0 - 2.0 * c), 0.22 * amount);
+      c += amount * (vec3(0.028, 0.010, -0.022) * smoothstep(0.45, 1.0, l) + vec3(-0.008, 0.0, 0.018) * (1.0 - smoothstep(0.0, 0.4, l)));
+      vec2 q = vUv - 0.5; c *= 1.0 - amount * 0.22 * smoothstep(0.28, 0.82, dot(q, q) * 1.9);
+      gl_FragColor = vec4(c, t.a); }`,
+};
 
 /**
  * Lighting preset fields:
@@ -48,6 +64,38 @@ export const LIGHTING = {
     sky: { top: 0x070d2e, mid: 0x1a2260, bottom: 0x4a2a6a, sunGlow: 0x8fa8ff, sunDir: [-0.5, 0.45, -0.7] },
     fog: { color: 0x1a1838, density: 0.0022 }, exposure: 1.1, fill: 0.5, rim: 0.7, env: 0.3,
     bloom: { strength: 0.62, radius: 0.6, threshold: 0.95 },
+  },
+  giantGold: {
+    desc: 'The land of the sleeping giant: warm raking morning sun, very saturated blue sky fading to cream, aerial haze that grows with distance for scale.',
+    sun: { color: 0xffd69a, intensity: 3.7, pos: [-52, 46, 56] },
+    hemi: { sky: 0x8fc0ff, ground: 0xa88a48, intensity: 0.95 },
+    sky: { top: 0x0a52c4, mid: 0x4d9cf0, bottom: 0xffe6bc, sunGlow: 0xfff0c0, sunDir: [-0.55, 0.35, 0.6] },
+    fog: { color: 0xbcd2f6, density: 0.00042 }, exposure: 1.05, fill: 0.4, rim: 1.2, env: 0.5,
+    bloom: { strength: 0.16, radius: 0.55, threshold: 2.3 },
+  },
+  giantWinter: {
+    desc: 'The same land under snow: low pale-gold sun, deep blue shadows, crisp cold sky.',
+    sun: { color: 0xffdcae, intensity: 2.7, pos: [-56, 34, 52] },
+    hemi: { sky: 0xa8c8ff, ground: 0x8090b8, intensity: 0.72 },
+    sky: { top: 0x2c62b8, mid: 0x7faae6, bottom: 0xf6e2d2, sunGlow: 0xfff0d8, sunDir: [-0.6, 0.25, 0.55] },
+    fog: { color: 0xbccdee, density: 0.00055 }, exposure: 0.92, fill: 0.34, rim: 1.2, env: 0.4,
+    bloom: { strength: 0.14, radius: 0.45, threshold: 2.6 },
+  },
+  giantDusk: {
+    desc: 'Snowy evening: violet-blue sky, orange horizon, warm windows and lanterns glowing.',
+    sun: { color: 0xff9a5c, intensity: 2.0, pos: [-70, 20, 40] },
+    hemi: { sky: 0x6a78c8, ground: 0x3a3a60, intensity: 0.85 },
+    sky: { top: 0x101a58, mid: 0x4a4a9a, bottom: 0xff9a5a, sunGlow: 0xffc080, sunDir: [-0.7, 0.1, 0.4] },
+    fog: { color: 0x6a6aa8, density: 0.0008 }, exposure: 1.05, fill: 0.35, rim: 1.1, env: 0.35,
+    bloom: { strength: 0.45, radius: 0.6, threshold: 1.1 },
+  },
+  gutWarm: {
+    desc: 'Inside the giant: warm coral half-light, lantern pools, soft red haze.',
+    sun: { color: 0xffd2a8, intensity: 1.9, pos: [-30, 60, 40] },
+    hemi: { sky: 0xffa890, ground: 0x5a2030, intensity: 1.15 },
+    sky: { top: 0x2a0810, mid: 0x4a1420, bottom: 0x3a0e18, sunGlow: 0x5a2030, sunDir: [0, 1, 0] },
+    fog: { color: 0x6a2230, density: 0.0042 }, exposure: 1.0, fill: 0.5, rim: 0.6, env: 0.3,
+    bloom: { strength: 0.24, radius: 0.5, threshold: 1.75 },
   },
   ogreGold: {
     desc: 'Giant valley at golden morning: warm low sun with long crisp shadows, deep blue sky, warm bounce, light aerial haze for scale.',
@@ -431,6 +479,33 @@ export class Stage {
     }
     this._bloom.strength = b.strength; this._bloom.radius = b.radius ?? 0.6; this._bloom.threshold = b.threshold ?? 0.9;
     this.composer = this._composer;
+  }
+
+  /** env `post: { ao, grade }`: ground-truth ambient occlusion (computed at half resolution) and the film grade. */
+  setPost(post) {
+    const c = this._composer;
+    if (!c) return;
+    if (post?.ao && !this._ao) {
+      const w = Math.round((this.width * this.pr) / 2), h = Math.round((this.height * this.pr) / 2);
+      this._ao = new GTAOPass(this.scene, this.camera, w, h);
+      this._ao.setSize = () => {};
+      // sprites, steam, air streaks and other see-through effects must stay out of the AO normal pass (they would print as black quads)
+      const ao = this._ao; ao._overrideVisibility = () => ao.scene.traverse((o) => { if (o.visible && (o.isPoints || o.isLine || o.isSprite || (o.isMesh && o.material?.transparent))) { o.visible = false; ao._visibilityCache.push(o); } });
+      c.insertPass(this._ao, 1);
+    }
+    if (post?.grade && !this._grade) { this._grade = new ShaderPass(GRADE); c.addPass(this._grade); }
+    if (this._grade) this._grade.enabled = !!post?.grade;
+    if (this._ao) {
+      this._ao.enabled = !!post?.ao;
+      if (post?.ao) { this._ao.updateGtaoMaterial({ radius: post.ao, distanceExponent: 1.6, thickness: 4, scale: 1.25, samples: 12 }); this._ao.blendIntensity = 0.92; this._ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 }); }
+    }
+  }
+
+  /** wide sets: the shadow frustum follows the framing (tight on close-ups, wide on aerials). */
+  autoShadow(dist) {
+    const size = Math.min(380, Math.max(32, dist * 0.62));
+    this.setShadow({ size, map: 2048, far: size * 8 + 200, dist: Math.max(1.2, size / 34) });
+    this.sun.shadow.normalBias = 0.03 + size * 0.0016;
   }
 
   /** keep the shadow frustum centred on the action (tight frustum = crisp soft shadows) */

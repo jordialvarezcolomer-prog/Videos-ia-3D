@@ -24,6 +24,8 @@ import { LUMEN_ENVIRONMENTS } from './lumen.js';
 import { MEME_ENVIRONMENTS } from './memes.js';
 import { MEMESTREET_ENVIRONMENTS } from './memestreet.js';
 import { OGRE_ENVIRONMENTS } from './ogrevalley.js';
+import { GORMLAND_ENVIRONMENTS } from './gormland.js';
+import { GORMINSIDE_ENVIRONMENTS } from './gorminside.js';
 import { HOG_ENVIRONMENTS } from './hogwarts.js';
 import { HEAVEN_ENVIRONMENTS } from './heaven.js';
 import { HIVE_ENVIRONMENTS } from './hive.js';
@@ -464,7 +466,7 @@ export const ENVIRONMENTS = {
   },
 };
 
-Object.assign(ENVIRONMENTS, SKY_ENVIRONMENTS, PETRYK_ENVIRONMENTS, COURT_ENVIRONMENTS, HEAVEN_ENVIRONMENTS, MEME_ENVIRONMENTS, MEMESTREET_ENVIRONMENTS, OGRE_ENVIRONMENTS, HIVE_ENVIRONMENTS, HOG_ENVIRONMENTS, LUMEN_ENVIRONMENTS); // Sky League, Petryk, Court, Heaven (Legends), Memes
+Object.assign(ENVIRONMENTS, SKY_ENVIRONMENTS, PETRYK_ENVIRONMENTS, COURT_ENVIRONMENTS, HEAVEN_ENVIRONMENTS, MEME_ENVIRONMENTS, MEMESTREET_ENVIRONMENTS, OGRE_ENVIRONMENTS, GORMLAND_ENVIRONMENTS, GORMINSIDE_ENVIRONMENTS, HIVE_ENVIRONMENTS, HOG_ENVIRONMENTS, LUMEN_ENVIRONMENTS); // Sky League, Petryk, Court, Heaven (Legends), Memes
 
 export function buildEnvironment(name) {
   const f = ENVIRONMENTS[name];

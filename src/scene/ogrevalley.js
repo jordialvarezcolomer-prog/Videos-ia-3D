@@ -23,7 +23,7 @@ export const SPOTS = { square: [0, 0], scaffold: [-12, -9], bakery: [-40, 8], ch
 const KEEP = [[0, 4, 34], [-14, -26, 24], [14, -26, 24], [-34, -24, 16], [30, -26, 16], [-40, 8, 12], [46, -42, 12], [92, -14, 30], [0, 52, 26], [-6, -12, 18]];
 const free = (x, z, r = 0) => !KEEP.some(([cx, cz, cr]) => Math.hypot(x - cx, z - cz) < cr + r) && Math.abs(x - 92) > 18;
 
-function facade(wall, winter) {
+export function facade(wall, winter) {
   return cv(256, 256, (x, W, H) => {
     x.fillStyle = wall; x.fillRect(0, 0, W, H);
     x.fillStyle = 'rgba(90,55,30,.85)'; for (const xx of [0, W / 2 - 5, W - 10]) x.fillRect(xx, 0, 10, H); x.fillRect(0, H * 0.46, W, 10); x.fillRect(0, 0, W, 10);
@@ -34,12 +34,12 @@ function facade(wall, winter) {
 }
 
 /** instanced half-timbered houses: body with a painted facade, pitched roof, chimney */
-function village(g, winter, count, seed, ring) {
+export function village(g, winter, count, seed, ring, isFree = free) {
   const R = rng(seed), walls = ['#f6e2bc', '#fbf1dc', '#eecb9a', '#f3d7c4'], roofs = winter ? [0xf2f6fd, 0xe4ecf8, 0xd5e2f4] : [0xc8452f, 0xb23a2a, 0x8a4fa8, 0x2f6fc0, 0x2f8a5a, 0xd8802a];
   const spots = [];
   for (let k = 0; spots.length < count && k < count * 30; k++) {
     const a = R() * 6.2832, d = ring[0] + Math.sqrt(R()) * (ring[1] - ring[0]), x = Math.cos(a) * d, z = Math.sin(a) * d - 20;
-    if (!free(x, z, 5) || (z > 34 && Math.abs(x) < 36 + (z - 34) * 0.6) || spots.some((s) => (s[0] - x) ** 2 + (s[1] - z) ** 2 < 90)) continue;
+    if (!isFree(x, z, 5) || (isFree === free && z > 34 && Math.abs(x) < 36 + (z - 34) * 0.6) || spots.some((s) => (s[0] - x) ** 2 + (s[1] - z) ** 2 < 90)) continue;
     spots.push([x, z, Math.atan2(-x, -z) + (R() - 0.5) * 1.1, 6 + R() * 3, 4.5 + R() * 3, 5.5 + R() * 2]);
   }
   const body = new THREE.BoxGeometry(1, 1, 1), roofGeo = new THREE.CylinderGeometry(0.001, 0.76, 1, 4, 1).rotateY(Math.PI / 4), chim = new THREE.BoxGeometry(1, 1, 1);
@@ -63,15 +63,15 @@ function village(g, winter, count, seed, ring) {
   return spots;
 }
 
-function forest(g, winter, seed) {
-  const R = rng(seed), N = 4200, pts = [];
+export function forest(g, winter, seed, isFree = free, N = 4200, reach = [74, 330], detail = 1) {
+  const R = rng(seed), pts = [];
   for (let k = 0; pts.length < N && k < N * 6; k++) {
     // clumps: pick a clump centre, then scatter inside it
-    const a = R() * 6.2832, d = 74 + Math.pow(R(), 0.7) * 330, cx = Math.cos(a) * d, cz = Math.sin(a) * d - 20;
-    for (let j = 0; j < 14 && pts.length < N; j++) { const x = cx + (R() - 0.5) * 30, z = cz + (R() - 0.5) * 30; if (free(x, z, 3) && !(z > 30 && Math.abs(x) < 40 + (z - 30) * 0.6)) pts.push([x, z, 0.75 + R() * 0.8, R()]); }
+    const a = R() * 6.2832, d = reach[0] + Math.pow(R(), 0.7) * reach[1], cx = Math.cos(a) * d, cz = Math.sin(a) * d - 20;
+    for (let j = 0; j < 14 && pts.length < N; j++) { const x = cx + (R() - 0.5) * 30, z = cz + (R() - 0.5) * 30; if (isFree(x, z, 3) && !(isFree === free && z > 30 && Math.abs(x) < 40 + (z - 30) * 0.6)) pts.push([x, z, 0.75 + R() * 0.8, R()]); }
   }
   const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.35, 0.55, 2.6, 6), M(0x6e4424, 0.9), N);
-  const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.6, 1), new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), N);
+  const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.6, detail), new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), N);
   const pine = new THREE.InstancedMesh(new THREE.ConeGeometry(2.4, 6.2, 8), new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), N);
   const tip = new THREE.InstancedMesh(new THREE.ConeGeometry(1.75, 4.2, 8), new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), N);
   const greens = winter ? [0x4d7564, 0x5a8270, 0x6d9684] : [0x2f7d30, 0x3f9a34, 0x55ab38, 0x2c6b34], autumn = winter ? [0xdfe8f2, 0xcfdbe8] : [0xe0902a, 0xf0b432, 0xcc5a28, 0x8fb93a];
@@ -86,10 +86,10 @@ function forest(g, winter, seed) {
   for (const im of [trunk, crown, pine, tip]) { im.castShadow = im.receiveShadow = true; im.frustumCulled = false; g.add(im); }
 }
 
-function mountains(g, winter) {
+export function mountains(g, winter, ring = 470, k = 1) {
   const R = rng(91);
   for (let i = 0; i < 30; i++) {
-    const a = (i / 30) * 6.2832 + R() * 0.15, d = 470 + R() * 90, h = 80 + R() * 110, r = 75 + R() * 55;
+    const a = (i / 30) * 6.2832 + R() * 0.15, d = ring + R() * 90 * k, h = (80 + R() * 110) * k, r = (75 + R() * 55) * k;
     const geo = new THREE.ConeGeometry(r, h, 11, 8), pos = geo.attributes.position, cols = [], c = new THREE.Color();
     for (let k = 0; k < pos.count; k++) {
       const y = pos.getY(k) / h + 0.5, n = Math.sin(pos.getX(k) * 0.11 + i) * Math.cos(pos.getZ(k) * 0.13);
@@ -137,7 +137,7 @@ function market(g, winter) {
   for (let i = 0; i < 9; i++) mesh(sg, new THREE.BoxGeometry(1.7, 0.18, 0.22), wood, 8.4 - i * 0.1, 0.6 + i * 0.75, 3.2);
 }
 
-function smoke(g, spots, seed) {
+export function smoke(g, spots, seed) {
   const R = rng(seed), tex = cv(64, 64, (x) => { const gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); });
   const puffs = [];
   spots.filter((_, i) => i % 9 === 0).slice(0, 36).forEach(([x, z, , , h]) => { for (let k = 0; k < 4; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.4 })); g.add(s); puffs.push({ s, x, z, y: h * 1.9, ph: k / 4 + R() * 0.1 }); } });
