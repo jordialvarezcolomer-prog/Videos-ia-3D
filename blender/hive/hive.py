@@ -160,9 +160,34 @@ def build_rays():
 def build_floor():
     b = M([starfield()]); b.lathe([(0.001, -5), (34, -5)], 0, 40); return b.obj('floor')
 
+def build_low(hd, gd):
+    """night shots only: a half-level walkway between the lower terraces, crowded with small houses (own RNG, the day layout stays)"""
+    r_ = random.Random(77); top = M([planks(), grass(), simple('lowlip', '#6e3414', .7, 0, .03, .3), moss()]); fence = M([simple('lowpost', '#7a3c16', .7, 0, .04, .2), simple('lowrope', '#d8b878', .7, .05, .03)]); green = M([leafmat()])
+    cold = ['#2a56e0', '#28a4e6', '#1fb7a6', '#7a36d8', '#c24ae0', '#e0187a', '#2fae3e', '#f2761a']
+    for i in range(7):
+        A = np.linspace(0, 2 * pi, 520); lip = (lip_r(A, i) + lip_r(A, i + 1)) / 2 + .5 + .7 * np.sin(6 * A + i) + .35 * np.sin(13 * A + 2 * i); z = tz(A, i) + SP * .5 + .3 * np.sin(9 * A + i); outer = np.minimum(lip + 3.4, wall_r(A, z) - .4)
+        rows = [np.stack([(lip + (outer - lip) * f) * np.cos(A), (lip + (outer - lip) * f) * np.sin(A), z], 1) for f in (0, .25, .5, .75, 1)]; uv = [np.stack([A * 25, lip + (outer - lip) * f], 1) for f in (0, .25, .5, .75, 1)]
+        top.grid(rows, lambda r, c, i=i: 1 if np.sin(c * .07 + i * 2) > -.1 and r > 0 else 0, False, uv=uv); top.tube(rows[0] - np.array((0, 0, .1)), .17, 2, 6)
+        H = 1.1 + .5 * np.sin(A * 19 + i) + .3 * np.sin(A * 37); top.grid([rows[0] - np.array((0, 0, .15)), np.stack([(lip + .5) * np.cos(A), (lip + .5) * np.sin(A), z - .15 - H], 1), np.stack([(lip + 1.6) * np.cos(A), (lip + 1.6) * np.sin(A), z - .2 - H * .6], 1)], 3, True)
+        pts = rows[0][::3] + np.array((0, 0, .02))
+        for p in pts: fence.tube([p, p + (0, 0, .6)], .055, 0, 5)
+        for hh in (.32, .55): fence.tube([p + (0, 0, hh) for p in pts], .028, 1, 4, False)
+        a = r_.uniform(0, .1)
+        while a < 2 * pi:
+            j = int(a / (2 * pi) * 519); rr = float(lip[j]) + 1.35; p = (rr * cos(a), rr * sin(a), float(z[j]))
+            if r_.random() < .34: place(r_.choice(gd + [gd[0], gd[4], gd[0], gd[4]]), p, r_.uniform(0, 6), r_.uniform(.36, .6), name='low_glow')
+            else: place(hd[r_.randrange(len(hd))], p, a + pi + r_.uniform(-.3, .3), r_.uniform(.46, .6), hexc(r_.choice(cold)), 'low_house')
+            if r_.random() < .5: aa = a + 1.1 / rr; r2 = float(lip[j]) + .5; place(r_.choice(gd), (r2 * cos(aa), r2 * sin(aa), float(z[j])), 0, r_.uniform(.14, .24), name='low_tiny')
+            for _ in range(r_.randrange(3, 8)): aa = a + r_.uniform(-.06, .06); q = float(lip[j]) - .1; green.X = Matrix(); leaf(green, (q * cos(aa), q * sin(aa), float(z[j]) - r_.uniform(.1, 1.6)), r_.uniform(.35, .6))
+            if r_.random() < .55: # bushes spilling over the edge
+                aa = a - 1.0 / rr; q = float(lip[j]) + .25; c = np.array((q * cos(aa), q * sin(aa), float(z[j])))
+                for _ in range(16): leaf(green, c + (r_.gauss(0, .35), r_.gauss(0, .35), abs(r_.gauss(0, .3))), r_.uniform(.35, .65))
+            a += r_.uniform(2.0, 2.8) / rr
+    top.obj('low_terraces'); fence.obj('low_fences'); green.obj('low_leaves')
+
 def build_hive():
     hd = [h(random.Random(3 + k)) for k, h in enumerate(HOUSES[:8])]; hd += [hd[0], hd[2], hd[4], hd[3], hd[4]]; gd = [shroom_tree(*g) for g in GLOWS]
-    build_wall(); build_terraces(); build_town(hd, gd); build_vines(); build_branches(); build_bridges(); build_falls(); build_strings(); flies = build_flies(); rays = build_rays(); build_floor()
+    build_wall(); build_terraces(); build_town(hd, gd); build_vines(); build_branches(); build_bridges(); build_falls(); build_strings(); flies = build_flies(); rays = build_rays(); build_floor(); build_low(hd, gd)  # last: keeps every earlier random layout
     ln = lantern(); par = bpy.data.objects.new('LANTERN', None); bpy.context.scene.collection.objects.link(par); par.location = (0, 0, LAN)
     for n in ('lantern_glass', 'lantern_frame'): bpy.data.objects[n].parent = par
     return {'flies': flies, 'rays': rays, 'houses': hd + [h_pear(random.Random(1))], 'glows': gd, 'lantern': par}

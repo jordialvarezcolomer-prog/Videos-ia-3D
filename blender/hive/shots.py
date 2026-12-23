@@ -113,8 +113,11 @@ def foreground(H):
     b = M([planks(), simple('lipwood', '#6e3414', .7, 0, .03, .3), moss(), grass()]); A = np.linspace(pi - 1.25, pi + 1.25, 90); lip = 24.6 + 1.5 * np.sin(A * 7) + .8 * np.sin(A * 13); z = 74 + .5 * np.sin(A * 5); rows = []; uv = []
     for f in np.linspace(0, 1, 6): r = lip * (1 - f) + 34 * f; rows.append(np.stack([r * np.cos(A), r * np.sin(A), z], 1)); uv.append(np.stack([A * 27, r], 1))
     b.grid(rows, lambda r, c: 3 if (r > 1) == (sin(c * .22) > .55) and sin(c * .22) > .1 else 0, False, uv=uv); b.tube(rows[0] - np.array((0, 0, .15)), .3, 1, 8); b.obj('fg4_shelf')
-    for k, u, v, s in (('cyan', .83, .855, 1.75), ('violet', .945, .895, 1.2), ('cyan', .99, .96, 2.1), ('orange', .655, .89, .75), ('pink', .375, .955, .65), ('violet', .44, .82, .55), ('orange', .65, .80, .55)): s *= .5; p = unproject(cam, u, v, 74 + 2.4 * s); place(g[k], (p.x, p.y, 74), .4, s, name='fg4_' + k)
-    for k, u, v, s, c in (('h_star', .06, .855, 2.0, '#e0187a'), ('h_mush', .29, .845, 1.0, '#8a2a14'), ('h_star', .215, .795, .9, '#2fae3e'), ('h_star', .145, .755, 1.1, '#2a7ae0'), ('h_star', .65, .845, 1.15, '#d02a90'), ('h_beehive', .35, .985, 1.6, '#7a36d8'), ('h_beehive', .51, .985, 1.35, '#e0389a'), ('h_cottage', .91, .82, 1.0, '#a02ac8'), ('h_cottage', .69, .955, 1.1, '#8a2a14')): s *= .52; p = unproject(cam, u, v, 74 + 3 * s); place(hd[k], (p.x, p.y, 74), .3 * (u > .5) - .15, s, hexc(c), 'fg4_' + k)
+    for k, u, v, s in (('cyan', .83, .855, 1.75), ('violet', .945, .895, .9), ('cyan', .99, .96, 1.5), ('orange', .655, .89, .75), ('pink', .375, .955, .65), ('violet', .44, .82, .55), ('orange', .65, .80, .55)): s *= .38; p = unproject(cam, u, v, 74 + 2.4 * s); place(g[k], (p.x, p.y, 74), .4, s, name='fg4_' + k)
+    for k, u, v, s, c in (('h_star', .06, .855, 2.0, '#e0187a'), ('h_mush', .29, .845, 1.0, '#8a2a14'), ('h_star', .215, .795, .9, '#2fae3e'), ('h_star', .145, .755, 1.1, '#2a7ae0'), ('h_star', .65, .845, 1.15, '#d02a90'), ('h_beehive', .35, .985, 1.6, '#7a36d8'), ('h_beehive', .51, .985, 1.35, '#e0389a'), ('h_cottage', .91, .82, 1.0, '#a02ac8'), ('h_cottage', .69, .955, 1.1, '#8a2a14')): s *= .39; p = unproject(cam, u, v, 74 + 3 * s); place(hd[k], (p.x, p.y, 74), .3 * (u > .5) - .15, s, hexc(c), 'fg4_' + k); [place(g[q], (p.x + dx, p.y + dy, 74), 0, .22, name='fg4_tiny') for q, dx, dy in (('violet', .9, .4), ('cyan', -.7, -.9), ('blue', .2, 1.1))]
+    aim(cam, *lerp(KEYS['S4'], 8.2)); p0, p1 = at(cam, -.04, 1.04, 17), Vector((0, 0, LAN + 5.6)); r = random.Random(8); b = M([bpy.data.materials['branch'], leafmat()]); P = [p0.lerp(p1, u) + Vector((0, 0, .5 * sin(u * 7))) for u in np.linspace(0, 1, 24)]; b.tube(P, [.6 - .34 * u for u in np.linspace(0, 1, 24)], 0, 10)
+    for q in P[1:14]: [leaf(b, np.array(q) + (r.uniform(-.3, .3), r.uniform(-.3, .3), .2), r.uniform(.4, .8), 1) for _ in range(3)]
+    b.obj('fg4_branch')
 def heading(p0, p1): return atan2(p1[1] - p0[1], p1[0] - p0[0])
 def pose(t):
     s = shot_of(t); look(SHOTLOOK[s], t); cam = bpy.data.objects['cam']
@@ -127,6 +130,9 @@ def pose(t):
     for q in ('S1', 'S2', 'S3', 'S4'): show(('fall_' + q, 'foam_' + q), q == s)
     for ob in bpy.data.objects:
         if ob.name.startswith(('h_', 'tree_')): c = ob.location; ob.hide_render = (s in ('S1', 'S2') and abs(atan2(c.y, c.x)) > pi - .79 and 30 < c.z < 100) or (s == 'S4' and c.z > 82 and c.x < 0)
+    show(('low_',), night)
+    for ob in bpy.data.objects: # the night shots see the lower town from farther: smaller houses, as in the reference
+        if ob.name.startswith(('h_', 'tree_')) and ob.location.z < 46: s0 = ob.get('s0') or ob.scale[0]; ob['s0'] = s0; ob.scale = (s0 * (.72 if night else 1),) * 3
     f = sin(t * 70) * .5
     for ob in bpy.data.objects:
         if ob.name.startswith(('dw', 'lw')): sg = 1 if ob.location.y > 0 else -1; ob.rotation_euler = (0, 0, 0); ob.matrix_basis = Matrix.Translation(ob.location) @ Matrix.Rotation(sg * ((1.05 if ob.name[0] == 'd' else .7) + f * .5), 4, 'X') @ Matrix.Rotation(sg * (1.45 if ob.name[0] == 'd' else 1.9), 4, 'Z')
@@ -134,7 +140,7 @@ def pose(t):
     def fly(o, a, b, u, sc=1.0): o.location = Vector(a).lerp(Vector(b), u) + Vector((0, 0, .25 * sin(t * 6))); o.rotation_euler = (.12 * sin(t * 5), 0, heading(a, b)); o.scale = (sc,) * 3
     far = (0, 0, -60); D.location = R.location = O.location = far
     # insects follow screen-space tracks measured on the reference: (u, v, distance) at two times
-    for o, sh, t0, a, t1, b_, sc in ((D, 'S1', 1.3, (.97, .195, 22), 2.4, (.68, .23, 22), 1.0), (R, 'S1', 1.3, (.30, .35, 34), 2.4, (.84, .405, 34), 1.25), (O, 'S1', 1.3, (.72, .61, 34), 2.4, (.23, .665, 34), 1.2), (R, 'S2', 2.7, (.05, .47, 11), 3.5, (.36, .52, 11), .75), (O, 'S3', 4.5, (.10, .23, 24), 5.2, (.24, .23, 24), 1.0), (R, 'S4', 6.3, (.38, .42, 37), 7.2, (.42, .445, 37), 1.5)):
+    for o, sh, t0, a, t1, b_, sc in ((D, 'S1', 1.3, (.97, .195, 22), 2.4, (.68, .23, 22), 1.0), (R, 'S1', 1.3, (.30, .35, 34), 2.4, (.84, .405, 34), 1.25), (O, 'S1', 1.3, (.72, .61, 34), 2.4, (.23, .665, 34), 1.2), (R, 'S2', 2.7, (.05, .47, 11), 3.5, (.36, .52, 11), .75), (O, 'S3', 4.5, (.10, .23, 24), 5.2, (.24, .23, 24), 1.0), (R, 'S4', 6.3, (.38, .42, 37), 7.2, (.42, .445, 37), 1.5), (R, 'S3', 5.9, (.86, .19, 22), 6.3, (.82, .15, 27), 1.1)):
         if sh != s: continue
         q = (t - t0) / (t1 - t0); u, v, d = (a[k] + (b_[k] - a[k]) * q for k in range(3)); p = at(cam, u, v, d); e = at(cam, u + (b_[0] - a[0]) * .1, v, d); fly(o, p, e, 0, sc)
     if S1: # breathing + a small look-around
