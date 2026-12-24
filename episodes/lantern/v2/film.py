@@ -583,7 +583,15 @@ def home(lamp=True, window=True):
     floor = mat('hfloor', '#9a5a2c', .55, tex=tex_wood('hfloor', '#a86534', '#6c3a1a', planks=8), tile=.3, spec=.35)
     wood = wood_mat('hwood', '#7a3f1c', '#3a1c0a', 1.0)
     box((15, 15, .2), (0, 3, -.1), floor, bevel=0)
-    if window:
+    if window == 'door':
+        for x in (-3.9, 3.9):
+            box((4.6, .3, 7), (x, 6, 3.5), wall, bevel=0)
+            box((4.6, .34, 1.0), (x, 6, .5), low, bevel=0)
+        box((3.2, .3, 2.4), (0, 6, 5.8), wall, bevel=0)
+        for x in (-1.7, 1.7):
+            box((.22, .42, 4.7), (x, 5.95, 2.35), wood)
+        box((3.7, .5, .22), (0, 5.93, 4.65), wood)
+    elif window:
         for x in (-4.0, 4.0):
             box((4.6, .3, 7), (x, 6, 3.5), wall, bevel=0)
             box((4.6, .34, 1.0), (x, 6, .5), low, bevel=0)
@@ -629,7 +637,7 @@ def home(lamp=True, window=True):
 
 def night_yard():
     sky('night', (11, 130, 40))
-    ground('green', False)
+    ground('green', False, z=-.06)
     fence(-9, 9, 14)
     horizon(71, 60)
 
@@ -915,18 +923,31 @@ def s29():
 
 @shot('30_come_in', 2.0)
 def s30():
-    sky('night', None)
-    home(lamp=False, window=False)
-    mon = Monster((0, 8.3), 0.0, 1.0)
+    night_yard()
+    home(lamp=False, window='door')
+    doors = []
+    for s in (-1, 1):
+        hinge = live(empty((s * 1.6, 5.86, 0)))
+        with group(hinge):
+            box((1.58, .12, 4.55), (-s * .8, 0, 2.3), C('#2467b0', .6), bevel=.03)
+            for z in (1.35, 3.25):
+                box((1.1, .05, 1.45), (-s * .8, -.07, z), C('#1b4f8c', .6), bevel=.02)
+            ico(.09, (-s * 1.42, -.13, 2.25), C('#f4b81f', .35), 2, smooth_=True)
+        doors.append((hinge, s))
+    mon = Monster((0, 9.0), 0.0, 1.0)
     light('POINT', (1.6, 3.4, 5.6), '#ff8a4a', 130, .4)
+    light('POINT', (-1.5, 6.9, 3.2), '#8aa4ff', 190, .4, shadow=False)
     bake()
     c = camera(50)
 
     def anim(u, t):
         k = u * u
-        mon.put(0, 8.3 - 1.5 * k, -5.0)
-        mon.pose(t, mouth=.1 + 1.3 * back(seg(u, .15, .62), 1.2), tilt=.25 * (1 - seg(u, 0, .5)), stoop=.12 * k)
-        aim(c, (0, -2.0 + 4.6 * k, 2.2), (0, 6.6, 2.25), roll=.055 * math.sin(t * 22) * u, t=t, shake=.02 * u)
+        swing = back(seg(u, .02, .24), 1.4)
+        for hinge, s in doors:
+            hinge.rotation_euler.z = s * 1.9 * swing
+        mon.put(0, 9.0 - 2.3 * k, -5.0)
+        mon.pose(t, mouth=.1 + 1.3 * back(seg(u, .2, .66), 1.2), tilt=.25 * (1 - seg(u, 0, .5)), stoop=.12 * k)
+        aim(c, (0, -3.2 + 5.6 * k, 2.2), (0, 6.6, 2.25), roll=.055 * math.sin(t * 22) * u, t=t, shake=.02 * u)
     return anim
 
 
