@@ -83,8 +83,8 @@ export const LIGHTING = {
   },
   giantDusk: {
     desc: 'Snowy evening: violet-blue sky, orange horizon, warm windows and lanterns glowing.',
-    sun: { color: 0xff9a5c, intensity: 2.0, pos: [-70, 20, 40] },
-    hemi: { sky: 0x6a78c8, ground: 0x3a3a60, intensity: 0.85 },
+    sun: { color: 0xffc295, intensity: 1.75, pos: [-70, 32, 40] },
+    hemi: { sky: 0x8a9ae0, ground: 0x4a4a78, intensity: 1.15 },
     sky: { top: 0x101a58, mid: 0x4a4a9a, bottom: 0xff9a5a, sunGlow: 0xffc080, sunDir: [-0.7, 0.1, 0.4] },
     fog: { color: 0x6a6aa8, density: 0.0008 }, exposure: 1.05, fill: 0.35, rim: 1.1, env: 0.35,
     bloom: { strength: 0.45, radius: 0.6, threshold: 1.1 },
