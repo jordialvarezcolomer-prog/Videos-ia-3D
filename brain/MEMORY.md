@@ -279,3 +279,9 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Primera imagen: visto desde arriba, rodeado de casas y sin nada encima (`gormHook`). Después la gente vive sobre él: saludan en su cara, saltan en la barriga, recortan sus cejas, el molino en su pecho (lo gira con un dedo), el alcalde aterriza en su barba (su "pajar"), mocos sobre la gente, en el río el pueblo sigue en sus muslos, Navidad en su pecho.
 - Lo que no le gustó antes: criatura demasiado poco humana (verde) y casas construidas sobre su cuerpo.
 - Salida: `renders/ogre-cold_final4.mp4`.
+
+## Aura Battles (2026-12-24; proyecto Remotion aparte en `aura-battles/`)
+- Encargo del usuario con Remotion + R3F: 63 s, batallas de baile (culturista/perro, protagonista/paloma, billonario/policía, billonario/abuela). SIN voz: la graba el usuario. Solo música y efectos.
+- Personajes, coreografías y música originales; de la referencia solo la técnica (pose en cada golpe, rodillas que rebotan, pie de apoyo quieto, plataforma circular).
+- Los tempos caen en fotogramas exactos (13, 14, 12 y 15 por golpe). Piernas y brazos por IK: los pies no se hunden ni patinan (`npm test`).
+- Render: usar `chrome-headless-shell`; el Chrome completo captura fotogramas en mosaico con varias pestañas. Pasar siempre `scripts/check.py`.
