@@ -286,6 +286,12 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Lo que no le gustó antes: criatura demasiado poco humana (verde) y casas construidas sobre su cuerpo.
 - Salida: `renders/ogre-cold_final4.mp4`.
 
+## Aura Battles (2026-12-24; proyecto Remotion aparte en `aura-battles/`)
+- Encargo del usuario con Remotion + R3F: 63 s, batallas de baile (culturista/perro, protagonista/paloma, billonario/policía, billonario/abuela). SIN voz: la graba el usuario. Solo música y efectos.
+- Personajes, coreografías y música originales; de la referencia solo la técnica (pose en cada golpe, rodillas que rebotan, pie de apoyo quieto, plataforma circular).
+- Los tempos caen en fotogramas exactos (13, 14, 12 y 15 por golpe). Piernas y brazos por IK: los pies no se hunden ni patinan (`npm test`).
+- Render: usar `chrome-headless-shell`; el Chrome completo captura fotogramas en mosaico con varias pestañas. Pasar siempre `scripts/check.py`.
+
 ## Colmena, acto 7 (SOS) — hecho
 - `blender/hive/sos.py` → `hive-acto7-v1.mp4` (10 s, 300 fotogramas, 1080p). Cortes en 1.9, 5.0, 6.6 y 7.9 s, como la referencia.
 - Diferencias pendientes: calle menos detallada arriba, setas de las letras más pálidas y lisas, gente de la plataforma algo más grande y oscura.
@@ -294,3 +300,10 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - `blender/hive/canopy.py` + `mayor.py` → `hive-acto4-v1.mp4` (15 s, 450 fotogramas, 1080p). Cortes en 2.2, 5.0, 7.2, 9.6 y 12.0 s.
 - Polvo: el grano de ruido en bolas pequeñas parece palomitas; para polvo lejano usar neblina suave (`grain=False`).
 - Diferencias pendientes: follaje más plano y uniforme, escamas de la bellota más redondas, hojas de metal sin mangos rojos, casa sin partirse de forma visible.
+
+## Big Mouth v3 (2026-12-24)
+- Pedido del usuario: seguir de cerca la referencia en presentación de la criatura, fluidez, pueblo, golden hour y narración; silbidos como amenaza; final con sorpresa y terror.
+- Entregado: `renders/big_mouth_v3.mp4` (99,4 s). Fuente en `episodes/lantern/v3/` (`render.sh` → `audio.py` → `assemble.py`).
+- Andar con IK de dos huesos y pies clavados (`Monster.walk_from`); no volver a mover la criatura deslizando.
+- Ojo: hierba alta junto al objetivo cruza la pantalla; despejar el recorrido de la cámara con `clear`.
+- Coste real del render en CPU: ~25 s por fotograma y proceso (~13 h en total). Pendiente la opinión del usuario.

@@ -1,0 +1,32 @@
+{
+  "name": "aura-battles",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "test": "esbuild scripts/rigtest.ts --bundle --platform=node --format=esm --outfile=out/rigtest.mjs --log-level=error && node out/rigtest.mjs",
+    "studio": "remotion studio src/index.ts",
+    "audio": "python3 scripts/synth.py",
+    "still": "node scripts/render.mjs --still",
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bungee": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "@remotion/bundler": "^4.0.551",
+    "@remotion/cli": "^4.0.551",
+    "@remotion/media": "^4.0.551",
+    "@remotion/renderer": "^4.0.551",
+    "@remotion/three": "^4.0.551",
+    "@types/react": "^19.3.4",
+    "@types/three": "^0.188.0",
+    "postprocessing": "^6.39.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551",
+    "three": "^0.180.0",
+    "typescript": "^7.1.2"
+  }
+}
