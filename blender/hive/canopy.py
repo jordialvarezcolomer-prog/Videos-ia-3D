@@ -108,14 +108,26 @@ def dust(s, seed, n=14):
         b = M([m]); b.ball((0, 0, 0), 1.0, 0, 24, 16); o = keep(b.obj('dust%02d' % i), s); o.visible_shadow = False; o['puff'] = i
         o['dir'] = (rnd.uniform(-1, .6), rnd.uniform(-1, 1), rnd.uniform(.05, .8)); o['rad'] = rnd.uniform(1.6, 3.6)
 
+def steelmat(name, lo, hi, rough):
+    """brushed steel: darker near the cut, lighter up high, long vertical streaks and a soft diagonal sheen"""
+    def build(n, N_, T):
+        p = n.pos(); x, y, z = n.sep(p)
+        streak = n.noise(n.comb(n.mul(x, 2.4), n.mul(y, 2.4), n.mul(z, .035)), 1.0, 4, .65)
+        sheen = n.noise(n.comb(n.mul(y, .16), 0.0, n.add(n.mul(z, .05), n.mul(y, .07))), 1.0, 2)
+        f = n.add(n.step(z, 0.0, 26.0), n.add(n.mul(n.sub(streak, .5), .45), n.mul(n.sub(sheen, .5), 1.1)))
+        return {'color': n.ramp(f, [(0.0, lo), (1.0, hi)])}
+    m = mat(name, build, rough, .5, False); b = next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED'); b.inputs['Metallic'].default_value = .55; return m
 def blade(name, side, L, W):
-    """one blade of the shears: tip at the origin, straight inner edge, curved back"""
-    steel = mt('steel', '#b8c0c6', .26, .1, 0.0); edge = mt('steeledge', '#eef4ee', .2, .35, 0.0)
+    """one blade of the shears: tip at the origin, straight inner edge, ground bevel, groove and curved back"""
+    steel = steelmat('steel', '#8c979c', '#d2dad6', .28); edge = steelmat('steeledge', '#dce4e2', '#ffffff', .2); dark = steelmat('steeldark', '#66747a', '#a8b4b4', .34)
     zz = [L * t for t in np.linspace(0, 1, 26) ** 1.5]; outer = [(side * (W * (1 - math.exp(-z / (W * 1.25))) * (1 - .25 * max(0, z / L - .6))), z) for z in zz]
-    poly = [(0.0, 0.0)] + outer[1:] + [(side * .02, L)]; n = len(poly); b = M([steel, edge])
+    poly = [(0.0, 0.0)] + outer[1:] + [(side * .02, L)]; n = len(poly); b = M([steel, edge, dark])
     V = [(-.35, y, z) for y, z in poly] + [(.35, y, z) for y, z in poly]
     b.add(V, [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)], 0, False)
-    b.tube([(-.4, side * .35 + y * .06, z) for y, z in outer], .2, 1, 6); b.tube([(-.4, side * .3, 1.2), (-.4, side * .3, L)], .22, 1, 6)
+    for x, f0, f1, mi in ((.37, 0.0, .2, 1), (.38, .2, .235, 2), (.37, .66, .7, 2)): # bevel along the cutting edge, its shadow line, a groove
+        S_ = [(x, y * f0 + side * .01, z) for y, z in outer] + [(x, y * f1 + side * .01, z) for y, z in outer]; k = len(outer)
+        b.add(S_, [(i, i + 1, i + 1 + k, i + k) for i in range(k - 1)], mi, False)
+    b.tube([(-.4, side * .35 + y * .06, z) for y, z in outer], .2, 1, 6); b.tube([(.4, y, z) for y, z in outer], .24, 2, 8)
     return b.obj(name)
 def blades(s, u, v, h_w):
     p = floor(u, v); cam = bpy.context.scene.camera.location; rz = atan2(cam.y - p.y, cam.x - p.x); W = h_w
