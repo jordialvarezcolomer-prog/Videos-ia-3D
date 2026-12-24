@@ -96,17 +96,17 @@ def bits(s, seed, n, mats):
         o = keep(b.obj('bit%02d' % i), s); o['bit'] = i
         o['vel'] = (rnd.uniform(-5, 2), rnd.uniform(-9, 9), rnd.uniform(6, 17)); o['spin'] = (rnd.uniform(-5, 5), rnd.uniform(-5, 5), rnd.uniform(-5, 5)); o['off'] = (rnd.uniform(-1, 1), rnd.uniform(-2.5, 2.5), rnd.uniform(0, 2.5))
 
-def dustmat(name, col, a):
+def dustmat(name, col, a, grain=True, power=2.2):
     m = bpy.data.materials.new(name); m.use_nodes = True; T = m.node_tree; T.nodes.clear(); n = N(T)
     lw = n.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5
-    soft = n.math('POWER', n.sub(1.0, lw.outputs['Facing']), 2.2); puff = n.step(n.noise(n.pos(), .7, 4, .7), .3, .72)
+    soft = n.math('POWER', n.sub(1.0, lw.outputs['Facing']), power); puff = n.step(n.noise(n.pos(), .7, 4, .7), .3, .72) if grain else n.step(n.noise(n.pos(), .22, 2, .5), .15, .85)
     fac = n.mul(n.mul(soft, puff), a); e = n.new('ShaderNodeEmission'); n.put(e.inputs[0], hexc(col)); n.put(e.inputs[1], 1.05); tr = n.new('ShaderNodeBsdfTransparent'); mx = n.new('ShaderNodeMixShader'); n.put(mx.inputs[0], fac); T.links.new(tr.outputs[0], mx.inputs[1]); T.links.new(e.outputs[0], mx.inputs[2])
     o = n.new('ShaderNodeOutputMaterial'); T.links.new(mx.outputs[0], o.inputs[0]); return m
-def dust(s, seed, n=14):
-    rnd = random.Random(seed); m = DUST
+def dust(s, seed, n=14, m=None, size=1.0):
+    rnd = random.Random(seed); m = m or DUST
     for i in range(n):
         b = M([m]); b.ball((0, 0, 0), 1.0, 0, 24, 16); o = keep(b.obj('dust%02d' % i), s); o.visible_shadow = False; o['puff'] = i
-        o['dir'] = (rnd.uniform(-1, .6), rnd.uniform(-1, 1), rnd.uniform(.05, .8)); o['rad'] = rnd.uniform(1.6, 3.6)
+        o['dir'] = (rnd.uniform(-1, .6), rnd.uniform(-1, 1), rnd.uniform(.05, .8)); o['rad'] = rnd.uniform(1.6, 3.6) * size
 
 def steelmat(name, lo, hi, rough):
     """brushed steel: darker near the cut, lighter up high, long vertical streaks and a soft diagonal sheen"""
@@ -180,7 +180,7 @@ def build_canopy():
     s = 'A3'; deck(s, (-.05, 1.02), (1.05, .94), fence=False)
     house(s, 'h_double', .02, .69, .60, 3.9, '#f5b81c', .25); house(s, 'h_acorn', 1.04, .60, .50, 3.55, '#b4561c', -.3); house(s, 'h_berry', .02, .72, .14, 2.9, '#d81f2c', .2)
     person_at(s, scared('a3h', '#22a81c', '#8a4a10', '#a85410'), .29, .79, .265, -.05); person_at(s, scared('a3n', '#f0485c', '#2a1420', None, True, True), .72, .785, .25, .05)
-    foliage(s, .58, 303); bits(s, 22, 40, wood); dust(s, 32, 13)
+    foliage(s, .58, 303); bits(s, 22, 40, wood); dust(s, 32, 13, dustmat('haze', '#ffeeb4', .3, False, 3.0), 1.9)
     # ── A5: the shields
     s = 'A5'; deck(s, (-.05, .805), (1.05, .93), fence=False)
     house(s, 'h_double', .12, .665, .53, 3.9, '#f5b81c', .15); house(s, 'h_acorn', .76, .655, .36, 3.55, '#b4561c', -.1); house(s, 'h_berry', 1.06, .66, .16, 2.9, '#e0389a')
