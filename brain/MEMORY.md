@@ -269,3 +269,7 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Antes de entregar, comparar cada plano con la referencia: la primera versión tenía las tijeras sin mangos a la vista y la cara del gigante cortada por el borde.
 - Diferencias que quedan: pelo del gigante más oscuro, bonsái con menos casas en el tronco y hojas más pequeñas, último plano desde otro ángulo.
 - Pendientes: actos 8, 7, 4, 5, 2 y 3 del guion `episodes/hive-ref/GUION-90s.md`.
+
+## Big Mouth v2 (diciembre 2026)
+- Pedido del usuario: personajes estilo Roblox 3D como la referencia, mucha más calidad, casas como las de la referencia, todo a lo grande y movimientos fluidos.
+- Hecho en Blender (EEVEE) en `episodes/lantern/v2/`; salida `renders/big_mouth_v2.mp4` (77,5 s, 1080×1920, 30 fps, sin audio). Narración y captions palabra a palabra quedan para después.
