@@ -1,9 +1,9 @@
 """Finishing: grade + bloom + word captions + encode.  python post.py fit <refdir> <stilldir> t…  |  python post.py frame <in> <out> <t>  |  python post.py seq <framesdir> <out.mp4> <first> <last>"""
 import sys, os, json, subprocess, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-H = os.path.dirname(os.path.abspath(__file__)); PART = os.environ.get('PART', ''); ROOM = PART in ('room', 'end')  # PART=room/end finishes act 6/8 (times relative to the act)
+H = os.path.dirname(os.path.abspath(__file__)); PART = os.environ.get('PART', ''); ROOM = PART in ('room', 'end', 'sos')  # PART=room/end finishes act 6/8 (times relative to the act)
 GR = os.path.join(H, f'grade_{PART}.json' if ROOM else 'grade.json')
-CUTS = [(2.5, 'R1'), (5.0, 'R2'), (8.5, 'R3'), (11.5, 'R4'), (99, 'R5')] if PART == 'room' else [(3.2, 'E1'), (4.8, 'E2'), (6.2, 'E3'), (99, 'E4')] if PART == 'end' else [(2.599, 'S1'), (4.466, 'S2'), (6.316, 'S3'), (8.366, 'S4'), (99, 'S5')]
+CUTS = [(2.5, 'R1'), (5.0, 'R2'), (8.5, 'R3'), (11.5, 'R4'), (99, 'R5')] if PART == 'room' else [(3.2, 'E1'), (4.8, 'E2'), (6.2, 'E3'), (99, 'E4')] if PART == 'end' else [(1.9, 'G1'), (5.0, 'G2'), (6.6, 'G3'), (7.9, 'G4'), (99, 'G5')] if PART == 'sos' else [(2.599, 'S1'), (4.466, 'S2'), (6.316, 'S3'), (8.366, 'S4'), (99, 'S5')]
 shot = lambda t: next(n for e, n in CUTS if t < e)
 Q = np.linspace(0, 100, 33); GW, GH = 9, 16
 def lab(im): return cv2.cvtColor(im.astype(np.float32), cv2.COLOR_BGR2LAB)
@@ -17,7 +17,7 @@ def grade(im, g):
     L = tone(lab(im), g); f = cv2.resize(np.array(g['field'], np.float32), (im.shape[1], im.shape[0]), interpolation=cv2.INTER_CUBIC)
     return np.clip(cv2.cvtColor((L + f).astype(np.float32), cv2.COLOR_LAB2BGR), 0, 1)
 def fit(ref, my, ts, a=.9, b=.8):
-    if ROOM: a, b = (.55, .1) if PART == 'end' else (.75, .3)  # other framing than the reference: take its colours, barely its light map
+    if ROOM: a, b = (.55, .1) if PART in ('end', 'sos') else (.75, .3)  # other framing than the reference: take its colours, barely its light map
     S = {}
     for t in ts:
         r = cv2.imread(f'{ref}/{t}.png'); m = cv2.imread(f'{my}/{t}.png'); m = cv2.resize(m, (r.shape[1], r.shape[0]), interpolation=cv2.INTER_AREA)
@@ -51,7 +51,7 @@ def finish(im, t, W=1080, cap=True):
     G = json.load(open(GR)) if os.path.exists(GR) else {}; s = shot(t); im = im.astype(np.float32) / 255
     if im.shape[1] != W: im = np.clip(cv2.resize(im, (W, W * 16 // 9), interpolation=cv2.INTER_LANCZOS4), 0, 1)
     if s in G: im = grade(im, G[s])
-    k = {'S1': .10, 'S2': .10, 'S3': .42, 'S4': .30, 'S5': .06, 'E1': .02, 'E2': .02, 'E3': .02, 'E4': .02}.get(s, .07); q = cv2.resize(im, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); b = np.clip(q - .62, 0, 1) * 1.6; b = cv2.GaussianBlur(b, (0, 0), W / 4 * .010) * .6 + cv2.GaussianBlur(b, (0, 0), W / 4 * .035) * .7; im = 1 - (1 - im) * (1 - np.clip(k * cv2.resize(b, (im.shape[1], im.shape[0])), 0, 1))
+    k = {'S1': .10, 'S2': .10, 'S3': .42, 'S4': .30, 'S5': .06, 'E1': .02, 'E2': .02, 'E3': .02, 'E4': .02, 'G1': .3, 'G2': .35, 'G3': .08, 'G4': .03, 'G5': .03}.get(s, .07); q = cv2.resize(im, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); b = np.clip(q - .62, 0, 1) * 1.6; b = cv2.GaussianBlur(b, (0, 0), W / 4 * .010) * .6 + cv2.GaussianBlur(b, (0, 0), W / 4 * .035) * .7; im = 1 - (1 - im) * (1 - np.clip(k * cv2.resize(b, (im.shape[1], im.shape[0])), 0, 1))
     if s in ('S3', 'S4'): # halo round fireflies and windows (small bright spots only)
         p = np.clip(im - cv2.GaussianBlur(im, (0, 0), 16) - .30, 0, 1); p = cv2.GaussianBlur(p, (0, 0), 5) * 1.6 + cv2.GaussianBlur(p, (0, 0), 13) * 2.6; im = 1 - (1 - im) * (1 - np.clip(p * (1.0 if s == 'S3' else .6), 0, .85))
     im = im + .35 * (im - cv2.GaussianBlur(im, (0, 0), 1.4)); im = np.clip(im, 0, 1).astype(np.float32); return np.clip(caption(im, t), 0, 1) if cap else im
