@@ -21,10 +21,10 @@ def empty(name, parent=None, loc=(0, 0, 0)):
 def child(b, name, parent, loc=(0, 0, 0)): o = b.obj(name, loc); o.parent = parent; return o
 
 # ───────────── room shell ─────────────
-def backdrop():
+def backdrop(clouds=1.0):
     def f(n, N_, T):
         p = n.pos(); x, y, z = n.sep(p); h = n.noise(n.comb(n.mul(y, .09), 0, 0), 1.0, 4, .6); cl = n.noise(n.comb(n.mul(y, .07), 0, n.mul(z, .14)), 1.0, 5, .62)
-        sky = n.ramp(n.step(z, 6, 44), [(0.0, '#d8f2ff'), (0.35, '#a8e0ff'), (1.0, '#7cc4f8')]); white = n.mul(n.step(cl, .48, .66), n.sub(1.0, n.step(z, 10, 20))); sky = n.mix(white, sky, hexc('#fffdf2'))
+        sky = n.ramp(n.step(z, 6, 44), [(0.0, '#d8f2ff'), (0.35, '#a8e0ff'), (1.0, '#7cc4f8')]); white = n.mul(n.mul(n.step(cl, .48, .66), n.sub(1.0, n.step(z, 10, 20))), clouds); sky = n.mix(white, sky, hexc('#fffdf2'))
         hill = n.add(3.0, n.mul(n.sub(h, .5), 18)); g = n.ramp(n.noise(p, .5, 4, .65), [(.35, '#4f9a22'), (.5, '#7cc032'), (.66, '#b8e060')]); c = n.mix(n.step(n.sub(z, hill), -1.2, 1.2), g, sky)
         e = n.new('ShaderNodeEmission'); n.put(e.inputs[0], c); n.put(e.inputs[1], 1.06); return {'shader': e.outputs[0]}
     b = M([mat('r_sky', f, haze=False)]); b.add([(52, -90, -30), (52, 90, -30), (52, 90, 70), (52, -90, 70)], [(0, 1, 2, 3)], 0, False); o = b.obj('backdrop'); o.visible_shadow = False
