@@ -356,7 +356,7 @@ def s10():
 
 @shot('11_curse', 3.0)
 def s11():
-    legend_set([(0, 2, 3.4), (0, -.5, 3.2)], sun=False)
+    legend_set([(0, 2, 3.4), (0, -.5, 3.2), (.2, -3.6, 3.0)], sun=False)
     crone = Avatar('crone', (0, 3, 0), 0.0, 1.1)
     piv, h = staff(.80, 2.75)
     glow_ = light('POINT', (.9, 1.8, 3.4), '#6dff9a', 0, .3, shadow=False)
