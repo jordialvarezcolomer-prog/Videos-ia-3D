@@ -307,3 +307,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Andar con IK de dos huesos y pies clavados (`Monster.walk_from`); no volver a mover la criatura deslizando.
 - Ojo: hierba alta junto al objetivo cruza la pantalla; despejar el recorrido de la cámara con `clear`.
 - Coste real del render en CPU: ~25 s por fotograma y proceso (~13 h en total). Pendiente la opinión del usuario.
+- Sonido (pedido del usuario): efectos y música acordes a la historia, con el narrador siempre por delante. `audio.py` usa `audio/sfx/` (ElevenLabs), agacha la música bajo la voz (voz ~13 dB por encima). Entrega: `renders/big_mouth_v3_sonido.mp4`. Comprobado con Whisper: 243/246 palabras (solo falla el nombre "Lucía").
