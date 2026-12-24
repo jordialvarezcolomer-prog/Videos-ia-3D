@@ -270,6 +270,12 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Diferencias que quedan: pelo del gigante más oscuro, bonsái con menos casas en el tronco y hojas más pequeñas, último plano desde otro ángulo.
 - Pendientes: actos 8, 7, 4, 5, 2 y 3 del guion `episodes/hive-ref/GUION-90s.md`.
 
+## Colmena, acto 8 (final) — hecho
+- `blender/hive/end.py` (usa room.py): bonsáis con puentes y mariquita, alcalde y su puesto de seta, cola del cartel "$500" y plano del protagonista con el gigante asomando (la referencia termina así; no basta con la cola).
+- Comparar siempre los fotogramas de la referencia repartidos por TODO el tramo: un plano condensado se puede perder si solo se miran los primeros.
+- Render interrumpido por el límite de 2 h: relanzar `seq`, salta los fotogramas ya hechos.
+- Pendientes: actos 7, 4, 5, 2, 3 y montaje final.
+
 ## Big Mouth v2 (diciembre 2026)
 - Pedido del usuario: personajes estilo Roblox 3D como la referencia, mucha más calidad, casas como las de la referencia, todo a lo grande y movimientos fluidos.
 - Hecho en Blender (EEVEE) en `episodes/lantern/v2/`; salida `renders/big_mouth_v2.mp4` (77,5 s, 1080×1920, 30 fps, sin audio). Narración y captions palabra a palabra quedan para después.
@@ -285,3 +291,7 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Personajes, coreografías y música originales; de la referencia solo la técnica (pose en cada golpe, rodillas que rebotan, pie de apoyo quieto, plataforma circular).
 - Los tempos caen en fotogramas exactos (13, 14, 12 y 15 por golpe). Piernas y brazos por IK: los pies no se hunden ni patinan (`npm test`).
 - Render: usar `chrome-headless-shell`; el Chrome completo captura fotogramas en mosaico con varias pestañas. Pasar siempre `scripts/check.py`.
+
+## Colmena, acto 7 (SOS) — hecho
+- `blender/hive/sos.py` → `hive-acto7-v1.mp4` (10 s, 300 fotogramas, 1080p). Cortes en 1.9, 5.0, 6.6 y 7.9 s, como la referencia.
+- Diferencias pendientes: calle menos detallada arriba, setas de las letras más pálidas y lisas, gente de la plataforma algo más grande y oscura.
