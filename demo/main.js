@@ -8,6 +8,7 @@
  * URL params: ?scene=meadowAlarm&legacy=1&render=1 (render = headless capture mode)
  */
 import { Director, SIM_HZ, SCENES, CHANNELS, Easing, ideaToScene, compile, validate, auditEnvironment, buildEnvironment, ENVIRONMENTS } from '../src/index.js';
+import { giantReady } from '../src/scene/props_giant.js';
 
 const qs = new URLSearchParams(location.search);
 const $ = (s) => document.querySelector(s);
@@ -132,7 +133,7 @@ if (qs.has('render')) {
   window.loadScene = (id, lg) => { legacy = !!lg; load(id); director.render(); return SCENES[id].duration; };
   // brain output (scene JSON from tools/idea.mjs) – registered like any library scene
   window.loadSceneData = (scene, lg) => { SCENES[scene.id] = scene; legacy = !!lg; load(scene.id); director.render(); return scene.duration; };
-  window.ready = true;
+  giantReady.then(() => { window.ready = true; });
 } else requestAnimationFrame(frame);
 
 // ─────────────── brain: idea → scene, live in the page ───────────────

@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
+import { bodyTop } from './giant_shape.js';
 
 const M = (c, r = 0.75, e) => toonMat(c, r, e);
 const mesh = (g, geo, mat, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
@@ -105,6 +106,50 @@ export function campfire({ s = 1 } = {}) {
   const flames = [0xff6a10, 0xffa020, 0xffd860].map((c, i) => mesh(g, new THREE.ConeGeometry(0.9 - i * 0.25, 2.4 - i * 0.4, 10), new THREE.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true, opacity: 0.92 }), 0, 1.4 - i * 0.1, 0));
   const L = new THREE.PointLight(0xff9a40, 70, 30, 1.6); L.position.y = 3; g.add(L);
   g.userData.tick = (t) => { flames.forEach((f, i) => { const k = 1 + Math.sin(t * (11 + i * 4) + i) * 0.14 + Math.sin(t * 23 + i * 2) * 0.07; f.scale.set(1, k, 1); }); L.intensity = 70 * (1 + Math.sin(t * 13) * 0.12 + Math.sin(t * 29) * 0.06); };
+  g.userData.tick(0);
+  g.scale.setScalar(s);
+  return g;
+}
+
+/** what a giant sneeze leaves behind: glistening drops raining down over `area` around the prop, then small splats drying on him */
+export function mucusRain({ at = 1e9, area = [40, 40], height = 50, n = 130, seed = 8, pose = 'sit', center = [0, 0] } = {}) {
+  const g = new THREE.Group(), R = rng(seed), goo = new THREE.MeshPhysicalMaterial({ color: 0xaac850, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.82 });
+  const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), goo, n), splats = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), goo, n);
+  drops.frustumCulled = splats.frustumCulled = false; g.add(drops, splats);
+  const D = Array.from({ length: n }, () => [(R() - 0.5) * area[0], (R() - 0.5) * area[1], R() * 0.55, 0.45 + R() * 0.8, 0.75 + R() * 0.5, R() * 6.28]);
+  let ground = null;                                     // where each drop lands: on his skin (computed once, in world space)
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  g.userData.tick = (t) => {
+    if (t >= at && !ground) ground = D.map(([x, z]) => { const y = bodyTop(center[0] + x, center[1] + z, pose); return y > 1 ? y : 0.6; });
+    D.forEach(([x, z, dl, k, sp, ph], i) => { const u = (t - at - dl) / (0.9 / sp), fall = u > 0 && u < 1, hit = u >= 1, gy = (ground ? ground[i] : 0) - g.position.y;
+      drops.setMatrixAt(i, m4.compose(v.set(x, gy + height * (1 - u * u), z), q.identity(), s.set(k * 0.8, k * 1.7, k * 0.8).multiplyScalar(fall ? 1 : 0)));
+      const grow = hit && i % 3 === 0 ? Math.min(1, (u - 1) * 6) * Math.max(0.35, 1 - (u - 1) * 0.12) : 0;
+      splats.setMatrixAt(i, m4.compose(v.set(x, gy + 0.05, z), q.setFromAxisAngle(up, ph), s.set(k * 1.5 * grow, k * 0.45 * grow, k * 0.9 * grow))); });
+    drops.instanceMatrix.needsUpdate = splats.instanceMatrix.needsUpdate = true;
+  };
+  g.userData.tick(0);
+  return g;
+}
+
+/** a decorated fir with a star; bulbs twinkle */
+export function xmasTree({ h = 22, seed = 3 } = {}) {
+  const g = new THREE.Group(), R = rng(seed);
+  mesh(g, new THREE.CylinderGeometry(h * 0.04, h * 0.05, h * 0.16, 10), M(0x6b4326, 0.9), 0, h * 0.08, 0);
+  for (let i = 0; i < 4; i++) mesh(g, new THREE.ConeGeometry(h * (0.3 - i * 0.055), h * 0.34, 18), M(i % 2 ? 0x1f6b35 : 0x26803e, 0.8), 0, h * (0.28 + i * 0.17), 0);
+  const cols = [0xff4a4a, 0xffd23f, 0x4fd1ff, 0xff8be0, 0xffffff], bulbs = [];
+  for (let i = 0; i < 70; i++) { const u = R(), y = h * (0.14 + u * 0.76), rad = h * 0.3 * (1 - u * 0.86), a = R() * 6.28; const b = mesh(g, new THREE.SphereGeometry(h * 0.02, 8, 6), new THREE.MeshBasicMaterial({ color: cols[i % 5], toneMapped: false }), Math.cos(a) * rad, y, Math.sin(a) * rad); b.castShadow = false; bulbs.push(b); }
+  const star = mesh(g, new THREE.OctahedronGeometry(h * 0.07), new THREE.MeshBasicMaterial({ color: 0xffe27a, toneMapped: false }), 0, h * 0.98, 0); star.scale.z = 0.4;
+  const L = new THREE.PointLight(0xffc870, 140, h * 2.4, 1.6); L.position.y = h * 0.6; g.add(L);
+  g.userData.tick = (t) => { bulbs.forEach((b, i) => b.scale.setScalar(1 + Math.max(0, Math.sin(t * 4 + i * 1.7)) * 0.5)); star.rotation.y = t * 1.2; };
+  g.userData.tick(0);
+  return g;
+}
+
+/** giant barber's shears that snip (for keeping his eyebrows tidy) */
+export function shears({ s = 1, speed = 2.2, phase = 0 } = {}) {
+  const g = new THREE.Group(), steel = M(0xd5d9e0, 0.25, { metalness: 0.8 }), grip = M(0xd8473a, 0.6);
+  const halves = [-1, 1].map((k) => { const h = new THREE.Group(); g.add(h); mesh(h, new THREE.ConeGeometry(0.32, 4.6, 4).rotateX(Math.PI / 2), steel, 0, 0, 2.4).scale.y = 0.35; mesh(h, new THREE.BoxGeometry(0.34, 0.2, 2.4), steel, k * 0.35, 0, -1.1); mesh(h, new THREE.TorusGeometry(0.62, 0.2, 8, 20).rotateX(Math.PI / 2), grip, k * 0.55, 0, -2.7); return { h, k }; });
+  g.userData.tick = (t) => { const o = 0.05 + 0.32 * Math.abs(Math.sin(t * speed * Math.PI + phase)); halves.forEach(({ h, k }) => { h.rotation.y = k * o; }); };
   g.userData.tick(0);
   g.scale.setScalar(s);
   return g;
