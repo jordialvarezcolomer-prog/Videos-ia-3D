@@ -269,3 +269,9 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Antes de entregar, comparar cada plano con la referencia: la primera versión tenía las tijeras sin mangos a la vista y la cara del gigante cortada por el borde.
 - Diferencias que quedan: pelo del gigante más oscuro, bonsái con menos casas en el tronco y hojas más pequeñas, último plano desde otro ángulo.
 - Pendientes: actos 8, 7, 4, 5, 2 y 3 del guion `episodes/hive-ref/GUION-90s.md`.
+
+## Colmena, acto 8 (final) — hecho
+- `blender/hive/end.py` (usa room.py): bonsáis con puentes y mariquita, alcalde y su puesto de seta, cola del cartel "$500" y plano del protagonista con el gigante asomando (la referencia termina así; no basta con la cola).
+- Comparar siempre los fotogramas de la referencia repartidos por TODO el tramo: un plano condensado se puede perder si solo se miran los primeros.
+- Render interrumpido por el límite de 2 h: relanzar `seq`, salta los fotogramas ya hechos.
+- Pendientes: actos 7, 4, 5, 2, 3 y montaje final.
