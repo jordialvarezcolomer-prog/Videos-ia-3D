@@ -295,3 +295,10 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 ## Colmena, acto 7 (SOS) — hecho
 - `blender/hive/sos.py` → `hive-acto7-v1.mp4` (10 s, 300 fotogramas, 1080p). Cortes en 1.9, 5.0, 6.6 y 7.9 s, como la referencia.
 - Diferencias pendientes: calle menos detallada arriba, setas de las letras más pálidas y lisas, gente de la plataforma algo más grande y oscura.
+
+## Big Mouth v3 (2026-12-24)
+- Pedido del usuario: seguir de cerca la referencia en presentación de la criatura, fluidez, pueblo, golden hour y narración; silbidos como amenaza; final con sorpresa y terror.
+- Entregado: `renders/big_mouth_v3.mp4` (99,4 s). Fuente en `episodes/lantern/v3/` (`render.sh` → `audio.py` → `assemble.py`).
+- Andar con IK de dos huesos y pies clavados (`Monster.walk_from`); no volver a mover la criatura deslizando.
+- Ojo: hierba alta junto al objetivo cruza la pantalla; despejar el recorrido de la cámara con `clear`.
+- Coste real del render en CPU: ~25 s por fotograma y proceso (~13 h en total). Pendiente la opinión del usuario.
