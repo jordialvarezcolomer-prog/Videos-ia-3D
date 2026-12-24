@@ -121,7 +121,7 @@ export class Character {
     const neck = J('neck', spine, 0, torsoH, 0);
     const head = J('head', neck, 0, 0.02, 0);
     const [hw, hh, hd] = P.head;
-    head.add(mesh(rbox(hw, hh, hd, 0.2), skin, 0, hh / 2, 0));
+    head.add(mesh(rbox(hw, hh, hd, spec.headRound ?? 0.2), skin, 0, hh / 2, 0));
     this.headHeight = hh;
     this.face = new Face(this._faceAnchor(head, hh), { zFront: hd / 2, skinMaterial: skin, style: spec.face?.style || 'classic', eyeSpacing: spec.face?.eyeSpacing ?? 0.23, eyeSize: spec.face?.eyeSize ?? 0.12, browColor: C.hair ?? 0x3a2618 });
 
