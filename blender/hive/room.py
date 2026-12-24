@@ -21,10 +21,10 @@ def empty(name, parent=None, loc=(0, 0, 0)):
 def child(b, name, parent, loc=(0, 0, 0)): o = b.obj(name, loc); o.parent = parent; return o
 
 # ───────────── room shell ─────────────
-def backdrop():
+def backdrop(clouds=1.0):
     def f(n, N_, T):
         p = n.pos(); x, y, z = n.sep(p); h = n.noise(n.comb(n.mul(y, .09), 0, 0), 1.0, 4, .6); cl = n.noise(n.comb(n.mul(y, .07), 0, n.mul(z, .14)), 1.0, 5, .62)
-        sky = n.ramp(n.step(z, 6, 44), [(0.0, '#d8f2ff'), (0.35, '#a8e0ff'), (1.0, '#7cc4f8')]); white = n.mul(n.step(cl, .48, .66), n.sub(1.0, n.step(z, 10, 20))); sky = n.mix(white, sky, hexc('#fffdf2'))
+        sky = n.ramp(n.step(z, 6, 44), [(0.0, '#d8f2ff'), (0.35, '#a8e0ff'), (1.0, '#7cc4f8')]); white = n.mul(n.mul(n.step(cl, .48, .66), n.sub(1.0, n.step(z, 10, 20))), clouds); sky = n.mix(white, sky, hexc('#fffdf2'))
         hill = n.add(3.0, n.mul(n.sub(h, .5), 18)); g = n.ramp(n.noise(p, .5, 4, .65), [(.35, '#4f9a22'), (.5, '#7cc032'), (.66, '#b8e060')]); c = n.mix(n.step(n.sub(z, hill), -1.2, 1.2), g, sky)
         e = n.new('ShaderNodeEmission'); n.put(e.inputs[0], c); n.put(e.inputs[1], 1.06); return {'shader': e.outputs[0]}
     b = M([mat('r_sky', f, haze=False)]); b.add([(52, -90, -30), (52, 90, -30), (52, 90, 70), (52, -90, 70)], [(0, 1, 2, 3)], 0, False); o = b.obj('backdrop'); o.visible_shadow = False
@@ -159,7 +159,7 @@ def giant():
     return root
 
 def scissors():
-    st = mt('sci', '#d4dae4', .22, .05, .02); red = mt('sred', '#d81c14', .3, .04); b = M([st, red, mt('screw', '#f0b414', .3)])
+    st = mt('sci', '#aab6c8', .2, .3, .02); red = mt('sred', '#d81c14', .3, .04); b = M([st, red, mt('screw', '#f0b414', .3)])
     for s in (-1, 1):
         X = b.X; b.X = Matrix.Rotation(s * .22, 4, 'X')
         b.add([(x, s * y, z) for x in (-.18, .18) for y, z in ((-.05, .0), (1.0, .3), (.55, 4.4), (-.02, 6.4))], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], 0, False)
@@ -242,10 +242,10 @@ def pose(t):
             o = O['br_br_kid%d' % i] if 'br_br_kid%d' % i in O else O['br_kid%d' % i]; o.location.x = -10.5 + 1.0 * ease(t / 2.2); o.location.z = 8.55 + (.09 * abs(sin(t * 9 + i)) if t < 2.2 else 0)
         O['br_packs'].location.x = -.0 + (-10.5 + 1.0 * ease(t / 2.2)) - (-9.5)
         if s == 'R2':
-            r = ease((t - 2.5) / 1.1); G.location = (13, -6.8, -17 + 17.8 * r); O['br_shroom_cyan'].hide_render = r > .05; H.rotation_euler = (0, -.05 * sin(t * 2), .10 * (1 - r)); S.location = (8, 9.5, 5.5 + 2 * r); S.scale = (1.7,) * 3; S.rotation_euler = (.12 * sin(t * 3), 0, 0); AL.rotation_euler = (.25, -1.1, 0)
+            r = ease((t - 2.5) / 1.1); G.location = (13, -6.8, -17 + 17.8 * r); O['br_shroom_cyan'].hide_render = r > .05; H.rotation_euler = (0, -.05 * sin(t * 2), .10 * (1 - r)); S.location = (7, 7.0, 10.0 + 1.0 * r); S.scale = (1.9,) * 3; S.rotation_euler = (.12 * sin(t * 3), 0, 0); AL.rotation_euler = (.25, -1.1, 0)
     if s == 'R3':
         aim(cam, L3((-24, 0, 9), (-35, 1.5, 14), ease(u)), (0, 0, 1.3), .5, .735, 55, 0)
-        B.scale = (.8,) * 3; G.location = (19, -10.8, -.4 + .15 * sin(t * 1.8)); H.rotation_euler = (.06 * sin(t * 1.3), 0, 0); AL.rotation_euler = (.1, -1.15, 0); AR.rotation_euler = (-.1, -1.25 - .12 * sin(t * 5), 0)
+        B.scale = (.8,) * 3; B.location = (0, 2.6, 0); G.location = (19, -9.0, 1.2 + .15 * sin(t * 1.8)); H.rotation_euler = (.06 * sin(t * 1.3), 0, 0); AL.rotation_euler = (.1, -1.15, 0); AR.rotation_euler = (-.1, -1.25 - .12 * sin(t * 5), 0)
         S.location = (5.5, -6.5, 7.0); S.scale = (.8,) * 3; S.rotation_euler = (-.9 + .18 * sin(t * 5), 0, 0)
     if s == 'R4':
         aim(cam, L3((-23, -3, 12), (-20, -3.5, 11), u), (17, -7.6, 10.6), .54, .5, 55, 0)

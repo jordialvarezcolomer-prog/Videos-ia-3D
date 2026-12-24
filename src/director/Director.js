@@ -68,6 +68,7 @@ export class Director {
     this.stage.camera.far = this.env.far || 800; this.stage.camera.near = this.env.far ? 1 : 0.1; this.stage.camera.updateProjectionMatrix();   // huge sets (the sky island) need a long view
     this.stage.setLighting(script.lighting || this.env.lighting);
     this.stage.setShadow?.(this.env.shadow || {});
+    this.stage.setPost?.(this.env.post || null);
     { const sc = this.stage.sun.shadow.camera, e = this.env.shadowExtent || 40; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.far = e * 5 + 120; sc.updateProjectionMatrix(); const ms = e > 100 ? 4096 : 2048, sh = this.stage.sun.shadow; if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); sh.map?.dispose(); sh.map = null; } }
     this.cast = {};
     this.anim = {};
@@ -125,6 +126,11 @@ export class Director {
     this._acc = 0;
     this._applyDue();
     this._cutIfDue();
+    // pose everything that animates itself before the very first frame (a set piece placed by its own tick must not flash at the origin)
+    this.env.update?.(0);
+    for (const k in this.props) this.props[k].userData.tick?.(0);
+    this.particles.update(0);
+    if (this.ropes.length) this._updateRopes();
     for (const r of this.recorders) r.reset?.();
     return this;
   }
@@ -343,6 +349,11 @@ export class Director {
   }
 
   render() {
+    if (this.env.shadow?.auto) {   // huge sets: shadow frustum follows the framing
+      const aim = this.rig.aim || new THREE.Vector3();
+      this.stage.autoShadow(this.stage.camera.position.distanceTo(aim));
+      this.stage.focusShadows(aim);
+    }
     if (!this.script.keepScenery) this.stage.clearLineOfSight(this.rig.aim);   // keepScenery: trees/lamps never vanish (Petryk + Trial)
     this.stage.render();
     this.captions.draw(this.time);

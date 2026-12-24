@@ -167,12 +167,18 @@ export function bakeryRoof({ w = 12, d = 10, at = 1e9 } = {}) {
   return g;
 }
 
-export function giantPie({ r = 5 } = {}) {
+export function giantPie({ r = 5, balloons = false } = {}) {
   const g = new THREE.Group(), crust = std(speckle('#d99a4a', ['rgba(150,90,30,.45)', 'rgba(250,200,120,.5)'], 500, 4, 14, 51), 0.7);
   g.add(mesh(new THREE.CylinderGeometry(r, r * 0.8, 1.8, 40), crust, 0, 0.9, 0));
   g.add(mesh(new THREE.TorusGeometry(r, 0.55, 12, 48).rotateX(Math.PI / 2), crust, 0, 1.85, 0));
   g.add(mesh(new THREE.CylinderGeometry(r - 0.3, r - 0.3, 0.2, 40), M(0x9b2a3a, 0.35), 0, 1.75, 0));
   for (let i = -3; i <= 3; i++) for (const a of [0.7, -0.7]) { const len = 2 * Math.sqrt(r * r - (i * r / 4) ** 2); const s = mesh(rbox(len, 0.3, 0.55, 0.12), crust, 0, 2.0 + (a > 0 ? 0.08 : 0), 0); s.rotation.y = a; s.position.set(Math.sin(a) * (i * r / 4), s.position.y, Math.cos(a) * (i * r / 4)); g.add(s); }
+  if (balloons) { // the town floats it up to him
+    const cols = [0xe23b3b, 0x2f6fc0, 0xf2c14a, 0x3a9a4a, 0x9a4fc0, 0xf08030], string = M(0x6b5030, 0.9);
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.28, rad = r * (i % 2 ? 1.02 : 0.9), x = Math.cos(a) * rad, z = Math.sin(a) * rad, top = new THREE.Vector3(x * 1.45, 6.2 + (i % 3) * 1.1, z * 1.45), foot = new THREE.Vector3(x, 1.6, z);
+      const line = mesh(new THREE.CylinderGeometry(0.035, 0.035, top.distanceTo(foot), 5), string); line.position.copy(top).lerp(foot, 0.5); line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(foot).normalize()); g.add(line);
+      g.add(mesh(ball(1.05, 1, 1.22, 1), M(cols[i % 6], 0.28, { surface: 'plastic' }), top.x, top.y + 1.1, top.z)); }
+  }
   return g;
 }
 
@@ -193,15 +199,22 @@ export function ogreBroth({ r = 9, drops = [], cheeseAt = 1e9, seed = 5 } = {}) 
   const g = new THREE.Group(), R = rng(seed), iron = M(0x34343c, 0.35, { metalness: 0.65 });
   g.add(mesh(new THREE.CylinderGeometry(r, r * 0.82, r * 0.75, 40, 1, true), M(0x34343c, 0.35, { metalness: 0.65, side: THREE.DoubleSide }), 0, r * 0.45, 0));
   g.add(mesh(new THREE.TorusGeometry(r, 0.55, 12, 48).rotateX(Math.PI / 2), iron, 0, r * 0.83, 0));
-  const soup = mesh(new THREE.CircleGeometry(r - 0.3, 40).rotateX(-Math.PI / 2), M(0xe8952a, 0.25, { emissive: 0x6a3000, emissiveIntensity: 0.35 }), 0, r * 0.72, 0); g.add(soup);
+  const soup = mesh(new THREE.CircleGeometry(r - 0.3, 40).rotateX(-Math.PI / 2), M(0xe8952a, 0.55, { emissive: 0x6a3000, emissiveIntensity: 0.28 }), 0, r * 0.72, 0); g.add(soup);
   for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.28; const fl = mesh(new THREE.ConeGeometry(0.7, 2.2, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffb020 : 0xff6a10, toneMapped: false }), Math.cos(a) * (r * 0.72), 1.0, Math.sin(a) * (r * 0.72)); g.add(fl); fl.userData.fl = i; }
   const veg = drops.map((t, i) => { const v = new THREE.Group(); if (i % 2) { v.add(mesh(ball(1.3), M(0xd9a9c8, 0.55))); v.add(mesh(new THREE.ConeGeometry(0.3, 1, 8), M(0x7ab83a, 0.7), 0, 1.6, 0)); } else { const c = mesh(new THREE.ConeGeometry(0.85, 3.6, 12), M(0xf0801c, 0.55)); c.rotation.x = Math.PI; v.add(c); for (let k = -1; k <= 1; k++) { const lf = mesh(new THREE.ConeGeometry(0.3, 1.4, 6), M(0x3fae3a, 0.7), k * 0.35, 2.3, 0); lf.rotation.z = k * -0.4; v.add(lf); } } g.add(v); return { v, t, x: (R() - 0.5) * r * 1.2, z: (R() - 0.5) * r * 1.2 }; });
-  const cheese = new THREE.Group(); cheese.add(mesh(new THREE.CylinderGeometry(2.6, 2.6, 1.8, 3), M(0xffd23f, 0.45))); for (let i = 0; i < 6; i++) cheese.add(mesh(ball(0.32), M(0xd9a420, 0.5), (R() - 0.5) * 2, 0.92, (R() - 0.5) * 2)); g.add(cheese);
-  const steam = []; for (let i = 0; i < 22; i++) { const p = new THREE.Mesh(ball(1.1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, depthWrite: false })); g.add(p); steam.push({ p, a: R() * 6.28, d: R() * r * 0.7, ph: R() }); }
+  const cheese = new THREE.Group(); cheese.add(mesh(new THREE.CylinderGeometry(2.6, 2.6, 1.8, 3).rotateY(Math.PI / 3), M(0xffd23f, 0.45))); cheese.scale.setScalar(1.6); for (let i = 0; i < 6; i++) cheese.add(mesh(ball(0.32), M(0xd9a420, 0.5), (R() - 0.5) * 2, 0.92, (R() - 0.5) * 2));
+  const face = new THREE.Group(); face.position.set(0, 0.1, 1.4); cheese.add(face);
+  for (const sx of [-0.6, 0.6]) { face.add(mesh(ball(0.4, 1, 1.15, 0.6), M(0xffffff, 0.3), sx, 0.25, 0)); face.add(mesh(ball(0.19), M(0x1a120a, 0.3), sx, 0.2, 0.27)); face.add(mesh(rbox(0.75, 0.14, 0.2, 0.05), M(0x6a4a10, 0.6), sx, 0.82, 0.1)); }
+  face.add(mesh(new THREE.TorusGeometry(0.42, 0.09, 8, 20, Math.PI), M(0x6a3a10, 0.5), 0, -0.55, 0.05));
+  cheese.add(mesh(new THREE.ConeGeometry(1.5, 1.6, 4), M(0xf4f1e6, 0.6), 0, 1.7, 0));
+  g.add(cheese);
+  const puff = document.createElement('canvas'); puff.width = puff.height = 64; { const x = puff.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
+  const steamTex = new THREE.CanvasTexture(puff);
+  const steam = []; for (let i = 0; i < 26; i++) { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, transparent: true, opacity: 0.3, depthWrite: false })); g.add(p); steam.push({ p, a: R() * 6.28, d: R() * r * 0.7, ph: R() }); }
   g.userData.tick = (t) => {
     for (const q of veg) { const u = (t - q.t) / 0.55; q.v.visible = u >= 0; if (u < 1) q.v.position.set(q.x, r * 0.75 + (1 - u * u) * 18, q.z); else q.v.position.set(q.x, r * 0.72 + Math.sin(t * 3 + q.x) * 0.25, q.z); q.v.rotation.set(u < 1 ? u * 3 : 0.3, q.x, u < 1 ? u * 2 : 1.3); }
-    const c = (t - cheeseAt) / 0.7; cheese.visible = c >= 0; cheese.position.set(1.5, c < 1 ? r * 0.75 + (1 - c * c) * 20 : r * 0.75 + Math.sin(t * 2.4) * 0.3, 1); cheese.rotation.y = t;
-    for (const s of steam) { const u = (t * 0.25 + s.ph) % 1; s.p.position.set(Math.cos(s.a) * s.d + Math.sin(t + s.a) * u * 2, r * 0.8 + u * 14, Math.sin(s.a) * s.d); s.p.scale.setScalar(0.5 + u * 2); s.p.material.opacity = 0.15 * (1 - u); }
+    const c = (t - cheeseAt) / 0.7; cheese.visible = c >= 0; cheese.position.set(0, c < 1 ? r * 0.75 + 2.2 + (1 - c * c) * 20 : r * 0.75 + 2.2 + Math.sin(t * 2.4) * 0.3, r * 0.3); cheese.rotation.y = c < 1 ? (1 - c) * 9 : Math.sin(t * 1.6) * 0.25;
+    for (const s of steam) { const u = (t * 0.25 + s.ph) % 1; s.p.position.set(Math.cos(s.a) * s.d + Math.sin(t + s.a) * u * 2, r * 0.8 + u * 14, Math.sin(s.a) * s.d); s.p.scale.setScalar(2 + u * 5); s.p.material.opacity = 0.34 * Math.sin(Math.PI * u); }
     g.children.forEach((o) => { if (o.userData.fl !== undefined) o.scale.y = 0.8 + 0.35 * Math.sin(t * 14 + o.userData.fl * 2.1); });
   };
   g.userData.tick(0);
@@ -210,7 +223,7 @@ export function ogreBroth({ r = 9, drops = [], cheeseAt = 1e9, seed = 5 } = {}) 
 
 export function sneezeGust({ at = 1, n = 110, spread = 26, seed = 12 } = {}) {
   const g = new THREE.Group(), R = rng(seed);
-  const air = new THREE.InstancedMesh(ball(0.5, 0.45, 0.45, 3.4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false }), n), leaves = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.0, 0.6), new THREE.MeshStandardMaterial({ color: 0xc98a34, side: THREE.DoubleSide }), 70);
+  const air = new THREE.InstancedMesh(ball(0.5, 0.24, 0.24, 3.6), new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.4, depthWrite: false }), n), leaves = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.0, 0.6), new THREE.MeshStandardMaterial({ color: 0xc98a34, side: THREE.DoubleSide }), 70);
   const A = Array.from({ length: n }, () => [(R() - 0.5), (R() - 0.5), 0.5 + R(), R() * 0.25]), B = Array.from({ length: 70 }, () => [(R() - 0.5), R(), 0.4 + R(), R() * 6.28]);
   g.add(air); g.add(leaves); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), sc = new THREE.Vector3();
   g.userData.tick = (t) => {
