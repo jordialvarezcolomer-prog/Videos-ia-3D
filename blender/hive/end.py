@@ -2,7 +2,7 @@
 usage: python end.py build | still out W spp t… | seq out W spp first last step   (t = seconds inside the act)"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room import *
-CUTS_E = [(0, 3.2, 'E1'), (3.2, 4.8, 'E2'), (4.8, 8.01, 'E3')]
+CUTS_E = [(0, 3.2, 'E1'), (3.2, 4.8, 'E2'), (4.8, 6.2, 'E3'), (6.2, 8.01, 'E4')]
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'caption.ttf')
 
 def bridge(b, p0, p1, sag, w, wood=0, rope=1):
@@ -56,7 +56,10 @@ def sign():
 
 def mayor():
     def extra(b, ms):
-        n = len(ms); ms += [mt('mgold', '#ffbe10', .25, .1), mt('mbelt', '#a8102c', .45, .05), mt('mwhite', '#f8f4ec', .6, .1), mt('mgem', '#20e0a0', .2, .5)]
+        n = len(ms); ms += [mt('mgold', '#ffbe10', .25, .1), mt('mbelt', '#a8102c', .45, .05), mt('mwhite', '#f8f4ec', .6, .1), mt('mgem', '#20e0a0', .2, .5), mt('mink', '#241008', .5), mt('mmouth', '#b81c14', .5, .1), mt('mblush', '#e88a78', .6)]
+        b.box((.515, 0, 3.55), (.05, .62, .9), n + 2, b=.02); b.tube([(.57, 0, 3.95), (.6, 0, 3.05)], [.09, .15], n, 8)
+        for s in (-1, 1): b.tube([(.575, s * .24 + .13 * sin(a), 4.62 + .09 * cos(a)) for a in np.linspace(-1.2, 1.2, 7)], .028, n + 4, 6); b.ball((.555, s * .4, 4.47), (.02, .1, .06), n + 6, 8, 6)
+        b.ball((.56, 0, 4.24), (.04, .17, .11), n + 5, 10, 8)
         for s in (-1, 1): b.tube([(.52, s * .95, 3.95), (.56, s * .2, 3.25)], .09, n, 8); b.box((0, s * .95, 4.02), (1.14, .42, .16), n, b=.05)
         for k in range(15): a = pi * k / 14; b.ball((.6, -.62 * cos(a), 3.85 - .95 * sin(a)), .11, n, 8, 6)
         b.ball((.62, 0, 2.82), (.12, .24, .28), n + 3, 12, 8); b.box((0, 0, 2.18), (1.06, 2.06, .34), n + 1, b=.05); b.box((.55, -.62, 1.92), (.3, .5, .55), n + 1, b=.08); b.box((.55, 0, 2.18), (.1, .42, .4), n, b=.04)
@@ -64,7 +67,7 @@ def mayor():
         for _ in range(46):
             r = random.Random(len(b.v)); b.ball((r.uniform(-.5, .32), r.uniform(-.6, .6), r.uniform(5.12, 5.38)), r.uniform(.17, .27), n + 2, 8, 6)
         for s in (-1, 1): b.box((-.12, s * .6, 4.75), (.8, .18, .5), n + 2, b=.08)
-    P = person('st_mayor', '#0e8a3c', '#0e8a3c', '#0a6e30', hair=None, extra=extra, shoe='#e8b014'); return P
+    P = person('st_mayor', '#0e8a3c', '#0e8a3c', '#0a6e30', hair=None, extra=extra, shoe='#e8b014', face=False); return P
 
 def queue():
     def hat_cone(col):
@@ -84,26 +87,37 @@ def queue():
          person('st_q4', '#ffc414', '#ffc414', '#2a1a10', hair='#4a2a12', extra=bee)]
     return L
 
+def hero():
+    def extra(b, ms):
+        n = len(ms); ms += [mt('hcream', '#f8e8c4', .6, .1), mt('hbrown', '#7a3c0c', .55, .05, .15), mt('hgold', '#ffbe10', .3, .1), mt('hink', '#241008', .5), mt('hleaf', '#58c41c', .5, .1)]
+        b.box((.515, 0, 3.15), (.05, .8, 1.7), n, b=.02); b.box((0, 0, 2.18), (1.06, 2.06, .34), n + 1, b=.05); b.box((.56, 0, 2.18), (.08, .4, .28), n + 2, b=.03)
+        for s in (-1, 1): b.box((.535, s * .6, 3.15), (.08, .22, 1.7), n + 1, b=.02); b.tube([(.6, s * .08, 4.73), (.6, s * .36, 4.86)], .04, n + 3, 6)
+        b.lathe([(.02, 0), (.26, .2), (.02, .62)], n + 4, 8, c=(-.35, -.35, 5.25))
+    return person('st_hero', '#22a81c', '#22a81c', '#8a4a10', hair='#a85410', extra=extra, shoe='#5a2c0c')
+
 def build_end():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     cam = bpy.data.cameras.new('cam'); c = bpy.data.objects.new('cam', cam); bpy.context.scene.collection.objects.link(c); bpy.context.scene.camera = c
     set_globals(0.0, 0.0, {'DLOW': 0.0, 'DHIGH': 0.0})
-    backdrop(.25); shell(); desk(); shelf(); giant(); lights(); bridges(); fence(); booth(); sign(); mayor(); queue()
+    backdrop(.25); shell(); desk(); shelf(); giant(); lights(); bridges(); fence(); booth(); sign(); mayor(); queue(); hero()
     bpy.data.objects['shelf'].location.y = 44
     for n in ('mug', 'notebook', 'fork', 'lamp'): show(bpy.data.objects[n], False)
     for name, loc, sc, seed in (('e1_tree', (6, 1, 0), 1.08, 11), ('tree_r', (16, -12.5, 0), .72, 31), ('tree_l', (15.5, 13.5, 0), .66, 47)): bonsai(name, sc, True, seed).location = loc
     for i, (y, s) in enumerate(((8.5, .52), (-9.5, .58), (.0, .40))): bonsai('sill%d' % i, s, i < 2, 21 + i).location = (28.6, y, .9)
-    o, W = ladybug('#e01810', '#1f9a3a'); o.name = 'e1_lady'; o.scale = (2.2,) * 3
-    wm = mt('ladywing', '#e8a8ff', .25, .35, .04)
-    for i, (p, s, _) in enumerate(W): p.name = 'e1_wing%d' % i; p.scale = (1.5, 1.9, 1.5); p.data.materials[0] = wm
+    o, W = ladybug('#e01810', '#1f9a3a'); o.name = 'e1_lady'; o.scale = (2.2,) * 3; o.data.materials[4] = mt('ladyhair', '#1c0e08', .6)
+    for i, (p, sd, _) in enumerate(W): p.name = 'e1_wing%d' % i; p.scale = (1.55, 1.35, 1.35)
+    b = M([mt('lbask', '#e89c14', .55, .08, .2), mt('lbask2', '#8a4a0c', .6, .05, .2), mt('lbseam', '#1c0806', .4)])
+    b.box((-.62, 0, 1.02), (.62, 1.0, .52), 0, b=.07); b.box((-.62, 0, 1.3), (.7, 1.08, .1), 1, b=.03); b.box((-.94, 0, 1.02), (.04, .16, .54), 1, b=.01)
+    for y in (-.38, .38): b.box((-.945, y, 1.02), (.04, .08, .54), 1, b=.01)
+    b.tube([(1.165 * cos(a), 0, .1 + .735 * sin(a)) for a in np.linspace(.35, pi - .02, 20)], .035, 2, 6); child(b, 'e1_ladybask', o)
 
 def pose_end(t):
-    s = next((n for a, b, n in CUTS_E if a <= t < b), 'E3'); t0, t1 = next((a, b) for a, b, n in CUTS_E if n == s); u = (t - t0) / (t1 - t0); cam = bpy.data.objects['cam']; O = bpy.data.objects
+    s = next((n for a, b, n in CUTS_E if a <= t < b), 'E4'); t0, t1 = next((a, b) for a, b, n in CUTS_E if n == s); u = (t - t0) / (t1 - t0); cam = bpy.data.objects['cam']; O = bpy.data.objects
     for o in O:
         if o.name.startswith('e1_') and o.parent is None: show(o, s == 'E1')
         if o.name.startswith('st_') and o.parent is None: show(o, s != 'E1')
-    G, H = O['giant'], O['g_head']; show(G, s == 'E3' and t > 6.0); G.rotation_euler = (0, 0, pi)
-    for n in FACES: show(O['gf_' + n], s == 'E3' and t > 6.0 and n == 'wow')
+    G, H = O['giant'], O['g_head']; show(G, s == 'E4'); G.rotation_euler = (0, 0, pi)
+    for n in FACES: show(O['gf_' + n], s == 'E4' and n == 'wow')
     B, M_, Sg = O['st_booth'], O['st_mayor'], O['st_sign']; Q = [O['st_q%d' % i] for i in range(1, 5)]
     arm = lambda P, k: O[P.name + k]
     if s == 'E1':
@@ -111,19 +125,27 @@ def pose_end(t):
         L = O['e1_lady']; L.location = L3((-5.5, 5.6, 10.0), (-2.0, 3.6, 11.6), u) + V3(0, 0, .35 * sin(t * 4)); L.rotation_euler = (.08 * sin(t * 3), -.08, -.22)
         for i in range(2): w = O['e1_wing%d' % i]; sd = -1 if i == 0 else 1; w.rotation_euler = (sd * (.75 + .35 * sin(t * 38)), -.45, sd * 1.75)
     for q in Q: show(q, s == 'E3')
+    Hr = O['st_hero']; show(Hr, s == 'E4'); Hr.scale = (1.2,) * 3; B.scale = (1, 1, .9 if s == 'E2' else 1); M_.scale = (1.06 if s == 'E2' else 1,) * 3
     if s == 'E2':
         Sg.location = (6, 30, 0); show(Sg, False)
         B.location = (2.0, 0, 0); M_.location = (-7.0, 0, 0); M_.rotation_euler = (0, 0, pi); b_ = .12 * sin(t * 7)
         arm(M_, 'armL').rotation_euler = (1.2 + b_, -.25, 0); arm(M_, 'armR').rotation_euler = (-1.2 - b_, -.25, 0)
-        aim(cam, L3((-22, 0, 7.0), (-20.3, 0, 6.6), ease(u)), (-7, 0, 3.9), .5, .59, 40, 0)
+        aim(cam, L3((-22, 0, 3.4), (-20.3, 0, 3.4), ease(u)), (-7, 0, 3.9), .5, .59, 40, 0)
+    if s in ('E3', 'E4'):
+        B.location = (3.0, -7.5, 0); Sg.location = (-2.0, .8, 0)
+        v = ease((t - 4.8) / 3.2)
+        aim(cam, L3((-42, 1, 15.0), (-39, 1.5, 14.0), v), (-3, -.6, 5.4), .5, .53, 41, 0)
     if s == 'E3':
-        B.location = (3.0, -7.5, 0); Sg.location = (-2.0, .8, 0); M_.location = (-4.5, -5.4, 0); M_.rotation_euler = (0, 0, pi - .2)
-        k = ease((t - 4.8) / 2.2)
-        for i, (q, y) in enumerate(zip(Q, (7.0, 4.4, 1.8, -.8))):
-            q.location = (-9.5 + .9 * k + .25 * i, y - .5 * k, .09 * abs(sin(t * 6 + i * 1.7))); q.rotation_euler = (0, 0, -.12 * i)
+        M_.location = (-4.5, -5.4, 0); M_.rotation_euler = (0, 0, pi - .2); k = ease(u)
+        for i, (q, y) in enumerate(zip(Q, (6.6, 4.3, 2.0, -.3))):
+            q.location = (-8.0 + .12 * i, y - .9 * k, .09 * abs(sin(t * 6 + i * 1.7))); q.rotation_euler = (0, 0, -pi / 2 - .22)
         arm(M_, 'armR').rotation_euler = (-1.0, -.5 - .25 * sin(t * 6), 0); arm(M_, 'armL').rotation_euler = (.35, -.9 - .2 * sin(t * 6 + 1), 0)
-        G.scale = (1.3,) * 3; G.location = (23, 6.4, -24 + 23.0 * ease((t - 6.0) / 1.0)); H.rotation_euler = (.08 * sin(t * 2), .08, -.12)
-        aim(cam, L3((-42, 1, 15.0), (-39, 1.5, 14.0), ease(u)), (-3, -.6, 5.4), .5, .53, 41, 0)
+    if s == 'E4':
+        M_.location = (-6.0, -4.0, 0); M_.rotation_euler = (0, 0, pi - .2)
+        arm(M_, 'armR').rotation_euler = (-.6, -.2, 0); arm(M_, 'armL').rotation_euler = (.35, -.9 - .2 * sin(t * 6), 0)
+        Hr.location = (-13.4, .9, .12 * abs(sin(t * 8))); Hr.rotation_euler = (0, 0, pi); w = ease((t - 6.5) / .35); j = .2 * sin(t * 11)
+        arm(Hr, 'armL').rotation_euler = (.5 + (1.9 + j) * w, -.2, 0); arm(Hr, 'armR').rotation_euler = (-.5 - (1.9 + j) * w, -.2, 0)
+        G.scale = (1.68,) * 3; G.location = (23, 5.0, -35 + 29.0 * ease((t - 6.2) / .6)); H.rotation_euler = (.08 * sin(t * 2), .08, -.12)
 
 def frame_end(t, out, W, spp, thr=0):
     pose_end(t); cfg(W, spp, thr); c = bpy.context.scene.cycles; c.use_fast_gi = False; c.diffuse_bounces = max(2, c.diffuse_bounces); c.max_bounces = c.diffuse_bounces + 3; bpy.context.scene.render.filepath = out; t0 = time.time(); bpy.ops.render.render(write_still=True); print('FRAME', out, round(time.time() - t0, 1), flush=True)
