@@ -263,3 +263,9 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Lo que más transmite tamaño: plano cenital de la cara con casas al fondo, planos a ras de suelo con gente y el dedo/bota en cuadro, y la grúa final alejándose.
 - Render con Mesa (el doble de rápido que SwiftShader): `GL=mesa SS=2 xvfb-run -a -s "-screen 0 1920x1080x24" node tools/episode.mjs episodes/ogre-cold/episode.mjs --render --jobs 3 --music-db -8 --duck` → `renders/ogre-cold_final3.mp4`.
 - GTAO: sprites y materiales transparentes deben quedar fuera del pase de normales (si no, salen cuadros negros); ya está en `Stage.setPost`.
+
+## Colmena, acto 6 (habitación del gigante)
+- Entregado `hive-acto6-v2.mp4` (15 s, 450 fotogramas, Cycles; escena en `blender/hive/room.py`, post con `PART=room`).
+- Antes de entregar, comparar cada plano con la referencia: la primera versión tenía las tijeras sin mangos a la vista y la cara del gigante cortada por el borde.
+- Diferencias que quedan: pelo del gigante más oscuro, bonsái con menos casas en el tronco y hojas más pequeñas, último plano desde otro ángulo.
+- Pendientes: actos 8, 7, 4, 5, 2 y 3 del guion `episodes/hive-ref/GUION-90s.md`.
