@@ -121,11 +121,11 @@ def road_x(y):
     return math.sin(y * 0.09) * 2.5
 
 
-def ground(tone='green', road=True, width=2.3):
+def ground(tone='green', road=True, width=2.3, z=0.0):
     lawn = {'green': ('#8cc21f', '#b9d631', '#6da313'), 'gold': ('#c9a02a', '#e6c043', '#8f9a1e'),
             'dry': ('#b7741f', '#d59a35', '#8a5516')}[tone]
     m = mat('ground' + tone, lawn[0], .95, tex=tex_noise('gr' + tone, *lawn, cells=6, speck=.14), tile=.16, bump=.5, spec=.1)
-    mesh([(-600, -60, 0), (600, -60, 0), (600, 700, 0), (-600, 700, 0)], [(0, 1, 2, 3)], m)
+    mesh([(-600, -60, z), (600, -60, z), (600, 700, z), (-600, 700, z)], [(0, 1, 2, 3)], m)
     if road:
         dirt = mat('dirt', '#c4581f', .95, tex=tex_noise('dirt', '#b84a18', '#d97a34', '#8e3510', cells=10, speck=.2), tile=.3, bump=.7, spec=.1)
         edge = mat('dirte', '#9c5a1c', .95, tex=tex_noise('dirte', '#9a6a1c', '#b45a1e', '#7a8a18', cells=14, speck=.2), tile=.35, spec=.1)
