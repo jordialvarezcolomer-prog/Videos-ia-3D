@@ -289,3 +289,8 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 ## Colmena, acto 7 (SOS) — hecho
 - `blender/hive/sos.py` → `hive-acto7-v1.mp4` (10 s, 300 fotogramas, 1080p). Cortes en 1.9, 5.0, 6.6 y 7.9 s, como la referencia.
 - Diferencias pendientes: calle menos detallada arriba, setas de las letras más pálidas y lisas, gente de la plataforma algo más grande y oscura.
+
+## Colmena, acto 4 (ataque) — hecho
+- `blender/hive/canopy.py` + `mayor.py` → `hive-acto4-v1.mp4` (15 s, 450 fotogramas, 1080p). Cortes en 2.2, 5.0, 7.2, 9.6 y 12.0 s.
+- Polvo: el grano de ruido en bolas pequeñas parece palomitas; para polvo lejano usar neblina suave (`grain=False`).
+- Diferencias pendientes: follaje más plano y uniforme, escamas de la bellota más redondas, hojas de metal sin mangos rojos, casa sin partirse de forma visible.
