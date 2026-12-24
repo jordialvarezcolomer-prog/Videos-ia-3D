@@ -92,7 +92,7 @@ export const SEGMENTS = [
     c.g(2.75, { mouth: 0, scrunch: 0, headX: 0 });
     c.roof(c.loc(2.25));
     c.prop('boom', { type: 'sneezeBoom', at: add(MOUTH, 0, 6, 0), rx: -P / 2 + 0.3, opts: { at: c.loc(sneeze), size: 58 } });
-    c.gust('gust', sneeze, add(MOUTH, 0, 5, 0), 0, { spread: 22, n: 220 }, { rx: -P / 2 + 0.3, scale: 2.8 });
+    c.gust('gust', sneeze, add(MOUTH, 0, 5, 0), 0, { spread: 22, n: 220, leaf: 0.45 }, { rx: -P / 2 + 0.3, scale: 2.8 });
     [[-72, -150], [-66, -170], [-46, -142], [-74, -161]].forEach(([x, z], i) => { c.cast('v' + i, villager(i + 3), [x, z], [-110, -190]); c.at(2.3, 'v' + i, 'express', 'shock'); c.at(2.3 + i * 0.06, 'v' + i, 'play', i === 1 ? 'panicArms' : 'reactShock'); });
     c.shot(0, [0, 520, 205], [0, 430, 150], [0, 0, -12], [0, 0, -30], { fov: 46, handheld: 0.3 });
     c.shot(1.1, add(NOSE, 0, 128, 70), add(NOSE, 0, 112, 56), add(NOSE, 0, -10, -8), add(NOSE, 0, -8, -10), { fov: 42, handheld: 0.4 });
@@ -211,7 +211,7 @@ export const SEGMENTS = [
     c.g(boom - 0.02, { mouth: 0.8, headX: -0.3 }); c.g(boom + 0.14, { mouth: 1, headX: 0.45 }); c.g(boom + 1.3, { mouth: 0, headX: 0.12, scrunch: 0, eyes: 0.8 });
     c.mill([[0, 4], [0.5, 1.2], [1.1, 0]], MILL_LAP); c.roof(c.loc(t11 + 0.25), BAKERY_SIT);
     c.prop('boom', { type: 'sneezeBoom', at: add(MOUTH_S, 0, 0, 9), rx: 0.3, opts: { at: c.loc(boom), size: 95 } });
-    c.gust('gust', boom, add(MOUTH_S, 0, 0, 8), 0, { spread: 26, n: 380 }, { rx: 0.42, scale: 4.6 });
+    c.gust('gust', boom, add(MOUTH_S, 0, 0, 8), 0, { spread: 26, n: 380, leaf: 0.22 }, { rx: 0.42, scale: 4.6 });
     c.prop('snot', { type: 'mucusRain', at: [0, 0, 26], opts: { at: c.loc(boom + 0.25), area: [74, 60], height: 70, n: 170, center: [0, 26] } });
     [[-24, 14], [-18, 26], [22, 18], [28, 34], [19, 44], [-26, 40]].forEach(([x, z], i) => { c.skin('r' + i, villager(i + 1), [x, z], [0, -26], {}, 'sit'); c.at(boom, 'r' + i, 'express', 'shock'); c.at(boom + 0.5 + i * 0.07, 'r' + i, 'play', i % 2 ? 'panicArms' : 'reactShock'); });
     [[-60, 132], [-86, 134]].forEach(([x, z], i) => { c.cast('v' + i, villager(i + 3), [x, z], [-110, 180]); c.at(t11 + 0.2, 'v' + i, 'express', 'shock'); c.at(t11 + 0.2 + i * 0.08, 'v' + i, 'play', 'reactShock'); });
@@ -258,7 +258,7 @@ export const SEGMENTS = [
     c.prop('yarn', { type: 'yarnBalls', at: [0, 33, 6], scale: 1.5, opts: { n: 14, spread: 6 } }); c.at(t19 - 0.05, null, 'propShow', 'yarn', false);
     c.prop('strip', { type: 'knitStrip', at: [-36, 45.6, 15], opts: { len: 70, w: 8, from: c.loc(t17), to: c.loc(knit) } }); c.at(knit - 0.05, null, 'propShow', 'strip', false);
     const neck = headPoint(0, 6.3, 0.6, 'sit');
-    c.gust('gust', puff, add(MOUTH_S, 0, 0, 8), 0, { spread: 18, n: 200 }, { rx: 0.25, scale: 3 });
+    c.gust('gust', puff, add(MOUTH_S, 0, 0, 8), 0, { spread: 18, n: 200, leaf: 0.3 }, { rx: 0.25, scale: 3 });
     c.prop('scarfFly', { type: 'flyingScarf', at: add(neck, 0, -2, 4), ry: -2.5, scale: 2.7, opts: { at: c.loc(puff + 0.07) } });
     // hot water bottles all over him, then every barrel in town
     [[-25, 14, 1], [24, 26, 2], [-28, 44, 3], [27, 8, 4]].forEach(([x, z, sd], i) => { c.prop('bt' + i, { type: 'hotBottles', at: [x, bodyTop(x, z, 'sit') + 1.2, z], ry: i * 0.7, scale: 1.25, opts: { n: 26, spread: 6, seed: sd }, hidden: true }); c.at(t19 + i * 0.22, null, 'propShow', 'bt' + i, true); });
@@ -294,7 +294,7 @@ export const SEGMENTS = [
     [[-21, 12], [-18, -15], [0, -23], [20, -13], [22, 9], [11, 21], [-8, 23], [-25, -2]].forEach(([x, z], i) => { c.cast('v' + i, villager(i), [sx + x, sz + z], [sx, sz]); c.at(t22 + i * 0.07, 'v' + i, 'express', 'happy'); c.at(t23 + i * 0.09, 'v' + i, 'play', 'point'); c.at(onions + i * 0.07, 'v' + i, 'play', 'cheer'); c.at(cheese, 'v' + i, 'express', 'surprise'); c.at(cheese + 0.3 + i * 0.05, 'v' + i, 'overlay', 'clap'); });
     c.crowd('crowd', 46, [sx - 32, sz - 28, sx + 30, sz + 32], [sx, sz], { clear: [[sx, sz, 26]] });
     c.prop('ladle', { type: 'ladle', at: [sx - 14, 34, sz - 10], ry: P / 2, scale: 3.4, opts: {} });
-    c.at(t25, null, 'propPath', 'ladle', [[0, 44, 84, 80], [one - t25 + 0.05, MOUTH_S[0] + 1, MOUTH_S[1] - 4, MOUTH_S[2] + 12], [one - t25 + 0.9, MOUTH_S[0], MOUTH_S[1] - 2, MOUTH_S[2] + 8]]);
+    c.at(t25, null, 'propPath', 'ladle', [[0, MOUTH_S[0] + 16, MOUTH_S[1] - 22, MOUTH_S[2] + 34], [one - t25 + 0.05, MOUTH_S[0] + 1, MOUTH_S[1] - 4, MOUTH_S[2] + 12], [one - t25 + 0.9, MOUTH_S[0], MOUTH_S[1] - 2, MOUTH_S[2] + 8]]);
     c.snow([sx, 30, sz + 6], [110, 60, 110], 700, 1.3, 10); c.snow([0, 130, 40], [150, 100, 150], 800, 1.5, 11);
     c.shot(t22, [sx - 74, 50, sz + 56], [sx - 56, 40, sz + 40], [sx + 6, 10, sz - 8], [sx + 4, 10, sz - 6], { fov: 60 });
     c.shot(pot - 0.2, [sx - 40, 30, sz + 32], [sx - 34, 27, sz + 26], [sx, 10, sz], [sx, 11, sz], { fov: 54 });
@@ -341,7 +341,7 @@ export const SEGMENTS = [
     const boom = TW(27, 0) + 0.08, t28 = T(28), spun = TW(28, 2), week = TW(28, 7);
     c.g(boom - 0.02, { mouth: 0.85, headX: -0.3, sail: 1 }); c.g(boom + 0.12, { mouth: 1, headX: 0.5 }); c.g(boom + 0.14, { sail: 0 }); c.g(boom + 1.3, { mouth: 0, headX: 0.05, eyes: 1, scrunch: 0, smile: 1.3, sad: 0, red: 0.35 });
     c.prop('boom', { type: 'sneezeBoom', at: add(MOUTH_S, 0, 0, 9), rx: 0.35, opts: { at: c.loc(boom), size: 120 } });
-    c.gust('gust', boom, add(MOUTH_S, 0, 0, 8), 0, { spread: 30, n: 360 }, { rx: 0.45, scale: 4.8 });
+    c.gust('gust', boom, add(MOUTH_S, 0, 0, 8), 0, { spread: 30, n: 360, leaf: 0.2 }, { rx: 0.45, scale: 4.8 });
     c.prop('snot', { type: 'mucusRain', at: [0, 0, 26], opts: { at: c.loc(boom + 0.2), area: [74, 60], height: 60, n: 130, seed: 3, center: [0, 26] } });
     c.mill([[0, 0], [c.loc(boom) + 0.3, 9], [c.loc(t28), 15], [c.loc(week) + 0.6, 11]], MILL_LAP); c.roof(-9, BAKERY_SIT);
     [[-19, 26], [-33, 24], [-20, 48], [-33, 46], [22, 24]].forEach(([x, z], i) => { c.skin('v' + i, villager(i + 1), [x, z], [-27, 36], {}, 'sit'); c.at(boom, 'v' + i, 'express', 'shock'); c.at(spun, 'v' + i, 'express', 'joy'); c.at(spun + i * 0.08, 'v' + i, 'play', 'cheer'); c.at(week + i * 0.07, 'v' + i, 'play', 'cheer'); });

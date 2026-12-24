@@ -221,11 +221,11 @@ export function ogreBroth({ r = 9, drops = [], cheeseAt = 1e9, seed = 5 } = {}) 
   return g;
 }
 
-export function sneezeGust({ at = 1, n = 110, spread = 26, seed = 12 } = {}) {
+export function sneezeGust({ at = 1, n = 110, spread = 26, seed = 12, leaf = 1 } = {}) {
   const g = new THREE.Group(), R = rng(seed);
   const air = new THREE.InstancedMesh(ball(0.5, 0.24, 0.24, 3.6), new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.4, depthWrite: false }), n), leaves = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.0, 0.6), new THREE.MeshStandardMaterial({ color: 0xc98a34, side: THREE.DoubleSide }), 70);
   const A = Array.from({ length: n }, () => [(R() - 0.5), (R() - 0.5), 0.5 + R(), R() * 0.25]), B = Array.from({ length: 70 }, () => [(R() - 0.5), R(), 0.4 + R(), R() * 6.28]);
-  g.add(air); g.add(leaves); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), sc = new THREE.Vector3();
+  g.add(air); g.add(leaves); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(leaf, leaf, leaf), sc = new THREE.Vector3();
   g.userData.tick = (t) => {
     g.visible = t >= at && t < at + 1.8;
     A.forEach(([x, y, sp, dl], i) => { const u = Math.max(0, t - at - dl), k = u > 0 && u < 1.1 ? 1 - u / 1.1 : 0; v.set(x * spread * u * 1.3, y * spread * 0.6 * u - u * u * 3, sp * u * 62); m4.compose(v, q.identity(), sc.setScalar(k * 1.3)); air.setMatrixAt(i, m4); });

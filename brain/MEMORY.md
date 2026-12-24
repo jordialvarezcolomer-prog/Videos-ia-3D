@@ -273,3 +273,9 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 ## Big Mouth v2 (diciembre 2026)
 - Pedido del usuario: personajes estilo Roblox 3D como la referencia, mucha más calidad, casas como las de la referencia, todo a lo grande y movimientos fluidos.
 - Hecho en Blender (EEVEE) en `episodes/lantern/v2/`; salida `renders/big_mouth_v2.mp4` (77,5 s, 1080×1920, 30 fps, sin audio). Narración y captions palabra a palabra quedan para después.
+
+### The Ogre's Cold v4 (feedback: "humano pero como PERSONAJE, no 100 % humano; NINGUNA casa encima; viven en su piel; todo lo que dice la narración pasa sobre su piel")
+- El gigante es un personaje humano estilo película de animación: corpulento, nariz grande, orejas puntiagudas, piel lisa pintada, pelo/barba/cejas pelirrojos en volúmenes, pantalón remendado. Se genera con `tools/giant/build_giant.py` (base CC0 de MakeHuman desde pip/npm) → `src/assets/giant_data.js`; rig y gestos en `props_giant.js` (`realGiant`), altura de su piel en `giant_shape.js` (`bodyTop`, `headPoint`).
+- Primera imagen: visto desde arriba, rodeado de casas y sin nada encima (`gormHook`). Después la gente vive sobre él: saludan en su cara, saltan en la barriga, recortan sus cejas, el molino en su pecho (lo gira con un dedo), el alcalde aterriza en su barba (su "pajar"), mocos sobre la gente, en el río el pueblo sigue en sus muslos, Navidad en su pecho.
+- Lo que no le gustó antes: criatura demasiado poco humana (verde) y casas construidas sobre su cuerpo.
+- Salida: `renders/ogre-cold_final4.mp4`.
