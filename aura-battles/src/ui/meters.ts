@@ -18,9 +18,9 @@ export const meterAt = (f: number): Meter | null => {
     return { from: S.lock + 12, to: S.end - 8, L: { id: "rich", name: "BILLIONAIRE", val: p * 40000, pct: p }, R: { id: "cop", name: "OFFICER DAN", val: cv, pct: clamp(cv / 4000), bad: cv < 0, label: f > S.forfeit ? "FORFEIT" : undefined } };
   }
   if (f >= G.lock + 14 && f < G.throne + 22) {
-    const b = (f - G.dance) / G.beat, v = b <= 0 ? 0 : 10 ** (4 + Math.min(b, 13) * 0.42), inf = f >= G.freeze;
-    return { from: G.lock + 14, to: G.throne + 22, L: { id: "rich", name: "BILLIONAIRE", val: 40000 + keys(f, [[G.laugh + 12, 0], [G.laugh + 24, 5000]]), pct: b > 6 ? keys(f, [[G.dance + 6 * G.beat, 0.98], [G.freeze, 0.05]]) : 0.98 }, R: { id: "granny", name: "GRANDMA", val: inf ? Infinity : v, pct: clamp(b / 13), label: inf ? "TOWN CHAMPION" : undefined }, burst: G.freeze };
+    const b = (f - G.dance) / G.beat, v = b <= 0 ? 0 : f >= G.dance + 13.6 * G.beat ? NaN : 10 ** keys(b, [[0, 1], [1, 2], [3, 2.7], [5, 3], [7.8, 3.2], [8.2, 4], [9.8, 4.5], [10.2, 6], [11.3, 7], [11.8, 9], [13.6, 9.9]]), inf = f >= G.freeze;
+    return { from: G.lock + 14, to: G.throne + 22, L: { id: "rich", name: "BILLIONAIRE", val: 40000 + keys(f, [[G.laughed + 3, 0], [G.laughed + 12, 5000]]), pct: b > 6 ? keys(f, [[G.dance + 6 * G.beat, 0.98], [G.freeze, 0.05]]) : 0.98 }, R: { id: "granny", name: "GRANDMA", val: inf ? Infinity : v, pct: clamp(b / 13), label: inf ? "TOWN CHAMPION" : undefined }, burst: G.freeze };
   }
   return null;
 };
-export const fmt = (v: number) => (v === Infinity ? "∞" : Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(1) + "B" : Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1) + "M" : (v > 0 ? "+" : "") + Math.round(v).toLocaleString("en-US"));
+export const fmt = (v: number) => (Number.isNaN(v) ? "ERROR" : v === Infinity ? "∞" : Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(1) + "B" : Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1) + "M" : (v > 0 ? "+" : "") + Math.round(v).toLocaleString("en-US"));

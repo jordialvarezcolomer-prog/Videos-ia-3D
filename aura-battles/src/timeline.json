@@ -1,8 +1,8 @@
 {
-  "fps": 30, "duration": 1890,
-  "hook": {"start": 0, "land": 45, "twerk": 40, "twerkBeat": 13, "twerkBeats": 4, "drop": 100, "launch": 132, "end": 178},
-  "r1": {"wheel": 178, "lock": 224, "flex": 250, "dogIn": 362, "dance": 401, "beat": 13, "beats": 12, "end": 557, "collapse": 557, "flexBeat": 14, "flexBeats": 8},
-  "r2": {"wheel": 596, "lock": 624, "strut": 648, "cringe": 699, "flip": 771, "slam": 804, "pigeon": 831, "getup": 879, "launch": 921, "end": 988},
-  "semi": {"wheel": 988, "lock": 1016, "cash": 1036, "dance": 1074, "beat": 14, "beats": 12, "cop": 1242, "copy": 1276, "crack": 1318, "forfeit": 1352, "end": 1394},
-  "final": {"wheel": 1394, "lock": 1431, "laugh": 1452, "toss": 1494, "dance": 1530, "beat": 12, "beats": 20, "freeze": 1734, "bow": 1770, "throne": 1806, "wink": 1836, "rise": 1860, "end": 1890}
+  "fps": 30, "duration": 1920,
+  "hook": {"start": 0, "land": 45, "twerk": 40, "twerkBeat": 13, "twerkBeats": 6, "drop": 126, "launch": 160, "end": 200},
+  "r1": {"wheel": 200, "lock": 228, "flex": 250, "dogIn": 362, "dance": 401, "beat": 13, "beats": 12, "end": 566, "collapse": 566, "flexBeat": 14, "flexBeats": 8, "mogged": 538},
+  "r2": {"wheel": 605, "lock": 628, "strut": 650, "cringe": 692, "flip": 765, "slam": 798, "pigeon": 831, "getup": 879, "launch": 945, "end": 988, "negative": 909},
+  "semi": {"wheel": 988, "lock": 1008, "cash": 1036, "dance": 1074, "beat": 14, "beats": 12, "cop": 1242, "copy": 1276, "crack": 1318, "forfeit": 1352, "end": 1394, "pct": 1200},
+  "final": {"wheel": 1394, "lock": 1431, "laugh": 1452, "toss": 1500, "dance": 1536, "beat": 12, "beats": 20, "freeze": 1740, "bow": 1770, "throne": 1806, "wink": 1868, "rise": 1890, "end": 1920, "laughed": 1480}
 }

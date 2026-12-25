@@ -40,8 +40,8 @@ def saw(m, d, a=.005, k=3., cut=5200): t = tt(d); return filt(sum(((t*hz(m)*2**(
 def brass(m, d, k=1.4): t = tt(d); v = 1+.004*np.sin(2*np.pi*5.4*t)*np.clip(t*3-.6, 0, 1); ph = 2*np.pi*np.cumsum(hz(m)*v*(1-.03*np.exp(-t*30)))/SR; b = np.clip(t/.05, 0, 1); return sum(np.sin(ph*h)/h**(1.15+.5*(1-b)) for h in range(1, 13))*np.minimum(1, t/.02)*np.exp(-t*k)*np.minimum(1, (d-t)/.03)*.5
 def chop(m, d=.16, v='a'): t = tt(d); s = sum(np.sin(2*np.pi*hz(m)*h*t) for h in range(1, 26)); F = dict(a=(800, 1250), o=(480, 860), i=(330, 2300))[v]; return sum(filt(s, f*.84, f*1.16) for f in F)*env(d, .008, 7)*.22
 riser = lambda d: (lambda t: filt(noise(d), 700, 9000)*(t/d)**2.4*.6 + .3*np.sin(2*np.pi*(180*t+520*t**3/(3*d*d)*2))*(t/d)**2)(tt(d))
-# ── storytelling bed: the user's own fixed song (episodes/in-this-town/music.mp3). It pauses for every dance and picks up where it left off
-SONG = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', ROOT+'/../episodes/in-this-town/music.mp3', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, '<f4').reshape(-1, 2).astype(float)
+# ── storytelling bed: the user's own background song (assets/story.mp3). It pauses for every dance and picks up where it left off
+SONG = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', ROOT+'/assets/story.mp3', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, '<f4').reshape(-1, 2).astype(float)
 pos = 0
 def story(name, a, b, gain=1.4, cut=.012):
     global pos
@@ -57,14 +57,14 @@ def hey(d=.3): return sum(chop(m, d, v)*g for m, v, g in ((45, 'o', 1), (48, 'a'
 def strings(s, at, q, root, g=.2, n=4):
     for e in range(n): s.add(at+e*q/n, saw(root+(0, 0, 7, 0, 8, 7, 3, 0)[e % 8 if n == 8 else e], q/n*1.05, k=7, cut=2600), g*(1.25 if e == 0 else 1), .35 if e % 2 else -.35)
 def twerkbeat(a, beats, fr):  # two bass bounces per beat, one for each shake; taiko under it, big stab on the side pop
-    q = sec(fr); s = Track(beats*q); r = [29, 29, 32, 27]
+    q = sec(fr); s = Track(beats*q); r = [29, 29, 32, 27, 29, 29]
     for b in range(beats):
         at = b*q; s.add(at, taiko(), 1.0); s.add(at, kick(), .8)
         for e in range(2): s.add(at+e*q/2, b808(r[b]+12*e, q*.46, 3.6, 9 if e else -7), .95)
         s.add(at+q/2, clap(), .75); s.add(at+q*.75, taiko(95, .3), .5); strings(s, at, q, 53+r[b]-29, .24)
         for e in range(4): s.add(at+e*q/4, hat(.04), .28, .3)
         if b % 2: s.add(at+q/2, hey(), 1.3)
-        if b == 3: [s.add(at, horn(m, q*.95), .5) for m in (53, 60, 65)]; s.add(at, taiko(50, 1.), 1.2)
+        if b == beats-1: [s.add(at, horn(m, q*.95), .5) for m in (53, 60, 65)]; s.add(at, taiko(50, 1.), 1.2)
     s.verb(.08).save('twerk_bounce', a, .78, 1.6)
 def robotbeat(a, beats, fr):  # mechanical march: a servo turns, metal locks on the beat, then silence for the held pose
     q = sec(fr); s = Track(beats*q); r = [29, 29, 32, 32, 34, 34, 27, 28]
@@ -161,8 +161,8 @@ clang = sum(np.sin(2*np.pi*f*tt(.8))*np.exp(-tt(.8)*k) for f, k in ((523, 6), (8
 cheer = (lambda t: sum(filt(noise(2.2)*(1+.6*np.sin(2*np.pi*(3+i)*t+i)), f*.8, f*1.25) for i, f in enumerate((520, 900, 1500, 2600)))*np.minimum(1, t/.18)*np.exp(-np.maximum(0, t-.7)*2.1))(tt(2.2))
 wood = marimba(86, .12)+.4*marimba(98, .12); step = filt(noise(.09), 120, 1600)*np.exp(-tt(.09)*45)
 H, A, B, S, G = T['hook'], T['r1'], T['r2'], T['semi'], T['final']
-story('story_hook', 0, H['twerk']); twerkbeat(H['twerk'], H['twerkBeats'], H['twerkBeat']); story('story_r1', H['end']-14, A['flex']); robotbeat(A['flex'], A['flexBeats'], A['flexBeat']); story('story_dog', A['dogIn'], A['dance']-1)
-dogbeat(A['dance'], A['beats'], A['beat']); story('story_r2', B['wheel'], B['cringe']); story('story_semi', S['wheel'], S['dance']); phonk(S['dance'], S['beats'], S['beat']); story('story_cop', S['cop'], S['crack']); story('story_final', S['forfeit']+6, G['toss'])
+story('story_hook', 0, H['twerk']); twerkbeat(H['twerk'], H['twerkBeats'], H['twerkBeat']); story('story_r1', H['end']-8, A['flex']); robotbeat(A['flex'], A['flexBeats'], A['flexBeat']); story('story_dog', A['dogIn'], A['dance']-1)
+dogbeat(A['dance'], A['beats'], A['beat']); story('story_r2', B['wheel'], B['cringe']); story('story_semi', B['getup'], S['dance']); phonk(S['dance'], S['beats'], S['beat']); story('story_cop', S['cop'], S['crack']); story('story_final', S['forfeit']+6, G['toss'])
 granny(G['dance'], G['beat'], G); story('story_end', G['bow'], G['end'])
 fx('whoosh', whoosh(), 2, .7); fx('buzz', buzz, H['drop']-6, .55); fx('boom', boom, H['launch'], .7); fx('boing', boing, H['launch'], .75); fx('slip', slip, H['launch']+4, .3)
 for r, s0 in ((A, 'wheel'), (B, 'wheel'), (S, 'wheel'), (G, 'wheel')):   # ticks follow the wheel's real angle, slowing into the lock
@@ -180,12 +180,22 @@ fx('boom', boom, A['dance']+8*A['beat'], .7); fx('glass', glass, A['dance']+8*A[
 fx('tromb', tromb, A['collapse'], .5); fx('thud', thud, A['collapse']+22, .8)
 fx('scratch', scratch, B['cringe']-3, .8)
 for i in range(5): fx('wood', wood, B['cringe']+i*15, .42)
-fx('slip', slip, B['flip']+8, .4); fx('fall', fall, B['slam']-17, .35); fx('thud', thud, B['slam'], 1.); fx('boom', boom, B['slam'], .45); fx('coo', coo, B['pigeon']+13, .6); fx('buzz', buzz, B['getup']+2, .6); fx('buzz', buzz, B['getup']+24, .5); fx('tromb', tromb, B['launch']+12, .6); fx('boing', boing, B['launch'], .8); fx('boom', boom, B['launch'], .6)
+fx('slip', slip, B['flip']+8, .4); fx('fall', fall, B['slam']-17, .35); fx('thud', thud, B['slam'], 1.); fx('boom', boom, B['slam'], .45); fx('coo', coo, B['pigeon']+13, .6); fx('buzz', buzz, B['negative'], .6); fx('tromb', tromb, B['launch']+12, .6); fx('boing', boing, B['launch'], .8); fx('boom', boom, B['launch'], .6)
 fx('whoosh', whoosh(), S['cash']+4, .6); fx('zap', zap, S['cash']+7, .55); fx('zap', zap, S['cash']+22, .4); [fx(f'ding{i}', ding(75+i), S['cash']+14+i*4, .3) for i in (1, 3, 5)]
 [fx('zap', zap, S['dance']+b*S['beat'], .22) for b in (0, 4, 8)]; fx('cheer', cheer, S['dance']+10*S['beat'], .35)
 fx('crack', crack, S['crack']-1, 1.); fx('scratch', scratch, S['crack']+1, .45); fx('tromb', tromb, S['crack']+20, .45)
-[fx(f'ding{i}', ding(75+i), G['laugh']+12+i*2, .32) for i in (1, 3, 5)]; fx('riser', riser(sec(G['dance']-G['toss']-1)), G['toss'], .8); fx('whoosh', whoosh(), G['toss']+10, .6); fx('clang', clang, G['dance'], .5); fx('boom', boom, G['dance'], .75)
-[fx(f'ding{min(7, 1+i)}', ding(76+i), G['dance']+b*G['beat'], .22) for i, b in enumerate((1, 3, 5, 7, 9, 11, 13))]
+[fx(f'ding{i}', ding(75+i), G['laughed']+3+i*2, .32) for i in (1, 3, 5)]; fx('riser', riser(sec(G['dance']-G['toss']-1)), G['toss'], .8); fx('whoosh', whoosh(), G['toss']+10, .6); fx('clang', clang, G['dance'], .5); fx('boom', boom, G['dance'], .75)
+[fx(f'ding{min(7, 1+i)}', ding(76+i), G['dance']+b*G['beat'], .22) for i, b in enumerate((1, 3, 5, 8, 10, 11.6))]
 fx('whoosh', whoosh(), G['dance']+14*G['beat'], .6); fx('glass', glass, G['freeze'], .75); fx('boom', boom, G['freeze'], .8); fx('cheer', cheer, G['freeze']+10, .5); fx('cheer', cheer, G['throne'], .45); fx('ding7', ding(84), G['wink'], .6); fx('whoosh', whoosh(), G['rise']+4, .6)
+# ── the user's narration (assets/voice.mp3, words timed in assets/align.json) and how far the music steps back under it
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', ROOT+'/assets/voice.mp3', '-af', 'highpass=f=75,equalizer=f=3200:t=q:w=1.1:g=2.5,acompressor=threshold=-22dB:ratio=2.6:attack=6:release=90:makeup=2,loudnorm=I=-15:TP=-2:LRA=9', '-ar', str(SR), '-ac', '2', '-c:a', 'pcm_s16le', OUT+'/voice.wav'], check=True)
+talk = np.zeros(T['duration']+30)
+for w in json.load(open(ROOT+'/assets/align.json'))['words']: talk[int(w['t']*FPS):int(np.ceil(w['end']*FPS))+1] = 1
+for i in range(1, len(talk)-12):   # bridge the short breaths between words
+    if talk[i-1] and not talk[i] and talk[i:i+12].any(): talk[i] = 1
+talk = np.convolve(np.pad(talk, 3, mode='edge'), np.ones(7)/7, 'valid')
+json.dump(dict(music=[round(float(1-.76*v), 3) for v in talk[:T['duration']]], fx=[round(float(1-.6*v), 3) for v in talk[:T['duration']]]), open(ROOT+'/src/audio/duck.json', 'w'))
+cues.append(dict(file='audio/voice.wav', from_=0, gain=2.0))
+for c in cues: c['kind'] = 'voice' if 'voice' in c['file'] else 'fx' if 'sfx_' in c['file'] else 'music'; c['gain'] *= 1 if c['kind'] == 'voice' else .72
 for c in cues: c['from'] = c.pop('from_'); c['gain'] = round(c['gain']*.5, 3)   # headroom: the sum never clips, render.mjs masters to -14 LUFS
 json.dump(cues, open(ROOT+'/src/audio/cues.json', 'w'), indent=0); print(len(cues), 'cues', len(set(c['file'] for c in cues)), 'files')

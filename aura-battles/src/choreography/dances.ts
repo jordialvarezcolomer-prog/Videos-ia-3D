@@ -29,8 +29,8 @@ export const dogDance = (b: number) => dance(DOG, b, { bounce: 0.13, lag: 0.1 })
 // ───────── hook: the silly hip shake. Back to the crowd, hands on knees, two shakes per beat, a big side pop to finish ─────────
 export const TWERK_YAW = 2.3;
 export const twerkDance = (b: number): Pose => {
-  const n = Math.floor(b), last = clamp((b - 3) / 0.25), w = Math.sin(b * 4 * Math.PI) * (1 - last * 0.4), side = Math.sin(b * Math.PI) * 0.16 * (1 - last) + 0.3 * outBack(last, 2) * (b >= 3 ? 1 : 0);
-  const low = b < 3 ? 0.06 * (n % 2) : 0;   // drops a little lower every other beat
+  const n = Math.floor(b), last = clamp((b - 5) / 0.25), w = Math.sin(b * 4 * Math.PI) * (1 - last * 0.4), side = Math.sin(b * Math.PI) * 0.16 * (1 - last) + 0.3 * outBack(last, 2) * (b >= 5 ? 1 : 0);
+  const low = b < 5 ? 0.06 * (n % 2) : 0;   // drops a little lower every other beat
   return pose({
     p: [side, -0.5 - low + 0.1 * w, -0.24 - 0.14 * w], r: [0.5 + 0.5 * w, 0, -side * 0.9 + 0.1 * Math.cos(b * 4 * Math.PI)], s: [0.22 - 0.42 * w, -0.5, side * 0.6], h: [-0.4, -1.35, 0.12 * Math.sin(b * Math.PI)],
     fl: [0.62, 0, 0], fr: [-0.62, 0, 0], tl: [0, 0.45, 0], tr: [0, -0.45, 0], kl: [0.8, 0, 1], kr: [-0.8, 0, 1],

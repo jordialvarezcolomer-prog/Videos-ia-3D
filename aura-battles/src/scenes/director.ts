@@ -17,15 +17,15 @@ const GOLD = new THREE.Color("#ffb52e"), VIOLET = new THREE.Color("#a24dff"), CY
 const g$ = "#8dff5a", r$ = "#ff4b52", y$ = "#ffd23d";
 const POPS: Pop[] = [
   { f: H.drop - 8, text: "-99,999", color: r$, x: 0, y: 3.5, s: 0.62, life: 34 },
-  ...[1, 2, 3].map((b) => ({ life: 18, f: H.twerk + b * H.twerkBeat, text: ["-100", "-500", "-2,000"][b - 1], color: r$, x: b % 2 ? 0.5 : -0.6, y: b % 2 ? 0.7 : 2.5, s: 0.32 })),
+  ...[1, 2, 3, 4, 5].map((b) => ({ life: 18, f: H.twerk + b * H.twerkBeat, text: ["-100", "-500", "-2,000", "-9,000", "-20,000"][b - 1], color: r$, x: b % 2 ? 0.5 : -0.6, y: b % 2 ? 0.7 : 2.5, s: 0.32 })),
   { f: A.flex + 28, text: "+500", color: y$, x: -1.3, y: 1.0, s: 0.52 }, { f: A.flex + 56, text: "+800", color: y$, x: 1.25, y: 1.0, s: 0.5 }, { f: A.flex + 84, text: "+1,200", color: y$, x: -0.85, y: 1.0, s: 0.5 },
   ...[1, 2, 3, 4, 5].map((b) => ({ life: 22, f: A.dance + b * A.beat, text: "+1,000", color: g$, x: b % 2 ? 0.7 : -0.86, y: 1.5 + (b % 3) * 0.4, s: 0.35 })),
   { f: A.dance + 8 * A.beat, text: "+50,000", color: y$, x: 0, y: 3.3, s: 0.7, life: 48 },
   { f: B.cringe + 30, text: "-10", color: r$, x: 0.66, y: 2.6, s: 0.38 }, { f: B.cringe + 52, text: "-250", color: r$, x: -0.42, y: 2.2, s: 0.38 }, { f: B.slam, text: "-9,999", color: r$, x: 0, y: 2.6, s: 0.8, life: 30 },
   { f: S.cash + 14, text: "+2,000", color: y$, x: 0.72, y: 1.5, s: 0.46 }, ...[2, 4, 6, 8, 10].map((b) => ({ f: S.dance + b * S.beat, text: b > 7 ? "+9,000" : "+5,000", color: b > 7 ? y$ : "#d59bff", x: b % 4 ? 0.84 : -0.84, y: 1.6 + (b % 3) * 0.4, s: 0.35 })),
   { f: S.crack + 22, text: "-5,000", color: r$, x: 0.8, y: 0.9, s: 0.4 },
-  { f: G.laugh + 12, text: "+5,000", color: y$, x: -3.0, y: 1.1, z: 0.2, s: 0.5 },
-  ...[1, 3, 5, 7, 9, 11, 13].map((b, i) => ({ f: G.dance + b * G.beat, text: ["+10K", "+50K", "+100K", "+500K", "+1M", "+50M", "+1B"][i], color: i > 3 ? y$ : g$, x: i % 2 ? -0.84 : 0.66, y: 1.4 + (i % 3) * 0.4, s: 0.36 + i * 0.01 })),
+  { f: G.laughed + 3, text: "+5,000", color: y$, x: -3.0, y: 1.1, z: 0.2, s: 0.5 },
+  ...[1, 3, 5, 8, 10, 11.6].map((b, i) => ({ f: Math.round(G.dance + b * G.beat), text: ["+100", "+500", "+1K", "+10K", "+1M", "+1B"][i], color: i > 2 ? y$ : g$, x: i % 2 ? -0.84 : 0.66, y: 1.4 + (i % 3) * 0.4, s: 0.36 + i * 0.01 })),
 ];
 /** where the launched ones disappear with a twinkle */
 const STAR: V3 = [5, 38, -36];
@@ -53,7 +53,6 @@ export const CAMS: Cam[] = [
   { f: B.pigeon, a: [3.1, 1.45, 2.7], b: [3.4, 1.45, 2.0], t: [4.3, 1.62, -1.3], fov: 40, fov2: 36 },
   { f: B.getup, a: [-0.6, 1.8, 8.2], b: [-0.3, 2.4, 8.0], t: [0, 1.7, 0.2], u: [0, 2.7, 0], fov: 42 },
   { f: B.launch - 10, a: [2.0, 1.1, 10.4], b: [2.0, 1.2, 12], t: [0, 2.0, 0], u: [0, 5.2, 0], fov: 46, fov2: 52, e: (x) => x ** 3 }, { f: B.launch + 12, a: [0.5, 1.2, 12.5], b: [0.5, 1.2, 12.8], t: [0, 11, -4], u: [0, 17, -12], fov: 50, e: outCubic },
-  { f: B.launch + 48, a: [3.4, 1.3, 2.6], b: [3.6, 1.3, 2.1], t: [4.3, 1.5, -1.3], fov: 42 },
   ...wheelCam(S.wheel, S.lock),
   { f: S.cash, a: [-1.4, 0.95, 8.4], b: [-0.5, 1.1, 7.7], t: [0, 2.5, 0], fov: 44 },
   { f: S.dance, a: [0, 1.6, 9.6], b: [0.8, 1.5, 9.0], t: [0, 2.5, 0], fov: 42, punch: 1.2 }, { f: S.dance + 3 * S.beat, a: [3.4, 0.95, 8.2], b: [2.2, 1.0, 8.3], t: [0, 2.55, 0], fov: 43, punch: 1.2 },
@@ -62,7 +61,7 @@ export const CAMS: Cam[] = [
   { f: S.copy, a: [0, 1.6, 9.2], b: [0, 1.7, 8.8], t: [0, 2.5, 0], fov: 43 }, { f: S.crack - 3, a: [2.2, 2.2, 7.6], b: [2.1, 2.2, 7.2], t: [0.3, 2.35, 0], fov: 42 },
   { f: S.forfeit, a: [2.4, 1.5, 8.8], b: [3.0, 1.5, 8.8], t: [0.9, 2.2, 0], u: [2.7, 2.1, -0.4], fov: 42 },
   ...wheelCam(G.wheel, G.lock),
-  { f: G.laugh, a: [-1.4, 2.2, 6.2], b: [-1.7, 2.3, 5.4], t: [-3.6, 2.5, -1.2], fov: 42 }, { f: G.laugh + 24, a: [0.9, 2.0, 7.0], b: [0.4, 2.0, 6.2], t: [0, 1.95, 0], fov: 41 },
+  { f: G.laugh, a: [0.9, 2.0, 7.0], b: [0.4, 2.0, 6.2], t: [0, 1.95, 0], fov: 41 }, { f: G.laughed, a: [-1.4, 2.2, 6.2], b: [-1.7, 2.3, 5.4], t: [-3.6, 2.5, -1.2], fov: 42 },
   { f: G.toss, a: [0.2, 1.2, 9.2], b: [0, 1.45, 6.6], t: [0, 2.3, 0], u: [0, 2.1, 0], fov: 46, fov2: 38, e: smooth },
   { f: G.dance, a: [0, 1.5, 9.0], b: [0.5, 1.4, 8.4], t: [0, 1.85, 0], fov: 42, punch: 1.5 }, { f: G.dance + 4 * G.beat, a: [-2.8, 0.95, 7.4], b: [-1.8, 1.0, 7.3], t: [0, 1.9, 0], fov: 43, punch: 1.5 },
   { f: G.dance + 7 * G.beat, a: [-2.6, 2.7, 5.4], b: [-3.0, 2.7, 4.7], t: [-4.3, 3.0, -1.4], fov: 42 },
@@ -114,7 +113,7 @@ export class Director {
     const starAt = (L: number) => { const u = (f - L - 32) / 14; if (u > 0 && u < 1) { this.star.visible = true; this.star.position.set(...STAR); const s = Math.sin(u * Math.PI); this.star.scale.set(s * 0.7, s * 5, 0.2); this.star.rotation.z = u * 1.5; } };
     if (f < H.end) {
       const gr = ramp(f, H.drop - 6, H.drop + 8); hype = f > H.launch ? 1 : 0.35; col = f > H.drop - 6 ? RED.clone() : CYAN.clone(); aura = 0.35 * (1 - gr) + 0.02;
-      const tw = (f - H.twerk) / H.twerkBeat; if (tw > -0.8 && f < H.drop - 8) { const u = smooth(clamp((tw + 0.8) / 0.8)); this.put(this.victim, mix(idle(f * 2), twerkDance(Math.max(0, tw)), u), blinkOr(f, tw > 2.9 ? "wink" : "smug"), 0, FLOOR, 0, TWERK_YAW * u); hype = 0.55; } else if (f < H.launch - 9) this.put(this.victim, f < H.drop - 8 ? idle(f * 2) : go(twerkDance(4), P.shock, (f - H.drop + 8) / 7), f < H.drop - 8 ? "happy" : f < H.drop + 8 ? "shock" : "sad", 0, FLOOR, 0, TWERK_YAW * (1 - smooth(clamp((f - H.drop + 8) / 6))) * +(f >= H.drop - 8), { grey: gr }); else this.launched(this.victim, f, H.launch, P.shock, "panic", 1); starAt(H.launch);
+      const tw = (f - H.twerk) / H.twerkBeat; if (tw > -0.8 && f < H.drop - 8) { const u = smooth(clamp((tw + 0.8) / 0.8)); this.put(this.victim, mix(idle(f * 2), twerkDance(Math.max(0, tw)), u), blinkOr(f, tw > 4.8 ? "wink" : "smug"), 0, FLOOR, 0, TWERK_YAW * u); hype = 0.55; } else if (f < H.launch - 9) this.put(this.victim, f < H.drop - 8 ? idle(f * 2) : go(twerkDance(6), P.shock, (f - H.drop + 8) / 7), f < H.drop - 8 ? "happy" : f < H.drop + 8 ? "shock" : "sad", 0, FLOOR, 0, TWERK_YAW * (1 - smooth(clamp((f - H.drop + 8) / 6))) * +(f >= H.drop - 8), { grey: gr }); else this.launched(this.victim, f, H.launch, P.shock, "panic", 1); starAt(H.launch);
       if (f > H.drop + 8 && f < H.launch - 9) this.put(this.victim, go(P.shock, { ...idle(f), s: [0.32, 0, 0], h: [0.42, 0, 0] }, (f - H.drop - 8) / 9), "sad", 0, FLOOR, 0, 0, { grey: 1 });
     } else if (f < A.end + 39) {
       // ── ROUND 1
@@ -132,7 +131,7 @@ export class Director {
       if (f < B.strut) { spin = Arena.spin(f, B.wheel, B.lock, 0, 2, 2); spinning = 1 - ramp(f, B.lock - 12, B.lock); hype = f > B.lock ? 0.9 : 0.3; } else spin = Math.PI / 2;
       const pg = this.pigeon; pg.root.visible = true; pg.root.position.set(X, PY, Z); pg.root.rotation.y = -0.5; const tilt = outBack(clamp((f - B.pigeon - 16) / 7), 2) - outBack(clamp((f - B.getup) / 7)) * 1, pk = Math.max(0, Math.sin(f * 0.21)) ** 12; pg.head.rotation.set(f > B.pigeon && f < B.getup ? 0.02 : pk * 0.25 - ramp(f, B.launch, B.launch + 8) * (1 - ramp(f, B.launch + 52, B.launch + 58)) * 0.7, 0, tilt * 0.62); pg.root.rotation.y = f >= B.pigeon && f < B.getup ? -0.32 : -0.5; pg.lids.forEach((l) => (l.position.y = 0.33 - ((f + 11) % 61 < 4 ? 0.1 : 0)));
       const h = this.hero;
-      if (f >= B.strut - 2 && f < B.cringe) { const u = ramp(f, B.strut, B.cringe - 10, (x) => x), e = ramp(f, B.cringe - 14, B.cringe - 4); this.put(h, mix(walk((f - B.strut) * 0.42, { swagger: 0.2, stride: 0.5 }), P.arms, e), "smug", lerp(-4.4, 0, u), lerp(0, FLOOR, smooth((u - 0.34) * 9)), lerp(-1.0, 0, u), lerp(1.25, 0, e)); hype = 0.4; aura = 0.28; }
+      if (f >= B.strut - 2 && f < B.cringe) { const u = ramp(f, B.strut, B.cringe - 10, (x) => x), e = ramp(f, B.cringe - 14, B.cringe - 4); this.put(h, mix(walk((f - B.strut) * 0.5, { swagger: 0.2, stride: 0.5 }), P.arms, e), "smug", lerp(-4.4, 0, u), lerp(0, FLOOR, smooth((u - 0.34) * 9)), lerp(-1.0, 0, u), lerp(1.25, 0, e)); hype = 0.4; aura = 0.28; }
       else if (f < B.flip && f >= B.cringe) { const b = (f - B.cringe) / 15; this.put(h, mix(P.arms, cringeDance(b), ramp(f, B.cringe, B.cringe + 5)), b < 2.4 ? "strain" : "idle", 0, FLOOR, 0); hype = 0.02; aura = 0.12 * (1 - b / 5); }
       else if (f >= B.flip && f < B.pigeon) { const c = clamp((f - B.flip) / 9), t = (f - B.flip - 10) / (B.slam - B.flip - 10); if (t < 0) this.put(h, go(cringeDance(4.8), P.crouch, c, 0.4), "smug", 0, FLOOR, 0); else { const u = clamp(t), sq = hit(f, B.slam, 3); this.put(h, u < 0.55 ? mix(P.crouch, P.tuck, clamp(u * 5)) : go(P.tuck, { ...P.airX, fl: [0.42, 0, 0], fr: [-0.42, 0, 0] }, (u - 0.55) * 4), u < 0.5 ? "happy" : "panic", 0, FLOOR, 0.2 * u, 0, { rx: -4.76 * (u < 1 ? smooth(u) * 0.35 + u * 0.65 : 1), cy: lerp(1.5, 0.36, u) + Math.sin(u * Math.PI) * 2.3 + sq * 0.0 + (t > 1 ? Math.abs(Math.sin((f - B.slam) * 0.55)) * 0.22 * hit(f, B.slam, 3) : 0) }); } hype = 0.05; }
       else if (f >= B.pigeon && f < B.launch - 9) { const u = ramp(f, B.getup + 5, B.getup + 20); this.put(h, u <= 0 ? { ...P.airX, fl: [0.42, 0, 0], fr: [-0.42, 0, 0] } : mix({ ...P.airX, fl: [0.42, 0, 0], fr: [-0.42, 0, 0] }, idle(f), u), u < 0.4 ? "sad" : "panic", 0, FLOOR, 0.2, 0, { rx: lerp(1.52, 0, u), cy: lerp(0.36, 1.75, u) }); hype = 0.05; }
@@ -155,7 +154,7 @@ export class Director {
       if (f < G.laugh) { spin = Arena.spin(f, G.wheel, G.lock, 4, 6, 3); spinning = 1 - ramp(f, G.lock - 18, G.lock); hype = f > G.lock ? 1 : 0.3; } else spin = Math.PI * 1.5;
       const r = this.rich, n = this.granny, w = this.walker, bt = (i: number) => G.dance + i * G.beat, b = (f - G.dance) / G.beat;
       if (f >= G.laugh - 2 && f < G.bow) { const ha = Math.abs(Math.sin(f * 0.55)); this.put(r, f < G.toss ? { ...P.point, hl: [0.75, 0.75, 1.0], s: [-0.1 - ha * 0.1, 0.25, 0] } : f < bt(4) ? P.arms : go(P.arms, P.shock, (f - bt(4)) / 7), f < G.toss ? "laugh" : f < bt(1) ? "smug" : f < bt(4) ? "idle" : f < bt(12) ? "shock" : "panic", -X, PY, Z, 0.5); }
-      if (f >= G.laugh - 2 && f < G.toss) { this.put(n, { ...P.walker, h: [-0.14, 0, Math.sin(f * 0.3) * 0.05] }, blinkOr(f, f > G.laugh + 30 ? "dead" : "idle"), 0, FLOOR, -0.25, 0); w.visible = true; w.position.set(0, FLOOR, 0.42); w.rotation.set(0, Math.PI, 0); w.scale.setScalar(0.9); hype = 0.25; }
+      if (f >= G.laugh - 2 && f < G.toss) { this.put(n, { ...P.walker, h: [-0.14, 0, Math.sin(f * 0.3) * 0.05] }, blinkOr(f, f > G.laugh + 16 ? "dead" : "idle"), 0, FLOOR, -0.25, 0); w.visible = true; w.position.set(0, FLOOR, 0.42); w.rotation.set(0, Math.PI, 0); w.scale.setScalar(0.9); hype = 0.25; }
       else if (f >= G.toss && f < G.dance) { const u = (f - G.toss) / 36, d = grannyDance(0).pose; this.put(n, u < 0.3 ? go(P.walker, P.windUp, u / 0.22, 0.6) : u < 0.62 ? go(P.windUp, P.throwUp, (u - 0.3) / 0.18, 1.6) : go(P.throwUp, d, (u - 0.62) / 0.36, 0.8), u > 0.3 ? "smug" : "dead", 0, FLOOR, 0); aura = u * 0.5; col = GOLD.clone(); hype = 0.25 + u * 0.3; }
       if (f >= G.toss && f < G.throne) { const u = clamp((f - G.toss - 11) / 25), k = ramp(f, G.toss, G.toss + 11); w.visible = f < G.throne; w.scale.setScalar(0.9); const bo = f > G.dance ? Math.abs(Math.sin((f - G.dance) * 0.4)) * 0.3 * hit(f, G.dance, 4) : 0; w.position.set(lerp(0, 1.32, u), FLOOR + (u < 1 ? k * 0.1 + 14.5 * u * (1 - u) + u * 0.62 : 0.62 + bo), lerp(0.42, 1.25, u)); w.rotation.set(0, Math.PI + u * 6.9, u * (Math.PI * 4 + Math.PI / 2)); if (u >= 1) w.rotation.set(0, Math.PI + 6.9, Math.PI / 2 + bo * 0.4); }
       if (f >= G.dance && f < G.bow) { const d = grannyDance(b), p = clamp(b / 14), fz = b >= 17; this.put(n, d.pose, fz ? "dead" : b < 4 ? "smug" : b < 8 ? "dead" : "happy", 0, FLOOR, 0, d.yaw); aura = 0.5 + 0.5 * p; col = GOLD.clone(); col2 = VIOLET.clone(); beams = b < 8 ? 0 : fz ? 1 : 0.35 + 0.4 * ramp(b, 8, 14); beams *= fz ? 1 : 0.75 + 0.25 * hit((b % 1) * 12, 0, 4); hype = 0.55 + 0.45 * p; bolts = b > 14 && b < 17 ? 0.8 : 0; ar = 1.05; if (b > 8) ax = d.pose.p[0]; }

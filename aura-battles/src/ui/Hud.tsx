@@ -31,7 +31,7 @@ const Burst: React.FC<{ f: number; at: number; right: boolean }> = ({ f, at, rig
     {Array.from({ length: 13 }, (_, i) => { const r = rng(i + 4 + Math.floor(f / 2) * 31), h = 34 + r() * 52, x = cx - 175 + i * 29; return <path key={i} d={`M${x - 17} 216 Q${x - 12} ${216 - h * 0.6} ${x + (r() - 0.5) * 16} ${212 - h} Q${x + 14} ${216 - h * 0.5} ${x + 17} 216Z`} fill={i % 2 ? "#ffd23d" : "#ff8a2b"} opacity={0.95} />; })}
     {u < 1 ? Array.from({ length: 26 }, (_, i) => { const r = rng(i * 9 + 2), a = r() * 6.28, d = outCubic(u) * (90 + r() * 260), x = cx + (r() - 0.5) * 320 + Math.cos(a) * d, y = 240 + Math.sin(a) * d * 0.8 + u * u * 260, s = (14 + r() * 26) * (1 - u); return <polygon key={i} points={`${x},${y - s} ${x + s},${y + s * 0.6} ${x - s * 0.8},${y + s}`} fill={i % 3 ? "#e9fbff" : "#ffe27a"} stroke={INK} strokeWidth={3} transform={`rotate(${u * 500 * (r() - 0.5)} ${x} ${y})`} />; }) : null}
   </svg>); };
-const Slam: React.FC<{ f: number; at: number; end: number; text: string; color: string; y?: number; size?: number; rot?: number; sub?: string }> = ({ f, at, end, text, color, y = 1240, size = 120, rot = -4, sub }) => { if (f < at || f >= end) return null; const k = 1 + 1.5 * (1 - outCubic((f - at) / 5)), o = clamp((f - at + 1) / 3) * (1 - ramp(f, end - 6, end)); return (
+const Slam: React.FC<{ f: number; at: number; end: number; text: string; color: string; y?: number; size?: number; rot?: number; sub?: string }> = ({ f, at, end, text, color, y = 1160, size = 120, rot = -4, sub }) => { if (f < at || f >= end) return null; const k = 1 + 1.5 * (1 - outCubic((f - at) / 5)), o = clamp((f - at + 1) / 3) * (1 - ramp(f, end - 6, end)); return (
   <div style={{ position: "absolute", left: 40, width: 1000, top: y, textAlign: "center", transform: `rotate(${rot}deg) scale(${k}) translateX(${Math.sin(f * 2.7) * 9 * hit(f, at, 5)}px)`, opacity: o }}><div style={{ fontFamily: "Bungee", fontSize: size, lineHeight: 0.98, color, ...stroke(30) }}>{text}</div>{sub ? <div style={{ fontFamily: "Lilita", fontSize: 58, color: "#fff", marginTop: 8, ...stroke(16) }}>{sub}</div> : null}</div>); };
 const VsCard: React.FC<{ f: number; at: number; end: number; a: string; b: string; tag: string }> = ({ f, at, end, a, b, tag }) => {
   if (f < at - 1 || f >= end) return null; const u = outBack(clamp((f - at) / 8), 1.3), x = ramp(f, end - 6, end, inCubic), card = (id: string, s: number) => (
@@ -49,15 +49,15 @@ export const Hud: React.FC = () => {
       {f >= cr && f < S.crack + 20 ? <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 48%, transparent 26%, rgba(28,18,54,.78) 74%)" }}><svg width={1080} height={1920}>{Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * 6.283, r = rng(i + Math.floor(f / 3) * 50), q = 560 + r() * 170, w = 0.022 + r() * 0.03; return <polygon key={i} fill="#fff" opacity={0.92} points={`${540 + Math.cos(a) * q},${920 + Math.sin(a) * q} ${540 + Math.cos(a - w) * 1500},${920 + Math.sin(a - w) * 1500} ${540 + Math.cos(a + w) * 1500},${920 + Math.sin(a + w) * 1500}`} />; })}</svg></AbsoluteFill> : null}
       {red ? <AbsoluteFill style={{ boxShadow: `inset 0 0 260px 60px rgba(255,20,40,${red})` }} /> : null}
       {m ? <AbsoluteFill style={{ transform: `translateY(${-(1 - inn) * 420}px)` }}>{m.burst && f >= m.burst ? <Burst f={f} at={m.burst} right /> : null}<Bar s={m.L} f={f} since={f - (m.flash ?? 0)} dead={!!m.burst && f > m.burst} /><Bar s={m.R} right f={f} since={f} /><div style={{ position: "absolute", left: 0, right: 0, top: 192, textAlign: "center", fontFamily: "Bungee", fontSize: 54, color: "#ffd23d", ...stroke(14) }}>VS</div></AbsoluteFill> : null}
-      <Slam f={f} at={H.drop + 6} end={H.launch - 4} text="AURA: GONE" color="#ff5a62" size={104} y={1270} />
+      <Slam f={f} at={H.drop + 6} end={H.launch - 4} text="AURA: GONE" color="#ff5a62" size={104} y={1215} />
       <VsCard f={f} at={A.lock + 4} end={A.flex + 3} a="buff" b="dog" tag="ROUND 1" /><VsCard f={f} at={B.lock + 3} end={B.strut + 3} a="hero" b="pigeon" tag="ROUND 2" /><VsCard f={f} at={S.lock + 2} end={S.cash + 3} a="rich" b="cop" tag="SEMIFINAL" /><VsCard f={f} at={G.lock + 3} end={G.laugh + 4} a="rich" b="granny" tag="GRAND FINALE" />
-      <Slam f={f} at={A.dance + 8 * A.beat + 4} end={A.end + 6} text="MOGGED" color="#ffd23d" size={176} />
+      <Slam f={f} at={A.mogged} end={A.end + 8} text="MOGGED" color="#ffd23d" size={176} />
       <Slam f={f} at={B.slam + 15} end={B.pigeon + 2} text="…" color="#fff" size={150} rot={0} />
-      <Slam f={f} at={B.getup + 6} end={B.launch - 2} text="NEGATIVE AURA" color={Math.floor(f / 4) % 2 ? "#ff2f3f" : "#fff"} size={150} y={1190} />
-      <Slam f={f} at={S.dance + 11 * S.beat} end={S.cop + 2} text="98% AURA" color="#d59bff" size={140} />
-      <Slam f={f} at={cr} end={S.crack + 30} text="CRACK!" color="#fff" size={210} rot={-9} y={1180} />
+      <Slam f={f} at={B.negative} end={B.launch - 2} text="NEGATIVE AURA" color={Math.floor(f / 4) % 2 ? "#ff2f3f" : "#fff"} size={150} y={1040} />
+      <Slam f={f} at={S.pct} end={S.cop + 2} text="98% AURA" color="#d59bff" size={140} />
+      <Slam f={f} at={cr} end={S.crack + 30} text="CRACK!" color="#fff" size={210} rot={-9} y={1090} />
       <Slam f={f} at={S.forfeit + 6} end={S.end - 2} text="FORFEIT" color="#ff5a62" size={150} />
-      <Slam f={f} at={G.freeze + 3} end={G.throne - 6} text="∞ AURA" color="#ffd23d" size={184} rot={-3} y={1200} sub="TOWN CHAMPION" />
+      <Slam f={f} at={G.freeze + 3} end={G.throne - 6} text="∞ AURA" color="#ffd23d" size={184} rot={-3} y={1095} sub="TOWN CHAMPION" />
       {white > 0.02 ? <AbsoluteFill style={{ background: "#fff", opacity: white }} /> : null}
     </AbsoluteFill>
   );

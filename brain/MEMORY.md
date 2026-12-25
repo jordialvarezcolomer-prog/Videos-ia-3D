@@ -316,3 +316,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Antes del render final, prueba de movimiento cada 10–15 fotogramas en baja resolución: así apareció una seta tapando la cámara en la calle de noche (acto 2), que las tomas sueltas no enseñaban.
 - Los rayos de luz de la escalera se pintan en `post.py` (`shafts`), sin volver a renderizar.
 - Diferencias pendientes del acto 5: en la toma alta los que suben se ven pequeños y claros, la escalera más amarilla y las hojas más planas y verdes que en la referencia.
+- Aura Battles v3: voz del usuario (`aura-battles/assets/voice.mp3`, alineada en `align.json`) y su música de historia (`assets/story.mp3`, sustituye a la canción fija en este vídeo). Subtítulos pop1; escenas encajadas a las palabras (64 s); `synth.py` baja música y efectos bajo la voz (`duck.json`), `mix.py` mide la diferencia línea a línea.
