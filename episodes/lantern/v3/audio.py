@@ -91,7 +91,7 @@ def drone(d, f=55):
     return (x / 3).astype(np.float32) * env(len(t), 2.0, 2.0)
 
 
-# narration (male voice), one line per story beat so it stays on its shots
+# narration (the author's own recording), one line per story beat so it stays on its shots
 LINES = [
     (0.05, "In this town, if you hear a whistle close to you, never whistle back."),
     (5.4, "We call him Big Mouth."),
@@ -118,9 +118,9 @@ LINES = [
     (91.5, "Lucía turned around slowly."),
     (93.6, "She was smiling. Far too wide."),
 ]
-voice = load('audio/voice_male.mp3')
+voice = load('audio/voice_user.mp3')
 voice *= .9 / (np.abs(voice).max() + 1e-9)
-heard = json.load(open('audio/words_male_raw.json'))
+heard = json.load(open('audio/words_user.json'))
 text = [w for _, line in LINES for w in line.split()]
 norm = lambda w: re.sub(r"[^a-z]", '', w.lower().replace('í', 'i'))
 times = [None] * len(text)
