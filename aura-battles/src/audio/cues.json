@@ -1,957 +1,1124 @@
 [
 {
 "file": "audio/story_hook.wav",
-"gain": 0.31,
+"gain": 0.504,
+"kind": "music",
 "from": 0
 },
 {
+"file": "audio/twerk_bounce.wav",
+"gain": 0.281,
+"kind": "music",
+"from": 40
+},
+{
 "file": "audio/story_r1.wav",
-"gain": 0.31,
-"from": 150
+"gain": 0.504,
+"kind": "music",
+"from": 192
 },
 {
-"file": "audio/story_r2.wav",
-"gain": 0.31,
-"from": 540
+"file": "audio/robot_march.wav",
+"gain": 0.288,
+"kind": "music",
+"from": 250
 },
 {
-"file": "audio/story_semi.wav",
-"gain": 0.31,
-"from": 960
-},
-{
-"file": "audio/story_cop.wav",
-"gain": 0.31,
-"from": 1228
-},
-{
-"file": "audio/story_final.wav",
-"gain": 0.31,
-"from": 1344
+"file": "audio/story_dog.wav",
+"gain": 0.504,
+"kind": "music",
+"from": 362
 },
 {
 "file": "audio/dog_jersey_club.wav",
-"gain": 0.4,
-"from": 345
+"gain": 0.288,
+"kind": "music",
+"from": 401
+},
+{
+"file": "audio/story_r2.wav",
+"gain": 0.504,
+"kind": "music",
+"from": 605
+},
+{
+"file": "audio/story_semi.wav",
+"gain": 0.504,
+"kind": "music",
+"from": 879
 },
 {
 "file": "audio/champ_phonk.wav",
-"gain": 0.33,
-"from": 1060
+"gain": 0.238,
+"kind": "music",
+"from": 1074
+},
+{
+"file": "audio/story_cop.wav",
+"gain": 0.504,
+"kind": "music",
+"from": 1242
+},
+{
+"file": "audio/story_final.wav",
+"gain": 0.504,
+"kind": "music",
+"from": 1358
 },
 {
 "file": "audio/granny_three_phase.wav",
-"gain": 0.39,
-"from": 1530
+"gain": 0.281,
+"kind": "music",
+"from": 1536
 },
 {
-"file": "audio/outro_march.wav",
-"gain": 0.4,
+"file": "audio/story_end.wav",
+"gain": 0.504,
+"kind": "music",
 "from": 1770
 },
 {
 "file": "audio/sfx_whoosh.wav",
-"gain": 0.35,
+"gain": 0.252,
+"kind": "fx",
 "from": 2
 },
 {
 "file": "audio/sfx_buzz.wav",
-"gain": 0.275,
-"from": 66
+"gain": 0.198,
+"kind": "fx",
+"from": 120
 },
 {
 "file": "audio/sfx_boom.wav",
-"gain": 0.35,
-"from": 104
+"gain": 0.252,
+"kind": "fx",
+"from": 160
 },
 {
 "file": "audio/sfx_boing.wav",
-"gain": 0.375,
-"from": 104
+"gain": 0.27,
+"kind": "fx",
+"from": 160
 },
 {
 "file": "audio/sfx_slip.wav",
-"gain": 0.15,
-"from": 108
-},
-{
-"file": "audio/sfx_whoosh.wav",
-"gain": 0.3,
-"from": 146
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 150
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 151
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 152
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 152
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 153
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 154
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 154
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 155
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 156
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 156
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 157
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 158
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 158
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 160
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 160
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 161
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 162
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 163
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.108,
+"kind": "fx",
 "from": 164
 },
 {
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 165
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 166
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 167
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 168
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 170
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 171
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 172
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 174
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 176
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 179
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 182
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 187
-},
-{
-"file": "audio/sfx_lock.wav",
-"gain": 0.375,
+"file": "audio/sfx_whoosh.wav",
+"gain": 0.216,
+"kind": "fx",
 "from": 196
 },
 {
-"file": "audio/sfx_thud.wav",
-"gain": 0.225,
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
 "from": 200
 },
 {
-"file": "audio/sfx_whoosh.wav",
-"gain": 0.3,
-"from": 536
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 201
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 540
+"gain": 0.18,
+"kind": "fx",
+"from": 202
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 542
+"gain": 0.18,
+"kind": "fx",
+"from": 202
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 542
+"gain": 0.18,
+"kind": "fx",
+"from": 202
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 544
+"gain": 0.18,
+"kind": "fx",
+"from": 203
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 544
+"gain": 0.18,
+"kind": "fx",
+"from": 204
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 546
+"gain": 0.18,
+"kind": "fx",
+"from": 204
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 547
+"gain": 0.18,
+"kind": "fx",
+"from": 204
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 548
+"gain": 0.18,
+"kind": "fx",
+"from": 205
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 550
+"gain": 0.18,
+"kind": "fx",
+"from": 206
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 551
+"gain": 0.18,
+"kind": "fx",
+"from": 206
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 552
+"gain": 0.18,
+"kind": "fx",
+"from": 206
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 554
+"gain": 0.18,
+"kind": "fx",
+"from": 207
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 556
+"gain": 0.18,
+"kind": "fx",
+"from": 208
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 558
+"gain": 0.18,
+"kind": "fx",
+"from": 208
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 560
+"gain": 0.18,
+"kind": "fx",
+"from": 208
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 562
+"gain": 0.18,
+"kind": "fx",
+"from": 209
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 566
+"gain": 0.18,
+"kind": "fx",
+"from": 210
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 572
+"gain": 0.18,
+"kind": "fx",
+"from": 210
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 211
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 212
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 213
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 214
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 215
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 216
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 218
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 220
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 222
 },
 {
 "file": "audio/sfx_lock.wav",
-"gain": 0.375,
-"from": 582
+"gain": 0.27,
+"kind": "fx",
+"from": 228
 },
 {
 "file": "audio/sfx_thud.wav",
-"gain": 0.225,
-"from": 586
+"gain": 0.162,
+"kind": "fx",
+"from": 232
 },
 {
 "file": "audio/sfx_whoosh.wav",
-"gain": 0.3,
-"from": 956
+"gain": 0.216,
+"kind": "fx",
+"from": 601
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 960
+"gain": 0.18,
+"kind": "fx",
+"from": 605
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 962
+"gain": 0.18,
+"kind": "fx",
+"from": 606
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 962
+"gain": 0.18,
+"kind": "fx",
+"from": 607
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 964
+"gain": 0.18,
+"kind": "fx",
+"from": 607
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 964
+"gain": 0.18,
+"kind": "fx",
+"from": 607
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 966
+"gain": 0.18,
+"kind": "fx",
+"from": 609
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 967
+"gain": 0.18,
+"kind": "fx",
+"from": 609
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 968
+"gain": 0.18,
+"kind": "fx",
+"from": 609
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 970
+"gain": 0.18,
+"kind": "fx",
+"from": 611
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 971
+"gain": 0.18,
+"kind": "fx",
+"from": 611
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 972
+"gain": 0.18,
+"kind": "fx",
+"from": 612
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 974
+"gain": 0.18,
+"kind": "fx",
+"from": 613
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 976
+"gain": 0.18,
+"kind": "fx",
+"from": 613
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 978
+"gain": 0.18,
+"kind": "fx",
+"from": 615
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 980
+"gain": 0.18,
+"kind": "fx",
+"from": 616
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 982
+"gain": 0.18,
+"kind": "fx",
+"from": 617
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 986
+"gain": 0.18,
+"kind": "fx",
+"from": 619
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.18,
+"kind": "fx",
+"from": 623
+},
+{
+"file": "audio/sfx_lock.wav",
+"gain": 0.27,
+"kind": "fx",
+"from": 628
+},
+{
+"file": "audio/sfx_thud.wav",
+"gain": 0.162,
+"kind": "fx",
+"from": 632
+},
+{
+"file": "audio/sfx_whoosh.wav",
+"gain": 0.216,
+"kind": "fx",
+"from": 984
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 988
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 989
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 990
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 990
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 990
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 991
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
 "from": 992
 },
 {
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 992
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 992
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 994
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 994
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 994
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 996
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 996
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 998
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 999
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 1000
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 1003
+},
+{
 "file": "audio/sfx_lock.wav",
-"gain": 0.375,
-"from": 1002
+"gain": 0.27,
+"kind": "fx",
+"from": 1008
 },
 {
 "file": "audio/sfx_thud.wav",
-"gain": 0.225,
-"from": 1006
+"gain": 0.162,
+"kind": "fx",
+"from": 1012
 },
 {
 "file": "audio/sfx_whoosh.wav",
-"gain": 0.3,
-"from": 1376
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1380
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1382
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1382
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1383
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1384
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1384
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1386
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1386
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1388
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1388
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.216,
+"kind": "fx",
 "from": 1390
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1390
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1392
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1393
-},
-{
-"file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.18,
+"kind": "fx",
 "from": 1394
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.18,
+"kind": "fx",
+"from": 1395
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
 "from": 1396
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.18,
+"kind": "fx",
 "from": 1396
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.18,
+"kind": "fx",
+"from": 1397
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
 "from": 1398
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.18,
+"kind": "fx",
+"from": 1398
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 1399
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
 "from": 1400
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.18,
+"kind": "fx",
+"from": 1400
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 1401
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
 "from": 1402
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1403
+"gain": 0.18,
+"kind": "fx",
+"from": 1402
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.18,
+"kind": "fx",
+"from": 1404
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 1404
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 1405
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
 "from": 1406
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.18,
+"kind": "fx",
+"from": 1407
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
 "from": 1408
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.18,
+"kind": "fx",
 "from": 1410
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
+"gain": 0.18,
+"kind": "fx",
+"from": 1411
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 1412
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
 "from": 1414
 },
 {
 "file": "audio/sfx_tick.wav",
-"gain": 0.25,
-"from": 1420
+"gain": 0.18,
+"kind": "fx",
+"from": 1416
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 1419
+},
+{
+"file": "audio/sfx_tick.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 1423
 },
 {
 "file": "audio/sfx_lock.wav",
-"gain": 0.375,
+"gain": 0.27,
+"kind": "fx",
 "from": 1431
 },
 {
 "file": "audio/sfx_thud.wav",
-"gain": 0.225,
+"gain": 0.162,
+"kind": "fx",
 "from": 1435
 },
 {
 "file": "audio/sfx_ding0.wav",
-"gain": 0.25,
-"from": 244
+"gain": 0.18,
+"kind": "fx",
+"from": 278
 },
 {
 "file": "audio/sfx_ding2.wav",
-"gain": 0.25,
-"from": 266
-},
-{
-"file": "audio/sfx_ding4.wav",
-"gain": 0.25,
-"from": 286
-},
-{
-"file": "audio/sfx_step.wav",
-"gain": 0.225,
-"from": 222
-},
-{
-"file": "audio/sfx_step.wav",
-"gain": 0.225,
-"from": 243
-},
-{
-"file": "audio/sfx_step.wav",
-"gain": 0.225,
-"from": 264
-},
-{
-"file": "audio/sfx_step.wav",
-"gain": 0.225,
-"from": 285
-},
-{
-"file": "audio/sfx_whoosh.wav",
-"gain": 0.175,
+"gain": 0.18,
+"kind": "fx",
 "from": 306
 },
 {
+"file": "audio/sfx_ding4.wav",
+"gain": 0.18,
+"kind": "fx",
+"from": 334
+},
+{
+"file": "audio/sfx_whoosh.wav",
+"gain": 0.126,
+"kind": "fx",
+"from": 362
+},
+{
 "file": "audio/sfx_slip.wav",
-"gain": 0.11,
-"from": 332
+"gain": 0.079,
+"kind": "fx",
+"from": 388
 },
 {
 "file": "audio/sfx_ding1.wav",
-"gain": 0.16,
-"from": 358
+"gain": 0.115,
+"kind": "fx",
+"from": 414
 },
 {
 "file": "audio/sfx_ding2.wav",
-"gain": 0.16,
-"from": 371
+"gain": 0.115,
+"kind": "fx",
+"from": 427
 },
 {
 "file": "audio/sfx_ding3.wav",
-"gain": 0.16,
-"from": 384
+"gain": 0.115,
+"kind": "fx",
+"from": 440
 },
 {
 "file": "audio/sfx_ding4.wav",
-"gain": 0.16,
-"from": 397
+"gain": 0.115,
+"kind": "fx",
+"from": 453
 },
 {
 "file": "audio/sfx_ding5.wav",
-"gain": 0.16,
-"from": 410
+"gain": 0.115,
+"kind": "fx",
+"from": 466
 },
 {
 "file": "audio/sfx_ding6.wav",
-"gain": 0.16,
-"from": 423
+"gain": 0.115,
+"kind": "fx",
+"from": 479
 },
 {
 "file": "audio/sfx_ding7.wav",
-"gain": 0.16,
-"from": 436
+"gain": 0.115,
+"kind": "fx",
+"from": 492
 },
 {
 "file": "audio/sfx_boom.wav",
-"gain": 0.35,
-"from": 449
+"gain": 0.252,
+"kind": "fx",
+"from": 505
 },
 {
 "file": "audio/sfx_glass.wav",
-"gain": 0.35,
-"from": 449
+"gain": 0.252,
+"kind": "fx",
+"from": 505
 },
 {
 "file": "audio/sfx_cheer.wav",
-"gain": 0.2,
-"from": 449
+"gain": 0.144,
+"kind": "fx",
+"from": 505
 },
 {
 "file": "audio/sfx_tromb.wav",
-"gain": 0.25,
-"from": 501
+"gain": 0.18,
+"kind": "fx",
+"from": 566
 },
 {
 "file": "audio/sfx_thud.wav",
-"gain": 0.4,
-"from": 523
+"gain": 0.288,
+"kind": "fx",
+"from": 588
 },
 {
 "file": "audio/sfx_scratch.wav",
-"gain": 0.4,
-"from": 654
+"gain": 0.288,
+"kind": "fx",
+"from": 689
 },
 {
 "file": "audio/sfx_wood.wav",
-"gain": 0.21,
-"from": 657
+"gain": 0.151,
+"kind": "fx",
+"from": 692
 },
 {
 "file": "audio/sfx_wood.wav",
-"gain": 0.21,
-"from": 672
+"gain": 0.151,
+"kind": "fx",
+"from": 707
 },
 {
 "file": "audio/sfx_wood.wav",
-"gain": 0.21,
-"from": 687
+"gain": 0.151,
+"kind": "fx",
+"from": 722
 },
 {
 "file": "audio/sfx_wood.wav",
-"gain": 0.21,
-"from": 702
-},
-{
-"file": "audio/sfx_wood.wav",
-"gain": 0.21,
-"from": 717
-},
-{
-"file": "audio/sfx_slip.wav",
-"gain": 0.2,
+"gain": 0.151,
+"kind": "fx",
 "from": 737
 },
 {
+"file": "audio/sfx_wood.wav",
+"gain": 0.151,
+"kind": "fx",
+"from": 752
+},
+{
+"file": "audio/sfx_slip.wav",
+"gain": 0.144,
+"kind": "fx",
+"from": 773
+},
+{
 "file": "audio/sfx_fall.wav",
-"gain": 0.175,
-"from": 745
+"gain": 0.126,
+"kind": "fx",
+"from": 781
 },
 {
 "file": "audio/sfx_thud.wav",
-"gain": 0.5,
-"from": 762
+"gain": 0.36,
+"kind": "fx",
+"from": 798
 },
 {
 "file": "audio/sfx_boom.wav",
-"gain": 0.225,
-"from": 762
+"gain": 0.162,
+"kind": "fx",
+"from": 798
 },
 {
 "file": "audio/sfx_coo.wav",
-"gain": 0.3,
-"from": 802
+"gain": 0.216,
+"kind": "fx",
+"from": 844
 },
 {
 "file": "audio/sfx_buzz.wav",
-"gain": 0.3,
-"from": 839
-},
-{
-"file": "audio/sfx_buzz.wav",
-"gain": 0.25,
-"from": 861
+"gain": 0.216,
+"kind": "fx",
+"from": 909
 },
 {
 "file": "audio/sfx_tromb.wav",
-"gain": 0.3,
-"from": 891
+"gain": 0.216,
+"kind": "fx",
+"from": 957
 },
 {
 "file": "audio/sfx_boing.wav",
-"gain": 0.4,
-"from": 879
+"gain": 0.288,
+"kind": "fx",
+"from": 945
 },
 {
 "file": "audio/sfx_boom.wav",
-"gain": 0.3,
-"from": 879
+"gain": 0.216,
+"kind": "fx",
+"from": 945
 },
 {
 "file": "audio/sfx_whoosh.wav",
-"gain": 0.3,
-"from": 1026
-},
-{
-"file": "audio/sfx_zap.wav",
-"gain": 0.275,
-"from": 1029
-},
-{
-"file": "audio/sfx_zap.wav",
-"gain": 0.2,
-"from": 1044
-},
-{
-"file": "audio/sfx_ding1.wav",
-"gain": 0.15,
+"gain": 0.216,
+"kind": "fx",
 "from": 1040
 },
 {
+"file": "audio/sfx_zap.wav",
+"gain": 0.198,
+"kind": "fx",
+"from": 1043
+},
+{
+"file": "audio/sfx_zap.wav",
+"gain": 0.144,
+"kind": "fx",
+"from": 1058
+},
+{
+"file": "audio/sfx_ding1.wav",
+"gain": 0.108,
+"kind": "fx",
+"from": 1054
+},
+{
 "file": "audio/sfx_ding3.wav",
-"gain": 0.15,
-"from": 1048
+"gain": 0.108,
+"kind": "fx",
+"from": 1062
 },
 {
 "file": "audio/sfx_ding5.wav",
-"gain": 0.15,
-"from": 1056
+"gain": 0.108,
+"kind": "fx",
+"from": 1070
 },
 {
 "file": "audio/sfx_zap.wav",
-"gain": 0.11,
-"from": 1060
+"gain": 0.079,
+"kind": "fx",
+"from": 1074
 },
 {
 "file": "audio/sfx_zap.wav",
-"gain": 0.11,
-"from": 1116
+"gain": 0.079,
+"kind": "fx",
+"from": 1130
 },
 {
 "file": "audio/sfx_zap.wav",
-"gain": 0.11,
-"from": 1172
+"gain": 0.079,
+"kind": "fx",
+"from": 1186
 },
 {
 "file": "audio/sfx_cheer.wav",
-"gain": 0.175,
-"from": 1200
+"gain": 0.126,
+"kind": "fx",
+"from": 1214
 },
 {
 "file": "audio/sfx_crack.wav",
-"gain": 0.5,
-"from": 1303
+"gain": 0.36,
+"kind": "fx",
+"from": 1317
 },
 {
 "file": "audio/sfx_scratch.wav",
-"gain": 0.225,
-"from": 1305
+"gain": 0.162,
+"kind": "fx",
+"from": 1319
 },
 {
 "file": "audio/sfx_tromb.wav",
-"gain": 0.225,
-"from": 1324
+"gain": 0.162,
+"kind": "fx",
+"from": 1338
 },
 {
 "file": "audio/sfx_ding1.wav",
-"gain": 0.16,
-"from": 1466
+"gain": 0.115,
+"kind": "fx",
+"from": 1485
 },
 {
 "file": "audio/sfx_ding3.wav",
-"gain": 0.16,
-"from": 1470
+"gain": 0.115,
+"kind": "fx",
+"from": 1489
 },
 {
 "file": "audio/sfx_ding5.wav",
-"gain": 0.16,
-"from": 1474
+"gain": 0.115,
+"kind": "fx",
+"from": 1493
 },
 {
 "file": "audio/sfx_riser.wav",
-"gain": 0.4,
-"from": 1494
+"gain": 0.288,
+"kind": "fx",
+"from": 1500
 },
 {
 "file": "audio/sfx_whoosh.wav",
-"gain": 0.3,
-"from": 1504
+"gain": 0.216,
+"kind": "fx",
+"from": 1510
 },
 {
 "file": "audio/sfx_clang.wav",
-"gain": 0.25,
-"from": 1530
+"gain": 0.18,
+"kind": "fx",
+"from": 1536
 },
 {
 "file": "audio/sfx_boom.wav",
-"gain": 0.375,
-"from": 1530
+"gain": 0.27,
+"kind": "fx",
+"from": 1536
 },
 {
 "file": "audio/sfx_ding1.wav",
-"gain": 0.11,
-"from": 1542
+"gain": 0.079,
+"kind": "fx",
+"from": 1548
 },
 {
 "file": "audio/sfx_ding2.wav",
-"gain": 0.11,
-"from": 1566
+"gain": 0.079,
+"kind": "fx",
+"from": 1572
 },
 {
 "file": "audio/sfx_ding3.wav",
-"gain": 0.11,
-"from": 1590
+"gain": 0.079,
+"kind": "fx",
+"from": 1596
 },
 {
 "file": "audio/sfx_ding4.wav",
-"gain": 0.11,
-"from": 1614
+"gain": 0.079,
+"kind": "fx",
+"from": 1632
 },
 {
 "file": "audio/sfx_ding5.wav",
-"gain": 0.11,
-"from": 1638
+"gain": 0.079,
+"kind": "fx",
+"from": 1656
 },
 {
 "file": "audio/sfx_ding6.wav",
-"gain": 0.11,
-"from": 1662
-},
-{
-"file": "audio/sfx_ding7.wav",
-"gain": 0.11,
-"from": 1686
+"gain": 0.079,
+"kind": "fx",
+"from": 1675
 },
 {
 "file": "audio/sfx_whoosh.wav",
-"gain": 0.3,
-"from": 1698
+"gain": 0.216,
+"kind": "fx",
+"from": 1704
 },
 {
 "file": "audio/sfx_glass.wav",
-"gain": 0.375,
-"from": 1734
+"gain": 0.27,
+"kind": "fx",
+"from": 1740
 },
 {
 "file": "audio/sfx_boom.wav",
-"gain": 0.4,
-"from": 1734
+"gain": 0.288,
+"kind": "fx",
+"from": 1740
 },
 {
 "file": "audio/sfx_cheer.wav",
-"gain": 0.25,
-"from": 1744
+"gain": 0.18,
+"kind": "fx",
+"from": 1750
 },
 {
 "file": "audio/sfx_cheer.wav",
-"gain": 0.225,
+"gain": 0.162,
+"kind": "fx",
 "from": 1806
 },
 {
 "file": "audio/sfx_ding7.wav",
-"gain": 0.3,
-"from": 1836
+"gain": 0.216,
+"kind": "fx",
+"from": 1868
 },
 {
 "file": "audio/sfx_whoosh.wav",
-"gain": 0.3,
-"from": 1864
+"gain": 0.216,
+"kind": "fx",
+"from": 1894
+},
+{
+"file": "audio/voice.wav",
+"gain": 1.0,
+"kind": "voice",
+"from": 0
 }
 ]

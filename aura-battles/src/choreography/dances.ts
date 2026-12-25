@@ -26,6 +26,39 @@ const DOG: Key[] = [
 ];
 export const dogDance = (b: number) => dance(DOG, b, { bounce: 0.13, lag: 0.1 });
 
+// ───────── hook: the silly hip shake. Back to the crowd, hands on knees, two shakes per beat, a big side pop to finish ─────────
+export const TWERK_YAW = 2.3;
+export const twerkDance = (b: number): Pose => {
+  const n = Math.floor(b), last = clamp((b - 5) / 0.25), w = Math.sin(b * 4 * Math.PI) * (1 - last * 0.4), side = Math.sin(b * Math.PI) * 0.16 * (1 - last) + 0.3 * outBack(last, 2) * (b >= 5 ? 1 : 0);
+  const low = b < 5 ? 0.06 * (n % 2) : 0;   // drops a little lower every other beat
+  return pose({
+    p: [side, -0.5 - low + 0.1 * w, -0.24 - 0.14 * w], r: [0.5 + 0.5 * w, 0, -side * 0.9 + 0.1 * Math.cos(b * 4 * Math.PI)], s: [0.22 - 0.42 * w, -0.5, side * 0.6], h: [-0.4, -1.35, 0.12 * Math.sin(b * Math.PI)],
+    fl: [0.62, 0, 0], fr: [-0.62, 0, 0], tl: [0, 0.45, 0], tr: [0, -0.45, 0], kl: [0.8, 0, 1], kr: [-0.8, 0, 1],
+    hl: [0.78, 0.02, 0.62], hr: [-0.78, 0.02, 0.62], el: [1, 0.3, -0.2], er: [-1, 0.3, -0.2],
+  });
+};
+
+// ───────── bodybuilder: the robot. Snap, lock, tremble; the joints move one at a time ─────────
+const bot = (o: Partial<Pose>): Partial<Pose> => ({ p: [0, -0.12, 0], fl: [0.46, 0, 0], fr: [-0.46, 0, 0], el: [1, 0, 0], er: [-1, 0, 0], ...o });
+const upDown = (s: number): Partial<Pose> => ({ hl: s > 0 ? [1.12, 1.55, 0.2] : [1.12, 0.3, 0.25], hr: s > 0 ? [-1.12, 0.3, 0.25] : [-1.12, 1.55, 0.2] });
+const ROBOT: Pose[] = [
+  pose(bot({ ...upDown(1), h: [0, 0, 0] })),
+  pose(bot({ ...upDown(-1), s: [0, 0.3, 0], h: [0, -0.3, 0.22], p: [0.12, -0.2, 0] })),
+  pose(bot({ ...upDown(1), s: [0, -0.3, 0], h: [0, 0.3, -0.22], p: [-0.12, -0.2, 0] })),
+  pose(bot({ hl: [0.72, 0.72, 0.95], hr: [-0.72, 0.72, 0.95], s: [0.2, 0, 0], h: [-0.1, 0, 0], p: [0, -0.3, 0] })),
+  pose(bot({ hl: [0.72, 1.3, 0.8], hr: [-0.72, 0.25, 0.85], s: [0.05, 0.55, 0], h: [0, -0.5, 0], r: [0, 0.2, 0], fr: [-0.4, 0.5, 0.25], p: [0.16, -0.06, 0] })),
+  pose(bot({ hl: [0.72, 0.25, 0.85], hr: [-0.72, 1.3, 0.8], s: [0.05, -0.55, 0], h: [0, 0.5, 0], r: [0, -0.2, 0], fl: [0.4, 0.5, 0.25], p: [-0.16, -0.06, 0] })),
+  pose(bot({ hl: [1.55, 0.92, 0.1], hr: [-1.55, 0.92, 0.1], el: [0.2, -1, 0], er: [-0.2, -1, 0], h: [0, 0, 0.25], p: [0, -0.34, 0] })),
+  pose(bot({ hl: [1.02, 1.62, 0.12], hr: [-1.02, 1.62, 0.12], el: [1, -0.15, 0.05], er: [-1, -0.15, 0.05], s: [-0.1, 0, 0], p: [0, -0.16, 0], fl: [0.52, 0, 0], fr: [-0.52, 0, 0] })),
+];
+export const robotDance = (b: number): Pose => {
+  const n = Math.min(7, Math.floor(b)), u = b - n, a = ROBOT[Math.max(0, n - 1)], z = ROBOT[n], at = (d: number) => clamp((u - d) / 0.2), snap = (d: number) => { const x = at(d); return x >= 1 ? 1 : x * x * (3 - 2 * x); };
+  // legs and hips lock first, then the arms, the head clicks last
+  const P0 = mix(a, z, snap(0)), arms = mix(a, z, snap(0.12)), head = mix(a, z, snap(0.3)), q = (d: number) => (u > d + 0.2 ? Math.exp(-(u - d - 0.2) * 9) * Math.sin(u * 60) : 0), tick = u > 0.62 && n < 7 ? 0.14 * (n % 2 ? 1 : -1) * clamp((u - 0.62) / 0.12) * (1 - clamp((u - 0.9) / 0.1)) : 0;
+  const j = q(0.12) * 0.045, v = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]];
+  return { ...P0, p: v(P0.p, -0.06 * Math.exp(-u * 8)), hl: v(arms.hl, j), hr: v(arms.hr, -j), el: arms.el, er: arms.er, s: [P0.s[0], P0.s[1] + tick, P0.s[2]], h: [head.h[0] + q(0.3) * 0.05, head.h[1] - tick * 1.6, head.h[2]] };
+};
+
 // ───────── the anti-dance: a plank with a knee problem ─────────
 export const cringeDance = (b: number): Pose => {
   const n = Math.floor(b), u = b - n, tick = u < 0.18 ? u / 0.18 : u < 0.5 ? 1 : 1 - clamp((u - 0.5) / 0.14), s = n % 2 ? 1 : -1;   // robotic: snap, hold, snap back

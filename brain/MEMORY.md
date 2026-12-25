@@ -295,6 +295,8 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 ## Colmena, acto 7 (SOS) — hecho
 - `blender/hive/sos.py` → `hive-acto7-v1.mp4` (10 s, 300 fotogramas, 1080p). Cortes en 1.9, 5.0, 6.6 y 7.9 s, como la referencia.
 - Diferencias pendientes: calle menos detallada arriba, setas de las letras más pálidas y lisas, gente de la plataforma algo más grande y oscura.
+- Aura Battles v2 (comentarios del usuario): el primer personaje hace un "twerk" cómico y pierde aura con cada golpe; el del gimnasio baila en robot. **Música**: la canción fija de "In this town" suena en la historia y se pausa en cada baile, donde entra música propia "guerrera" (tambores, trompas, gritos) clavada a los pasos. La narración está en `aura-battles/narracion.md`; la voz la graba el usuario.
+
 
 ## Colmena, acto 4 (ataque) — hecho
 - `blender/hive/canopy.py` + `mayor.py` → `hive-acto4-v1.mp4` (15 s, 450 fotogramas, 1080p). Cortes en 2.2, 5.0, 7.2, 9.6 y 12.0 s.
@@ -308,6 +310,7 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Ojo: hierba alta junto al objetivo cruza la pantalla; despejar el recorrido de la cámara con `clear`.
 - Coste real del render en CPU: ~25 s por fotograma y proceso (~13 h en total). Pendiente la opinión del usuario.
 - Sonido (pedido del usuario): efectos y música acordes a la historia, con el narrador siempre por delante. `audio.py` usa `audio/sfx/` (ElevenLabs), agacha la música bajo la voz (voz ~13 dB por encima). Entrega: `renders/big_mouth_v3_sonido.mp4`. Comprobado con Whisper: 243/246 palabras (solo falla el nombre "Lucía").
+- v4 (2026-12-25): narrador **masculino** británico (voz "Silas"), relato en tercera persona; música elegida por el usuario (`audio/music.mp3`); cada "bell" de la narración suena. `renders/big_mouth_v4.mp4`. Se remonta sin re-renderizar: `audio.py` coloca cada frase en su plano y `assemble.py` rehace subtítulos.
 
 ## Colmena, actos 2, 3 y 5
 - `blender/hive/life.py` (acto 2, 14 s), `rule.py` (acto 3, 8 s) y `climb.py` (acto 5, 10 s → `hive-acto5-v1.mp4`). Acabado con `PART=life|rule|climb python3 post.py seq`.
@@ -315,3 +318,8 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Los rayos de luz de la escalera se pintan en `post.py` (`shafts`), sin volver a renderizar.
 - Diferencias pendientes del acto 5: en la toma alta los que suben se ven pequeños y claros, la escalera más amarilla y las hojas más planas y verdes que en la referencia.
 - Vídeo completo montado: `hive-completo-v1.mp4` (90,0 s, 8 actos). El acto 8 se recorta en 8 fotogramas del plano final quieto para no pasar de 1:30. Actos: `hive-ref-v21`, `acto2-v1`, `acto3-v1`, `acto4-v1`, `acto5-v1`, `acto6-v2`, `acto7-v1`, `acto8-v2` (los mp4 no van en git). Sin voz ni audio.
+- Aura Battles v3: voz del usuario (`aura-battles/assets/voice.mp3`, alineada en `align.json`) y su música de historia (`assets/story.mp3`, sustituye a la canción fija en este vídeo). Subtítulos pop1; escenas encajadas a las palabras (64 s); `synth.py` baja música y efectos bajo la voz (`duck.json`), `mix.py` mide la diferencia línea a línea.
+
+- Big Mouth v5 (2026-12-25): el usuario manda **su propia grabación** como narrador (`episodes/lantern/v3/audio/voice_user.mp3`) con la misma música. Entrega `renders/big_mouth_v5.mp4`.
+
+- Big Mouth v6: al usuario le gusta el plano de la silueta ante el sol y lo quiere como gancho; pide **miedo desde el principio**. Apertura `v_hook` (`film.py --render renders/hook hook`), acabado de terror en `assemble.py` (viñeta, sacudidas, destellos de la boca) y sustos en `audio.py`. Entrega `renders/big_mouth_v6.mp4`.
