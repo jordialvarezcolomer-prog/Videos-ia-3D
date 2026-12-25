@@ -314,3 +314,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Antes del render final, prueba de movimiento cada 10–15 fotogramas en baja resolución: así apareció una seta tapando la cámara en la calle de noche (acto 2), que las tomas sueltas no enseñaban.
 - Los rayos de luz de la escalera se pintan en `post.py` (`shafts`), sin volver a renderizar.
 - Diferencias pendientes del acto 5: en la toma alta los que suben se ven pequeños y claros, la escalera más amarilla y las hojas más planas y verdes que en la referencia.
+- Vídeo completo montado: `hive-completo-v1.mp4` (90,0 s, 8 actos). El acto 8 se recorta en 8 fotogramas del plano final quieto para no pasar de 1:30. Actos: `hive-ref-v21`, `acto2-v1`, `acto3-v1`, `acto4-v1`, `acto5-v1`, `acto6-v2`, `acto7-v1`, `acto8-v2` (los mp4 no van en git). Sin voz ni audio.
