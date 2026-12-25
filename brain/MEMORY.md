@@ -296,3 +296,23 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - `blender/hive/sos.py` → `hive-acto7-v1.mp4` (10 s, 300 fotogramas, 1080p). Cortes en 1.9, 5.0, 6.6 y 7.9 s, como la referencia.
 - Diferencias pendientes: calle menos detallada arriba, setas de las letras más pálidas y lisas, gente de la plataforma algo más grande y oscura.
 - Aura Battles v2 (comentarios del usuario): el primer personaje hace un "twerk" cómico y pierde aura con cada golpe; el del gimnasio baila en robot. **Música**: la canción fija de "In this town" suena en la historia y se pausa en cada baile, donde entra música propia "guerrera" (tambores, trompas, gritos) clavada a los pasos. La narración está en `aura-battles/narracion.md`; la voz la graba el usuario.
+
+
+## Colmena, acto 4 (ataque) — hecho
+- `blender/hive/canopy.py` + `mayor.py` → `hive-acto4-v1.mp4` (15 s, 450 fotogramas, 1080p). Cortes en 2.2, 5.0, 7.2, 9.6 y 12.0 s.
+- Polvo: el grano de ruido en bolas pequeñas parece palomitas; para polvo lejano usar neblina suave (`grain=False`).
+- Diferencias pendientes: follaje más plano y uniforme, escamas de la bellota más redondas, hojas de metal sin mangos rojos, casa sin partirse de forma visible.
+
+## Big Mouth v3 (2026-12-24)
+- Pedido del usuario: seguir de cerca la referencia en presentación de la criatura, fluidez, pueblo, golden hour y narración; silbidos como amenaza; final con sorpresa y terror.
+- Entregado: `renders/big_mouth_v3.mp4` (99,4 s). Fuente en `episodes/lantern/v3/` (`render.sh` → `audio.py` → `assemble.py`).
+- Andar con IK de dos huesos y pies clavados (`Monster.walk_from`); no volver a mover la criatura deslizando.
+- Ojo: hierba alta junto al objetivo cruza la pantalla; despejar el recorrido de la cámara con `clear`.
+- Coste real del render en CPU: ~25 s por fotograma y proceso (~13 h en total). Pendiente la opinión del usuario.
+- Sonido (pedido del usuario): efectos y música acordes a la historia, con el narrador siempre por delante. `audio.py` usa `audio/sfx/` (ElevenLabs), agacha la música bajo la voz (voz ~13 dB por encima). Entrega: `renders/big_mouth_v3_sonido.mp4`. Comprobado con Whisper: 243/246 palabras (solo falla el nombre "Lucía").
+
+## Colmena, actos 2, 3 y 5
+- `blender/hive/life.py` (acto 2, 14 s), `rule.py` (acto 3, 8 s) y `climb.py` (acto 5, 10 s → `hive-acto5-v1.mp4`). Acabado con `PART=life|rule|climb python3 post.py seq`.
+- Antes del render final, prueba de movimiento cada 10–15 fotogramas en baja resolución: así apareció una seta tapando la cámara en la calle de noche (acto 2), que las tomas sueltas no enseñaban.
+- Los rayos de luz de la escalera se pintan en `post.py` (`shafts`), sin volver a renderizar.
+- Diferencias pendientes del acto 5: en la toma alta los que suben se ven pequeños y claros, la escalera más amarilla y las hojas más planas y verdes que en la referencia.

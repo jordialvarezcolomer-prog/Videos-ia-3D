@@ -8,7 +8,7 @@ Cada línea lleva el momento en que empieza. No leas los tiempos ni lo que va en
 | 0:03 | This guy did... that. Minus ninety-nine thousand. Gone. | seco |
 | 0:06 | Every day, the wheel picks two people. | misterioso |
 | 0:08 | First up, Big Brick. Trains six days a week, dances like a broken fridge. | burlón |
-| 0:12 | Against him? A stray dog. | seco |
+| 0:12 | Versus a dog. | seco |
 | 0:13 | Bro, nobody taught this dog. He just heard the beat and started cooking. | flipando |
 | 0:17 | Plus fifty thousand. Mogged. | grito corto |
 | 0:19 | Brick never recovered. | triste |

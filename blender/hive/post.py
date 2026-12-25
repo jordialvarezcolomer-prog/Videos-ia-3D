@@ -1,9 +1,9 @@
 """Finishing: grade + bloom + word captions + encode.  python post.py fit <refdir> <stilldir> t…  |  python post.py frame <in> <out> <t>  |  python post.py seq <framesdir> <out.mp4> <first> <last>"""
 import sys, os, json, subprocess, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-H = os.path.dirname(os.path.abspath(__file__)); PART = os.environ.get('PART', ''); ROOM = PART in ('room', 'end', 'sos', 'canopy')  # PART=room/end finishes act 6/8 (times relative to the act)
+H = os.path.dirname(os.path.abspath(__file__)); PART = os.environ.get('PART', ''); ROOM = PART in ('room', 'end', 'sos', 'canopy', 'climb', 'rule', 'life')  # PART=room/end finishes act 6/8 (times relative to the act)
 GR = os.path.join(H, f'grade_{PART}.json' if ROOM else 'grade.json')
-CUTS = [(2.5, 'R1'), (5.0, 'R2'), (8.5, 'R3'), (11.5, 'R4'), (99, 'R5')] if PART == 'room' else [(3.2, 'E1'), (4.8, 'E2'), (6.2, 'E3'), (99, 'E4')] if PART == 'end' else [(1.9, 'G1'), (5.0, 'G2'), (6.6, 'G3'), (7.9, 'G4'), (99, 'G5')] if PART == 'sos' else [(2.2, 'A1'), (5.0, 'A2'), (7.2, 'A3'), (9.6, 'A4'), (12.0, 'A5'), (99, 'A6')] if PART == 'canopy' else [(2.599, 'S1'), (4.466, 'S2'), (6.316, 'S3'), (8.366, 'S4'), (99, 'S5')]
+CUTS = [(2.5, 'R1'), (5.0, 'R2'), (8.5, 'R3'), (11.5, 'R4'), (99, 'R5')] if PART == 'room' else [(3.2, 'E1'), (4.8, 'E2'), (6.2, 'E3'), (99, 'E4')] if PART == 'end' else [(1.9, 'G1'), (5.0, 'G2'), (6.6, 'G3'), (7.9, 'G4'), (99, 'G5')] if PART == 'sos' else [(2.2, 'A1'), (5.0, 'A2'), (7.2, 'A3'), (9.6, 'A4'), (12.0, 'A5'), (99, 'A6')] if PART == 'canopy' else [(1.8, 'B1'), (4.2, 'B2'), (6.1, 'B3'), (7.9, 'B4'), (99, 'B5')] if PART == 'climb' else [(2.0, 'F1'), (3.5, 'F2'), (5.6, 'F3'), (99, 'F4')] if PART == 'rule' else [(1.8, 'H1'), (3.8, 'H2'), (5.6, 'H3'), (7.4, 'H4'), (10.4, 'H5'), (12.2, 'H6'), (99, 'H7')] if PART == 'life' else [(2.599, 'S1'), (4.466, 'S2'), (6.316, 'S3'), (8.366, 'S4'), (99, 'S5')]
 shot = lambda t: next(n for e, n in CUTS if t < e)
 Q = np.linspace(0, 100, 33); GW, GH = 9, 16
 def lab(im): return cv2.cvtColor(im.astype(np.float32), cv2.COLOR_BGR2LAB)
@@ -17,7 +17,7 @@ def grade(im, g):
     L = tone(lab(im), g); f = cv2.resize(np.array(g['field'], np.float32), (im.shape[1], im.shape[0]), interpolation=cv2.INTER_CUBIC)
     return np.clip(cv2.cvtColor((L + f).astype(np.float32), cv2.COLOR_LAB2BGR), 0, 1)
 def fit(ref, my, ts, a=.9, b=.8):
-    if ROOM: a, b = (.55, .1) if PART in ('end', 'sos', 'canopy') else (.75, .3)  # other framing than the reference: take its colours, barely its light map
+    if ROOM: a, b = (.55, .1) if PART in ('end', 'sos', 'canopy', 'climb', 'rule', 'life') else (.75, .3)  # other framing than the reference: take its colours, barely its light map
     S = {}
     for t in ts:
         r = cv2.imread(f'{ref}/{t}.png'); m = cv2.imread(f'{my}/{t}.png'); m = cv2.resize(m, (r.shape[1], r.shape[0]), interpolation=cv2.INTER_AREA)
@@ -47,13 +47,20 @@ def caption(im, t):
     S = 2; f = ImageFont.truetype(FONT, int(W * .099 * s * S)); I = Image.new('RGBA', (W * S, int(h * .2) * S)); d = ImageDraw.Draw(I); c = (W * S // 2, I.size[1] // 2); o = int(W * .0095 * s * S)
     d.text((c[0] + S * 2, c[1] + int(W * .006 * S)), w[0], font=f, anchor='mm', fill=(0, 0, 0, 150), stroke_width=o, stroke_fill=(0, 0, 0, 150)); d.text(c, w[0], font=f, anchor='mm', fill=(222, 255, 0, 255), stroke_width=o, stroke_fill=(0, 0, 0, 255))
     A = np.asarray(I.resize((W, I.size[1] // S), Image.LANCZOS)).astype(np.float32) / 255; y0 = int(h * .7335) - A.shape[0] // 2; a = A[..., 3:]; r = im[y0:y0 + A.shape[0]]; r[:] = r * (1 - a) + A[..., 2::-1] * a; return im
+def shafts(im, t, amt):  # soft warm sun beams falling from above the frame (ladder climb)
+    h, w = im.shape[:2]; y, x = np.mgrid[0:h:4, 0:w:4].astype(np.float32); x /= w; y /= w; ang = np.arctan2(x - .78, y + .55) + .004 * t
+    n = np.sin(ang * 23 + 1.3) * .5 + np.sin(ang * 41 + 4.1) * .3 + np.sin(ang * 71 + .7) * .2; n = np.clip(n * 1.5, 0, 1) * np.clip(1 - y / 1.9, 0, 1) ** 1.2
+    a = cv2.resize(cv2.GaussianBlur((n + .25 * np.clip(1 - y / 1.4, 0, 1)).astype(np.float32), (0, 0), 3), (w, h))[..., None] * amt
+    return 1 - (1 - im) * (1 - a * np.array([.55, .86, 1.0], np.float32))
 def finish(im, t, W=1080, cap=True):
     G = json.load(open(GR)) if os.path.exists(GR) else {}; s = shot(t); im = im.astype(np.float32) / 255
     if im.shape[1] != W: im = np.clip(cv2.resize(im, (W, W * 16 // 9), interpolation=cv2.INTER_LANCZOS4), 0, 1)
     if s in G: im = grade(im, G[s])
-    k = {'S1': .10, 'S2': .10, 'S3': .42, 'S4': .30, 'S5': .06, 'E1': .02, 'E2': .02, 'E3': .02, 'E4': .02, 'G1': .3, 'G2': .35, 'G3': .08, 'G4': .03, 'G5': .03, 'A1': .08, 'A2': .08, 'A3': .08, 'A4': .12, 'A5': .06, 'A6': .08}.get(s, .07); q = cv2.resize(im, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); b = np.clip(q - .62, 0, 1) * 1.6; b = cv2.GaussianBlur(b, (0, 0), W / 4 * .010) * .6 + cv2.GaussianBlur(b, (0, 0), W / 4 * .035) * .7; im = 1 - (1 - im) * (1 - np.clip(k * cv2.resize(b, (im.shape[1], im.shape[0])), 0, 1))
+    k = {'S1': .10, 'S2': .10, 'S3': .42, 'S4': .30, 'S5': .06, 'E1': .02, 'E2': .02, 'E3': .02, 'E4': .02, 'G1': .3, 'G2': .35, 'G3': .08, 'G4': .03, 'G5': .03, 'A1': .08, 'A2': .08, 'A3': .08, 'A4': .12, 'A5': .06, 'A6': .08, 'B1': .2, 'B2': .3, 'B3': .2, 'B4': .1, 'B5': .1, 'F1': .05, 'F2': .1, 'F3': .05, 'F4': .18, 'H1': .12, 'H2': .12, 'H3': .2, 'H4': .2, 'H5': .3, 'H6': .08, 'H7': .08}.get(s, .07); q = cv2.resize(im, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); b = np.clip(q - .62, 0, 1) * 1.6; b = cv2.GaussianBlur(b, (0, 0), W / 4 * .010) * .6 + cv2.GaussianBlur(b, (0, 0), W / 4 * .035) * .7; im = 1 - (1 - im) * (1 - np.clip(k * cv2.resize(b, (im.shape[1], im.shape[0])), 0, 1))
     if s in ('S3', 'S4'): # halo round fireflies and windows (small bright spots only)
         p = np.clip(im - cv2.GaussianBlur(im, (0, 0), 16) - .30, 0, 1); p = cv2.GaussianBlur(p, (0, 0), 5) * 1.6 + cv2.GaussianBlur(p, (0, 0), 13) * 2.6; im = 1 - (1 - im) * (1 - np.clip(p * (1.0 if s == 'S3' else .6), 0, .85))
+    if PART == 'climb' and s in ('B2', 'B3'): im = shafts(im, t, .45)
+    if PART == 'rule' and s == 'F4': im = shafts(im, t, .5)
     im = im + .35 * (im - cv2.GaussianBlur(im, (0, 0), 1.4)); im = np.clip(im, 0, 1).astype(np.float32); return np.clip(caption(im, t), 0, 1) if cap else im
 if __name__ == '__main__':
     a = sys.argv[1:]
