@@ -308,3 +308,9 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Ojo: hierba alta junto al objetivo cruza la pantalla; despejar el recorrido de la cámara con `clear`.
 - Coste real del render en CPU: ~25 s por fotograma y proceso (~13 h en total). Pendiente la opinión del usuario.
 - Sonido (pedido del usuario): efectos y música acordes a la historia, con el narrador siempre por delante. `audio.py` usa `audio/sfx/` (ElevenLabs), agacha la música bajo la voz (voz ~13 dB por encima). Entrega: `renders/big_mouth_v3_sonido.mp4`. Comprobado con Whisper: 243/246 palabras (solo falla el nombre "Lucía").
+
+## Colmena, actos 2, 3 y 5
+- `blender/hive/life.py` (acto 2, 14 s), `rule.py` (acto 3, 8 s) y `climb.py` (acto 5, 10 s → `hive-acto5-v1.mp4`). Acabado con `PART=life|rule|climb python3 post.py seq`.
+- Antes del render final, prueba de movimiento cada 10–15 fotogramas en baja resolución: así apareció una seta tapando la cámara en la calle de noche (acto 2), que las tomas sueltas no enseñaban.
+- Los rayos de luz de la escalera se pintan en `post.py` (`shafts`), sin volver a renderizar.
+- Diferencias pendientes del acto 5: en la toma alta los que suben se ven pequeños y claros, la escalera más amarilla y las hojas más planas y verdes que en la referencia.

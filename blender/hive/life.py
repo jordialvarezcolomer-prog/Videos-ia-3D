@@ -131,7 +131,7 @@ def pose_side2(t):
 
 def pose_night(t):
     """the night street of act 1, seen from higher up"""
-    t0, t1 = span2('H5'); u = (t - t0) / (t1 - t0); O = bpy.data.objects; shots.pose(8.45 + 1.5 * u); cam = O['cam']
+    t0, t1 = span2('H5'); u = (t - t0) / (t1 - t0); O = bpy.data.objects; shots.pose(8.6 + .75 * u); cam = O['cam']
     for o in O:
         if 'cx' in o: o.hide_render = o['cx'] != 'H5'
     walk(O['cx_n'], t, 0, .45); walk(O['cx_bee'], t, 2, .4)
