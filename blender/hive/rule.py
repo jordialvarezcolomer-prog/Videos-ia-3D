@@ -120,8 +120,8 @@ def pose_wall(t):
     if s != 'F3': return
     # the two spears stand upright and cross in front of the door
     e = ease((t - 4.1) / .45)
-    for nm, u0, u1, x in (('spear1', .315, .62, 27.0), ('spear2', .645, .38, 26.6)):
-        foot = onx(u0 + (( .86 if nm == 'spear1' else .14) - u0) * e, .755, x); tip = onx(u0 + (u1 - u0) * e, .365, x); d = tip - foot; o = O[nm]
+    for nm, u0, u1, x in (('spear1', .315, .575, 27.0), ('spear2', .645, .425, 26.6)):
+        foot = onx(u0 + ((.12 if nm == 'spear1' else .88) - u0) * e, .755, x); tip = onx(u0 + (u1 - u0) * e, .365, x); d = tip - foot; o = O[nm]
         o.location = foot; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); o.scale = (d.length,) * 3
 
 # ───────────── the mayor in the hive ─────────────

@@ -60,6 +60,7 @@ def finish(im, t, W=1080, cap=True):
     if s in ('S3', 'S4'): # halo round fireflies and windows (small bright spots only)
         p = np.clip(im - cv2.GaussianBlur(im, (0, 0), 16) - .30, 0, 1); p = cv2.GaussianBlur(p, (0, 0), 5) * 1.6 + cv2.GaussianBlur(p, (0, 0), 13) * 2.6; im = 1 - (1 - im) * (1 - np.clip(p * (1.0 if s == 'S3' else .6), 0, .85))
     if PART == 'climb' and s in ('B2', 'B3'): im = shafts(im, t, .45)
+    if PART == 'rule' and s == 'F4': im = shafts(im, t, .5)
     im = im + .35 * (im - cv2.GaussianBlur(im, (0, 0), 1.4)); im = np.clip(im, 0, 1).astype(np.float32); return np.clip(caption(im, t), 0, 1) if cap else im
 if __name__ == '__main__':
     a = sys.argv[1:]
