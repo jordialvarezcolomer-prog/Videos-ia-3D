@@ -44,7 +44,7 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     with ProcessPoolExecutor(4) as ex:
         list(ex.map(frame, enumerate(frames), chunksize=8))
-    mp4 = os.path.join(ROOT, 'renders/big_mouth_v3.mp4')
+    mp4 = os.path.join(ROOT, sys.argv[2] if len(sys.argv) > 2 else 'renders/big_mouth_v4.mp4')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', OUT + '/%05d.jpg', '-i', os.path.join(HERE, 'audio/mix.wav'),
                     '-c:v', 'libx264', '-preset', 'slow', '-crf', sys.argv[1] if len(sys.argv) > 1 else '22', '-pix_fmt', 'yuv420p',
                     '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', mp4], check=True)
