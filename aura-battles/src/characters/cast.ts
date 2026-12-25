@@ -30,7 +30,7 @@ const tufts = (c: BlockCharacter, color: number, o: { n?: number; h?: number; se
 const collar = (c: BlockCharacter, color: number) => c.torso.add(mesh(rbox(0.62, 0.16, 0.56, 0.07), mat(color), 0, c.B.torso[1] - 0.05, 0));
 const front = (c: BlockCharacter) => c.B.torso[2] / 2 + 0.008;
 
-export const makeVictim = () => { const c = new BlockCharacter({ skin: 0xf0bd94, shirt: 0xe9b23b, forearm: 0xf0bd94, pants: 0x4c6a9c, shoe: 0xd9d9df }); tufts(c, 0x6b3d22, { seed: 3 }); collar(c, 0xc98f20); c.faces = faceSet(STYLES.victim.face); return c.own(); };
+export const makeVictim = () => { const c = new BlockCharacter({ skin: 0xf0bd94, shirt: 0xe9b23b, forearm: 0xf0bd94, pants: 0x4c6a9c, shoe: 0xd9d9df }); tufts(c, 0x6b3d22, { seed: 3 }); collar(c, 0xc98f20); for (const q of [-1, 1]) c.pelvis.add(mesh(rbox(0.34, 0.3, 0.12, 0.05), mat(0x3a5484), q * 0.24, -0.04, -c.B.torso[2] / 2 + 0.01)); c.faces = faceSet(STYLES.victim.face); return c.own(); };
 export const makeBuff = () => {
   const c = new BlockCharacter({ skin: 0xc98a5e, shirt: 0xc98a5e, sleeve: 0xc98a5e, pants: 0x23232c, shin: 0xc98a5e, shoe: 0xe8542f, torso: [1.72, 1.32, 0.86], arm: 0.62, armW: 0.56, leg: 0.62, legW: 0.54, head: [0.86, 0.84, 0.82], shoulder: 0.78, hip: 0.25, scale: 1.12 });
   const T = c.torso, red = mat(0xe8542f), f = front(c);

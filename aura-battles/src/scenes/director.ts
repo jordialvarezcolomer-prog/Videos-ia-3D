@@ -3,7 +3,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { T, beatAt } from "../timeline";
 import { clamp, hit, inCubic, keys, lerp, outBack, outCubic, ramp, smooth, wobble } from "../lib/math";
 import { mix, mirror, type Pose, type V3 } from "../choreography/engine";
-import { champDance, cringeDance, dogDance, go, grannyDance, idle, P, REST, walk } from "../choreography/dances";
+import { champDance, cringeDance, dogDance, go, grannyDance, robotDance, twerkDance, TWERK_YAW, idle, P, REST, walk } from "../choreography/dances";
 import { makeBuff, makeCop, makeDog, makeGranny, makeHero, makeRich, makeShades, makeVictim, makeWalker, Pigeon } from "../characters/cast";
 import { mat, mesh, rbox, type BlockCharacter } from "../characters/rig";
 import type { Expr } from "../characters/faces";
@@ -17,14 +17,15 @@ const GOLD = new THREE.Color("#ffb52e"), VIOLET = new THREE.Color("#a24dff"), CY
 const g$ = "#8dff5a", r$ = "#ff4b52", y$ = "#ffd23d";
 const POPS: Pop[] = [
   { f: H.drop - 8, text: "-99,999", color: r$, x: 0, y: 3.5, s: 0.62, life: 34 },
-  { f: A.flex + 22, text: "+500", color: y$, x: -0.95, y: 3.5, s: 0.52 }, { f: A.flex + 44, text: "+800", color: y$, x: 0.8, y: 3.45, s: 0.48 }, { f: A.flex + 64, text: "+1,200", color: y$, x: -0.6, y: 3.45, s: 0.48 },
-  ...[1, 2, 3, 4, 5].map((b) => ({ life: 22, f: A.dance + b * A.beat, text: "+1,000", color: g$, x: b % 2 ? 0.86 : -0.86, y: 1.5 + (b % 3) * 0.4, s: 0.35 })),
+  ...[1, 2, 3].map((b) => ({ life: 18, f: H.twerk + b * H.twerkBeat, text: ["-100", "-500", "-2,000"][b - 1], color: r$, x: b % 2 ? 0.5 : -0.6, y: b % 2 ? 0.7 : 2.5, s: 0.32 })),
+  { f: A.flex + 28, text: "+500", color: y$, x: -1.3, y: 1.0, s: 0.52 }, { f: A.flex + 56, text: "+800", color: y$, x: 1.25, y: 1.0, s: 0.5 }, { f: A.flex + 84, text: "+1,200", color: y$, x: -0.85, y: 1.0, s: 0.5 },
+  ...[1, 2, 3, 4, 5].map((b) => ({ life: 22, f: A.dance + b * A.beat, text: "+1,000", color: g$, x: b % 2 ? 0.7 : -0.86, y: 1.5 + (b % 3) * 0.4, s: 0.35 })),
   { f: A.dance + 8 * A.beat, text: "+50,000", color: y$, x: 0, y: 3.3, s: 0.7, life: 48 },
   { f: B.cringe + 30, text: "-10", color: r$, x: 0.66, y: 2.6, s: 0.38 }, { f: B.cringe + 52, text: "-250", color: r$, x: -0.42, y: 2.2, s: 0.38 }, { f: B.slam, text: "-9,999", color: r$, x: 0, y: 2.6, s: 0.8, life: 30 },
   { f: S.cash + 14, text: "+2,000", color: y$, x: 0.72, y: 1.5, s: 0.46 }, ...[2, 4, 6, 8, 10].map((b) => ({ f: S.dance + b * S.beat, text: b > 7 ? "+9,000" : "+5,000", color: b > 7 ? y$ : "#d59bff", x: b % 4 ? 0.84 : -0.84, y: 1.6 + (b % 3) * 0.4, s: 0.35 })),
   { f: S.crack + 22, text: "-5,000", color: r$, x: 0.8, y: 0.9, s: 0.4 },
   { f: G.laugh + 12, text: "+5,000", color: y$, x: -3.0, y: 1.1, z: 0.2, s: 0.5 },
-  ...[1, 3, 5, 7, 9, 11, 13].map((b, i) => ({ f: G.dance + b * G.beat, text: ["+10K", "+50K", "+100K", "+500K", "+1M", "+50M", "+1B"][i], color: i > 3 ? y$ : g$, x: i % 2 ? -0.84 : 0.84, y: 1.4 + (i % 3) * 0.4, s: 0.36 + i * 0.01 })),
+  ...[1, 3, 5, 7, 9, 11, 13].map((b, i) => ({ f: G.dance + b * G.beat, text: ["+10K", "+50K", "+100K", "+500K", "+1M", "+50M", "+1B"][i], color: i > 3 ? y$ : g$, x: i % 2 ? -0.84 : 0.66, y: 1.4 + (i % 3) * 0.4, s: 0.36 + i * 0.01 })),
 ];
 /** where the launched ones disappear with a twinkle */
 const STAR: V3 = [5, 38, -36];
@@ -34,11 +35,12 @@ const wheelCam = (f: number, lock: number): Cam[] => [{ f, a: [2.6, 3.6, 9.4], b
 /** the edit: one entry per shot. The view holds the dancer in the central safe area (HUD above, captions / buttons below and right) */
 export const CAMS: Cam[] = [
   { f: 0, a: aerialA, b: [0.6, 3.1, 10.6], t: aerialT, u: [0, 1.95, 0], fov: 46, fov2: 42, e: (x) => 1 - (1 - x) ** 3.4 },
-  { f: 58, a: [0.9, 2.1, 8.6], b: [0.35, 2.3, 7.0], t: [0, 2.3, 0], fov: 42 },
+  { f: H.twerk + H.twerkBeat, a: [-1.0, 1.0, 6.9], b: [-0.3, 1.3, 6.3], t: [0, 1.6, 0], fov: 42, punch: 1.3 },
+  { f: H.drop - 8, a: [0.7, 2.2, 8.0], b: [0.35, 2.3, 7.0], t: [0, 2.3, 0], fov: 42 },
   { f: H.launch - 10, a: [-1.7, 1.0, 10.4], b: [-1.7, 1.2, 12], t: [0, 1.9, 0], u: [0, 5.2, 0], fov: 46, fov2: 52, e: (x) => x ** 3 },
   { f: H.launch + 12, a: [0, 2.2, 13.5], b: [0, 6.6, 11.6], t: [0, 9, -1], u: [0, 10.9, -2.4], fov: 50, fov2: 44, e: outCubic },
   ...wheelCam(A.wheel, A.lock),
-  { f: A.flex, a: [-1.5, 1.15, 12], b: [-0.7, 1.3, 11.2], t: [0, 2.6, 0], fov: 42 }, { f: A.flex + 42, a: [1.5, 2.7, 8.6], b: [1.1, 2.7, 7.9], t: [0, 3.0, 0], fov: 42 },
+  { f: A.flex, a: [-1.5, 1.15, 12], b: [-0.7, 1.3, 11.2], t: [0, 2.5, 0], fov: 42, punch: 1 }, { f: A.flex + 3 * A.flexBeat, a: [2.4, 1.3, 10.4], b: [1.4, 1.4, 10.2], t: [0, 2.6, 0], fov: 43, punch: 1 }, { f: A.flex + 6 * A.flexBeat, a: [-0.8, 2.6, 9.8], b: [-0.4, 2.6, 8.8], t: [0, 2.9, 0], fov: 42, punch: 1 },
   { f: A.dogIn, a: [3.6, 1.3, 8.0], b: [1.2, 1.7, 8.6], t: [1.4, 1.4, 0], u: [0, 1.75, 0], fov: 40 },
   { f: A.dance, a: [0, 1.7, 9.0], b: [-0.7, 1.6, 8.4], t: [0, 1.95, 0], fov: 41, punch: 1 }, { f: A.dance + 4 * A.beat, a: [-2.6, 1.1, 7.6], b: [-1.5, 1.15, 7.4], t: [0, 2.0, 0], fov: 42, punch: 1 },
   { f: A.dance + 6 * A.beat, a: [-2.4, 2.8, 5.6], b: [-2.8, 2.8, 4.9], t: [-4.3, 3.3, -1.4], fov: 42 }, { f: A.dance + 7 * A.beat, a: [0.5, 2.3, 5.6], b: [0.1, 2.35, 4.9], t: [0, 2.6, 0], fov: 42, punch: 1 },
@@ -112,14 +114,14 @@ export class Director {
     const starAt = (L: number) => { const u = (f - L - 32) / 14; if (u > 0 && u < 1) { this.star.visible = true; this.star.position.set(...STAR); const s = Math.sin(u * Math.PI); this.star.scale.set(s * 0.7, s * 5, 0.2); this.star.rotation.z = u * 1.5; } };
     if (f < H.end) {
       const gr = ramp(f, H.drop - 6, H.drop + 8); hype = f > H.launch ? 1 : 0.35; col = f > H.drop - 6 ? RED.clone() : CYAN.clone(); aura = 0.35 * (1 - gr) + 0.02;
-      if (f < H.launch - 9) this.put(this.victim, f < H.drop - 8 ? idle(f * 2) : go(idle(f), P.shock, (f - H.drop + 8) / 7), f < H.drop - 8 ? "happy" : f < H.drop + 8 ? "shock" : "sad", 0, FLOOR, 0, 0, { grey: gr }); else this.launched(this.victim, f, H.launch, P.shock, "panic", 1); starAt(H.launch);
+      const tw = (f - H.twerk) / H.twerkBeat; if (tw > -0.8 && f < H.drop - 8) { const u = smooth(clamp((tw + 0.8) / 0.8)); this.put(this.victim, mix(idle(f * 2), twerkDance(Math.max(0, tw)), u), blinkOr(f, tw > 2.9 ? "wink" : "smug"), 0, FLOOR, 0, TWERK_YAW * u); hype = 0.55; } else if (f < H.launch - 9) this.put(this.victim, f < H.drop - 8 ? idle(f * 2) : go(twerkDance(4), P.shock, (f - H.drop + 8) / 7), f < H.drop - 8 ? "happy" : f < H.drop + 8 ? "shock" : "sad", 0, FLOOR, 0, TWERK_YAW * (1 - smooth(clamp((f - H.drop + 8) / 6))) * +(f >= H.drop - 8), { grey: gr }); else this.launched(this.victim, f, H.launch, P.shock, "panic", 1); starAt(H.launch);
       if (f > H.drop + 8 && f < H.launch - 9) this.put(this.victim, go(P.shock, { ...idle(f), s: [0.32, 0, 0], h: [0.42, 0, 0] }, (f - H.drop - 8) / 9), "sad", 0, FLOOR, 0, 0, { grey: 1 });
     } else if (f < A.end + 39) {
       // ── ROUND 1
       if (f < A.lock + 26) { spin = Arena.spin(f, A.wheel, A.lock, 1, 8, 3); spinning = 1 - ramp(f, A.lock - 14, A.lock); hype = f > A.lock ? 0.9 : 0.3; }
       else spin = 0;
-      const bt = (i: number) => A.dance + i * A.beat, poses = [P.flexUp, P.flexSide, P.flexUp, P.flexCrab], fl = f - A.flex, i = clamp(Math.floor(fl / 21), 0, 3);
-      if (f >= A.flex - 2 && f < A.dogIn) { const u = (fl - i * 21) / 9, p = go(i ? poses[i - 1] : idle(0), poses[i], u, 1.5), tr = i % 2 ? 0.012 : 0.02; p.s = [p.s[0], p.s[1] + Math.sin(f * 2.6) * tr, p.s[2]]; this.put(this.buff, p, i % 2 ? "strain" : "angry", 0, FLOOR, 0, 0); aura = 0.5; col = GOLD.clone(); col2 = new THREE.Color("#ff7a2e"); ar = 1.25; hype = 0.45; this.put(this.dog, P.fours, blinkOr(f, "idle"), X, PY, Z + 0.4, -0.6); }
+      const bt = (i: number) => A.dance + i * A.beat, rb = Math.max(0, (f - A.flex) / A.flexBeat);
+      if (f >= A.flex - 2 && f < A.dogIn) { this.put(this.buff, robotDance(rb), rb > 7 ? "strain" : blinkOr(f, Math.floor(rb) % 4 === 3 ? "strain" : "angry"), 0, FLOOR, 0, 0); aura = 0.5; col = GOLD.clone(); col2 = new THREE.Color("#ff7a2e"); ar = 1.25; hype = 0.45; this.put(this.dog, P.fours, blinkOr(f, "idle"), X, PY, Z + 0.4, -0.6); }
       else { const sh = f > bt(5); if (f < A.collapse) this.put(this.buff, sh ? go(P.arms, P.shock, (f - bt(6)) / 8) : P.arms, sh ? "shock" : blinkOr(f, "smug"), -X, PY, Z, 0.45);
         else { const u = f - A.collapse, k = clamp(u / 14); this.put(this.buff, u < 14 ? go(P.shock, P.kneel, k, 0.6) : mix(P.kneel, { ...REST, hl: [0.95, 0.9, 0.5], hr: [-0.95, 0.9, 0.5] }, ramp(f, A.collapse + 14, A.collapse + 22)), u < 14 ? "shock" : "sad", -X, PY, Z + ramp(f, A.collapse + 14, A.collapse + 22) * 0.6, 0.55, u > 14 ? { rx: inCubic((u - 14) / 8) * 1.52, cy: lerp(1.75, 0.5, inCubic((u - 14) / 8)), grey: ramp(f, A.collapse + 10, A.collapse + 26) } : {}); } }
       if (f >= A.dogIn && f < A.dance) { const u = ramp(f, A.dogIn, A.dogIn + 22), up = (f - A.dogIn - 23) / 13, tro = Math.sin(f * 1.1) * (1 - ramp(f, A.dogIn + 18, A.dogIn + 23)), q: Pose = { ...P.fours, fl: [0.24, Math.max(0, tro) * 0.14, -0.6 + tro * 0.22], fr: [-0.24, Math.max(0, -tro) * 0.14, -0.6 - tro * 0.22], hl: [0.32, 0.98, 1.0 - tro * 0.2], hr: [-0.32, 0.98, 1.0 + tro * 0.2] }; this.put(this.dog, up > 0 ? go(q, dogDance(0), up, 1.3) : q, "idle", lerp(X, 0, u), lerp(PY, FLOOR, smooth(u * 2 - 0.6)) + Math.sin(clamp(u * 2 - 0.6) * Math.PI) * 0.35, lerp(Z, 0, u), up > 0 ? lerp(-1.2, 0, smooth(up * 1.6)) : -1.25); }

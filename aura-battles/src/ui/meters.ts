@@ -6,7 +6,7 @@ export type Meter = { from: number; to: number; L: Side; R: Side; burst?: number
 /** what the two aura bars say at frame f (null = hidden) */
 export const meterAt = (f: number): Meter | null => {
   if (f >= A.lock + 12 && f < A.collapse + 34) {
-    const b = (f - A.dance) / A.beat, bL = keys(f, [[A.flex + 16, 0], [A.flex + 26, 500], [A.flex + 40, 500], [A.flex + 48, 1300], [A.flex + 60, 1300], [A.flex + 70, 2500]]), steps = clamp(Math.floor(b), 0, 7), sm = clamp((b % 1) * 3), v = b <= 0 ? 0 : b < 8 ? (steps - 1 + sm) * 1000 : lerp(7000, 50000, outCubic((b - 8) * 1.4));
+    const b = (f - A.dance) / A.beat, bL = keys(f, [[A.flex + 24, 0], [A.flex + 32, 500], [A.flex + 54, 500], [A.flex + 62, 1300], [A.flex + 82, 1300], [A.flex + 92, 2500]]), steps = clamp(Math.floor(b), 0, 7), sm = clamp((b % 1) * 3), v = b <= 0 ? 0 : b < 8 ? (steps - 1 + sm) * 1000 : lerp(7000, 50000, outCubic((b - 8) * 1.4));
     return { from: A.lock + 12, to: A.collapse + 34, L: { id: "buff", name: "BIG BRICK", val: bL, pct: (bL / 2500) * 0.4 }, R: { id: "dog", name: "STRAY DOG", val: Math.max(0, v), pct: b <= 0 ? 0 : b < 8 ? clamp(v / 7600) : 1, label: b >= 8 ? "MOGGED" : undefined }, burst: A.dance + 8 * A.beat };
   }
   if (f >= B.lock + 12 && f < B.launch + 40) {
