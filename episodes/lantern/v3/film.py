@@ -441,6 +441,42 @@ def s13():
     return anim
 
 
+@shot('v_hook', 5.3)
+def s_hook():
+    """opening: the silhouette at sunset stops, notices the viewer and rushes in"""
+    sky('red', (-18, 130, 66), sun=(2, 240, 24, 19, '#ffb040'))
+    ground('dry', False)
+    grass('dry', -6, 46, 24, 1.0, 1.1, False)
+    horizon(31, 110, y0=90)
+    for x, y in ((-13, 52), (-8, 60), (11, 48), (16, 63)):
+        palm(x, y, random.uniform(7, 10))
+    mon = Monster((-3.6, 36), math.pi / 2, 1.25)
+    under = light('POINT', (0, 29, 5.0), '#ff5a20', 0, .6, shadow=False)
+    bake()
+    c = camera(45)
+
+    def anim(u, t):
+        dist = 4.2 * min(1.0, t / 2.3) - .5 * max(0.0, 1 - t / .4) * 0
+        look = back(seg(t, 2.55, 2.95), 1.4)       # the head snaps round first
+        body = seg(t, 3.15, 3.9)
+        body = body * body * (3 - 2 * body)
+        rush = seg(t, 3.75, 5.25) ** 2.2
+        heading = math.pi / 2 * (1 - body)
+        mon.put(-3.6 + 4.2 * min(1.0, t / 2.3), 36, 0.0, heading)
+        mon.pose(t, walk=dist, amp=1.0, stoop=.06 + .22 * rush, reach=.5 * rush,
+                 turn=-math.pi / 2 * look * (1 - body), tilt=.35 * look * (1 - rush),
+                 mouth=.2 if t < 3.0 else .2 + .8 * seg(t, 3.5, 4.4))
+        bpy.context.view_layer.update()
+        head = mon.j['head'].matrix_world.translation
+        start_pos, start_aim = V((0, -5, 2.6)), V((-.4, 36, 6.0))
+        near_pos, near_aim = V((head.x, head.y - 6.2, head.z - 1.6)), V((head.x, head.y, head.z - .7))
+        aim_k = max(.45 * seg(t, 2.5, 3.9), min(1.0, rush * 1.3))
+        aim(c, tuple(start_pos.lerp(near_pos, rush)), tuple(start_aim.lerp(near_aim, aim_k)), t=t, shake=.002 + .05 * rush)
+        under.location = (head.x + .8, head.y - 3.5, head.z - 2.8)
+        under.data.energy = 520 * seg(t, 3.2, 4.4)
+    return anim
+
+
 @shot('14_hungry', 3.0)
 def s14():
     sky('dusk', (-34, 130, 30))
@@ -1349,6 +1385,10 @@ def main():
     total = sum(d for _, d, _ in SHOTS)
     print(f'{len(SHOTS)} shots, {total:.1f} s', flush=True)
     start = time.time()
+    if only and only[0] == 'hook':           # the cold open lives outside the timeline
+        SHOTS[:] = [('00_hook', 5.3, _BY['v_hook'])]
+        only = []
+    part = [int(v) for v in os.environ.get('PART', '0/1').split('/')]
     for index, (name, dur, fn) in enumerate(SHOTS):
         if only and not any(name.startswith(o) for o in only):
             continue
@@ -1364,7 +1404,7 @@ def main():
         t0 = time.time()
         anim = build(index, *(res or ((360, 640) if mode == '--preview' else (1080, 1920))), 6)
         print(f'{name} built {time.time() - t0:.1f}s objects={len(core.sc.objects)}', flush=True)
-        for i, p in zip(frames, paths):
+        for i, p in list(zip(frames, paths))[part[0]::part[1]]:
             if mode != '--preview' and os.path.exists(p):
                 continue
             if budget and time.time() - start > budget:
