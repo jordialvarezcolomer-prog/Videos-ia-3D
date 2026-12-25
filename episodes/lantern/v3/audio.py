@@ -1,4 +1,4 @@
-"""Soundtrack: narration with two breaths for the whistle, whistles, teeth, bells, crickets, a low drone.
+"""Soundtrack: narration on top; music and ambience (audio/sfx) duck under it; whistles, teeth, bells, roars.
 Also writes captions.json (word by word) on the finished timeline."""
 import json, os, subprocess, wave
 import numpy as np
@@ -106,51 +106,143 @@ for i in range(len(cuts) - 1):
     add(piece, at, 1.0)
     at += len(piece) / SR + (GAPS[i][1] if i < len(GAPS) else 0)
 
-# ambience: warm breeze by day, crickets by night, drone when it gets close
-breeze = noise(58.0, 180, 900) * (1 + .4 * np.sin(2 * np.pi * .11 * T(58.0))).astype(np.float32)
-add(breeze * env(len(breeze), 1.5, 3.0), 0, .035)
-t = T(36.0)
-chirp = (np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 31 * t) > .3) * (np.sin(2 * np.pi * 1.7 * t) > .2)).astype(np.float32)
-add(chirp * env(len(t), 2.0, 4.0), 57.5, .018, .3)
-add(drone(5.0, 48), 0.0, .10)
-add(drone(13.0, 52), 31.5, .09)
-add(drone(20.0, 44), 56.0, .13)
-add(drone(24.0, 41), 75.0, .16)
-# footsteps of the giant in the opening
-for k in range(9):
-    add(thud(.6, 48), .35 + k * 1.02, .10 + .02 * k, (-1) ** k * .25)
+narration = mix.copy()
+mix[:] = 0
+
+
+def db(x):
+    return 10 ** (x / 20)
+
+
+def level(x, target):
+    """scale so that the audible part sits at `target` dBFS rms"""
+    w = SR // 10
+    r = np.array([np.sqrt(np.mean(x[i:i + w] ** 2)) for i in range(0, max(1, len(x) - w), w)])
+    active = r[r > r.max() * .15]
+    return (x * (db(target) / (np.sqrt(np.mean(active ** 2)) + 1e-9))).astype(np.float32)
+
+
+def clip(name, target, a=.02, r=.3, start=0.0, dur=None):
+    x = load(f'audio/sfx/{name}.mp3')[int(start * SR):]
+    if dur:
+        x = x[:int(dur * SR)]
+    return level(x, target) * env(len(x), a, r)
+
+
+def loop(name, dur, target, a=1.5, r=2.0):
+    x = load(f'audio/sfx/{name}.mp3')
+    f = int(1.0 * SR)
+    out = x.copy()
+    while len(out) < dur * SR:
+        out[-f:] = out[-f:] * np.linspace(1, 0, f) + x[:f] * np.linspace(0, 1, f)
+        out = np.concatenate([out, x[f:]])
+    out = out[:int(dur * SR)]
+    return level(out, target) * env(len(out), a, r)
+
+
+# score: village afternoon -> the legend at sunset -> the night
+add(loop('music_day', 33.0, -27, .8, 2.5), 0.0)
+add(clip('music_legend', -27, 1.5, 2.5), 31.0)
+add(clip('music_night', -26, 1.5, 1.5), 57.2)
+# air: birds and grass by day, crickets by night
+add(loop('amb_day', 46.0, -36), 0.0)
+add(loop('amb_night', 43.0, -36, 2.5, .6), 56.4)
+
+
+def step(gain, f=48):
+    return level(thud(.6, f), gain)
+
+
+def bleat():
+    t = T(.75)
+    f = 430 - 70 * t + 16 * np.sin(2 * np.pi * 9 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(k * ph) * (1.6 if 3 <= k <= 6 else .5) / k for k in range(1, 14))
+    x *= .65 + .35 * np.sin(2 * np.pi * 9 * t)
+    return (x * env(len(t), .03, .2)).astype(np.float32)
+
+
+def whoosh(d=1.8):
+    t = T(d)
+    x = noise(d, 300, 3500) * (t / d) ** 2 + .5 * np.sin(2 * np.pi * np.cumsum(180 + 500 * (t / d) ** 2) / SR) * (t / d)
+    return (x * env(len(t), .1, .25)).astype(np.float32)
+
+
+# the giant walking
+for k in range(10):
+    add(step(-26 + .8 * k), .35 + k * 1.02, 1.0, (-1) ** k * .25)
 # whistles
-add(whistle(far=True), .25, .10, -.3)
-add(whistle(far=True), shift(53.1) - 1.15, .17, .45)       # "far away"
-add(whistle(), shift(54.9) - 1.2, .30, -.35)               # close
-add(whistle(), 96.55, .34)
-# the goat's little bell, then silence
+add(level(whistle(far=True), -27), .25, 1.0, -.3)
+add(level(whistle(far=True), -22), shift(53.1) - 1.15, 1.0, .45)     # "far away"
+add(level(whistle(), -16), shift(54.9) - 1.2, 1.0, -.35)             # close
+# roars: the mouth, the hunger, the chase
+add(clip('roar', -23, r=1.0, dur=3.0), 15.6)
+add(clip('roar', -21, r=1.0, dur=2.6), 42.3)
+add(clip('roar', -20, r=.6, dur=1.6), 65.0, 1.0, .2)
+# the curse and the goat
+add(level(whoosh(), -23), 35.2)
+for at, g in ((44.5, -21), (46.1, -23), (50.3, -30)):
+    add(level(bleat(), g), at, 1.0, .25)
 for k, at in enumerate((45.0, 45.6, 46.4, 49.1, 49.7, 50.2)):
-    add(bell(2100 + 60 * (k % 2), .5), at, .07, .2)
+    add(level(bell(2100 + 60 * (k % 2), .5), -27), at, 1.0, .2)
 # teeth
 for at in (58.58, 59.7, 60.5):
     for j in range(3):
-        add(click(), shift(at) - .05 + j * .085, .38 - .06 * j, .25)
+        add(click(), shift(at) - .05 + j * .085, .34 - .05 * j, .25)
 for k in range(9):
     add(click(), 63.85 + k * .17, .22, -.2 + .05 * k)
-# alarm, doors, knocks
+# running, alarm, doors, knocks
+for k in range(7):
+    add(step(-24, 90), 46.65 + k * .22, 1.0, (-1) ** k * .2)
+for k in range(5):
+    add(step(-21, 90), 65.4 + k * .19, 1.0, (-1) ** k * .2)
 for k in range(3):
-    add(bell(420, 2.0), 66.35 + k * .55, .22)
-for at in (68.1, 68.45, 69.0, 72.4):
-    add(thud(), at, .45)
-for at in (76.0, 76.35, 86.4, 86.75, 87.1):
-    add(thud(.3, 120), at, .28, -.2)
-# the sting at the end
-add(noise(1.4, 200, 5000) * np.linspace(0, 1, int(1.4 * SR)).astype(np.float32) ** 3, 97.0, .35)
-add(thud(1.4, 40), 98.4, .9)
-add(drone(3.0, 36), 96.4, .35)
+    add(level(bell(420, 2.0), -23), 66.35 + k * .55)
+for at, g, p in ((68.05, -18, -.3), (68.5, -22, .35), (69.0, -24, 0), (71.6, -20, 0)):
+    add(clip('door', g, .005, .4), at, 1.0, p)
+for at in (76.0, 76.35):
+    add(level(thud(.3, 120), -24), at, 1.0, -.2)
+# the voice outside crying
+add(clip('sob', -29, .8, 1.2, dur=5.2), 86.4, 1.0, -.25)
+# heartbeat while she turns around, then the lunge
+for k, at in enumerate((91.5, 92.5, 93.4, 94.2, 94.9, 95.5, 96.0)):
+    for j in range(2):
+        add(level(thud(.35, 52), -25 + k * 1.2 - 3 * j), at + .2 * j)
+add(level(whistle(), -20), 96.3)
+add(level(noise(1.4, 200, 5000) * np.linspace(0, 1, int(1.4 * SR)).astype(np.float32) ** 3, -20), 97.0)
+add(clip('roar', -11, .005, .4, start=.2, dur=1.9), 97.5)
+add(level(thud(1.4, 40), -12), 98.4)
 
-mix = np.tanh(mix * 1.1) / np.tanh(1.1)
+# duck the bed while the narrator speaks
+w = int(.05 * SR)
+amp = np.abs(narration).max(axis=1)
+e = np.array([amp[i:i + w].max() for i in range(0, len(amp), w)])
+talk = (e > .04).astype(np.float32)
+talk = np.array([talk[max(0, i - 6):i + 3].max() for i in range(len(talk))])
+talk = np.convolve(talk, np.ones(5) / 5, 'same')
+duck = np.interp(np.arange(len(mix)), np.arange(len(talk)) * w + w / 2, 1 - talk * (1 - db(-5))).astype(np.float32)
+bed = mix * duck[:, None]
+
+# voice leads at a steady level; soft limiter only on the peaks
+gain = db(-16) / np.sqrt(np.mean(narration[np.abs(narration) > .02] ** 2))
+voice_bus = narration * gain
+mix = voice_bus + bed
+
+
+def limit(x, knee=.75, top=.97):
+    over = np.abs(x) > knee
+    x[over] = np.sign(x[over]) * (knee + (top - knee) * np.tanh((np.abs(x[over]) - knee) / (top - knee)))
+    return x
+
+
+speaking = np.abs(voice_bus[:, 0]) > .02
+print('voice over bed while speaking: %.1f dB' % (10 * np.log10(np.mean(voice_bus[speaking] ** 2) / np.mean(bed[speaking] ** 2))))
+mix = limit(mix)
 with wave.open('audio/mix.wav', 'wb') as w:
     w.setnchannels(2)
     w.setsampwidth(2)
     w.setframerate(SR)
-    w.writeframes((np.clip(mix, -1, 1) * 29500).astype(np.int16).tobytes())
+    w.writeframes((mix * 32000).astype(np.int16).tobytes())
 words = json.load(open('audio/words.json'))
 json.dump([[w, round(shift(s), 2), round(shift(e), 2)] for w, s, e in words], open('audio/captions.json', 'w'))
 print('mix', DUR, 's  peak', float(np.abs(mix).max()))
