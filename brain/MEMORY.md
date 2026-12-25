@@ -310,6 +310,7 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Ojo: hierba alta junto al objetivo cruza la pantalla; despejar el recorrido de la cámara con `clear`.
 - Coste real del render en CPU: ~25 s por fotograma y proceso (~13 h en total). Pendiente la opinión del usuario.
 - Sonido (pedido del usuario): efectos y música acordes a la historia, con el narrador siempre por delante. `audio.py` usa `audio/sfx/` (ElevenLabs), agacha la música bajo la voz (voz ~13 dB por encima). Entrega: `renders/big_mouth_v3_sonido.mp4`. Comprobado con Whisper: 243/246 palabras (solo falla el nombre "Lucía").
+- v4 (2026-12-25): narrador **masculino** británico (voz "Silas"), relato en tercera persona; música elegida por el usuario (`audio/music.mp3`); cada "bell" de la narración suena. `renders/big_mouth_v4.mp4`. Se remonta sin re-renderizar: `audio.py` coloca cada frase en su plano y `assemble.py` rehace subtítulos.
 
 ## Colmena, actos 2, 3 y 5
 - `blender/hive/life.py` (acto 2, 14 s), `rule.py` (acto 3, 8 s) y `climb.py` (acto 5, 10 s → `hive-acto5-v1.mp4`). Acabado con `PART=life|rule|climb python3 post.py seq`.

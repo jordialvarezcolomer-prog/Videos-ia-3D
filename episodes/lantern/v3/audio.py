@@ -1,17 +1,12 @@
-"""Soundtrack: narration on top; music and ambience (audio/sfx) duck under it; whistles, teeth, bells, roars.
+"""Soundtrack: narration on top; music and ambience (audio/music.mp3, audio/sfx) duck under it; whistles, teeth, bells, roars.
 Also writes captions.json (word by word) on the finished timeline."""
-import json, os, subprocess, wave
+import difflib, json, os, re, subprocess, wave
 import numpy as np
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SR = 44100
 DUR = 99.4
-GAPS = [(53.4, 1.2), (54.9, 1.2)]          # voice time, seconds of silence inserted there
 rng = np.random.default_rng(7)
-
-
-def shift(t):
-    return t + sum(d for at, d in GAPS if t >= at)
 
 
 def load(path):
@@ -96,15 +91,77 @@ def drone(d, f=55):
     return (x / 3).astype(np.float32) * env(len(t), 2.0, 2.0)
 
 
-# narration, cut where the whistle needs room
-voice = load('audio/voice.mp3')
+# narration (male voice), one line per story beat so it stays on its shots
+LINES = [
+    (0.05, "In this town, if you hear a whistle close to you, never whistle back."),
+    (5.4, "We call him Big Mouth."),
+    (7.4, "For a hundred years, he has walked the golden fields around our village."),
+    (11.6, "He is taller than the church bell, thin as a dead tree, and his mouth never closes all the way."),
+    (18.2, "Every house hangs a bell by its door, and every child learns to stay quiet before learning to talk."),
+    (24.7, "A girl named Lucía had never heard him. Until that night."),
+    (28.7, "Her grandma says he was once a boy who laughed at everyone."),
+    (32.8, "One evening, he mocked an old woman on the road, so she gave him a mouth as big as his cruelty."),
+    (39.0, "It can never be filled, and he has no voice of his own. So he borrows ours."),
+    (44.5, "That evening, Lucía's goat, Canela, ran into the tall grass."),
+    (48.2, "She followed the sound of her little bell."),
+    (50.6, "Then she heard it. A whistle, far away."),
+    (54.9, "She kept walking."),
+    (57.9, "Then the bell stopped, and something behind her went click. Click. Click."),
+    (63.8, "Those were his teeth."),
+    (65.4, "She ran."),
+    (66.4, "The church bell rang. Every door slammed shut."),
+    (69.7, "Grandma pulled her inside and locked everything."),
+    (72.8, "Then they heard a voice outside. It said: Lucía, open the door. I found Canela."),
+    (79.4, "It was Grandma's voice. But Grandma was standing right next to her."),
+    (83.6, "Don't answer, she said."),
+    (85.9, "Then the voice outside started to cry. Lucía, that is not me."),
+    (91.5, "Lucía turned around slowly."),
+    (93.6, "She was smiling. Far too wide."),
+]
+voice = load('audio/voice_male.mp3')
 voice *= .9 / (np.abs(voice).max() + 1e-9)
-cuts = [0] + [int(a * SR) for a, _ in GAPS] + [len(voice)]
-at = 0.0
-for i in range(len(cuts) - 1):
-    piece = voice[cuts[i]:cuts[i + 1]] * env(cuts[i + 1] - cuts[i], .008, .008)
-    add(piece, at, 1.0)
-    at += len(piece) / SR + (GAPS[i][1] if i < len(GAPS) else 0)
+heard = json.load(open('audio/words_male_raw.json'))
+text = [w for _, line in LINES for w in line.split()]
+norm = lambda w: re.sub(r"[^a-z]", '', w.lower().replace('í', 'i'))
+times = [None] * len(text)
+for i, j, n in difflib.SequenceMatcher(None, [norm(w) for w in text], [norm(h[0]) for h in heard], autojunk=False).get_matching_blocks():
+    for k in range(n):
+        times[i + k] = heard[j + k][1:]
+for i in range(len(text)):
+    if times[i] is None:            # a word the transcriber heard differently
+        times[i] = [times[i - 1][1], times[i - 1][1] + .25]
+
+
+def stretch(x, rate):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'atempo={rate}',
+                          '-f', 'f32le', '-'], input=x.tobytes(), capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).copy()
+
+
+first = [sum(len(l.split()) for _, l in LINES[:k]) for k in range(len(LINES) + 1)]
+caps, free = [], 0.0
+for k, (target, line) in enumerate(LINES):
+    i, j = first[k], first[k + 1]
+    lo = (times[i - 1][1] + times[i][0]) / 2 if i else 0.0
+    hi = (times[j - 1][1] + times[j][0]) / 2 if j < len(text) else len(voice) / SR
+    piece = voice[int(lo * SR):int(hi * SR)]
+    piece = piece * env(len(piece), .01, .02)
+    at = max(free, target - (times[i][0] - lo))
+    room = (LINES[k + 1][0] if k + 1 < len(LINES) else 96.3) - at
+    rate = min(1.18, max(1.0, len(piece) / SR / max(.5, room)))
+    if rate > 1.005:
+        piece = stretch(piece, rate)
+    add(piece, at)
+    caps += [[text[n], round(at + (times[n][0] - lo) / rate, 2), round(at + (times[n][1] - lo) / rate, 2)] for n in range(i, j)]
+    free = at + len(piece) / SR
+    print(f'{k + 1:2d} at {at:5.1f} -> {free:5.1f}  tempo {rate:.2f}')
+
+
+def said(word, nth=0, end=False):
+    """finished-timeline time of the nth time the narrator says `word`"""
+    hits = [c for c in caps if norm(c[0]) == word]
+    return hits[nth][2 if end else 1]
+
 
 narration = mix.copy()
 mix[:] = 0
@@ -140,13 +197,12 @@ def loop(name, dur, target, a=1.5, r=2.0):
     return level(out, target) * env(len(out), a, r)
 
 
-# score: village afternoon -> the legend at sunset -> the night
-add(loop('music_day', 33.0, -27, .8, 2.5), 0.0)
-add(clip('music_legend', -27, 1.5, 2.5), 31.0)
-add(clip('music_night', -26, 1.5, 1.5), 57.2)
-# air: birds and grass by day, crickets by night
-add(loop('amb_day', 46.0, -36), 0.0)
-add(loop('amb_night', 43.0, -36, 2.5, .6), 56.4)
+# score: the music the author chose, start to finish, swelling a little for the chase
+music = clip('../music', -25, .6, .3, dur=DUR)
+t = np.arange(len(music)) / SR
+add(music * np.interp(t, [0, 56, 66, 72, 86, 96, 96.4, 99.4], [1, 1, 1.35, .85, .8, 1.0, .35, .25]).astype(np.float32), 0.0)
+add(loop('amb_day', 46.0, -38), 0.0)
+add(loop('amb_night', 43.0, -37, 2.5, .6), 56.4)
 
 
 def step(gain, f=48):
@@ -168,47 +224,60 @@ def whoosh(d=1.8):
     return (x * env(len(t), .1, .25)).astype(np.float32)
 
 
+def goat_bell(times_, gain):
+    for k, at in enumerate(times_):
+        add(level(bell(2100 + 70 * (k % 2), .45), gain - 2 * (k % 2)), at, 1.0, .2)
+
+
+# every "bell" in the story rings
+add(clip('church_bell', -19, .005, 1.2, dur=3.2), said('bell', 0), 1.0, .2)             # church bell
+for d in (0, .42):
+    add(level(bell(980, 1.2), -21 - 5 * d), said('bell', 1) + d, 1.0, -.2)              # bell by the door
+b = said('bell', 2)
+goat_bell([b, b + .28, b + .55, b + .9], -20)                                           # her little bell
+s_ = said('stopped')
+goat_bell([said('then', 1) - .35, said('then', 1) + .02, said('bell', 3), said('bell', 3) + .25], -21)  # ...and it stops
+c = said('bell', 4)
+add(clip('church_bell', -15, .005, 1.0, dur=3.4), c)                                    # the alarm
+
 # the giant walking
 for k in range(10):
-    add(step(-26 + .8 * k), .35 + k * 1.02, 1.0, (-1) ** k * .25)
+    add(step(-27 + .8 * k), .35 + k * 1.02, 1.0, (-1) ** k * .25)
 # whistles
 add(level(whistle(far=True), -27), .25, 1.0, -.3)
-add(level(whistle(far=True), -22), shift(53.1) - 1.15, 1.0, .45)     # "far away"
-add(level(whistle(), -16), shift(54.9) - 1.2, 1.0, -.35)             # close
-# roars: the mouth, the hunger, the chase
-add(clip('roar', -23, r=1.0, dur=3.0), 15.6)
-add(clip('roar', -21, r=1.0, dur=2.6), 42.3)
-add(clip('roar', -20, r=.6, dur=1.6), 65.0, 1.0, .2)
+add(level(whistle(far=True), -21), said('away', 0, True) + .1, 1.0, .45)
+add(level(whistle(), -17), said('walking', 0, True) + .25, 1.0, -.35)
+# roars
+add(clip('roar', -23, r=1.0, dur=3.0), said('way', 0, True) + .1)
+add(clip('roar', -21, r=1.0, dur=2.2), said('ours', 0, True) + .1)
+add(clip('roar', -20, r=.6, dur=1.5), said('ran', 1) - .3, 1.0, .2)
 # the curse and the goat
-add(level(whoosh(), -23), 35.2)
-for at, g in ((44.5, -21), (46.1, -23), (50.3, -30)):
-    add(level(bleat(), g), at, 1.0, .25)
-for k, at in enumerate((45.0, 45.6, 46.4, 49.1, 49.7, 50.2)):
-    add(level(bell(2100 + 60 * (k % 2), .5), -27), at, 1.0, .2)
-# teeth
-for at in (58.58, 59.7, 60.5):
+add(level(whoosh(), -23), said('gave') - .6)
+add(level(bleat(), -21), said('goat') - .2, 1.0, .25)
+add(level(bleat(), -25), said('grass', 0, True), 1.0, .25)
+# teeth, on each "click"
+for n in range(3):
     for j in range(3):
-        add(click(), shift(at) - .05 + j * .085, .34 - .05 * j, .25)
-for k in range(9):
-    add(click(), 63.85 + k * .17, .22, -.2 + .05 * k)
-# running, alarm, doors, knocks
+        add(click(), said('click', n) + j * .085, .34 - .05 * j, .25)
+for k in range(7):
+    add(click(), said('teeth', 0, True) + k * .12, .2, -.2 + .05 * k)
+# running, doors, knocks
 for k in range(7):
     add(step(-24, 90), 46.65 + k * .22, 1.0, (-1) ** k * .2)
 for k in range(5):
-    add(step(-21, 90), 65.4 + k * .19, 1.0, (-1) ** k * .2)
-for k in range(3):
-    add(level(bell(420, 2.0), -23), 66.35 + k * .55)
-for at, g, p in ((68.05, -18, -.3), (68.5, -22, .35), (69.0, -24, 0), (71.6, -20, 0)):
-    add(clip('door', g, .005, .4), at, 1.0, p)
-for at in (76.0, 76.35):
-    add(level(thud(.3, 120), -24), at, 1.0, -.2)
+    add(step(-21, 90), said('ran', 1) + k * .19, 1.0, (-1) ** k * .2)
+for n, (d, g, p) in enumerate(((0, -18, -.3), (.45, -22, .35), (.95, -24, 0))):
+    add(clip('door', g, .005, .4), said('slammed') + d, 1.0, p)
+add(clip('door', -22, .005, .4), said('locked', 0), 1.0)
+for d in (0, .32):
+    add(level(thud(.3, 120), -23), said('said', 1, True) + .05 + d, 1.0, -.2)
 # the voice outside crying
-add(clip('sob', -29, .8, 1.2, dur=5.2), 86.4, 1.0, -.25)
+add(clip('sob', -29, .8, 1.2, dur=4.6), said('cry') , 1.0, -.25)
 # heartbeat while she turns around, then the lunge
 for k, at in enumerate((91.5, 92.5, 93.4, 94.2, 94.9, 95.5, 96.0)):
     for j in range(2):
-        add(level(thud(.35, 52), -25 + k * 1.2 - 3 * j), at + .2 * j)
-add(level(whistle(), -20), 96.3)
+        add(level(thud(.35, 52), -26 + k * 1.2 - 3 * j), at + .2 * j)
+add(level(whistle(), -21), 96.3)
 add(level(noise(1.4, 200, 5000) * np.linspace(0, 1, int(1.4 * SR)).astype(np.float32) ** 3, -20), 97.0)
 add(clip('roar', -11, .005, .4, start=.2, dur=1.9), 97.5)
 add(level(thud(1.4, 40), -12), 98.4)
@@ -243,6 +312,5 @@ with wave.open('audio/mix.wav', 'wb') as w:
     w.setsampwidth(2)
     w.setframerate(SR)
     w.writeframes((mix * 32000).astype(np.int16).tobytes())
-words = json.load(open('audio/words.json'))
-json.dump([[w, round(shift(s), 2), round(shift(e), 2)] for w, s, e in words], open('audio/captions.json', 'w'))
+json.dump(caps, open('audio/captions.json', 'w'), ensure_ascii=False)
 print('mix', DUR, 's  peak', float(np.abs(mix).max()))
