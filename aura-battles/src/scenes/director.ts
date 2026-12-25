@@ -17,14 +17,14 @@ const GOLD = new THREE.Color("#ffb52e"), VIOLET = new THREE.Color("#a24dff"), CY
 const g$ = "#8dff5a", r$ = "#ff4b52", y$ = "#ffd23d";
 const POPS: Pop[] = [
   { f: H.drop - 8, text: "-99,999", color: r$, x: 0, y: 3.5, s: 0.62, life: 34 },
-  ...[1, 2, 3, 4, 5].map((b) => ({ life: 18, f: H.twerk + b * H.twerkBeat, text: ["-100", "-500", "-2,000", "-9,000", "-20,000"][b - 1], color: r$, x: b % 2 ? 0.5 : -0.6, y: b % 2 ? 0.7 : 2.5, s: 0.32 })),
-  { f: A.flex + 28, text: "+500", color: y$, x: -1.3, y: 1.0, s: 0.52 }, { f: A.flex + 56, text: "+800", color: y$, x: 1.25, y: 1.0, s: 0.5 }, { f: A.flex + 84, text: "+1,200", color: y$, x: -0.85, y: 1.0, s: 0.5 },
+  ...[1, 2, 3, 4, 5].map((b) => ({ life: 18, f: H.twerk + b * H.twerkBeat, text: ["-100", "-500", "-2,000", "-9,000", "-20,000"][b - 1], color: r$, x: b % 2 ? 0.5 : -0.6, y: b % 2 ? 1.15 : 2.5, s: 0.32 })),
+  { f: A.flex + 28, text: "+500", color: y$, x: -1.3, y: 1.0, s: 0.52 }, { f: A.flex + 56, text: "+800", color: y$, x: 1.25, y: 1.0, s: 0.5 }, { f: A.flex + 84, text: "+1,200", color: y$, x: -1.15, y: 1.75, s: 0.46 },
   ...[1, 2, 3, 4, 5].map((b) => ({ life: 22, f: A.dance + b * A.beat, text: "+1,000", color: g$, x: b % 2 ? 0.7 : -0.86, y: 1.5 + (b % 3) * 0.4, s: 0.35 })),
   { f: A.dance + 8 * A.beat, text: "+50,000", color: y$, x: 0, y: 3.3, s: 0.7, life: 48 },
   { f: B.cringe + 30, text: "-10", color: r$, x: 0.66, y: 2.6, s: 0.38 }, { f: B.cringe + 52, text: "-250", color: r$, x: -0.42, y: 2.2, s: 0.38 }, { f: B.slam, text: "-9,999", color: r$, x: 0, y: 2.6, s: 0.8, life: 30 },
   { f: S.cash + 14, text: "+2,000", color: y$, x: 0.72, y: 1.5, s: 0.46 }, ...[2, 4, 6, 8, 10].map((b) => ({ f: S.dance + b * S.beat, text: b > 7 ? "+9,000" : "+5,000", color: b > 7 ? y$ : "#d59bff", x: b % 4 ? 0.84 : -0.84, y: 1.6 + (b % 3) * 0.4, s: 0.35 })),
   { f: S.crack + 22, text: "-5,000", color: r$, x: 0.8, y: 0.9, s: 0.4 },
-  { f: G.laughed + 3, text: "+5,000", color: y$, x: -3.0, y: 1.1, z: 0.2, s: 0.5 },
+  { f: G.laughed + 3, text: "+5,000", color: y$, x: -2.75, y: 1.75, z: 0.2, s: 0.46 },
   ...[1, 3, 5, 8, 10, 11.6].map((b, i) => ({ f: Math.round(G.dance + b * G.beat), text: ["+100", "+500", "+1K", "+10K", "+1M", "+1B"][i], color: i > 2 ? y$ : g$, x: i % 2 ? -0.84 : 0.66, y: 1.4 + (i % 3) * 0.4, s: 0.36 + i * 0.01 })),
 ];
 /** where the launched ones disappear with a twinkle */
@@ -68,7 +68,7 @@ export const CAMS: Cam[] = [
   { f: G.dance + 8 * G.beat, a: [0, 1.7, 10.4], b: [0, 1.6, 9.8], t: [0, 2.1, 0], fov: 42, punch: 1.5 }, { f: G.dance + 11 * G.beat, a: [2.8, 1.0, 8.8], b: [1.6, 1.0, 8.6], t: [0, 2.1, 0], fov: 43, punch: 1.5 },
   { f: G.dance + 14 * G.beat, a: [-0.4, 1.0, 9.0], b: [0.2, 1.6, 8.2], t: [0, 2.0, 0], fov: 44 },
   { f: G.freeze, a: [0.6, 1.5, 9.2], b: [0.4, 1.7, 8.0], t: [0.25, 2.05, 0], fov: 42, fov2: 41, e: outCubic },
-  { f: G.bow, a: [0, 4.4, 11.4], b: [0, 3.7, 10.2], t: [0, 2.0, -1], fov: 46 },
+  { f: G.bow, a: [0.3, 2.4, 10.6], b: [0, 2.2, 9.8], t: [-0.1, 1.85, 0], fov: 45 },
   { f: G.throne, a: [1.8, 2.2, 8.6], b: [0.5, 2.6, 6.4], t: [0, 2.55, 0], u: [0, 2.75, 0], fov: 42, fov2: 40, e: smooth },
   { f: G.rise, a: [0.5, 2.6, 6.4], b: aerialA, t: [0, 2.75, 0], u: aerialT, fov: 40, fov2: 46, e: (x) => x * x * (2.2 * x - 1.2 + (1 - (2.2 - 1.2))) },
 ];
@@ -158,7 +158,7 @@ export class Director {
       else if (f >= G.toss && f < G.dance) { const u = (f - G.toss) / 36, d = grannyDance(0).pose; this.put(n, u < 0.3 ? go(P.walker, P.windUp, u / 0.22, 0.6) : u < 0.62 ? go(P.windUp, P.throwUp, (u - 0.3) / 0.18, 1.6) : go(P.throwUp, d, (u - 0.62) / 0.36, 0.8), u > 0.3 ? "smug" : "dead", 0, FLOOR, 0); aura = u * 0.5; col = GOLD.clone(); hype = 0.25 + u * 0.3; }
       if (f >= G.toss && f < G.throne) { const u = clamp((f - G.toss - 11) / 25), k = ramp(f, G.toss, G.toss + 11); w.visible = f < G.throne; w.scale.setScalar(0.9); const bo = f > G.dance ? Math.abs(Math.sin((f - G.dance) * 0.4)) * 0.3 * hit(f, G.dance, 4) : 0; w.position.set(lerp(0, 1.32, u), FLOOR + (u < 1 ? k * 0.1 + 14.5 * u * (1 - u) + u * 0.62 : 0.62 + bo), lerp(0.42, 1.25, u)); w.rotation.set(0, Math.PI + u * 6.9, u * (Math.PI * 4 + Math.PI / 2)); if (u >= 1) w.rotation.set(0, Math.PI + 6.9, Math.PI / 2 + bo * 0.4); }
       if (f >= G.dance && f < G.bow) { const d = grannyDance(b), p = clamp(b / 14), fz = b >= 17; this.put(n, d.pose, fz ? "dead" : b < 4 ? "smug" : b < 8 ? "dead" : "happy", 0, FLOOR, 0, d.yaw); aura = 0.5 + 0.5 * p; col = GOLD.clone(); col2 = VIOLET.clone(); beams = b < 8 ? 0 : fz ? 1 : 0.35 + 0.4 * ramp(b, 8, 14); beams *= fz ? 1 : 0.75 + 0.25 * hit((b % 1) * 12, 0, 4); hype = 0.55 + 0.45 * p; bolts = b > 14 && b < 17 ? 0.8 : 0; ar = 1.05; if (b > 8) ax = d.pose.p[0]; }
-      if (f >= G.bow && f < G.throne) { const u = clamp((f - G.bow - 4) / 10); this.put(n, P.arms, "dead", 0, FLOOR, 0); bow = outBack(u, 1.1); this.put(r, mix(P.shock, P.bow, u), "sad", -X, PY, Z, 1.1); aura = 1; beams = 0.8; col = GOLD.clone(); hype = 0; }
+      if (f >= G.bow && f < G.throne) { const u = clamp((f - G.bow - 11) / 9); this.put(n, P.arms, "dead", 0.95, FLOOR, 0, -0.25); bow = outBack(u, 1.1); this.put(r, mix(P.shock, { ...P.bow, r: [0.5, 0, 0], s: [0.95, 0, 0], h: [0.1, 0, 0] }, u), "sad", -1.35, FLOOR, -0.1, 0.35); ax = 0.95; aura = 1; beams = 0.8; col = GOLD.clone(); hype = 0; }
       if (f >= G.throne) { const t = f - G.throne, y = 0.82 + Math.sin(f * 0.13) * 0.1; bow = 1 - ramp(f, G.throne + 6, G.throne + 18); hype = 1 - bow; this.throne.visible = true; this.throne.position.set(0, FLOOR + y, 0); this.throne.rotation.y = lerp(-0.5, 0, outCubic(t / 26)); this.put(n, P.sit, f >= G.wink ? "wink" : "smug", 0, FLOOR + y - 0.12, 0.1, this.throne.rotation.y); this.gShades.visible = true; const d = ramp(f, G.throne + 6, G.throne + 16, inCubic), sl = ramp(f, G.wink - 5, G.wink); this.gShades.position.set(0, lerp(3.4, 0.74, d) + sl * 0.33, 0.57 + sl * 0.04); this.gShades.rotation.x = -sl * 0.35; aura = 0.8; beams = 0.45 * (1 - ramp(f, G.rise, G.rise + 12)); col = GOLD.clone(); this.put(r, P.bow, "sad", -X, PY, Z, 1.1); }
       if (f >= G.rise + 22) { this.throne.visible = false; n.root.visible = false; r.root.visible = false; this.put(this.victim, idle(f * 2), "happy", 0, FLOOR, 0); aura = 0.3; col = CYAN.clone(); }
     }

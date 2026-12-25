@@ -49,7 +49,7 @@ export const Hud: React.FC = () => {
       {f >= cr && f < S.crack + 20 ? <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 48%, transparent 26%, rgba(28,18,54,.78) 74%)" }}><svg width={1080} height={1920}>{Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * 6.283, r = rng(i + Math.floor(f / 3) * 50), q = 560 + r() * 170, w = 0.022 + r() * 0.03; return <polygon key={i} fill="#fff" opacity={0.92} points={`${540 + Math.cos(a) * q},${920 + Math.sin(a) * q} ${540 + Math.cos(a - w) * 1500},${920 + Math.sin(a - w) * 1500} ${540 + Math.cos(a + w) * 1500},${920 + Math.sin(a + w) * 1500}`} />; })}</svg></AbsoluteFill> : null}
       {red ? <AbsoluteFill style={{ boxShadow: `inset 0 0 260px 60px rgba(255,20,40,${red})` }} /> : null}
       {m ? <AbsoluteFill style={{ transform: `translateY(${-(1 - inn) * 420}px)` }}>{m.burst && f >= m.burst ? <Burst f={f} at={m.burst} right /> : null}<Bar s={m.L} f={f} since={f - (m.flash ?? 0)} dead={!!m.burst && f > m.burst} /><Bar s={m.R} right f={f} since={f} /><div style={{ position: "absolute", left: 0, right: 0, top: 192, textAlign: "center", fontFamily: "Bungee", fontSize: 54, color: "#ffd23d", ...stroke(14) }}>VS</div></AbsoluteFill> : null}
-      <Slam f={f} at={H.drop + 6} end={H.launch - 4} text="AURA: GONE" color="#ff5a62" size={104} y={1215} />
+      <Slam f={f} at={H.drop + 6} end={H.launch - 4} text="AURA: GONE" color="#ff5a62" size={104} y={1165} />
       <VsCard f={f} at={A.lock + 4} end={A.flex + 3} a="buff" b="dog" tag="ROUND 1" /><VsCard f={f} at={B.lock + 3} end={B.strut + 3} a="hero" b="pigeon" tag="ROUND 2" /><VsCard f={f} at={S.lock + 2} end={S.cash + 3} a="rich" b="cop" tag="SEMIFINAL" /><VsCard f={f} at={G.lock + 3} end={G.laugh + 4} a="rich" b="granny" tag="GRAND FINALE" />
       <Slam f={f} at={A.mogged} end={A.end + 8} text="MOGGED" color="#ffd23d" size={176} />
       <Slam f={f} at={B.slam + 15} end={B.pigeon + 2} text="…" color="#fff" size={150} rot={0} />
@@ -57,7 +57,7 @@ export const Hud: React.FC = () => {
       <Slam f={f} at={S.pct} end={S.cop + 2} text="98% AURA" color="#d59bff" size={140} />
       <Slam f={f} at={cr} end={S.crack + 30} text="CRACK!" color="#fff" size={210} rot={-9} y={1090} />
       <Slam f={f} at={S.forfeit + 6} end={S.end - 2} text="FORFEIT" color="#ff5a62" size={150} />
-      <Slam f={f} at={G.freeze + 3} end={G.throne - 6} text="∞ AURA" color="#ffd23d" size={184} rot={-3} y={1095} sub="TOWN CHAMPION" />
+      <Slam f={f} at={G.freeze + 3} end={G.bow + 1} text="∞ AURA" color="#ffd23d" size={184} rot={-3} y={1095} sub="TOWN CHAMPION" />
       {white > 0.02 ? <AbsoluteFill style={{ background: "#fff", opacity: white }} /> : null}
     </AbsoluteFill>
   );
