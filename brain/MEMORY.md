@@ -320,3 +320,5 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Aura Battles v3: voz del usuario (`aura-battles/assets/voice.mp3`, alineada en `align.json`) y su música de historia (`assets/story.mp3`, sustituye a la canción fija en este vídeo). Subtítulos pop1; escenas encajadas a las palabras (64 s); `synth.py` baja música y efectos bajo la voz (`duck.json`), `mix.py` mide la diferencia línea a línea.
 
 - Big Mouth v5 (2026-12-25): el usuario manda **su propia grabación** como narrador (`episodes/lantern/v3/audio/voice_user.mp3`) con la misma música. Entrega `renders/big_mouth_v5.mp4`.
+
+- Big Mouth v6: al usuario le gusta el plano de la silueta ante el sol y lo quiere como gancho; pide **miedo desde el principio**. Apertura `v_hook` (`film.py --render renders/hook hook`), acabado de terror en `assemble.py` (viñeta, sacudidas, destellos de la boca) y sustos en `audio.py`. Entrega `renders/big_mouth_v6.mp4`.
