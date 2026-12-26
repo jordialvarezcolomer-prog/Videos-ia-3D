@@ -109,7 +109,7 @@ class Rig:
         o = s.L[k]; leg = k[0] == 'l'; V = s.V[k]; a, x, z = curve(leg, -bend if leg else bend, foot); d = np.maximum(-V[:, 2], 0); A = np.interp(d, S_, a); W = V.copy()
         W[:, 0] = np.interp(d, S_, x) * stretch + V[:, 0] * np.cos(A); W[:, 2] = np.interp(d, S_, z) * stretch + V[:, 0] * np.sin(A) + np.maximum(V[:, 2], 0)
         s.put(k, o, W); R = rot if isinstance(rot, Matrix) else Euler(rot, 'XYZ').to_matrix(); base = Matrix.Identity(3) if leg else s.chest.to_3x3(); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (base @ R).to_quaternion()
-    def ik(s, k, target, pole=None, foot=None, maxs=1.22):
+    def ik(s, k, target, pole=None, foot=None, maxs=1.22, wrist=1.1):
         """bring the palm / the sole to a point given in the local space of the character"""
         o = s.L[k]; leg = k[0] == 'l'; B, D, E = reach_table(leg); side = 1 if k[-1] == 'L' else -1
         if leg: o.location = (0, side * .5, 2.0)
@@ -121,7 +121,7 @@ class Rig:
         ez = -e; ex = Vector((0, 1, 0)).cross(ez); L = Matrix((ex, Vector((0, 1, 0)), ez)).transposed(); R = W @ L.transposed()
         f = 0.0
         if foot is not None:                                                                        # foot: wanted pitch of the sole, 0 = flat
-            xz = R @ Vector((sin(-b), 0, -cos(-b))) if leg else R @ Vector((sin(b), 0, -cos(b))); cur = atan2(xz.x, -xz.z); f = max(-1.1, min(1.1, foot - cur))
+            xz = R @ Vector((sin(-b), 0, -cos(-b))) if leg else R @ Vector((sin(b), 0, -cos(b))); cur = atan2(xz.x, -xz.z); f = max(-wrist, min(wrist, foot - cur))
         base = Matrix.Identity(3) if leg else s.chest.to_3x3().inverted(); s.bend(k, base @ R, b, f, st)
         return st
 
@@ -181,7 +181,7 @@ def climb(R, h, g, t, ladder_x=.86, amp=1.0):
         c = cyc + o; n = math.floor(c); f = c - n; u = 0.0 if f < hold else (f - hold) / (1 - hold); e = sm(u); return (n + e - o) * 2 * g + first - h, sin(pi * e), u
     zh, zf = round(4.5 / g) * g + g, max(1, round(1.05 / g)) * g
     for k, sd, o in (('armL', 1, 0.0), ('armR', -1, .5)):
-        z, out, u = limb(o, zh); R.ik(k, (ladder_x - .30 * out * amp, sd * (.96 + .14 * out), z - .02 + .10 * out), pole=(-.45, sd * .75, -.8), foot=1.35 - .8 * out, maxs=1.5)
+        z, out, u = limb(o, zh); R.ik(k, (ladder_x - .10 * out * amp, sd * (1.02 + .85 * out ** .8), z + .16 + .42 * out), pole=(-.35, sd * 1.0, -.7), foot=1.35 - .8 * out, maxs=1.5, wrist=.40)          # the free hand swings round the outside of the rope with an open elbow
     for k, sd, o in (('legL', 1, .5), ('legR', -1, 0.0)):
         z, out, u = limb(o, zf); R.ik(k, (ladder_x - .46 - .34 * out, sd * (.48 + .08 * out), z + .09), pole=(1, sd * .35, .2), foot=-.05 - .25 * out, maxs=1.3)
 

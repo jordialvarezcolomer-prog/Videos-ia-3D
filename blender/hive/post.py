@@ -40,13 +40,14 @@ def fit(ref, my, ts, a=.9, b=.8):
     json.dump(G, open(GR, 'w'))
 WF = os.path.join(H, f'words_{PART}.json' if ROOM else 'words.json'); WORDS = json.load(open(WF)) if os.path.exists(WF) else []
 FONT = os.path.join(H, 'caption.ttf') # Outfit ExtraBold (OFL)
+CAPY = {'B3': .575}  # ladder close-up: the word goes in the gap between the two climbers, off the friend's face
 def caption(im, t):
     w = next((w for w in WORDS if w[1] <= t < w[2]), None)
     if not w: return im
     h, W = im.shape[:2]; s = float(np.interp((t - w[1]) * 60, range(13), [.39, .78, 1.16, 1.4, 1.5, 1.5, 1.4, 1.24, 1.1, 1.02, .98, .99, 1.0])) # pop measured at 60 fps
     S = 2; f = ImageFont.truetype(FONT, int(W * .099 * s * S)); I = Image.new('RGBA', (W * S, int(h * .2) * S)); d = ImageDraw.Draw(I); c = (W * S // 2, I.size[1] // 2); o = int(W * .0095 * s * S)
     d.text((c[0] + S * 2, c[1] + int(W * .006 * S)), w[0], font=f, anchor='mm', fill=(0, 0, 0, 150), stroke_width=o, stroke_fill=(0, 0, 0, 150)); d.text(c, w[0], font=f, anchor='mm', fill=(222, 255, 0, 255), stroke_width=o, stroke_fill=(0, 0, 0, 255))
-    A = np.asarray(I.resize((W, I.size[1] // S), Image.LANCZOS)).astype(np.float32) / 255; y0 = int(h * .7335) - A.shape[0] // 2; a = A[..., 3:]; r = im[y0:y0 + A.shape[0]]; r[:] = r * (1 - a) + A[..., 2::-1] * a; return im
+    A = np.asarray(I.resize((W, I.size[1] // S), Image.LANCZOS)).astype(np.float32) / 255; y0 = int(h * CAPY.get(shot(t), .7335)) - A.shape[0] // 2; a = A[..., 3:]; r = im[y0:y0 + A.shape[0]]; r[:] = r * (1 - a) + A[..., 2::-1] * a; return im
 def shafts(im, t, amt):  # soft warm sun beams falling from above the frame (ladder climb)
     h, w = im.shape[:2]; y, x = np.mgrid[0:h:4, 0:w:4].astype(np.float32); x /= w; y /= w; ang = np.arctan2(x - .78, y + .55) + .004 * t
     n = np.sin(ang * 23 + 1.3) * .5 + np.sin(ang * 41 + 4.1) * .3 + np.sin(ang * 71 + .7) * .2; n = np.clip(n * 1.5, 0, 1) * np.clip(1 - y / 1.9, 0, 1) ** 1.2

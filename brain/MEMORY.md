@@ -342,3 +342,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 ### Colmena: balcón y protagonistas (revisión v2)
 - En el balcón del acto 5 los dos amigos van **de pie sobre la tarima, delante de la barandilla** (antes flotaban fuera). Antes de un render final hay que mirar un fotograma a tamaño completo de cada plano y comprobar que los pies pisan suelo.
 - El narrador y su amigo son **un solo modelo** para todos los actos (`buddy` y `friend` en `blender/hive/climb.py`): botas, bolsas en el cinturón, franjas en las mangas, pañuelo con pico; el amigo tiene ojos blancos y sonrisa abierta, como en la referencia. No crear copias por escena.
+- Escalera: la mano libre pasa **por fuera de la cuerda con el codo abierto** (`climb` en `motion.py`, `wrist=.40`); si el objetivo queda cerca del hombro el brazo se arruga como un cubo. En el plano cercano el subtítulo va entre los dos (`CAPY` en `post.py`) para no tapar la cara.
