@@ -176,7 +176,7 @@ def build_canopy():
     s = 'A2'; deck(s, (-.05, .975), (1.05, .885))
     house(s, 'h_berry', .70, .785, .205, 2.9, '#f5b81c'); house(s, 'h_cottage', .99, .73, .185, 3.35, '#d8641c'); house(s, 'h_mush', -.02, .70, .2, 3.2, '#e0782c')
     person_at(s, hero_('a2h'), .19, .895, .165, -.1); person_at(s, scared_calm('a2n'), .50, .89, .15, .1)
-    glowshroom(s, .31, .955, .16, 0); glowshroom(s, .23, .965, .07, 1); glowshroom(s, .83, 1.0, .06, 1)
+    glowshroom(s, .345, .985, .115, 0); glowshroom(s, .275, .99, .055, 1); glowshroom(s, .83, 1.0, .06, 1)
     foliage(s, .62, 202, top=.2); blades(s, .66, .70, tall(floor(.66, .7), .25)); bits(s, 21, 46, wood); dust(s, 31, 16)
     # ── A3: they stare, the house falls apart
     s = 'A3'; deck(s, (-.05, 1.02), (1.05, .94), fence=False)

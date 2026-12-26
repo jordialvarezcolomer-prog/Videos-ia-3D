@@ -87,11 +87,12 @@ def card(name, kind, col):
     me = bpy.data.meshes.new(name); me.from_pydata([(-.5, -.5, 0), (.5, -.5, 0), (.5, .5, 0), (-.5, .5, 0)], [], [(0, 1, 2, 3)]); me.materials.append(m); o = place(me, name=name)
     for k in ('visible_shadow', 'visible_diffuse', 'visible_glossy', 'visible_transmission'): setattr(o, k, False)
     return o
+AIR = {'haze': .42, 'rays': .62}   # over all shots: more than this lifts the blacks and washes the colours (measured against the reference)
 def air(cam, tag, t, specs):
     """specs: (kind, colour, amount, distance)"""
     for i, (kind, col, amount, d) in enumerate(specs):
         nm = 'fxa_%s_%d' % (tag, i); o = bpy.data.objects.get(nm) or card(nm, kind, col); k = 2 * math.tan(cam.data.angle / 2) * d * 1.12; o.hide_render = False
-        o.matrix_world = Matrix.Translation(screen(cam, .5, .5, d)) @ cam.matrix_world.to_3x3().normalized().to_4x4() @ Matrix.Diagonal((k * 9 / 16 * 1.05, k, 1, 1)); q = o.data.materials[0].node_tree.nodes; q['time'].outputs[0].default_value = t; q['amount'].outputs[0].default_value = amount
+        o.matrix_world = Matrix.Translation(screen(cam, .5, .5, d)) @ cam.matrix_world.to_3x3().normalized().to_4x4() @ Matrix.Diagonal((k * 9 / 16 * 1.05, k, 1, 1)); q = o.data.materials[0].node_tree.nodes; q['time'].outputs[0].default_value = t; q['amount'].outputs[0].default_value = amount * AIR[kind]
 def sun(cam, tag, energy, col, az=.6, el=.55, angle=.06):
     """a sun placed against the camera: az to the right of the frame (+) or the left, el above the horizon; both in radians from the view axis. Behind the actors it draws a bright edge on them"""
     nm = 'fxl_' + tag; o = bpy.data.objects.get(nm)
