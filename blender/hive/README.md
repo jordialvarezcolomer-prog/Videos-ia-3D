@@ -27,3 +27,5 @@ python3 blender/hive/post.py seq /tmp/hive_frames hive-ref.mp4 0 308
 ```
 
 `post.py` usa el Python del sistema con `opencv-python`, `numpy` y `pillow`. Cada fotograma tarda unos 20 s en 4 núcleos; `seq` se salta los que ya existen, así que se puede cortar y reanudar.
+
+Para repartir el render final entre varias máquinas: `farm.sh setup`, `farm.sh render 0|1 acto…` (una mitad cada proceso, reanudable), `farm.sh check` y `farm.sh post acto`. Una copia nueva del repositorio da la misma imagen, píxel a píxel.
