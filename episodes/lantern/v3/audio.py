@@ -198,7 +198,7 @@ def loop(name, dur, target, a=1.5, r=2.0):
 
 
 # score: the music the author chose, start to finish, swelling a little for the chase
-music = clip('../music', -27.5, .6, .3, dur=DUR)
+music = clip('../music', -26, .6, .3, dur=DUR)
 t = np.arange(len(music)) / SR
 add(music * np.interp(t, [0, 5.0, 5.4, 56, 66, 72, 86, 96, 96.4, 99.4], [.55, .55, 1, 1, 1.35, .85, .8, 1.0, .35, .25]).astype(np.float32), 0.0)
 add(loop('amb_day', 46.0, -38), 0.0)
