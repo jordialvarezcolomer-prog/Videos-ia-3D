@@ -22,7 +22,8 @@ if (still) {
   await renderMedia({ ...common, composition, codec: "h264", scale: +opt("scale", 1), muted: A.includes("--muted"), crf: +opt("crf", 16), pixelFormat: "yuv420p", imageFormat: "jpeg", jpegQuality: 96, audioCodec: "aac", audioBitrate: "320k", concurrency: +opt("jobs", 3), frameRange: r ? r.split("-").map(Number) : null, outputLocation: opt("out", "out/aura-battles.mp4"), onProgress: ({ renderedFrames }) => { if (renderedFrames >= n + 30) { n = renderedFrames; console.log(renderedFrames, ((Date.now() - t0) / 1000).toFixed(0) + "s"); } } });
   if (!r) { // master: -14 LUFS, true peak under -1.5 dB; picture untouched
     const o = opt("out", "out/aura-battles.mp4"), t = o.replace(/\.mp4$/, "_raw.mp4"); renameSync(o, t);
-    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", t, "-c:v", "copy", "-af", "alimiter=limit=0.7:attack=2:release=60,loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", o]);
+    const w = o.replace(/\.mp4$/, "_master.wav"); execFileSync("python3", ["scripts/master.py", t, w]);
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", t, "-i", w, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", o]);
   }
   console.log("DONE");
 }
