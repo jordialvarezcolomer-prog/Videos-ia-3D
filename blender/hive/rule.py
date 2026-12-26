@@ -27,11 +27,33 @@ def planks(z, seed):
 def wallwood(z, moss=23):
     b = M([bark('wwood', 1.0, '#6a3404', '#b4680e', '#e09a2c'), bark('wmoss', 1.0, '#1c4a06', '#3c7a0a', '#7aa814')])
     rows = [[(31.2 + .7 * sin(y * .9) + .4 * sin(y * 2.3 + h * .2), y, z + h) for y in np.linspace(-19, 19, 120)] for h in np.linspace(-1, 34, 30)]
-    b.grid(rows, lambda r, c: 1 if r > moss + 2 * sin(c * .3) else 0, True); b.obj('wall%d' % int(z))
+    b.grid(rows, lambda r, c: 0, True); b.obj('wall%d' % int(z))
 def motes(z, seed, n=110):
     r = random.Random(seed); b = M([mt('mote%d' % seed, '#fff8d8', .4, 3.0, 0)])
     for _ in range(n): u, v, x = r.random(), r.random() * .72, r.uniform(8, 27); b.ball(onx(u, v, x), r.uniform(.018, .06), 0, 6, 4)
     o = b.obj('motes%d' % int(z)); o.visible_shadow = False
+
+def greens(pts, seed, n, size, spread, idx=(0, 1, 2, 3, 5)):
+    """leaves, blossoms and hanging tendrils growing along a line of (u, v, x) points"""
+    r = random.Random(seed); LM = C.leafmeshes(); P = [Vector(onx(*p)) for p in pts]
+    def on(q): k = q * (len(P) - 1); i = min(int(k), len(P) - 2); return P[i].lerp(P[i + 1], k - i)
+    for _ in range(n):
+        p = on(r.random()) + Vector((r.uniform(-1.3, .1), r.gauss(0, spread), r.gauss(0, spread))); place(LM[r.choice(idx)], p, sc=size * r.uniform(.5, 1.25), name='lfw', rot=(r.uniform(-1.4, 1.4), r.uniform(-.5, .5), r.uniform(-.9, .9)))
+    b = M([mt('gvine', '#4a8a14', .6), mt('gfl0', '#ff7ab8', .5, .18), mt('gfl1', '#ffd83c', .5, .2), mt('gfl2', '#fff4e8', .5, .2), mt('gfl3', '#8a6cff', .5, .2), mt('gvl', '#74c424', .5, .1)])
+    for _ in range(n // 9):
+        c = on(r.random()) + Vector((-1.7, r.gauss(0, spread * .8), r.gauss(0, spread * .8))); k = r.randrange(4); s_ = size * r.uniform(.07, .12)
+        for a in range(5): b.ball((c.x, c.y + s_ * cos(a * 1.257), c.z + s_ * sin(a * 1.257)), (s_ * .5, s_ * .72, s_ * .72), 1 + k, 10, 7)
+        b.ball((c.x - s_ * .4, c.y, c.z), s_ * .5, 2 if k != 1 else 3, 8, 6)
+    for _ in range(n // 10):
+        c = on(r.random()) + Vector((-.9, r.gauss(0, spread * .5), 0)); L = size * r.uniform(.7, 2.2); w = r.uniform(0, 6); q = [c + Vector((0, .10 * L * sin(h * 4 + w), -L * h)) for h in np.linspace(0, 1, 9)]; b.tube(q, .045, 0, 5)
+        for i in range(1, 9): b.ball(q[i] + Vector((-.05, .16 * (-1) ** i, 0)), (.05, .17, .11), 5, 8, 6)
+    b.obj('greens%d' % seed)
+def lantern_(p, s, i):
+    """wall lamp: bracket, iron cage, warm glass and its light"""
+    b = M([mt('lniron', '#3a2614', .4, .02), mt('lnglass', '#ffc860', .3, 3.2, 0), mt('lnroof', '#c8541c', .45, .06)]); b.tube([(1.6, 0, 1.5), (.5, 0, 1.9), (0, 0, 1.55)], .09, 0, 8); b.tube([(0, 0, 1.55), (0, 0, 1.05)], .035, 0, 6); b.ball((0, 0, .35), (.42, .42, .55), 1, 18, 12); b.lathe([(.66, .82), (.3, 1.1), (.05, 1.25)], 2, 18)
+    for a in np.linspace(0, 2 * pi, 7)[:-1]: b.tube([(.40 * cos(a) * k, .40 * sin(a) * k, z) for k, z in ((.55, -.22), (1.12, .3), (.95, .82))], .035, 0, 5)
+    b.lathe([(.05, -.42), (.3, -.24), (.05, -.16)], 0, 14); o = b.obj('wlamp%d' % i, p); o.scale = (s,) * 3
+    l = bpy.data.lights.new('wl%d' % i, 'POINT'); l.energy = 420 * s; l.color = hexc('#ffb050')[:3]; l.shadow_soft_size = .5; q = bpy.data.objects.new('wl%d' % i, l); bpy.context.scene.collection.objects.link(q); q.location = Vector(p) + Vector((-1.0, 0, .3)) * s
 
 def mural():
     wallcam('F1'); z = OZ['F1']; planks(z, 1); wallwood(z, 18)
@@ -52,7 +74,13 @@ def mural():
     for q in (-1, 1): b.tube([P(.815 - q * .065, .545, X), P(.815 + q * .065, .625, X)], .2, 3, 10)
     b.ball(P(.815, .548, X), .34, 2, 12, 10); b.tube([P(.815, .57, X), P(.815, .615, X)], .2, 2, 8)
     b.tube([P(.075, .70, 29), P(.10, .45, 29.4), P(.185, .19, 30)], [.85, .7, .6], 4, 14); b.tube([P(.93, .70, 29), P(.905, .45, 29.4), P(.825, .19, 30)], [.85, .7, .6], 4, 14)
+    # iron studs, a carved border and the lamps that light it
+    b.mats += [mt('mstud', '#f0b030', .3, .1)]
+    for k in np.linspace(.07, .93, 9):
+        for a, c in (((.165, .215), (.855, .215)), ((.04, .665), (.96, .665))): b.ball(P(a[0] + (c[0] - a[0]) * k, a[1], 29.6), .22, 5, 10, 7)
     b.obj('carving'); motes(z, 3)
+    greens([(-.05, .02, 29.6), (.25, .06, 29.6), (.5, .03, 29.6), (.75, .06, 29.6), (1.05, .02, 29.6)], 5, 150, 2.3, .8); greens([(.02, .66, 29), (.05, .45, 29), (.13, .18, 29.4)], 6, 44, 1.2, .35); greens([(.98, .66, 29), (.95, .45, 29), (.87, .18, 29.4)], 7, 44, 1.2, .35)
+    for i, u in enumerate((.10, .90)): lantern_(P(u, .17, 28.2), 1.15, i)
     # the three looking at it, from behind
     for nm, mk, u, v, h in (('f1_friend', friend, .15, .975, .31), ('f1_me', buddy, .66, 1.06, .34), ('f1_third', None, .955, 1.0, .29)):
         Pp = mk(nm) if mk else person(nm, '#2cb41c', '#2cb41c', '#6a3a14', hair='#f0c860', face=False)
@@ -84,7 +112,7 @@ def door():
     b.tube([P(cu, base, 29.7), P(cu, top, 29.7)], .09, 8, 6)
     for v in (.335, .475):
         for s in ((L + .02, cu - .015), (cu + .015, R_ - .02)): b.tube([P(s[0], v, 29.6), P(s[1], v, 29.6)], .2, 3, 6)
-    for g, rad, mi, x in ((.062, 1.75, 6, 29.6), (.135, .7, 7, 28.6)):
+    for g, rad, mi, x in ((.062, 1.75, 6, 29.6), (.135, .5, 6, 28.9)):
         pts = [(L - g, .76)] + [arch(a, g) for a in np.linspace(0, pi, 40)] + [(R_ + g, .76)]
         b.tube([P(u, v, x) for u, v in pts], rad, mi, 16)
     c = P(.50, .448, 29.2); rr = C.tall(c, .046)
@@ -92,7 +120,16 @@ def door():
     r_ = random.Random(8)
     for side in (L - .12, R_ + .12):
         for _ in range(46): b.ball(P(side + r_.uniform(-.045, .045), r_.uniform(.43, .56), 28.2), (.25, r_.uniform(.25, .6), r_.uniform(.5, 1.1)), 7, 8, 6)
+    b.mats += [mt('dbrass', '#f0b030', .25, .12)]
+    for v in (.335, .475):
+        for u in np.linspace(L + .05, R_ - .05, 10): b.ball(P(u, v, 29.4), .17, 9, 10, 7)
+    for q in (-1, 1): h = P(cu + q * .045, .56, 29.4); b.tube([h + Vector((-.1, .42 * sin(a), .42 * cos(a) - .4)) for a in np.linspace(0, 2 * pi, 25)], .09, 9, 8); b.ball(h, .2, 9, 10, 8)
+    # stones along the frame
+    b.mats += [mt('dst%d' % i, c, .8, .03, .25) for i, c in enumerate(('#b09878', '#8c7458', '#c8b48c'))]
+    for i, a in enumerate(np.linspace(.04, pi - .04, 19)): c_ = P(*arch(a, .062), x=27.75); b.ball(c_, (.35, 1.0, .72), 10 + i % 3, 12, 8)
     b.obj('gate'); motes(OZ['F3'], 4, 60)
+    greens([(*arch(a, .15), 28.4) for a in np.linspace(0, pi, 14)], 8, 190, 1.7, .55); greens([(L - .15, .70, 28.2), (L - .13, .45, 28.4)], 9, 40, 1.4, .4); greens([(R_ + .15, .70, 28.2), (R_ + .13, .45, 28.4)], 10, 40, 1.4, .4)
+    for i, u in enumerate((.045, .955)): lantern_(P(u, .47, 26.6), 1.05, 2 + i)
     def teal_cap(bb, ms):
         k = len(ms); ms += [mt('gcap', '#18c4a8', .45, .1), mt('gdot', '#ffffff', .5, .15)]
         bb.lathe([(1.0, 5.1), (.92, 5.45), (.55, 5.85), (.02, 6.0)], k, 20); [bb.ball((.75 * cos(a), .75 * sin(a), 5.62), .14, k + 1, 8, 6) for a in np.linspace(0, 2 * pi, 7)]
@@ -115,14 +152,37 @@ def pose_wall(t):
     s = cut3(t); t0, t1 = span3(s); u = (t - t0) / (t1 - t0); O = bpy.data.objects
     wallcam(s, 1.6 * ease(u) if s == 'F1' else 1.0 * ease(u))
     for o in O:
-        if o.name.startswith(('f1_', 'f3_')) and o.parent is None and o.type == 'EMPTY':
-            k = kids(o); w = .04 * sin(t * 2.3 + len(o.name)); k['armL'].rotation_euler = (.14 + w, 0, 0); k['armR'].rotation_euler = (-.14 - w, 0, 0)
+        if o.name.startswith('fx'): o.hide_render = True
+    P = sorted((o for o in O if o.name.startswith('f1_' if s == 'F1' else 'f3_') and o.parent is None and o.type == 'EMPTY'), key=lambda o: o.name)
+    for o in P:
+        if 'b' not in o: o['b'] = list(o.location)
+    cam = O['cam']; bpy.context.view_layer.update()
+    if s == 'F1':
+        for i, o in enumerate(P):
+            q = t - .25 * i; stay(rig(o), t, o['b'], look=(-.30 * sm((q - .1) / .6), .30 * sin(t * 1.5 + i * 2.2), .05 * i - .05), twist=.10 * sin(t * 1.1 + i))
+        me = min(P, key=lambda o: abs(screen_u(cam, o) - .5)); w = spring((t - .55) / 1.0, 1.5, 5.5); rig(me).bend('armR', (-.25 * w, -2.0 * w, 0), .35 - .15 * w, .1)
+        sun(cam, 'rim', 1.6, '#ffe0a0', .9, .8); air(cam, 'F1', t, [('rays', '#ffdf98', .42, 24), ('rays', '#fff0c8', .14, 9)])
+        flock(cam, 'F1', t, [('blue', .055, [(-.3, 1.1, .55, 15), (.7, .84, .40, 16), (1.4, .66, .22, 18), (2.2, .4, .1, 20)]), ('yellow', .040, [(-.2, .1, .1, 18), (1, .22, .24, 18), (2.2, .1, .5, 16)])]); drift(cam, 'F1', t, 26, ('#ffe28a', '#fff4c4'), .004, (8, 22), .03, 4, glow=2.0)
+        return
     if s != 'F3': return
-    # the two spears stand upright and cross in front of the door
-    e = ease((t - 4.1) / .45)
+    # two guards bring their spears across the door, hands on the shafts
+    e = spring((t - 4.02) / .62, 1.55, 6.0) if t > 4.02 else 0; ant = .10 * sm((t - 3.80) / .16) * (1 - sm((t - 3.98) / .12)); knock = math.exp(-max(0, t - 4.32) * 7) * (t > 4.32); O_ = {}
+    me = min(P, key=lambda o: abs(screen_u(cam, o) - .5)); G = sorted((o for o in P if o is not me), key=lambda o: screen_u(cam, o))
     for nm, u0, u1, x in (('spear1', .315, .575, 27.0), ('spear2', .645, .425, 26.6)):
-        foot = onx(u0 + ((.12 if nm == 'spear1' else .88) - u0) * e, .755, x); tip = onx(u0 + (u1 - u0) * e, .365, x); d = tip - foot; o = O[nm]
-        o.location = foot; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); o.scale = (d.length,) * 3
+        sd = 1 if nm == 'spear1' else -1; k = e - ant; foot = onx(u0 + ((.12 if nm == 'spear1' else .88) - u0) * k, .755, x); tip = onx(u0 + (u1 - u0) * k, .365, x); d = tip - foot; o = O[nm]; o.location = foot; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); o.scale = (d.length,) * 3; O_[nm] = (foot, tip)
+    for i, o in enumerate(G):
+        R = rig(o); foot, tip = O_['spear1' if i == 0 else 'spear2']; tw = (-.22 if i == 0 else .22) * e; stay(R, t, o['b'], arms=False, twist=tw, lean=.05 * e, look=(.05, -tw * .5, 0)); m = Matrix.LocRotScale(o.location, Euler(o.rotation_euler), o.scale); inv = m.inverted(); ax = (tip - foot); L = ax.length; ax.normalize(); sc = o.scale[0]; bs = m @ Vector((.55, 0, 3.0)); q = min(max((bs - foot).dot(ax), .9 * sc), L * .6)
+        ks = ('armL', 'armR') if (inv @ foot).y > (inv @ tip).y else ('armR', 'armL'); near = 'armR' if (inv @ (foot + ax * q)).y < 0 else 'armL'; R.ik(near, inv @ (foot + ax * q), maxs=1.7); far = 'armL' if near == 'armR' else 'armR'; h2 = inv @ (foot + ax * max(.4, q - .9 * sc))
+        if (h2 - Vector((0, 1.5 if far == 'armL' else -1.5, 3.5))).length < 2.5: R.ik(far, h2, maxs=1.7)
+        else: R.bend(far, (.25 if far == 'armL' else -.25, -.2, 0), .6)
+    R = rig(me); r = spring((t - 4.20) / .55, 1.6, 6) if t > 4.2 else 0; stay(R, t, Vector(me['b']) + Vector((-1.1 * sm((t - 4.18) / .28), 0, .42 * me.scale[0] * math.exp(-((t - 4.28) / .07) ** 2))), look=(-.10, .22 * sin(t * 1.6) * (1 - min(1, r)), 0), lean=-.16 * r * math.exp(-max(0, t - 4.5) * 1.8))
+    for k, sd in (('armL', 1), ('armR', -1)): R.bend(k, (sd * (.15 + .75 * r * math.exp(-max(0, t - 4.6) * 1.6)), -.4 * r, 0), .3 + .8 * r)
+    m = cam.matrix_world.copy(); m.translation += Vector((0, 0, .10 * knock * sin(t * 70))); cam.matrix_world = m
+    sun(cam, 'rim', 1.8, '#ffe0a0', -.9, .8); air(cam, 'F3', t, [('rays', '#ffdf98', .40, 24), ('rays', '#fff0c8', .12, 9)]); drift(cam, 'F3', t, 26, ('#ffe28a', '#fff4c4'), .004, (8, 22), .03, 4, glow=2.0)
+    flock(cam, 'F3', t, [('orange', .050, [(3.3, -.1, .30, 17), (4.0, .14, .22, 18), (4.4, .22, .12, 19), (5.0, .5, .06, 20), (5.8, .8, .14, 20)])])
+
+def screen_u(cam, o):
+    p = cam.matrix_world.inverted() @ o.location; return .5 + p.x / -p.z / (2 * math.tan(cam.data.angle / 2) * 9 / 16)
 
 # ───────────── the mayor in the hive ─────────────
 def build_hall():
@@ -143,7 +203,16 @@ def pose_hall(t):
         if n.startswith(('hero', 'arm', 'flowers', 'ladybug', 'dragonfly', 'lw', 'dw')) and o.type in ('MESH', 'EMPTY') and 'cx' not in o: o.hide_render = True
         if 'cx' in o: o.hide_render = o['cx'] != 'F2'
     aim(cam, (-50 + 2.5 * ease(u), 0, 52), (0, 0, 55.4), .70, .33, 36, 0); bpy.context.view_layer.update()
-    k = kids(O['st_mayor']); k['armR'].rotation_euler = (-.5, -1.9 - .12 * sin(t * 6), 0); k['armL'].rotation_euler = (.18 + .03 * sin(t * 2), 0, 0)
+    for o in O:
+        if o.name.startswith('fx'): o.hide_render = True
+    for nm in ('st_mayor', 'cx_w', 'cx_m'):
+        o = O[nm]
+        if 'b' not in o: o['b'] = list(o.location)
+    # one rule: the finger goes up, beats the words, the head goes with it
+    R = rig('st_mayor'); w = spring((t - 1.95) / .75, 1.5, 5.5); bt = max(0, sin((t - 2.25) * 2 * pi * 1.7)) ** 2 * (t > 2.25); stay(R, t, R.root['b'], look=(-.06 + .16 * bt, .16 * sin(t * 2.2), .06 * sin(t * 3)), twist=.14 * w, lean=.05 * bt); R.bend('armR', (-.25 - .1 * w, -.3 - 2.25 * w + .28 * bt, 0), .35 + .30 * bt, .1); R.bend('armL', (.45, .25 * w, 0), .75 + .1 * sin(t * 3))
+    stay(rig('cx_w'), t, O['cx_w']['b'], look=(-.05, -.45, .05)); W = rig('cx_m'); stay(W, t, O['cx_m']['b'], look=(-.05 + .16 * max(0, sin((t - 2.6) * 11)) * (t > 2.6), .45, 0))
+    sun(cam, 'rim', 2.6, '#ffe8a8', .7, .7); air(cam, 'F2', t, [('haze', '#e8b050', .24, 62), ('rays', '#ffe49a', .38, 44), ('rays', '#fff0c0', .12, 12)])
+    flock(cam, 'F2', t, [('pink', .045, [(1.8, -.1, .36, 22), (2.6, .16, .28, 24), (3.6, .30, .12, 28)]), ('yellow', .040, [(1.8, 1.1, .7, 18), (2.7, .90, .56, 20), (3.6, .84, .40, 22)])])
 
 # ───────────── the last leaf ─────────────
 def build_leaf():
@@ -168,15 +237,25 @@ def pose_leaf(t):
             p = m.inverted() @ o.location; v = .5 - p.y / -p.z / (2 * math.tan(cam.data.angle / 2)); o.hide_render = v < (.12 if p.x / -p.z < 0 else .21)  # open sky above, higher mound on the left
     b = O['f4_fly']; b.location = C.atd(.17 + .06 * u, .405 - .015 * sin(u * 5), 24); s = C.tall(b.location, .046) / 1.6
     b.scale = (s, s * (.45 + .55 * abs(cos(t * 16))), s); b.rotation_euler = (.5, -.35, .5)
+    for o in O:
+        if o.name.startswith('fx'): o.hide_render = True
     for i, nm in enumerate(('f4_me', 'f4_friend')):
-        k = kids(O[nm]); w = .05 * sin(t * 2.2 + i * 2); k['armL'].rotation_euler = (.25 + w, 0, 0); k['armR'].rotation_euler = (-.25 - w, 0, 0)
-    m.translation = m.translation + f * 2.0 * ease(u); cam.matrix_world = m
+        o = O[nm]
+        if 'b' not in o: o['b'] = list(o.location)
+        R = rig(o); sc = o.scale[0]; h = o.rotation_euler.z if 'h' not in o else o['h']; o['h'] = h; fw = Vector((cos(h), sin(h), 0)); path = lambda x, o=o, fw=fw, sc=sc, i=i: Vector(o['b']) - fw * (3.0 * sc) * (1 - cruise((x - 4.9) / (1.55 + .15 * i), .25))
+        if t < 6.45 + .15 * i: go(R, path, t, 4.8, look=(-.18, .25 * sin(t * 2 + i), 0))
+        else: stay(R, t, o['b'], look=(-.38 * sm((t - 6.5 - .15 * i) / .5), .55 * (-1 if i == 0 else 1) * sm((t - 7.05) / .35) * (1 - sm((t - 7.75) / .3)), .05))
+        o.rotation_euler.z = h
+        if i == 0: w = spring((t - 6.65) / .9, 1.4, 5.5); R.bend('armR', (-.15 - .2 * w, -2.35 * w, 0), .3, .1)
+    m.translation = m.translation + f * 2.0 * ease(u); cam.matrix_world = m; bpy.context.view_layer.update()
+    sun(cam, 'rim', 4.0, '#fff2b0', -.75, .62); air(cam, 'F4', t, [('haze', '#f4f080', .28, 47), ('haze', '#d8f070', .12, 41), ('rays', '#fff0a0', .30, 38), ('rays', '#fff4c0', .08, 14)]); drift(cam, 'F4', t, 26, ('#9adc3c', '#e8f070', '#ffd850'), .010, (30, 46), .09, 8)
+    flock(cam, 'F4', t, [('orange', .042, [(5.4, 1.1, .5, 26), (6.4, .82, .44, 27), (7.3, .66, .50, 28), (8.2, .5, .38, 30)]), ('pink', .034, [(5.4, .5, .4, 34), (6.8, .36, .52, 32), (8.2, .1, .56, 30)])])
 
 LOADED = [None]
 def load(s):
     which = {'F1': 'wall', 'F2': 'hive', 'F3': 'wall', 'F4': 'branch'}[s]
     if LOADED[0] == which: return
-    LOADED[0] = which; MATS.clear(); bpy.ops.wm.open_mainfile(filepath=CACHE + '/%s.blend' % which)
+    LOADED[0] = which; MATS.clear(); forget(); bpy.ops.wm.open_mainfile(filepath=CACHE + '/%s.blend' % which)
     if which == 'hive': build_hall()
     if which == 'branch': C.CAMS['B1'] = ((-31, 0, 13), (12, 0, 3), .50, .56, 48); C.OY['B1'] = 0; build_leaf()
 

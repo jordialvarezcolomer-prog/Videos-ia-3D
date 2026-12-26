@@ -14,8 +14,13 @@ def stand(P, p, s, face=None, cam=None):
     r = P['root']; r.location = p; r.scale = (s,) * 3
     if face is None: face = atan2(cam.location.y - p.y, cam.location.x - p.x)
     r.rotation_euler.z = face; return r
-def walk(r, t, ph, amp=.5):
-    k = kids(r); q = sin(t * 8 + ph) * amp; k['legL'].rotation_euler = (0, q, 0); k['legR'].rotation_euler = (0, -q, 0); k['armL'].rotation_euler = (.14, -q, 0); k['armR'].rotation_euler = (-.14, q, 0)
+def seat(R, t, i, flying=0.0):
+    """riding: legs folded over the shell, hands on the reins, the body gives with the animal"""
+    b = sin(t * 7 + i) * .03 + flying * .05 * sin(t * 11 + i); R.turn(.05 * sin(t * 2.1 + i), .10 + .12 * flying + b, .06 * sin(t * 2.7 + i), (-.10 - b * 1.4, .28 * sin(t * 1.3 + i * 2.4), .05 * sin(t * 2 + i)), .5 + .5 * sin(t * 4 + i), R.blinkat(t))
+    for k, sd in (('legL', 1), ('legR', -1)): R.bend(k, (sd * .55, -1.35 + b, 0), 1.0, .25)
+    for k, sd in (('armL', 1), ('armR', -1)):
+        if i == 1 and flying and k == 'armL': R.bend(k, (1.9 + .30 * sin(t * 9), -.5, 0), .5 + .25 * sin(t * 9 + .8), .2)
+        else: R.ik(k, (1.05, sd * .50, 2.75 + b * 3))
 
 # ───────────── on the hive ─────────────
 HCAM = {'H1': ((-44, 4, 66), (0, 0, 55), 1.0, .12, 46), 'H2': ((-46, 0, 52), (0, 0, 55.6), .56, .10, 46),
@@ -30,7 +35,7 @@ def lady_with_riders(name, tag):
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in (2, 3, 4)], context='FACES'); bm.to_mesh(o.data); bm.free()
     for i, (mk, x) in enumerate(((buddy, .28), (friend, -.5))):
         P = mk(tag + 'r%d' % i); r = P['root']; r.parent = o; s = .23; r.location = (x, 0, .84 - 2.0 * s); r.scale = (s,) * 3
-        k = kids(r); k['legL'].rotation_euler = (.25, -1.45, 0); k['legR'].rotation_euler = (-.25, -1.45, 0); k['armL'].rotation_euler = (.2, -.9, 0); k['armR'].rotation_euler = (-.2, -.9, 0); wearing(P, tag)
+        wearing(P, tag)
     o['cx'] = tag
     for q in o.children_recursive: q['cx'] = tag
     return o, W
@@ -108,40 +113,77 @@ def pose_side2(t):
     for o in O:
         n = o.name
         if 'cx' in o: o.hide_render = o['cx'] != s; continue
+        if n.startswith('fx'): o.hide_render = True
         if n.startswith(('hero', 'arm', 'flowers', 'ladybug', 'dragonfly', 'lw', 'dw', 'deck')) and o.type in ('MESH', 'EMPTY'): o.hide_render = True
         if n.startswith('dbridges'): o.hide_render = True
         if n.startswith('nbridges') and o.type in ('MESH', 'EMPTY'): o.hide_render = False
     cam = hcam(s, u)
     if s == 'H1':
-        br = O['cx_bridge']; p, q = Vector(br['p']), Vector(br['q']); face = atan2(p.y - q.y, p.x - q.x); side = Vector((-(q - p).y, (q - p).x, 0)).normalized()
-        for i, (nm, k0, off) in enumerate((('cx_w0', .22, -.6), ('cx_w1', .29, .7), ('cx_w2', .55, 0.0))):
-            k = k0 - .055 * u; pt = p.lerp(q, k) - Vector((0, 0, 4 * 2.2 * k * (1 - k))) + side * off; r = stand({'root': O[nm]}, pt, .50, face); walk(r, t, i * 2, .45); r.location.z += .05 + abs(sin(t * 8 + i * 2)) * .06
+        br = O['cx_bridge']; p, q = Vector(br['p']), Vector(br['q']); L = (q - p).length; side = Vector((-(q - p).y, (q - p).x, 0)).normalized(); sw = lambda k: side * (.10 * sin(t * 1.9 + k * 5)) + Vector((0, 0, .06 * sin(t * 3.1 + k * 9)))
+        for i, (nm, k0, off, v) in enumerate((('cx_w0', .245, -.6, 1.55), ('cx_w1', .315, .7, 1.42), ('cx_w2', .56, 0.0, 1.25))):
+            R = rig(nm); R.root.scale = (.50,) * 3; f = lambda x, k0=k0, off=off, v=v: (lambda k: p.lerp(q, k) - Vector((0, 0, 4 * 2.2 * k * (1 - k))) + side * off)(k0 - v * x / L)
+            go(R, f, t, -1.0, z=f(t).z + .08, look=((-.12, .55 * sm((t - .3) / .5) * (1 - sm((t - 1.5) / .4)), 0) if i == 0 else (0, -.5 * sm((t - .5) / .5), 0) if i == 1 else (0, 0, 0)))
+            if i == 1: R.bend('armR', (-1.75 - .28 * sin(t * 9), -.35, 0), .5 + .22 * sin(t * 9 + .7), .15)      # she waves at the town
+        flock(cam, 'H1', t, [('blue', .055, [(-.3, 1.1, .62, 16), (.6, .82, .50, 17), (1.3, .72, .36, 19), (2.1, .9, .22, 20)]), ('orange', .045, [(-.3, -.1, .30, 20), (.8, .20, .26, 22), (2.1, .42, .14, 24)]), ('yellow', .030, [(-.3, .9, .85, 26), (1, .7, .74, 26), (2.1, .5, .8, 26)])])
+        sun(cam, 'rim', 2.6, '#ffe8a8', .7, .7); air(cam, s, t, [('haze', '#c0a848', .19, 58), ('rays', '#ffe49a', .34, 44), ('rays', '#fff0c0', .12, 14)])
     if s == 'H2':
-        L = O['cx_lift']; L.location.z = L['z'] + 3.2 * ease(u); L.rotation_euler = (.012 * sin(t * 3), .012 * cos(t * 2.4), 0)
-        k = kids(O['cx_l0']); k['armL'].rotation_euler = (.3, -.3, 0)
+        L = O['cx_lift']; L.location.z = L['z'] + 3.4 * cruise(u, .3); L.rotation_euler = (.022 * sin(t * 2.3), .018 * cos(t * 1.9), 0)
+        A, B = rig('cx_l0'), rig('cx_l1'); w = sm((t - 2.1) / .4)
+        for R, i in ((A, 0), (B, 1)):
+            r = R.root
+            if 'b' not in r: r['b'] = list(r.location)
+            stay(R, t, r['b'], look=(-.18 * w, (-.55 if i == 0 else .6) * sm((t - 2.7) / .4) * (1 - sm((t - 3.5) / .3)), 0))
+        A.bend('armL', (1.55 * w + .25 * sin(t * 9) * w, -.35 * w, 0), .4 + .25 * sin(t * 9 + .8) * w, .2 * w); B.ik('armR', (.95, -.9, 2.75)); B.ik('armL', (.95, .9, 2.75)); A.ik('armR', (.95, -.9, 2.75))
+        flock(cam, 'H2', t, [('pink', .055, [(1.6, -.1, .72, 18), (2.4, .20, .60, 18), (3.2, .24, .40, 19), (4.0, .1, .25, 20)]), ('blue', .042, [(1.6, 1.1, .40, 20), (2.6, .84, .30, 21), (3.4, .88, .52, 20), (4.1, 1.1, .6, 18)]), ('yellow', .032, [(1.7, .6, .95, 26), (2.8, .72, .82, 26), (4.0, .66, .70, 27)])])
+        sun(cam, 'rim', 2.6, '#ffe8a8', .7, .7); air(cam, s, t, [('haze', '#c0a848', .19, 56), ('rays', '#ffe49a', .36, 40), ('rays', '#fff0c0', .12, 14)])
     if s in ('H6', 'H7'):
+        for i in (0, 1): seat(rig(s + 'r%d' % i), t, i, 1.0 if s == 'H7' else 0.0)
+        sun(cam, 'rim', 2.8, '#ffe8a8', .7, .7); air(cam, s, t, [('haze', '#c0a848', .19, 56), ('rays', '#ffe49a', .36, 40), ('rays', '#fff0c0', .12, 11)])
         o = O['cx_lady6' if s == 'H6' else 'cx_lady7']; flap = sin(t * (7 if s == 'H6' else 42))
         for p_ in (c for c in o.children if c.name.startswith('lw')):
             sg = 1 if p_.location.y > 0 else -1; p_.rotation_euler = (0, 0, 0); p_.matrix_basis = Matrix.Translation(p_.location) @ Matrix.Rotation(sg * (.55 + flap * (.1 if s == 'H6' else .5)), 4, 'X') @ Matrix.Rotation(sg * 1.9, 4, 'Z')
         if s == 'H6':
-            d = cam.location - o.location; o.rotation_euler = (0, .03 * sin(t * 3), atan2(d.y, d.x) - .65); o.location.z = o['z'] + .08 * abs(sin(t * 4))
+            d = cam.location - o.location; j = sm((t - 11.55) / .35) * (1 - sm((t - 11.95) / .2)); o.rotation_euler = (.03 * sin(t * 2.3), .035 * sin(t * 3) + .10 * j, atan2(d.y, d.x) - .65 + .05 * sin(t * 1.4)); o.location.z = o['z'] + .06 * sin(t * 4) - .30 * j
+            flock(cam, 'H6', t, [('orange', .060, [(10.2, 1.1, .50, 18), (11, .88, .40, 19), (11.7, .66, .30, 21), (12.4, .4, .2, 23)]), ('blue', .045, [(10.2, .05, .28, 24), (11.2, .26, .36, 24), (12.4, .10, .52, 22)])])
         else:
-            e = ease(u); p = at(cam, .36 + .24 * e, .66 - .10 * e, 26 - 7 * e); o.location = p + Vector((0, 0, .25 * sin(t * 5))); o.scale = (C.tall(p, .27 + .08 * e) / 2.3,) * 3
-            d = cam.location - p; o.rotation_euler = (.10 * sin(t * 3), -.08, atan2(d.y, d.x) + .75)
+            e = cruise(u, .3); p = Vector(at(cam, *spline([(0, .30, .72, 28), (.35, .42, .67, 24), (.7, .55, .55, 21), (1, .66, .50, 19)], e))); o.location = p + Vector((0, 0, .16 * sin(t * 6)))
+            flock(cam, 'H7', t, [('blue', .055, [(12, .02, .5, 22), (12.8, .22, .40, 22), (13.4, .36, .30, 23), (14.2, .55, .2, 24)]), ('yellow', .045, [(12, .05, .66, 20), (13, .20, .60, 20), (14.2, .42, .42, 22)]), ('pink', .04, [(12, .95, .85, 22), (13.1, .84, .74, 22), (14.2, .9, .6, 24)])]); o.scale = (C.tall(p, .27 + .08 * e) / 2.3,) * 3
+            d = cam.location - p; o.rotation_euler = (.16 * sin(t * 2.6), -.16 + .06 * sin(t * 3.1), atan2(d.y, d.x) + .75 + .10 * sin(t * 1.9))
 
+SY = None
+def build_night():
+    """the mushroom street of act 7 on an ordinary evening: a long corridor of lit caps with people strolling"""
+    global SY
+    import sos; SY = sos.SY; O = bpy.data.objects
+    N_ = [('nn_me', buddy('nn_me')), ('nn_bee', None)]
+    def stripes(bb, ms):
+        k = len(ms); ms.append(mt('beeink', '#1c1006', .5))
+        for z in (2.55, 3.25): bb.box((0, 0, z), (1.05, 2.04, .34), k, b=.03)
+        for q in (-1, 1): bb.tube([(0, q * .3, 5.2), (.1, q * .5, 5.9)], .04, k, 5); bb.ball((.1, q * .5, 5.95), .13, k, 8, 6)
+    person('nn_bee', '#ffd21c', '#ffd21c', '#2a1a08', hair='#f4d070', extra=stripes)
+    r = random.Random(4)
+    # glowing spores on the ground, a food stall, a cat of light… everything that says "evening walk"
+    b = M([mt('nsp', '#ffe08a', .4, 5.0, 0), mt('nsp2', '#70f0ff', .4, 4.0, 0)])
+    for _ in range(170): b.ball((r.uniform(-4, 40), SY + r.choice((-1, 1)) * r.uniform(2.6, 9), r.uniform(.2, 7.5)), r.uniform(.03, .075), r.randrange(2), 6, 5)
+    b.obj('nn_spores')
 def pose_night(t):
-    """the night street of act 1, seen from higher up"""
-    t0, t1 = span2('H5'); u = (t - t0) / (t1 - t0); O = bpy.data.objects; shots.pose(8.6 + .75 * u); cam = O['cam']
+    t0, t1 = span2('H5'); u = (t - t0) / (t1 - t0); O = bpy.data.objects; cam = O['cam']
     for o in O:
-        if 'cx' in o: o.hide_render = o['cx'] != 'H5'
-    walk(O['cx_n'], t, 0, .45); walk(O['cx_bee'], t, 2, .4)
-    # same street after dark: moon, lit windows and the glow of the mushrooms
-    shots.look('night', t); p = cam.matrix_world.translation.copy(); e = ease(u)
+        n = o.name
+        if o.parent is None and not n.startswith('fx') and n != 'cam': on = (n.startswith('u_') and n not in ('u_hero', 'u_friend')) or n.startswith(('n1_', 'nn_')); [setattr(q, 'hide_render', not on) for q in [o] + list(o.children_recursive)]
+        elif n.startswith('fx'): o.hide_render = True
     for o in O:
-        if o.name.startswith('X_'): o.hide_render = True
-        if o.name.startswith('N_'): o.hide_render = True
-        if o.name.startswith('sn_'): o.hide_render = False
-    m = cam.matrix_world.copy(); m.translation = p + (m.to_3x3() @ Vector((0, 0, -1))) * (1.2 * e); cam.matrix_world = m
+        if o.name.startswith('u_held'): o.hide_render = True
+    bg = bpy.context.scene.world.node_tree.nodes['Background']; bg.inputs[0].default_value = hexc('#16406a'); bg.inputs[1].default_value = .55
+    aim(cam, (mix(-8.4, -10.6, cruise(u, .3)), SY + mix(.8, -.3, ease(u)), 4.6), (12, SY, 5.2), .5, .50, 54, 0); bpy.context.view_layer.update()
+    A, B = rig('nn_me'), rig('nn_bee'); go(A, lambda x: Vector((9.8 - 2.3 * (x - 7.4), SY + 1.35 + .1 * sin(x), .02)), t, 6.5, look=(-.12 - .15 * sm((t - 8.2) / .5), .45 * sin((t - 7.4) * 1.5), 0)); B.root.scale = (.86,) * 3
+    go(B, lambda x: Vector((9.2 - 2.3 * (x - 7.4), SY - 1.15 + .08 * sin(x * 1.4), .02)), t, 6.5, look=(-.10, .5 * sm((t - 8.6) / .4) - .3, 0)); w = sm((t - 8.7) / .35) * (1 - sm((t - 9.9) / .3)); B.bend('armL', (.15 + .3 * w, .1 - 2.2 * w, 0), .4 + .1 * w, .1)      # points at the caps
+    for i in range(4):
+        r = O['u_p%d' % i]
+        if 'x0' not in r: r['x0'] = r.location.x; r['y0'] = r.location.y
+        d = -1 if i % 2 else 1; go(rig(r), lambda x, r=r, d=d, i=i: Vector((r['x0'] + d * 1.7 * (x - 8.8), r['y0'] + (.9 if d > 0 else -.6), .02)), t, 6.5)
+    sun(cam, 'rim', .9, '#78b4ff', .5, .8); air(cam, 'H5', t, [('haze', '#2c7cc0', .30, 40), ('haze', '#4a50c8', .16, 28), ('rays', '#58b8ff', .30, 34), ('rays', '#a0d8ff', .08, 12)])
+    flock(cam, 'H5', t, [('blue', .050, [(7.2, .1, .40, 15), (8.2, .28, .32, 16), (9.2, .46, .36, 18), (10.5, .7, .24, 20)]), ('violet', .045, [(7.2, 1.0, .5, 16), (8.4, .80, .42, 17), (9.6, .66, .30, 19), (10.5, .5, .2, 20)])])
 
 # ───────────── the leaf farm ─────────────
 def build_farm():
@@ -210,28 +252,46 @@ def pose_farm(t):
     if s == 'H3': aim(cam, (-23 + 4 * e, -1.0, 11.5 - .6 * e), (20, -1.0, 3.2), .52, .60, 52, 0)
     else: aim(cam, (-12 + 2.5 * e, 3.6, 10.0), (15, -6.5, 4.4), .46, .57, 50, 0)
     bpy.context.view_layer.update()
-    def put(nm, xy, face, amp=0.0, ph=0.0, sc=.85):
-        r = stand({'root': O[nm]}, Vector((xy[0], xy[1], .25)), sc, face); walk(r, t, ph, amp); return r
+    for o in O:
+        if o.name.startswith('fx'): o.hide_render = True
+    def put(nm, xy, face, sc=.85, **kw): R = rig(nm); R.root.scale = (sc,) * 3; R.root.rotation_euler.z = face; stay(R, t, (xy[0], xy[1], .25), **kw); return R
+    def farm_hand(nm, xy, face, ph):
+        # working the soil: reach out, bite, pull back
+        R = put(nm, xy, face, arms=False); c = (t * .62 + ph) % 1.0; pull = sm(c / .42) - sm((c - .42) / .58); lift = max(0, sin(pi * (c - .42) / .58)) if c > .42 else 0
+        R.turn(.10 - .12 * pull, .34 - .22 * pull - .1 * lift, 0, (.10, 0, 0), .5, R.blinkat(t)); foot = Vector((2.55 - 1.15 * pull, .15, .12 + 1.0 * lift)); top = Vector((.55 - .55 * pull, -.55, 3.75 + .25 * lift)); ax = (top - foot).normalized()
+        R.ik('armR', foot + ax * 3.35); R.ik('armL', foot + ax * 2.35, maxs=1.4); m = R.root.matrix_world.copy() if False else Matrix.LocRotScale(R.root.location, Euler(R.root.rotation_euler), R.root.scale); h = hoe('fxhoe_' + nm); h.hide_render = False; aim_z(h, m @ foot, m @ top, R.root.scale[0], m.to_3x3() @ Vector((-1, 0, 0)))
     if s == 'H3':
-        put('p_me', (-3.0 + 2.6 * u, -.8), 0.0, .5); put('p_w1', (8.0, 4.2), -2.3, 0); put('p_w2', (20.0 - 1.5 * u, -4.6), pi - .3, .4, 2.0); put('p_w3', (31.0, 3.6), -1.9)
-        for nm, a, sw in (('p_w1', -.9, 6), ('p_w3', -1.0, 5)): k = kids(O[nm]); k['armL'].rotation_euler = (.2, a + .2 * sin(t * sw), 0); k['armR'].rotation_euler = (-.2, a - .2 * sin(t * sw), 0)
+        R = rig('p_me'); R.root.scale = (.85,) * 3; go(R, lambda x: Vector((-4.6 + 2.3 * (x - 3.8), -.9 + .12 * sin(x * 1.3), .25)), t, 3.0, look=(0, .5 * sm((t - 4.2) / .4) * (1 - sm((t - 5.0) / .4)), 0))
+        farm_hand('p_w1', (8.0, 3.6), 2.2, .1); farm_hand('p_w3', (31.0, 3.0), 2.0, .5); W = rig('p_w2'); W.root.scale = (.85,) * 3; go(W, lambda x: Vector((21.5 - 2.2 * (x - 3.8), -4.0, .25)), t, 3.0)
+        W.ik('armL', (1.15, .62, 2.75)); W.ik('armR', (1.15, -.62, 2.75))      # carrying the harvest
+        def crate(nm):
+            b = M([mt('crw', '#c87c1c', .55, .06, .2), mt('cra', '#f0302c', .35, .12), mt('crb', '#ffaa14', .4, .12)]); b.box((0, 0, 0), (1.1, 1.7, .8), 0, b=.05); rn = random.Random(3); [b.ball((rn.uniform(-.4, .4), rn.uniform(-.65, .65), .45), .24, 1 + i % 2, 10, 8) for i in range(14)]; return b.obj(nm)
+        c = prop('fxcrate', crate); c.hide_render = False; c.matrix_world = Matrix.LocRotScale(W.root.location, Euler(W.root.rotation_euler), W.root.scale) @ Matrix.Translation((1.35, 0, 2.75))
     else:
-        put('p_me', (40, 0), 0.0); put('p_w1', (10.6, -5.2), 2.75, 0, 0, .9); put('p_w2', (13.5, -1.9), 2.9, 0, 0, .9); put('p_w3', (8.8, -10.2), 2.3, 0, 0, .9)
-        k = kids(O['p_w3']); k['armL'].rotation_euler = (.2, -1.2 - .1 * sin(t * 5), 0); k['armR'].rotation_euler = (-.2, -1.2 + .1 * sin(t * 5), 0)
-    O['farfly'].location = at(cam, .74 - .10 * u, .20 + .02 * sin(u * 6), 34); O['farfly'].rotation_euler = (.3, 0, -1.9)
+        rig('p_me').root.location = (0, 0, -80)
+        for i, (nm, xy, face) in enumerate((('p_w1', (10.6, -5.2), 2.75), ('p_w2', (13.5, -1.9), 2.9), ('p_w3', (8.8, -10.2), 2.3))):
+            q = t - 5.6 - .22 * i; up = sm(q / .55) * (1 - sm((q - 1.25) / .45)); R = put(nm, xy, face, .9, look=(-.32 * up, .25 * (1 - up) * (1, -1, 1)[i], 0), lean=-.05 * up, arms=True); tg = Vector((mix(1.15, .92, up), -.35, mix(2.75, 4.0, up))); R.ik('armR', tg, pole=(-.2, -1, -.6), maxs=1.3)
+            c = cup('fxcup%d' % i); c.hide_render = False; c.matrix_world = Matrix.LocRotScale(R.root.location, Euler(R.root.rotation_euler), R.root.scale) @ Matrix.Translation(tg + Vector((.10, .12, .05))) @ Matrix.Rotation(-.95 * up, 4, 'Y')
+    if s == 'H4': rig('p_w1')
+    # the dragonfly crosses showing its back, wings a blur
+    F = O['farfly']; c = Vector(at(cam, .92 - .42 * u, .17 + .03 * sin(u * 7), 30)); F.location = c; back = (cam.location - c).normalized(); fw = (cam.matrix_world.to_3x3() @ Vector((-1, .16 * sin(t * 3), .2))).normalized(); upv = (back * .8 + Vector((0, 0, .6))); lf = upv.cross(fw).normalized(); upv = fw.cross(lf); F.matrix_world = Matrix.Translation(c) @ Matrix((fw, lf, upv)).transposed().to_4x4() @ Matrix.Scale(1.45, 4)
+    for w in F.children: sg = 1 if w.location.y > 0 else -1; w.matrix_basis = Matrix.Translation(w.location) @ Matrix.Rotation(sg * (.15 + .5 * sin(t * 95 + w.location.x * 6)), 4, 'X') @ Matrix.Rotation(sg * (1.45 + .25 * w.location.x), 4, 'Z')
     for o in O:
         if o.name.startswith('fd'): q = ((t * .9 + o['k']) % 4) / 4; o.location = (o['x'], o['y'], 16.0 - 9.6 * q * q - .2)
+    sun(cam, 'rim', 3.2, '#fff4b8', -.7, .7); air(cam, s, t, [('haze', '#f0f490', .40, 74), ('haze', '#e4f088', .22, 52), ('rays', '#fff6b8', .36, 44), ('rays', '#fffbd8', .12, 16)])
+    flock(cam, 'H3', t, [('orange', .055, [(3.6, .02, .62, 22), (4.4, .20, .50, 24), (5.1, .34, .40, 28), (5.7, .3, .3, 32)]), ('blue', .045, [(3.6, .95, .56, 26), (4.6, .80, .44, 28), (5.7, .62, .36, 32)]), ('pink', .05, [(5.5, .95, .50, 22), (6.3, .74, .42, 24), (7.5, .40, .36, 28)]), ('yellow', .05, [(5.5, .02, .62, 24), (6.4, .16, .50, 25), (7.5, .30, .38, 28)]), ('violet', .035, [(3.6, .5, .42, 40), (5.6, .42, .34, 40), (7.5, .6, .40, 36)])])
+    drift(cam, 'H3', t, 22, ('#9adc3c', '#e8f070', '#ffe28a'), .009, (30, 48), .08, 8)
 
 LOADED = [None]
 def load(s):
-    which = 'farm' if s in ('H3', 'H4') else 'hive'
+    which = 'farm' if s in ('H3', 'H4') else 'sos' if s == 'H5' else 'hive'
     if LOADED[0] == which: return
     LOADED[0] = which; MATS.clear(); bpy.ops.wm.open_mainfile(filepath=CACHE + '/%s.blend' % which)
-    if which == 'hive': build_side2(); festive(); night_lights()
+    forget(); [build_side2, build_night][which == 'sos']() if which != 'farm' else None
 
 def frame(t, out, W, spp, thr=0):
     s = cut2(t); load(s); (pose_farm if s in ('H3', 'H4') else pose_night if s == 'H5' else pose_side2)(t); cfg(W, spp, thr)
-    if s in ('H3', 'H4'): c = bpy.context.scene.cycles; c.use_fast_gi = False; c.diffuse_bounces = max(2, c.diffuse_bounces); c.max_bounces = c.diffuse_bounces + 3; c.transparent_max_bounces = 24
+    if s in ('H3', 'H4', 'H5'): c = bpy.context.scene.cycles; c.use_fast_gi = False; c.diffuse_bounces = max(2, c.diffuse_bounces); c.max_bounces = c.diffuse_bounces + 3; c.transparent_max_bounces = 24
     bpy.context.scene.render.filepath = out; t0 = time.time(); bpy.ops.render.render(write_still=True); print('FRAME', out, round(time.time() - t0, 1), flush=True)
 
 if __name__ == '__main__':

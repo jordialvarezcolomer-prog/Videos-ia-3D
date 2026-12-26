@@ -59,8 +59,6 @@ def finish(im, t, W=1080, cap=True):
     k = {'S1': .10, 'S2': .10, 'S3': .42, 'S4': .30, 'S5': .06, 'E1': .02, 'E2': .02, 'E3': .02, 'E4': .02, 'G1': .3, 'G2': .35, 'G3': .08, 'G4': .03, 'G5': .03, 'A1': .08, 'A2': .08, 'A3': .08, 'A4': .12, 'A5': .06, 'A6': .08, 'B1': .2, 'B2': .3, 'B3': .2, 'B4': .1, 'B5': .1, 'F1': .05, 'F2': .1, 'F3': .05, 'F4': .18, 'H1': .12, 'H2': .12, 'H3': .2, 'H4': .2, 'H5': .3, 'H6': .08, 'H7': .08}.get(s, .07); q = cv2.resize(im, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); b = np.clip(q - .62, 0, 1) * 1.6; b = cv2.GaussianBlur(b, (0, 0), W / 4 * .010) * .6 + cv2.GaussianBlur(b, (0, 0), W / 4 * .035) * .7; im = 1 - (1 - im) * (1 - np.clip(k * cv2.resize(b, (im.shape[1], im.shape[0])), 0, 1))
     if s in ('S3', 'S4'): # halo round fireflies and windows (small bright spots only)
         p = np.clip(im - cv2.GaussianBlur(im, (0, 0), 16) - .30, 0, 1); p = cv2.GaussianBlur(p, (0, 0), 5) * 1.6 + cv2.GaussianBlur(p, (0, 0), 13) * 2.6; im = 1 - (1 - im) * (1 - np.clip(p * (1.0 if s == 'S3' else .6), 0, .85))
-    if PART == 'climb' and s in ('B2', 'B3'): im = shafts(im, t, .45)
-    if PART == 'rule' and s == 'F4': im = shafts(im, t, .5)
     im = im + .35 * (im - cv2.GaussianBlur(im, (0, 0), 1.4)); im = np.clip(im, 0, 1).astype(np.float32); return np.clip(caption(im, t), 0, 1) if cap else im
 if __name__ == '__main__':
     a = sys.argv[1:]
