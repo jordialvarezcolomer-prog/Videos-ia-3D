@@ -325,3 +325,6 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 
 
 - Big Mouth v6: al usuario le gusta el plano de la silueta ante el sol y lo quiere como gancho; pide **miedo desde el principio**. Apertura `v_hook` (`film.py --render renders/hook hook`), acabado de terror en `assemble.py` (viñeta, sacudidas, destellos de la boca) y sustos en `audio.py`. Entrega `renders/big_mouth_v6.mp4`.
+
+- **Regla del usuario: la criatura nunca puede solaparse con casas, árboles ni personajes.** Antes de cualquier render final: `xvfb-run -a python3 check_clip.py` en `episodes/lantern/v3` (debe dar 0) y, además, mirar que en pantalla no tape la casa. Lo que sujeta en la garra se marca `['held']`.
+- v7: la escena de "taller than the church bell" es de noche; música un poco más baja.

@@ -5,6 +5,7 @@
 import math, os, random, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
+from mathutils import Vector
 from core import *
 import core
 from avatar import *
@@ -1042,14 +1043,16 @@ def v3_():
 
 def town_view(kind='golden', cloud=(60, 420, 96), keep=()):
     sky(kind, cloud)
+    pale, shade = ('#33437e', '#1c2756') if kind == 'night' else ('#fff4e6', '#c6b4d4')
     for x, y, s in ((-130, 430, 1.0), (10, 470, .7)):
-        o = plane(46 * s, 23 * s, (x, y, 70), flat('cloudm#fff4e6', cloud_art('#fff4e6', '#c6b4d4'), .98))
+        o = plane(46 * s, 23 * s, (x, y, 70), flat('cloudm' + pale, cloud_art(pale, shade), .98))
         o.visible_shadow = False
     ground('gold', False)
     placed = big_village(keep_out=keep)
     plains(placed + list(keep))
     for x, y in ((-7, 45), (7, 45), (-8, 70), (8.5, 70)):
-        round_tree(x, y, 5.5)
+        if all((x - a) ** 2 + (y - b) ** 2 > c * c for a, b, c in keep):
+            round_tree(x, y, 5.5)
     return placed
 
 
@@ -1070,7 +1073,7 @@ def v4():
 
 @shot('v_aerial', 2.0)
 def v5():
-    town_view(keep=[(1, 18, 7)])
+    town_view(keep=[(1, 6, 7.5), (1, 12, 7.5), (1, 18, 7.5)])
     mon = Monster((2, 8), math.pi, 2.1)
     bake()
     c = camera(28)
@@ -1084,12 +1087,15 @@ def v5():
 
 @shot('v_tower', 3.8)
 def v6():
-    town_view(cloud=(-40, 400, 120), keep=[(-9, 70, 6), (4.5, 37, 9), (-1, 46, 6)])
-    mon = Monster((-9.5, 70), .55, 1.95)
-    light('POINT', (-6, 52, 12), '#ffc680', 2600, 2.0, shadow=False)
+    town_view('night', cloud=(-40, 400, 120), keep=[(-14, 72, 9), (4.5, 37, 9), (-1, 46, 6)])
+    mon = Monster((-13.5, 72), .55, 1.95)
+    light('POINT', (-9, 58, 13), '#8a9cff', 5200, 2.0, shadow=False)     # moonlight on the creature
+    light('POINT', (0, 61, 2.6), '#ffb060', 1500, .8, shadow=False)      # lantern at the church door
+    light('POINT', (6.0, 64, 11.0), '#ff9a40', 700, .5, shadow=False)    # the bell tower glows
+    light('POINT', (-6, 40, 5), '#ffb878', 600, 1.0, shadow=False)
     bake()
     c = camera(26)
-    d = dolly(c, (5.5, 33, 1.7), (3.0, 39, 1.5), (-2.0, 68, 10.0), (-4.0, 68, 13.0))
+    d = dolly(c, (5.5, 33, 1.7), (3.0, 39, 1.5), (-2.6, 68, 10.0), (-4.6, 68, 13.0))
 
     def anim(u, t):
         d(u, t)
@@ -1160,25 +1166,29 @@ def v9():
 @shot('v_door_outside', 4.0)
 def v10():
     sky('night', (26, 130, 66))
-    house(.6, 9.5, 'pink', 0.0, 7.2, lit=True)
-    house(-10, 17, 'yellow', .4, lit=True, porch=False)
-    meadow('green', clear=[(.6, 8, 5.4), (-10, 16, 5)], road=False)
+    house(-3.2, 10.0, 'pink', 0.0, 6.4, lit=True)
+    house(-13, 21, 'yellow', .4, lit=True, porch=False)
+    meadow('green', clear=[(-3.2, 8.5, 5.0), (-13, 20, 5), (3.9, 6.0, 2.4)], road=False)
     horizon(91, 60)
-    mon = Monster((2.9, 4.9), -.6, .82)
-    hand = live(empty((.55, 2.9, 2.0)))
+    mon = Monster((3.9, 6.0), -.3, .9)
+    hand = live(empty((2.0, 4.0, 2.0)))
+    hand['held'] = True                   # in its claw: allowed to touch it
     with group(hand):
         cyl((0, 0, 0), (0, 0, .7), .012, .012, C('#c92a2a', .6), 5)
         bell(0, 0, .05, 1.25)
-    light('POINT', (-1.4, 1.4, 3.4), '#ffb070', 190, .5, shadow=False)
-    light('POINT', (4.5, 8.0, 7.0), '#8a9cff', 700, .8, shadow=False)
+    light('POINT', (-1.0, 3.0, 3.4), '#ffb070', 190, .5, shadow=False)
+    light('POINT', (5.5, 3.0, 7.0), '#8a9cff', 700, .8, shadow=False)
     bake()
-    c = camera(34)
-    d = dolly(c, (-2.6, -5.0, 1.8), (-1.2, -2.6, 2.0), (.8, 5, 3.55), (1.0, 5, 3.45))
+    c = camera(28)
+    d = dolly(c, (-.5, -10.4, 1.9), (-.1, -9.2, 2.0), (-.1, 8, 5.5), (.1, 8, 5.6))
 
     def anim(u, t):
         d(u, t)
         talk = abs(math.sin(t * 8.5)) * abs(math.sin(t * 2.7 + .5))
-        mon.pose(t, mouth=.08 + .45 * talk, stoop=.62 + .06 * math.sin(t * 1.3), tilt=.42 * math.sin(t * .9 + .5), reach=.35)
+        mon.pose(t, mouth=.08 + .45 * talk, stoop=.42 + .05 * math.sin(t * 1.3), tilt=.42 * math.sin(t * .9 + .5), reach=.06)
+        bpy.context.view_layer.update()
+        grip = mon.j['el'].matrix_world @ Vector((-.4, -.75, -2.5))     # the goat bell hangs from its left claw
+        hand.location = (grip.x, grip.y, grip.z - .75)
         hand.rotation_euler.y = .45 * math.sin(t * 4.2)
     return anim
 
@@ -1422,4 +1432,5 @@ def main():
     print('DONE', flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()
