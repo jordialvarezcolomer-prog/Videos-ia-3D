@@ -317,7 +317,11 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Antes del render final, prueba de movimiento cada 10–15 fotogramas en baja resolución: así apareció una seta tapando la cámara en la calle de noche (acto 2), que las tomas sueltas no enseñaban.
 - Los rayos de luz de la escalera se pintan en `post.py` (`shafts`), sin volver a renderizar.
 - Diferencias pendientes del acto 5: en la toma alta los que suben se ven pequeños y claros, la escalera más amarilla y las hojas más planas y verdes que en la referencia.
+- Vídeo completo montado: `hive-completo-v1.mp4` (90,0 s, 8 actos). El acto 8 se recorta en 8 fotogramas del plano final quieto para no pasar de 1:30. Actos: `hive-ref-v21`, `acto2-v1`, `acto3-v1`, `acto4-v1`, `acto5-v1`, `acto6-v2`, `acto7-v1`, `acto8-v2` (los mp4 no van en git). Sin voz ni audio.
 - Aura Battles v3: voz del usuario (`aura-battles/assets/voice.mp3`, alineada en `align.json`) y su música de historia (`assets/story.mp3`, sustituye a la canción fija en este vídeo). Subtítulos pop1; escenas encajadas a las palabras (64 s); `synth.py` baja música y efectos bajo la voz (`duck.json`), `mix.py` mide la diferencia línea a línea.
 
 - Big Mouth v5 (2026-12-25): el usuario manda **su propia grabación** como narrador (`episodes/lantern/v3/audio/voice_user.mp3`) con la misma música. Entrega `renders/big_mouth_v5.mp4`.
 - Aura Battles v4 (comentario del usuario): en los bailes la música va FUERTE y al ritmo (voz solo ~1-3 dB por encima, con hueco de 1-4 kHz en la música); el hook arranca con ritmo desde el segundo 0 (`hookbeat`). Máster con ganancia fija (`scripts/master.py`), no loudnorm dinámico. Si solo cambia el sonido, se remonta sobre el vídeo ya renderizado (mix.py + master.py + ffmpeg -c:v copy).
+
+
+- Big Mouth v6: al usuario le gusta el plano de la silueta ante el sol y lo quiere como gancho; pide **miedo desde el principio**. Apertura `v_hook` (`film.py --render renders/hook hook`), acabado de terror en `assemble.py` (viñeta, sacudidas, destellos de la boca) y sustos en `audio.py`. Entrega `renders/big_mouth_v6.mp4`.

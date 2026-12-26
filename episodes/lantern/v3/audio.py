@@ -200,7 +200,7 @@ def loop(name, dur, target, a=1.5, r=2.0):
 # score: the music the author chose, start to finish, swelling a little for the chase
 music = clip('../music', -25, .6, .3, dur=DUR)
 t = np.arange(len(music)) / SR
-add(music * np.interp(t, [0, 56, 66, 72, 86, 96, 96.4, 99.4], [1, 1, 1.35, .85, .8, 1.0, .35, .25]).astype(np.float32), 0.0)
+add(music * np.interp(t, [0, 5.0, 5.4, 56, 66, 72, 86, 96, 96.4, 99.4], [.55, .55, 1, 1, 1.35, .85, .8, 1.0, .35, .25]).astype(np.float32), 0.0)
 add(loop('amb_day', 46.0, -38), 0.0)
 add(loop('amb_night', 43.0, -37, 2.5, .6), 56.4)
 
@@ -240,9 +240,30 @@ goat_bell([said('then', 1) - .35, said('then', 1) + .02, said('bell', 3), said('
 c = said('bell', 4)
 add(clip('church_bell', -15, .005, 1.0, dur=3.4), c)                                    # the alarm
 
-# the giant walking
-for k in range(10):
-    add(step(-27 + .8 * k), .35 + k * 1.02, 1.0, (-1) ** k * .25)
+# cold open: the silhouette walks, stops, turns its head and rushes the camera
+add(level(thud(1.6, 38), -13), 0.0)
+add(level(drone(12.0, 43), -28), 0.0)
+for k in range(3):
+    add(step(-21), .25 + k * .85, 1.0, -.2 + .2 * k)
+for j in range(3):
+    add(click(), 2.55 + j * .07, .45)                     # the neck snaps round
+add(level(whistle(), -20), 2.75, 1.0, -.3)
+add(clip('roar', -18, .4, .35, dur=2.0), 3.55)
+add(level(noise(1.3, 200, 5000) * np.linspace(0, 1, int(1.3 * SR)).astype(np.float32) ** 3, -22), 4.0)
+add(level(thud(1.2, 40), -13), 5.28)
+# a low dread under the whole story, heartbeats when it gets close
+add(level(drone(DUR - 12.0, 41), -37), 11.0)
+for start, n, gap in ((53.3, 6, .8), (73.0, 6, 1.05), (80.0, 9, 1.0)):
+    for k in range(n):
+        for j in range(2):
+            add(level(thud(.35, 52), -29 - 3 * j), start + k * gap + .2 * j)
+# the flashes of the mouth (same times as assemble.py)
+FLASHES = [said('night', 0, True) + .05, said('away', 0, True) + 1.0, said('click', 2, True) + .1]
+for at in FLASHES:
+    add(level(noise(.22, 1500, 7000) * env(int(.22 * SR), .005, .15), -21), at)
+    add(level(thud(.7, 44), -18), at)
+json.dump({'flash': FLASHES, 'shake': [said('way', 0, True) + .1, said('ours', 0, True) + .1, said('ran', 1) - .2,
+                                       said('slammed'), c, 97.6]}, open('audio/scares.json', 'w'))
 # whistles
 add(level(whistle(far=True), -27), .25, 1.0, -.3)
 add(level(whistle(far=True), -21), said('away', 0, True) + .1, 1.0, .45)
