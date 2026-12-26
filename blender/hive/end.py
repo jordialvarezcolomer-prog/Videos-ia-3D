@@ -172,7 +172,7 @@ def pose_end(t):
         # the hero turns to the viewers and presents him
         Rh = rig(Hr); w = spring((t - 6.42) / .6, 1.5, 5.5) if t > 6.42 else 0; hop = max(0, sin((q - .5) * 6.2)) * .75 * sm((q - .5) / .3); stay(Rh, t, (-13.4, .9, hop), look=(-.06, .20 * sin(q * 2.6), .06 * sin(q * 5)), twist=.08 * sin(q * 3.1)); Hr.rotation_euler = (0, 0, pi)
         for k, g in (('armL', 1), ('armR', -1)): Rh.bend(k, (g * (.2 + 1.95 * w) + .22 * sin(q * 9 + g) * w, -.3 * w, 0), .35 + .22 * sin(q * 9 + g + .8) * w, .1)
-        r = spring((t - 6.22) / .95, 1.15, 5) if t > 6.22 else 0; G.scale = (1.68,) * 3; G.location = (23, 5.0, -35 + 29.0 * r); H.rotation_euler = (.07 * sin(t * 2), .08, -.12 + .10 * sin(t * 1.4)); bpy.context.view_layer.update()
+        r = spring((t - 6.22) / .95, .95, 7.5) if t > 6.22 else 0; G.scale = (1.68,) * 3; G.location = (23, 4.0, -35 + 29.0 * r); H.rotation_euler = (.07 * sin(t * 2), .08, -.12 + .10 * sin(t * 1.4)); bpy.context.view_layer.update()
         k = spring((t - 6.55) / .8, 1.2, 5) if t > 6.55 else 0; wv = sin((t - 6.6) * 7.5) * .28
         hands.holding('L', G, (15.0, -8.8 + 1.6 * wv, -8 + 24.3 * k), (-.05, -.12 + wv, 1), (-1, 0, .1), .15)
 
