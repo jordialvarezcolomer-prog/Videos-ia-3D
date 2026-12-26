@@ -331,6 +331,7 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 
 - **Regla del usuario: la criatura nunca puede solaparse con casas, árboles ni personajes.** Antes de cualquier render final: `xvfb-run -a python3 check_clip.py` en `episodes/lantern/v3` (debe dar 0) y, además, mirar que en pantalla no tape la casa. Lo que sujeta en la garra se marca `['held']`.
 - v7: la escena de "taller than the church bell" es de noche; música un poco más baja.
+- Big Mouth v8: el usuario quiere la música entre la v6 y la v7 (-26 dB; -25 era demasiado, -27.5 poco).
 
 ## Colmena v2: repaso de todas las escenas (2026-12-26)
 - Comentario del usuario sobre `hive-completo-v1`: caminan raro, la subida de la escalera es "cutre", el chico no coge bien las tijeras; quiere mucho más detalle, movimiento fluido, mejor luz y mariposas pasando. No hace falta volver a renderizar lo que ya está bien.
