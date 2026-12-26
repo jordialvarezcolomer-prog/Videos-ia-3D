@@ -106,7 +106,7 @@ def pose_side(t):
         n = o.name
         if n.startswith(('hero', 'arm', 'flowers', 'ladybug', 'dragonfly', 'lw', 'dw')) and o.type in ('MESH', 'EMPTY') and 'cx' not in o: o.hide_render = True
         if 'cx' in o: o.hide_render = o['cx'] != s
-        if n.startswith('fx'): o.hide_render = True
+        if n.startswith('fx') or (n.startswith('flies') and s != 'C1'): o.hide_render = True          # those near this camera would be huge
         if s != 'C1':
             if n.startswith(('deck', 'lantern', 'brroot', 'dbridges', 'branch')): o.hide_render = True
             if n.startswith(('low_', 'nbridges', 'wall_back', 'terraces_back', 'mossbrackets_back', 'fences_back', 'vines_back', 'h_', 'tree_')) and o.type in ('MESH', 'EMPTY'): o.hide_render = False

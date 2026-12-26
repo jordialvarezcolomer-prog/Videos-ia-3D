@@ -179,9 +179,9 @@ def climb(R, h, g, t, ladder_x=.86, amp=1.0):
     top = {}
     def limb(o, first):
         c = cyc + o; n = math.floor(c); f = c - n; u = 0.0 if f < hold else (f - hold) / (1 - hold); e = sm(u); return (n + e - o) * 2 * g + first - h, sin(pi * e), u
-    zh, zf = round(4.5 / g) * g, max(1, round(1.05 / g)) * g
+    zh, zf = round(4.5 / g) * g + g, max(1, round(1.05 / g)) * g
     for k, sd, o in (('armL', 1, 0.0), ('armR', -1, .5)):
-        z, out, u = limb(o, zh); R.ik(k, (ladder_x - .30 * out * amp, sd * (.80 + .16 * out), z - .02 + .10 * out), pole=(-.25, sd * .22, -1), foot=1.35 - .8 * out, maxs=1.5)
+        z, out, u = limb(o, zh); R.ik(k, (ladder_x - .30 * out * amp, sd * (.96 + .14 * out), z - .02 + .10 * out), pole=(-.45, sd * .75, -.8), foot=1.35 - .8 * out, maxs=1.5)
     for k, sd, o in (('legL', 1, .5), ('legR', -1, 0.0)):
         z, out, u = limb(o, zf); R.ik(k, (ladder_x - .46 - .34 * out, sd * (.48 + .08 * out), z + .09), pole=(1, sd * .35, .2), foot=-.05 - .25 * out, maxs=1.3)
 
