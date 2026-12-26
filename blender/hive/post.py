@@ -17,13 +17,13 @@ def grade(im, g):
     L = tone(lab(im), g); f = cv2.resize(np.array(g['field'], np.float32), (im.shape[1], im.shape[0]), interpolation=cv2.INTER_CUBIC)
     return np.clip(cv2.cvtColor((L + f).astype(np.float32), cv2.COLOR_LAB2BGR), 0, 1)
 def fit(ref, my, ts, a=.9, b=.8):
-    if ROOM: a, b = (.55, .1) if PART in ('end', 'sos', 'canopy', 'climb', 'rule', 'life') else (.75, .3)  # other framing than the reference: take its colours, barely its light map
     S = {}
     for t in ts:
         r = cv2.imread(f'{ref}/{t}.png'); m = cv2.imread(f'{my}/{t}.png'); m = cv2.resize(m, (r.shape[1], r.shape[0]), interpolation=cv2.INTER_AREA)
         S.setdefault(shot(float(t)), []).append((lab(r / 255.), lab(m / 255.)))
     G = {}
     for s, L in S.items():
+        if ROOM: a, b = (.42, .05) if s[0] in 'REG' or s in ('H5', 'F1', 'F3') else (.8, .15)  # other framing than the reference: take its colours, barely its light map; the strong fit dulls reds and skies where the palettes differ
         k = keep(*L[0][0].shape[:2]); g = {'x': [], 'y': []}
         for c in range(3):
             r = np.percentile(np.concatenate([x[0][k][:, c] for x in L]), Q); m = np.percentile(np.concatenate([x[1][k][:, c] for x in L]), Q)

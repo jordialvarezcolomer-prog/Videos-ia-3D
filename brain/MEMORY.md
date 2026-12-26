@@ -244,6 +244,9 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - El color se iguala por toma contra la referencia (`blender/hive/post.py fit`, hay que pasar los 16 tiempos a la vez). Más muestras de render apenas se notan; el color sí.
 - El render final es 1080×1920 nativo (`ADAPT=.02 DIFF=2`, unas 6 h para 308 fotogramas en 4 núcleos).
 - El archivo de referencia no tiene audio: la historia se lee de los subtítulos.
+- Niebla y rayos: con moderación (`fx.AIR`). Si se pasan, suben los negros y la imagen queda lavada frente a la referencia; tras cambiar la luz hay que recalcular el color (`post.py fit`).
+- Ajuste de color: fuerte en las escenas del árbol y suave en la habitación y la calle nocturna, porque el fuerte apaga los rojos y ensucia el cielo.
+- Escalada: manos en las cuerdas por encima de la cabeza, nunca delante de la cara.
 
 ## The Ogre's Cold (historia ORIGINAL, 2026-12-23; `episodes/ogre-cold/`)
 - El usuario pidió primero reconstruir un vídeo de otro creador con un ogro tipo Shrek; no se hizo. Aceptó una historia propia: "el ogro resfriado".
