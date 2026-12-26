@@ -7,4 +7,4 @@ x=x[:T["duration"]*1600];V=V[:len(x)];print('peak',abs(x).max())
 A=json.load(open('assets/align.json'))['words']
 for n in range(1,max(w['line'] for w in A)+1):   # narrator against everything else, line by line
     ws=[w for w in A if w['line']==n];a,b=int(ws[0]['t']*S),int(ws[-1]['end']*S);r=lambda y:20*np.log10(np.sqrt((y[a:b]**2).mean())+1e-9);print(f"{n:2d} voice {r(V):6.1f}  rest {r(x-V):6.1f}  diff {r(V)-r(x-V):5.1f} dB  {' '.join(w['w'] for w in ws)[:44]}")
-w=wave.open('out/mix.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(S);w.writeframes((np.clip(x*.6,-1,1)*32767).astype('<i2').tobytes())
+w=wave.open('out/mix.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(S);w.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes())

@@ -56,6 +56,29 @@ def horn(m, d): t = tt(d); return filt(np.tanh(1.5*(brass(m, d, .9)+.7*brass(m-1
 def hey(d=.3): return sum(chop(m, d, v)*g for m, v, g in ((45, 'o', 1), (48, 'a', .9), (52, 'a', .8), (57, 'a', .5))) + .10*filt(noise(d), 500, 2600)*np.exp(-tt(d)*13)
 def strings(s, at, q, root, g=.2, n=4):
     for e in range(n): s.add(at+e*q/n, saw(root+(0, 0, 7, 0, 8, 7, 3, 0)[e % 8 if n == 8 else e], q/n*1.05, k=7, cut=2600), g*(1.25 if e == 0 else 1), .35 if e % 2 else -.35)
+def loud(s, name, a, drive=2.4):
+    """dance music: a dip where the voice lives (1-4 kHz) so it can stay loud under the narrator, then pushed hard"""
+    for c in (0, 1): s.x[:, c] -= .5*filt(s.x[:, c], 1000, 3800)
+    s.save(name, a, 1.0, drive, peak=.9)
+def drive_on(s, beats, q, roots, lift=1.):   # the floor under every dance: the beat you see is the beat you hear
+    for b in range(beats):
+        at = b*q; r = roots[b % len(roots)]
+        s.add(at, kick(.3, 50, 190), 1.25*lift); s.add(at, b808(r, q*.48, 3.2), .8*lift); s.add(at+q/2, hat(.11, 34), .5*lift, .25)
+        if b % 2: s.add(at, clap(.26), 1.0*lift); s.add(at, snare(.22), .6*lift)
+def hookbeat(start, F):      # the music changes the instant the first one starts to dance
+    fr = F['twerkBeat']; q = sec(fr); pre = 0; beats = pre+F['twerkBeats']; s = Track(beats*q)
+    riff = [65, 72, 68, 72, 65, 75, 72, 68]; r = [29, 29, 32, 27, 29, 29, 32, 34, 29]
+    drive_on(s, beats, q, r)
+    for b in range(beats):
+        at = b*q
+        for e, m in enumerate((riff[b*2 % 8], riff[(b*2+1) % 8])): s.add(at+e*q/2, cow(m), .55, -.2); s.add(at+e*q/2, marimba(m+12, .25), .4, .3)
+        for e in range(4): s.add(at+e*q/4, hat(.035, 120), .3 if e % 2 else .18, .3)
+        if b >= pre:   # the shake: two bounces per beat, war drum and shout
+            s.add(at, taiko(), .9); s.add(at+q/2, b808(r[b]+12, q*.4, 3.6, 7), .7); s.add(at+q*.75, taiko(95, .3), .5); strings(s, at, q, 53, .2)
+            if b % 2: s.add(at+q/2, hey(), 1.2)
+    s.add(0, boom, .6)
+    [s.add((beats-1)*q, horn(m, q*.95), .5) for m in (53, 60, 65)]
+    s.verb(.08); loud(s, 'hook_beat', start)
 def twerkbeat(a, beats, fr):  # two bass bounces per beat, one for each shake; taiko under it, big stab on the side pop
     q = sec(fr); s = Track(beats*q); r = [29, 29, 32, 27, 29, 29]
     for b in range(beats):
@@ -76,7 +99,8 @@ def robotbeat(a, beats, fr):  # mechanical march: a servo turns, metal locks on 
         for m in (r[b]+24, r[b]+31): s.add(at, horn(m, q*.42), .42)
         if b in (3, 7): s.add(at+q/2, hey(), 1.4); s.add(at+q*.75, taiko(80, .3), .7)
         if b >= 4: strings(s, at, q, r[b]+24, .2)
-    s.verb(.07).save('robot_march', a, .8, 1.6)
+    drive_on(s, beats, q, [29, 29, 32, 32, 34, 34, 27, 28], .7)
+    s.verb(.07); loud(s, 'robot_march', a)
 def dogbeat(a, beats, fr):   # Jersey club kicks under a horn call and war drums
     q = sec(fr); d = beats*q; s = Track(d)
     for b in range(beats):
@@ -92,7 +116,8 @@ def dogbeat(a, beats, fr):   # Jersey club kicks under a horn call and war drums
         if b % 4 in (1, 3): [s.add(at+e*q, chop(65+(3 if e == .5 else 0), .13, v), .5, .15) for e, v in ((0, 'a'), (.25, 'a'), (.5, 'i'))]
         if b == 7: s.add(at, riser(q), .5)
         if b >= 8: s.add(at, saw(65+[0, 3, 7, 12][b % 4], q*.8, k=5), .3, -.1), s.add(at+q/2, saw(77, q*.4, k=8), .2, .3)
-    s.verb(.08).save('dog_jersey_club', a, .8, 1.5)
+    drive_on(s, beats, q, [29, 29, 32, 34], .7)
+    s.verb(.08); loud(s, 'dog_jersey_club', a)
 def phonk(a, beats, fr):     # distorted 808, cowbell riff, half-time snare
     q = sec(fr); d = beats*q; s = Track(d); riff = [66, 66, 69, 66, 73, 71, 69, 64, 66, 66, 69, 71, 74, 73, 69, 68]
     for b in range(beats):
@@ -106,7 +131,8 @@ def phonk(a, beats, fr):     # distorted 808, cowbell riff, half-time snare
         if b >= 6 and b % 2: s.add(at+q/2, hey(), 1.3)
         if b in (0, 6): s.add(at, filt(noise(1.2), 3500, 14000)*np.exp(-tt(1.2)*3.4), .4)
         s.add(at, saw(42+[0, 0, 3, -2][b//2 % 4], q, k=1.2, cut=900), .22)
-    s.verb(.07).save('champ_phonk', a, .66, 1.8)
+    drive_on(s, beats, q, [30, 30, 33, 28], .65)
+    s.verb(.07); loud(s, 'champ_phonk', a)
 def granny(a, fr, F):        # three beats in one, matching her three phases, then one huge hit and air
     q = sec(fr); d = sec(F['bow']-a); s = Track(d)
     for b in range(8):       # phase 1 · half-time trap stomp
@@ -136,7 +162,8 @@ def granny(a, fr, F):        # three beats in one, matching her three phases, th
     s.add(14*q, riser(3*q), .95); F0 = 17*q
     s.add(F0, kick(.7, 40, 260, 22, 4), 1.4); s.add(F0, b808(29, 1.3, 5), 1.3); s.add(F0, filt(noise(1.4), 2500, 14000)*np.exp(-tt(1.4)*2.6), .6)
     for m in (53, 60, 65, 68, 72, 77): s.add(F0, brass(m, 1.35, 1.1), .3, (m-65)/30)
-    s.verb(.1).save('granny_three_phase', a, .78, 1.6)
+    drive_on(s, 17, q, [29, 29, 32, 27], .7)
+    s.verb(.1); loud(s, 'granny_three_phase', a)
 # ── sound effects
 def fx(name, x, frame, gain=1., pan=0., wet=.1):
     f = f'{OUT}/sfx_{name}.wav'
@@ -161,7 +188,7 @@ clang = sum(np.sin(2*np.pi*f*tt(.8))*np.exp(-tt(.8)*k) for f, k in ((523, 6), (8
 cheer = (lambda t: sum(filt(noise(2.2)*(1+.6*np.sin(2*np.pi*(3+i)*t+i)), f*.8, f*1.25) for i, f in enumerate((520, 900, 1500, 2600)))*np.minimum(1, t/.18)*np.exp(-np.maximum(0, t-.7)*2.1))(tt(2.2))
 wood = marimba(86, .12)+.4*marimba(98, .12); step = filt(noise(.09), 120, 1600)*np.exp(-tt(.09)*45)
 H, A, B, S, G = T['hook'], T['r1'], T['r2'], T['semi'], T['final']
-story('story_hook', 0, H['twerk']); twerkbeat(H['twerk'], H['twerkBeats'], H['twerkBeat']); story('story_r1', H['end']-8, A['flex']); robotbeat(A['flex'], A['flexBeats'], A['flexBeat']); story('story_dog', A['dogIn'], A['dance']-1)
+story('story_hook', 0, H['twerk']); hookbeat(H['twerk'], H); story('story_r1', H['end']-8, A['flex']); robotbeat(A['flex'], A['flexBeats'], A['flexBeat']); story('story_dog', A['dogIn'], A['dance']-1)
 dogbeat(A['dance'], A['beats'], A['beat']); story('story_r2', B['wheel'], B['cringe']); story('story_semi', B['getup'], S['dance']); phonk(S['dance'], S['beats'], S['beat']); story('story_cop', S['cop'], S['crack']); story('story_final', S['forfeit']+6, G['toss'])
 granny(G['dance'], G['beat'], G); story('story_end', G['bow'], G['end'])
 fx('whoosh', whoosh(), 2, .7); fx('buzz', buzz, H['drop']-6, .55); fx('boom', boom, H['launch'], .7); fx('boing', boing, H['launch'], .75); fx('slip', slip, H['launch']+4, .3)
@@ -194,8 +221,8 @@ for w in json.load(open(ROOT+'/assets/align.json'))['words']: talk[int(w['t']*FP
 for i in range(1, len(talk)-12):   # bridge the short breaths between words
     if talk[i-1] and not talk[i] and talk[i:i+12].any(): talk[i] = 1
 talk = np.convolve(np.pad(talk, 3, mode='edge'), np.ones(7)/7, 'valid')
-json.dump(dict(music=[round(float(1-.76*v), 3) for v in talk[:T['duration']]], fx=[round(float(1-.6*v), 3) for v in talk[:T['duration']]]), open(ROOT+'/src/audio/duck.json', 'w'))
+json.dump(dict(music=[round(float(1-.66*v), 3) for v in talk[:T['duration']]], fx=[round(float(1-.6*v), 3) for v in talk[:T['duration']]], dance=[round(float(1-.3*v), 3) for v in talk[:T['duration']]]), open(ROOT+'/src/audio/duck.json', 'w'))
 cues.append(dict(file='audio/voice.wav', from_=0, gain=2.0))
-for c in cues: c['kind'] = 'voice' if 'voice' in c['file'] else 'fx' if 'sfx_' in c['file'] else 'music'; c['gain'] *= 1 if c['kind'] == 'voice' else .72
+for c in cues: c['kind'] = 'voice' if 'voice' in c['file'] else 'fx' if 'sfx_' in c['file'] else 'dance' if any(n in c['file'] for n in ('hook_beat', 'robot_march', 'dog_jersey', 'champ_phonk', 'granny_three')) else 'music'; c['gain'] *= {'voice': 1.26, 'dance': .43}.get(c['kind'], .9) * (1.2 if c['kind'] == 'music' else 1)
 for c in cues: c['from'] = c.pop('from_'); c['gain'] = round(c['gain']*.5, 3)   # headroom: the sum never clips, render.mjs masters to -14 LUFS
 json.dump(cues, open(ROOT+'/src/audio/cues.json', 'w'), indent=0); print(len(cues), 'cues', len(set(c['file'] for c in cues)), 'files')
