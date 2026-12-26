@@ -1,13 +1,19 @@
 [
 {
+"file": "audio/story_hook.wav",
+"gain": 0.756,
+"kind": "music",
+"from": 0
+},
+{
 "file": "audio/hook_beat.wav",
 "gain": 0.215,
 "kind": "dance",
-"from": 1
+"from": 40
 },
 {
 "file": "audio/story_r1.wav",
-"gain": 0.63,
+"gain": 0.756,
 "kind": "music",
 "from": 192
 },
@@ -19,7 +25,7 @@
 },
 {
 "file": "audio/story_dog.wav",
-"gain": 0.63,
+"gain": 0.756,
 "kind": "music",
 "from": 362
 },
@@ -31,13 +37,13 @@
 },
 {
 "file": "audio/story_r2.wav",
-"gain": 0.63,
+"gain": 0.756,
 "kind": "music",
 "from": 605
 },
 {
 "file": "audio/story_semi.wav",
-"gain": 0.63,
+"gain": 0.756,
 "kind": "music",
 "from": 879
 },
@@ -49,13 +55,13 @@
 },
 {
 "file": "audio/story_cop.wav",
-"gain": 0.63,
+"gain": 0.756,
 "kind": "music",
 "from": 1242
 },
 {
 "file": "audio/story_final.wav",
-"gain": 0.63,
+"gain": 0.756,
 "kind": "music",
 "from": 1358
 },
@@ -67,7 +73,7 @@
 },
 {
 "file": "audio/story_end.wav",
-"gain": 0.63,
+"gain": 0.756,
 "kind": "music",
 "from": 1770
 },
