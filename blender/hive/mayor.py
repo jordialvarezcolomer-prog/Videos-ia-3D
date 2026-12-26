@@ -6,6 +6,8 @@ from shots import *
 from render import cfg, CACHE
 from room import mt, empty, child, ease
 from end import mayor
+from motion import rig, stay, spring, sm
+from fx import flock, air, sun, drift
 T0, T1 = 7.2, 9.6
 CAM = ((-50.0, 0.0, 52.0), (0, 0, 55.6), .55, .32, 43)
 
@@ -37,9 +39,19 @@ def pose_mayor(t):
         for q in r.children_recursive: q.hide_render = False
     # slow push towards the podium
     aim(cam, Vector(CAM[0]) + Vector((2.6 * ease(u), 0, -.2 * ease(u))), *CAM[1:], 0)
-    r = O['mx_mayor']; kids = {k: next(c for c in r.children if c.name.split('.')[0].endswith(k)) for k in ('armL', 'armR')}
-    w = ease((t - T0) / .45); j = .16 * sin(t * 9); kids['armL'].rotation_euler = (.15 + (1.75 + j) * w, -.55, 0); kids['armR'].rotation_euler = (-.15 - (1.75 - j) * w, -.55, 0)
-    r.scale = (.76, .76, .76 * (1 + .025 * sin(t * 12)))
+    for o in O:
+        if o.name.startswith('fx'): o.hide_render = True
+    bpy.context.view_layer.update()
+    for nm in ('mx_mayor', 'mx_back0', 'mx_back1'):
+        o = O[nm]
+        if 'b' not in o: o['b'] = list(o.location)
+    # the alarm: both arms fly up, then pump with every word
+    R = rig('mx_mayor'); q = t - T0; w = spring(q / .6, 1.6, 5.5); bt = max(0, sin(q * 2 * pi * 1.9)) ** 1.5 * (q > .5)
+    stay(R, t, Vector(R.root['b']) + Vector((0, 0, .22 * bt)), look=(-.10 + .14 * bt, .22 * sin(q * 3.1), .05 * sin(q * 5)), twist=.10 * sin(q * 3.1), lean=.04 * bt)
+    for k, g in (('armL', 1), ('armR', -1)): R.bend(k, (g * (.15 + 1.95 * w - .28 * bt), -.45 * w, 0), .30 + .35 * bt + .1 * (1 - w), .1)
+    for i in (0, 1): stay(rig('mx_back%d' % i), t, O['mx_back%d' % i]['b'], look=(-.25, .12 * sin(t * 3 + i * 2), 0), lean=-.05)
+    sun(cam, 'rim', 2.4, '#ffd890', .7, .7); air(cam, 'A4', t, [('haze', '#d89848', .20, 62), ('rays', '#ffdc90', .34, 44), ('rays', '#ffe8b8', .10, 12)])
+    flock(cam, 'A4', t, [('orange', .045, [(7.1, .05, .5, 24), (8.0, .2, .3, 26), (9.7, .1, .1, 30)]), ('yellow', .036, [(7.1, .95, .3, 26), (8.4, .84, .22, 28), (9.7, .7, .08, 30)])])
 
 def frame_mayor(t, out, W, spp, thr=0):
     pose_mayor(t); cfg(W, spp, thr); bpy.context.scene.render.filepath = out; t0 = time.time(); bpy.ops.render.render(write_still=True); print('FRAME', out, round(time.time() - t0, 1), flush=True)

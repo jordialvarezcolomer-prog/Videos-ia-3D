@@ -328,3 +328,10 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 
 - **Regla del usuario: la criatura nunca puede solaparse con casas, árboles ni personajes.** Antes de cualquier render final: `xvfb-run -a python3 check_clip.py` en `episodes/lantern/v3` (debe dar 0) y, además, mirar que en pantalla no tape la casa. Lo que sujeta en la garra se marca `['held']`.
 - v7: la escena de "taller than the church bell" es de noche; música un poco más baja.
+
+## Colmena v2: repaso de todas las escenas (2026-12-26)
+- Comentario del usuario sobre `hive-completo-v1`: caminan raro, la subida de la escalera es "cutre", el chico no coge bien las tijeras; quiere mucho más detalle, movimiento fluido, mejor luz y mariposas pasando. No hace falta volver a renderizar lo que ya está bien.
+- **Regla: nadie se desliza ni mueve piezas rígidas.** Todo personaje usa `blender/hive/motion.py` (`rig`, `go`, `stay`, `climb`): codos y rodillas que doblan, pies clavados al suelo, torso y cabeza con vida, parpadeo.
+- **Regla: lo que se sujeta se coge de verdad.** `blender/hive/hands.py` da al gigante mangas con codo, cinco dedos y tijeras con los dedos dentro de los anillos (`cut`), puño alrededor de un mango (`grip`) y mano abierta (`holding`).
+- `blender/hive/fx.py`: mariposas (`flock`, trayectorias en coordenadas de pantalla, sin pasar por delante de las caras), pétalos y motas (`drift`), aire iluminado (`air`) y contraluz (`sun`). Va en todas las tomas.
+- Antes del render final se hace una prueba de movimiento de todo el vídeo en baja (360 px, 15 fps).

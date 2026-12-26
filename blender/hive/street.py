@@ -98,9 +98,14 @@ def pose(t, cam, aim):
     tan = lambda j: (c[1] - c[0]) / (ts[1] - ts[0]) if j == 0 else (c[-1] - c[-2]) / (ts[-1] - ts[-2]) if j == len(c) - 1 else (c[j + 1] - c[j - 1]) / (ts[j + 1] - ts[j - 1])
     v = (2 * u**3 - 3 * u**2 + 1) * c[i] + (u**3 - 2 * u**2 + u) * h * tan(i) + (3 * u**2 - 2 * u**3) * c[i + 1] + (u**3 - u**2) * h * tan(i + 1); p = O(*v[:3]); y = math.radians(90 + v[3]); aim(cam, p, p + Vector((cos(y), sin(y), 0)) * 50, .5, .54, v[4], 0)
     B = bpy.data.objects; D = math.radians
-    def put(n, xy, face, walk=0.0, ph=0.0, arms=(.0, .0)):
-        s = sin(t * 7.5 + ph) * walk; o = B[n]; o.location = O(*xy, .02 + abs(cos(t * 7.5 + ph)) * .06 * walk); o.rotation_euler = (0, 0, D(face)); o.scale = (1.1,) * 3 if n == 'st_lady' else (1,) * 3
-        for k, sg in (('armL', -1), ('armR', 1), ('legL', 1), ('legR', -1)): B[n + k].rotation_euler = (0, sg * s * .55 + (arms[k == 'armR'] if k[0] == 'a' else 0), 0)
-    path = lambda K: tuple(np.interp(t, [k[0] for k in K], [k[i] for k in K]) for i in (1, 2))
-    put('st_bee', (.1 + (t - 8.5) * 3.2, 11.8 - (t - 8.5) * .6), -10, .5, arms=(-.35, -.2)); put('st_lady', (3.0, 15.9), -118, 0, arms=(-.05, -2.9)); put('st_boy', path([(8.4, -5.0, 33.5), (8.5, -5.4, 34.5), (9.2, -8.0, 43.0), (10.1, -12.1, 51), (10.6, -14, 55)]), 108, 1)
-    put('st_gent', path([(8.4, -28, 64.5), (9.2, -24.2, 63), (10.1, -19.1, 58.9), (10.6, -17, 56)]), -52, .8, 1); put('st_witch', path([(8.4, -8.5, 49), (9.2, -5.6, 49), (10.1, 6, 52)]), -95 if t < 9.4 else -20, 0, arms=(.1, .1)); put('st_fairy', (-3.4, 49.5), -120, 0, arms=(.1, -.6 + .2 * sin(t * 6)))
+    from motion import rig, go, stay, sm, spring
+    from fx import spline
+    for n in ('st_bee', 'st_lady', 'st_boy', 'st_witch', 'st_fairy', 'st_gent'): B[n].scale = (1.1,) * 3 if n == 'st_lady' else (1,) * 3
+    def walk(n, K, **kw): go(rig(n), lambda x: O(*spline(K, x), .02), t, 7.8, z=O(0, 0, .02).z, **kw)
+    def still(n, xy, face, **kw): R = rig(n); B[n].rotation_euler = (0, 0, D(face)); stay(R, t, O(*xy, .02), **kw); B[n].rotation_euler.z = D(face); return R
+    walk('st_bee', [(7.5, -3.1, 12.4), (8.5, .1, 11.8), (9.5, 3.3, 11.2), (10.5, 6.5, 10.6)], look=(-.05, .55 * sm((t - 8.4) / .2) * (1 - sm((t - 8.9) / .3)), 0))
+    q = sm((t - 8.3) / .3); R = still('st_lady', (3.0, 15.9), -118, look=(-.04, .30 * sin(t * 1.2), .06 * sin(t * 2))); R.bend('armR', (-.25 - 1.95 * q + .30 * sin(t * 9), -.35, 0), .45 + .28 * sin(t * 9 + .8), .1)
+    walk('st_boy', [(7.5, -3.4, 25.5), (8.4, -5.0, 33.0), (9.2, -8.0, 42.0), (10.1, -12.1, 51), (11, -16, 59)])
+    walk('st_gent', [(7.5, -29.5, 66.5), (8.4, -27, 64), (9.2, -24, 62), (10.1, -20.4, 59.2), (11, -16.6, 56)], look=(0, .3 * sin(t * 1.8), 0))
+    walk('st_witch', [(7.5, -11, 48.4), (8.4, -8.0, 49), (9.2, -4.8, 49.6), (10.1, -.6, 50.6), (11, 3.4, 52)], look=(0, -.4 * sin(t * 1.4), 0))
+    R = still('st_fairy', (-3.4, 49.5), -120, look=(-.05, -.25, 0)); R.bend('armR', (-1.7 + .3 * sin(t * 8), -.3, 0), .5 + .25 * sin(t * 8 + .8), .1)

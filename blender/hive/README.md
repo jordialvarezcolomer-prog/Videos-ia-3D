@@ -8,6 +8,9 @@ Reproduce los primeros 10,27 s de la referencia de la colmena con geometría, ma
 - `street.py`: plaza de tablones de la toma 5 (posiciones trianguladas de la referencia).
 - `shots.py`: cámaras, luces y animación de cada toma. `aim()` coloca un punto del mundo en una posición exacta del encuadre.
 - `render.py`: `build`, `still`, `seq`.
+- `motion.py`: actuación de los personajes (andar con pies clavados, reposo, escalada, IK de manos y pies).
+- `hands.py`: brazos, dedos, tijeras y agarres del gigante.
+- `fx.py`: mariposas, pétalos, motas, haces de luz y contraluz.
 - `post.py`: color por toma (`fit` lo ajusta a los fotogramas de referencia y lo guarda en `grade.json`), brillo, subtítulos (`words.json`, `caption.ttf` = Outfit ExtraBold, licencia OFL) y codificación.
 
 ```bash

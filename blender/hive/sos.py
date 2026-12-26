@@ -2,6 +2,8 @@
 usage: python sos.py build | still out W spp t… | seq out W spp first last step   (t = seconds inside the act)"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from room import *
+from motion import cruise
+from mathutils import Euler
 CUTS_G = [(0, 1.9, 'G1'), (1.9, 5.0, 'G2'), (5.0, 6.6, 'G3'), (6.6, 7.9, 'G4'), (7.9, 10.01, 'G5')]
 SY = 400.0                      # the street set stands far away from the room
 CAPS = ('#28d8f0', '#e040c8', '#8a48f0', '#3890ff', '#ff9ad0', '#ffd070')
@@ -172,32 +174,85 @@ def pose_sos(t):
     for n in FACES: show(O['gf_' + n], inroom and n == face)
     G.rotation_euler = (0, 0, pi); H.rotation_euler = (0, 0, 0); O['g_armL'].rotation_euler = O['g_armR'].rotation_euler = (0, 0, 0)
     def giant_at(p, sc): G.scale = (sc,) * 3; G.location = Vector(p) - Vector((0, 0, 10.6 * sc))
+    import hands
+    from motion import rig, go, stay, spring, sm
+    from fx import flock, drift, air, sun, screen
+    hands.hideall(O)
+    for o in O:
+        if o.name.startswith('fx'): o.hide_render = True
+    def base(o):
+        if 'b' not in o: o['b'] = list(o.location); o['h'] = o.rotation_euler.z
+        return Vector(o['b'])
     if s == 'G1':
         aim(cam, L3((-6.0, SY, 4.3), (-3.6, SY, 4.3), u), (12, SY, 3.9), .5, .56, 56, 0)
         for i, n in enumerate(('u_hero', 'u_friend', 'u_p0', 'u_p1', 'u_p2', 'u_p3')):
-            r = O[n]
-            if 'x0' not in r: r['x0'] = r.location.x
-            r.location.x = r['x0'] - 2.2 * t; r.location.z = .16 * abs(sin(t * 8 + i))
-            for k, sd in (('armL', 1), ('armR', -1)): O[n + k].rotation_euler = (sd * 2.55, -.35, 0)
-            for k, sd in (('legL', 1), ('legR', -1)): O[n + k].rotation_euler = (0, sd * .45 * sin(t * 8 + i), 0)
+            r = O[n]; p0 = base(r); v = 2.5 + .12 * (i % 3); R = rig(r); go(R, lambda x: p0 + Vector((-v * x + 0.0, .10 * sin(x * 1.4 + i), .02)), t, -1.6, arms=False, look=(-.04, (-.30 if i == 0 else .34) * sm((t - .5) / .4) * (1 - sm((t - 1.35) / .35)) if i < 2 else 0, 0))
+            for k, q in (('armL', 1), ('armR', -1)): R.ik(k, (.42, q * .86, 5.55), pole=(-.15, q, -.25), maxs=1.35)
+            for c in r.children:                                    # the cap rides on both hands and lags a little
+                if c.name.startswith('u_held'): c.location = (.42, 0, 5.32); c.rotation_euler = (.05 * sin(t * 6.4 + i), .05 * sin(t * 12.8 + i * 1.3), 0)
+        sun(cam, 'rim', 1.0, '#78c8ff', .5, .8); air(cam, 'G1', t, [('haze', '#1c8ca0', .26, 40), ('haze', '#5a50d0', .12, 26), ('rays', '#60d8ff', .30, 34), ('rays', '#b0e8ff', .07, 11)]); drift(cam, 'G1', t, 40, ('#ffe08a', '#7af0ff', '#ff9ae0'), .0040, (6, 30), -.05, 3, glow=5.0)
+        flock(cam, 'G1', t, [('blue', .050, [(-.3, .02, .34, 14), (.7, .20, .26, 15), (2.0, .40, .16, 18)]), ('violet', .045, [(-.3, 1.0, .42, 16), (.9, .84, .30, 17), (2.0, .62, .18, 20)])])
+    men = [O['p_man%d' % i] for i in range(10)]
     if s == 'G2':
         aim(cam, L3((-25.0, 0, 37), (-34.6, 0, 50), ease(u)), (1.2, 0, PZ), .5, .50, 41, 0)
+        # the letters are laid cap by cap, S-O-S, while people keep bringing more
+        L = sorted((c for c in O['p_sos'].children), key=lambda c: c.name); n = len(L)
+        for i, c in enumerate(L):
+            if 's' not in c: c['s'] = c.scale[0]
+            k = spring((t - (1.15 + 2.55 * i / n)) / .42, 1.35, 6) if t > 1.15 + 2.55 * i / n else 0; c.hide_render = k <= 0; c.scale = (c['s'] * max(k, .01),) * 3
+        for i, r in enumerate(men):
+            p0 = base(r); R = rig(r); h = r['h']; c = r.children_recursive and next((q for q in r.children if q.name.startswith('p_cargo')), None)
+            if c is None: src = L[(i * 37) % n]; c = bpy.data.objects.new('p_cargo%d' % i, src.data); bpy.context.scene.collection.objects.link(c); c.parent = r; c.rotation_euler = (0, 0, i)
+            to = Vector((-5.4 if p0.x < -5 else p0.x * .95, p0.y * (.74 if p0.x < -5 else .93), p0.z)); d = to - p0; D = d.length; t1_ = 2.0 + .22 * (i % 4); v = 3.0; T = D / v
+            path = lambda x, p0=p0, d=d, T=T, t1_=t1_: p0 + d * cruise((x - t1_) / (T * 1.25), .2)
+            e = t1_ + T * 1.25; put_ = sm((t - e) / .3) * (1 - sm((t - e - .45) / .3))
+            if t < e: go(R, path, t, 1.4, z=p0.z, arms=False)
+            else:
+                ch = sm((t - e - .7) / .3); hop = abs(sin((t - e) * 5.2 + i)) * .55 * .46 * ch; stay(R, t, path(t) + Vector((0, 0, hop)), arms=False, lean=.75 * put_, look=(.2 * put_ - .2 * ch, 0, 0))
+                for k, q in (('armL', 1), ('armR', -1)): R.bend(k, (q * (.15 + 2.2 * ch), -.9 * put_, 0), .3, .1)
+            if t < e + .3: [R.ik(k, (1.25 + .25 * put_, q * .55, 2.85 - 1.0 * put_)) for k, q in (('armL', 1), ('armR', -1))]
+            c.location = (1.35 + .5 * put_, 0, 2.55 - 1.4 * put_); c.scale = (.72 * (1 - sm((t - e - .3) / .15)) + .001,) * 3; c.hide_render = t > e + .45
+        sun(cam, 'rim', 1.2, '#9af0a0', .5, .9); air(cam, 'G2', t, [('rays', '#b8f8a0', .20, 22), ('rays', '#d8ffc0', .07, 12)]); drift(cam, 'G2', t, 46, ('#ffe08a', '#7af0ff', '#ff9ae0'), .0036, (18, 40), -.04, 9, glow=5.0)
+        flock(cam, 'G2', t, [('orange', .032, [(1.7, 1.05, .25, 30), (2.9, .82, .20, 32), (4.0, .60, .12, 34), (5.2, .4, .02, 38)]), ('blue', .030, [(1.7, -.05, .6, 30), (3.0, .10, .52, 32), (5.2, .06, .30, 38)])])
+    else:
+        for c in O['p_sos'].children:
+            if 's' in c: c.scale = (c['s'],) * 3
+        for i, r in enumerate(men):
+            for q in r.children:
+                if q.name.startswith('p_cargo'): q.hide_render = True
+    if s in ('G3', 'G5'):                                           # the whole town waves and jumps at him
+        for i, r in enumerate(men + [O['w_back%d' % i] for i in range(4)]):
+            p0 = base(r); R = rig(r); q = t * 5.4 + i * 2.1; am = .35 + .65 * (.5 + .5 * sin(t * .9 + i * 1.9)); near = 1 if s == 'G3' else 1.0; hop = max(0, sin(q)) * .55 * .46 * am * near
+            stay(R, t, p0 + Vector((0, 0, hop)), arms=False, look=(-.28, .1 * sin(t + i), 0), lean=-.05); r.rotation_euler.z = .12 * sin(i * 2.0)
+            for k, g in (('armL', 1), ('armR', -1)): R.bend(k, (g * (1.55 + .75 * am) + .30 * sin(q * 1.0 + g), -.25, 0), .35 + .22 * sin(q + .8), .1)
+    if inroom:
+        sun(cam, 'rim', 2.8, '#ffe0a0', .5, .6); air(cam, 'G3', t, [('rays', '#ffe6b0', .30, 46), ('rays', '#fff0cc', .09, 16)]); drift(cam, 'G3', t, 30, ('#fff0c0', '#ffe28a'), .0035, (14, 36), .025, 5, glow=2.5)
     if s == 'G3':
         aim(cam, L3((-38, 0, 21), (-36, 0, 20), u), (-3, 0, PZ), .5, .69, 46, 0); bpy.context.view_layer.update()
-        giant_at(scr(cam, .5, .28 + .006 * sin(t * 2), 66), 1.95); H.rotation_euler = (0, .05, 0)
+        k = spring((t - 5.05) / .8, 1.3, 5) if t > 5.05 else 0; giant_at(scr(cam, .5, .30 - .02 * k + .006 * sin(t * 2), 66), 1.95); H.rotation_euler = (.04 * sin(t * 1.4), .14 - .11 * k, .05 * sin(t * .9))
+        for sd, q in (('R', -1), ('L', 1)): hands.holding(sd, G, scr(cam, .5 + q * .405, .60 - .085 * k + .006 * sin(t * 2.3 + q), 52), (-.15, .16 * -q, 1), (-1, 0, .1), .15)
+        flock(cam, 'G3', t, [('blue', .05, [(4.8, .02, .30, 26), (5.6, .12, .20, 28), (6.7, .28, .10, 32)]), ('yellow', .036, [(4.8, .95, .16, 30), (5.8, .86, .24, 30), (6.7, .92, .34, 28)])])
+    def fist_mag(side, sc, r):
+        m = Matrix.LocRotScale(Mg.location, Euler(Mg.rotation_euler), Mg.scale); fr = O['mag_frame']
+        if 'clean' not in fr:                                       # drop the old block fist and sleeve that were modelled on the handle
+            import bmesh; bm = bmesh.new(); bm.from_mesh(fr.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in (2, 5)], context='FACES'); bm.to_mesh(fr.data); bm.free(); fr['clean'] = 1
+        hands.grip(side, G, m @ Vector((0, .15, -8.0)), m.to_3x3() @ Vector((0, -.05, 1)), (-1, 0, .12), r, sc)
+    bl = max(0, 1 - abs(t - 8.45) / .09); EY = O['mag_eye']; EY.scale = (1, 1, 1 - .9 * bl)
     if s == 'G4':
         aim(cam, L3((-34, -1, 13), (-31, -.5, 12), u), (0, 4.5, 4.2), .24, .63, 50, 0); bpy.context.view_layer.update()
-        giant_at(scr(cam, .80, .36, 52), 1.08); O['g_armR'].rotation_euler = (.2, -1.0, 0)
-        H.rotation_euler = (-.12 * ease((t - 6.8) / .8), .1 * ease((t - 6.8) / .8), 0)
-        Mg.location = scr(cam, .80 - .09 * ease((t - 6.8) / .9), .40, 38); Mg.scale = (.46,) * 3; Mg.rotation_euler = (0, 0, 0)
-        for n, k in (('mag_white', 1), ('mag_iris', 1)): O[n].scale = (k,) * 3
+        k = cruise((t - 6.65) / 1.1, .3); giant_at(scr(cam, .80 - .03 * k, .35 + .03 * k, 52), 1.08); G.rotation_euler = (0, .10 * k, pi); H.rotation_euler = (-.10 * k, .12 * k, .10 * k)
+        O['mag_iris'].scale = (1,) * 3; O['mag_white'].scale = (1,) * 3; Mg.location = scr(cam, .86 - .17 * k, .50 - .10 * k, 38); Mg.scale = (.50,) * 3; Mg.rotation_euler = (.25 * (1 - k) + .03 * sin(t * 3), 0, 0)
+        fist_mag('R', .86, .30); hands.holding('L', G, scr(cam, .99, .60, 40), (-1, .3, -.05), (0, 0, -1), .15)
+        flock(cam, 'G4', t, [('orange', .045, [(6.4, .05, .20, 24), (7.2, .22, .26, 26), (8.1, .36, .20, 28)])])
     if s == 'G5':
         w = ease((t - 9.0) / .5); z = ease((t - 8.9) / .7)
         aim(cam, L3((-38, 0, 20), (-33, 0, 19), ease(u)), (-3, 0, PZ), .5, .71 + .18 * z, 46 - 5 * z, 0); bpy.context.view_layer.update()
-        giant_at(scr(cam, .5, .27, 66), 2.05)
-        Mg.location = scr(cam, .52, .36 + .004 * sin(t * 3), 38); Mg.scale = (1.0 + .1 * z,) * 3; Mg.rotation_euler = (0, -.12, 0)
+        giant_at(scr(cam, .5, .27, 66), 2.05); H.rotation_euler = (.03 * sin(t * 1.3), 0, .03 * sin(t))
+        Mg.location = scr(cam, .52 + .006 * sin(t * 1.7), .36 + .005 * sin(t * 2.6), 38); Mg.scale = (1.0 + .1 * z,) * 3; Mg.rotation_euler = (.03 * sin(t * 1.9), -.12, 0)
         O['mag_white'].scale = (1, 1 + .06 * w, .82 + .2 * w); O['mag_iris'].scale = (1.0 - .18 * w,) * 3
-        O['mag_eye'].location = (0, .12 * sin(t * 1.7), -.35)
+        gx = .16 * spring((t - 8.15) / .4, 1.2, 6) * (t > 8.15) - .30 * sm((t - 8.62) / .18) + .14 * sm((t - 9.0) / .2); O['mag_iris'].location = (0, gx * 2.0, -.30 * (1 - w) + .04 * sin(t * 9)); EY.location = (0, 0, -.35)
+        fist_mag('R', 1.25, .48)
+        flock(cam, 'G5', t, [('blue', .05, [(7.7, 1.02, .52, 26), (8.6, .88, .44, 26), (9.4, .84, .30, 28), (10.2, .95, .16, 30)])])
 
 def frame_sos(t, out, W, spp, thr=0):
     pose_sos(t); cfg(W, spp, thr); c = bpy.context.scene.cycles; c.use_fast_gi = False; c.diffuse_bounces = max(2, c.diffuse_bounces); c.max_bounces = c.diffuse_bounces + 3; bpy.context.scene.render.filepath = out; t0 = time.time(); bpy.ops.render.render(write_still=True); print('FRAME', out, round(time.time() - t0, 1), flush=True)

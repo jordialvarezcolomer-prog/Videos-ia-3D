@@ -4,6 +4,7 @@ import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file_
 from assets import *
 from render import cfg, CACHE
 from shots import aim, at
+POTR = 3.6
 V3 = lambda *a: Vector(a)
 CUTS = [(0, 2.5, 'R1'), (2.5, 5.0, 'R2'), (5.0, 8.5, 'R3'), (8.5, 11.5, 'R4'), (11.5, 15.01, 'R5')]
 def shot_of(t): return next((s for a, b, s in CUTS if a <= t < b), 'R5')
@@ -198,6 +199,22 @@ def kids():
         for _ in range(9): b.ball((-10.4, y + rnd.uniform(-.4, .4), 8.3 + rnd.uniform(-.4, .5)), (.1, .2, .17), 1, 8, 6)
     b.obj('br_packs')
 
+def meadow():
+    """grass, daisies, clover and tiny mushrooms growing on the moss of the branch"""
+    r = random.Random(3); b = M([mt('mdg0', '#5cae18', .7, .06), mt('mdg1', '#8fd42a', .7, .1), mt('mdg2', '#3c8410', .7, .04), mt('mdw', '#fffaf0', .5, .25), mt('mdy', '#ffc81c', .5, .25), mt('mdp', '#ff7ab4', .5, .2), mt('mdb', '#7a8cff', .5, .2), mt('mdr', '#f0402c', .4, .12), mt('mds', '#fff0d8', .5, .15)])
+    def top(x, y): R = 7.2 - .12 * (x + 34); q = 1 - ((y - .5 * sin(x * .2)) / (1.25 * R)) ** 2; return 4.8 + .05 * (x + 34) + .6 * R * math.sqrt(max(q, 0))
+    for _ in range(520):
+        x = r.uniform(-26, 0); y = r.choice((-1, 1)) * r.uniform(.2, 7.5) if r.random() < .35 else r.choice((-1, 1)) * r.uniform(2.6, 7.2); 
+        if abs(y) < 2.3 and x > -13: continue
+        z = top(x, y) - .05; h = r.uniform(.3, .85); k = r.randrange(3)
+        for _ in range(4): a = r.uniform(0, 6.3); q = r.uniform(.12, .4) * h; X, Y = x + .12 * cos(a), y + .12 * sin(a); b.add([(X - .045, Y - .045, z), (X + .045, Y + .045, z), (X + q * cos(a) * .5, Y + q * sin(a) * .5, z + h * .62), (X + q * cos(a), Y + q * sin(a), z + h)], [(0, 1, 2), (0, 2, 3)], k, True)
+    for _ in range(95):
+        x = r.uniform(-24, 0); y = r.choice((-1, 1)) * r.uniform(2.5, 6.8); z = top(x, y); h = r.uniform(.35, .8); s_ = r.uniform(.07, .12); k = r.choice((3, 3, 5, 6)); b.tube([(x, y, z), (x + .04, y, z + h)], .022, 2, 5); b.ball((x + .04, y, z + h), (s_ * .8,) * 3, 4, 8, 6)
+        for a in range(6): b.ball((x + .04, y + s_ * 1.25 * cos(a * 1.047), z + h + s_ * 1.25 * sin(a * 1.047)), (s_ * .4, s_ * .75, s_ * .75), k, 8, 6)
+    for _ in range(16):
+        x = r.uniform(-22, -3); y = r.choice((-1, 1)) * r.uniform(3, 6.5); z = top(x, y); h = r.uniform(.4, .9); b.tube([(x, y, z - .1), (x, y, z + h)], h * .16, 8, 10); b.lathe([(h * .5, h * .85), (h * .42, h * 1.12), (.02, h * 1.35)], 7, 16, c=(x, y, z)); [b.ball((x + h * .36 * cos(a), y + h * .36 * sin(a), z + h * 1.14), h * .07, 3, 6, 5) for a in (0, 1.3, 2.6, 3.9, 5.2)]
+    b.obj('br_meadow')
+
 # ───────────── assembly, lights, animation ─────────────
 def lights():
     S = bpy.context.scene; w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = hexc('#ffe2b4'); bg.inputs[1].default_value = 1.35
@@ -236,26 +253,70 @@ def pose(t):
         if o.name in ('br_log', 'br_leaves', 'br_shroom_pink', 'br_shroom_cyan', 'br_packs'):
             if 'z0' not in o: o['z0'] = o.location.z
             o.location.z = o['z0'] + 2.2
+    import hands
+    from motion import rig, go, stay, spring, sm
+    from fx import flock, drift, air, sun
+    for o in O:
+        if o.name.startswith('bp'): o.hide_render = s not in ('R1', 'R2')
+    hands.hideall(O); show(S, False); O['br_packs'].hide_render = True
+    for o in O:
+        if o.name.startswith('fx'): o.hide_render = True
+    snip = lambda q: .5 + .5 * cos(2 * pi * (q % 1.0) ** .62)                      # opens slowly, bites fast
+    if s in ('R1', 'R2') and 'br_meadow' not in O: meadow()
     if s in ('R1', 'R2'):
         aim(cam, L3((-33, 0, 16.5), (-28.5, 0, 15.8), t / 5.0), (30, 3, 16), .5, .42, 60, 0)
         for i in (1, 2):
-            o = O['br_br_kid%d' % i] if 'br_br_kid%d' % i in O else O['br_kid%d' % i]; o.location.x = -10.5 + 1.0 * ease(t / 2.2); o.location.z = 8.55 + (.09 * abs(sin(t * 9 + i)) if t < 2.2 else 0)
-        O['br_packs'].location.x = -.0 + (-10.5 + 1.0 * ease(t / 2.2)) - (-9.5)
+            o = O['br_br_kid%d' % i] if 'br_br_kid%d' % i in O else O['br_kid%d' % i]; sg = 1 if i == 1 else -1
+            if not any(c.name.startswith('bp%d' % i) for c in o.children):
+                b = M([mt('pack', '#8a541c', .7, .04, .2), mt('pstrap', '#5a3410', .7), mt('pbuck', '#ffc428', .3, .15), mt('proll', '#e84a3c' if i == 1 else '#38b0e0', .6, .08, .2), mt('pleaf', '#6cd01c', .6, .10)]); r_ = random.Random(i)
+                b.box((-.90, 0, 2.95), (.85, 1.5, 1.7), 0, b=.2); b.box((-1.02, 0, 3.55), (.75, 1.56, .55), 1, b=.18); b.box((-1.38, 0, 3.1), (.10, .3, .3), 2, b=.04); b.box((-1.32, 0, 2.55), (.35, .95, .75), 0, b=.12); b.tube([(-.95, -.95, 3.98), (-.95, .95, 3.98)], .30, 3, 16)
+                for q in (-.55, .55): b.tube([(-.95, q, 3.98 + .32 * sin(a)) if 0 else (-.95 + .33 * cos(a), q, 3.98 + .33 * sin(a)) for a in np.linspace(0, 2 * pi, 17)], .05, 1, 6)
+                for _ in range(7): b.ball((-1.40, r_.uniform(-.6, .6), r_.uniform(2.5, 3.5)), (.07, .16, .11), 4, 8, 6)
+                p = b.obj('bp%d' % i); p.parent = o
+            R = rig(o); d = t - 2.95 - .07 * i; hop = max(0, 1 - ((d - .17) / .17) ** 2) if 0 < d < .34 else 0; back = sm(d / .5); path = lambda x, sg=sg: Vector((-9.4 - 1.75 * max(0, 2.05 + .1 * sg - x) * sm((2.6 + .1 * sg - x) / .9), sg * (1.30 + .10 * sin(x * 2)), 8.55))
+            if t < 2.3: go(R, path, t, -1.2, z=8.55, look=(-.12, sg * -.35 * sm((t - 1.1) / .4) * (1 - sm((t - 1.9) / .3)), 0))
+            else: stay(R, t, path(2.4) + Vector((-.75 * back, 0, .55 * hop)), look=(-.34 * back, (.30 if i == 1 else .1) * sm((t - 2.6) / .3) * (1 - 2.0 * sm((t - 3.6) / .3)), 0), lean=-.16 * back * math.exp(-max(0, d - .5) * 1.2))
+            o.rotation_euler.z = 0
+            if d > 0: w = spring(d / .5, 1.5, 6); [R.bend(k, (q * (.12 + 1.05 * w + .04 * sin(t * 14)), -.35 * w, 0), .35 + .4 * w) for k, q in (('armL', 1), ('armR', -1))]
         if s == 'R2':
-            r = ease((t - 2.5) / 1.1); G.location = (13, -6.8, -17 + 17.8 * r); O['br_shroom_cyan'].hide_render = r > .05; H.rotation_euler = (0, -.05 * sin(t * 2), .10 * (1 - r)); S.location = (7, 7.0, 10.0 + 1.0 * r); S.scale = (1.9,) * 3; S.rotation_euler = (.12 * sin(t * 3), 0, 0); AL.rotation_euler = (.25, -1.1, 0)
+            r = ease((t - 2.75) / 1.15); r1 = 1 - (1 - sm((t - 2.5) / .8)) ** 1.0; bob = .18 * sin(t * 2.2); G.location = (13, -6.8, -17 + 17.8 * r + bob); O['br_shroom_cyan'].hide_render = r > .05; H.rotation_euler = (.05 * sin(t * 1.7), .04 * sin(t * 2), .22 * (1 - r) - .10 * sm((t - 4.1) / .3))
+            sn = snip((t - 3.55) * 1.9) if t > 3.55 else 1.0; w = hands.cut(hands.shears(), (6.5, 7.0, 14.6 - 15.5 * (1 - r1) + bob), (.10 + .05 * sin(t * 2.6), 0, 0), 1.5, sn); hands.reach('R', G, w)
+            hands.holding('L', G, (6.0, -15.6, 7.6 - 14 * (1 - r)), (-.3, .1, 1), (-1, 0, .2), .15)
+            flock(cam, 'R2', t, [('orange', .038, [(2.5, .5, .34, 30), (3.4, .55, .24, 34), (5.0, .4, .12, 40)])])
+        else: flock(cam, 'R1', t, [('blue', .060, [(-.3, -.1, .42, 14), (.7, .24, .34, 15), (1.5, .46, .28, 18), (2.5, .74, .12, 24)]), ('yellow', .045, [(-.3, 1.1, .3, 20), (1.0, .82, .36, 20), (2.5, .66, .22, 24)]), ('pink', .035, [(-.3, .3, .2, 28), (1.2, .36, .3, 28), (2.5, .2, .24, 30)])])
+        sun(cam, 'rim', 3.0, '#ffe0a0', .55, .62); air(cam, 'R1', t, [('rays', '#ffe6b0', .34, 38), ('rays', '#fff0cc', .12, 12)]); drift(cam, 'R1', t, 26, ('#fff0c0', '#ffe28a'), .0035, (10, 34), .025, 4, glow=2.5)
     if s == 'R3':
         aim(cam, L3((-24, 0, 9), (-35, 1.5, 14), ease(u)), (0, 0, 1.3), .5, .735, 55, 0)
-        B.scale = (.8,) * 3; B.location = (0, 2.6, 0); G.location = (19, -9.0, 1.2 + .15 * sin(t * 1.8)); H.rotation_euler = (.06 * sin(t * 1.3), 0, 0); AL.rotation_euler = (.1, -1.15, 0); AR.rotation_euler = (-.1, -1.25 - .12 * sin(t * 5), 0)
-        S.location = (5.5, -6.5, 7.0); S.scale = (.8,) * 3; S.rotation_euler = (-.9 + .18 * sin(t * 5), 0, 0)
+        B.scale = (.8,) * 3; B.location = (0, 2.6, 0); br = sin(t * 1.8); G.location = (18, -9.0, 1.2 + .15 * br); G.rotation_euler = (0, .03, pi + .05 * sin(t * .9)); lk = sm((t - 5.7) / .5) * (1 - sm((t - 7.15) / .35)); H.rotation_euler = (.06 * sin(t * 1.3), .08 * lk, -.30 * lk)
+        w = hands.cut(hands.shears(), (6.6, -5.2 + .35 * sin(t * 1.5), 7.6 + .25 * sin(t * 2.1)), (-.86 + .06 * sin(t * 2), 0, -.12), .95, snip((t - 5) * 1.35)); hands.reach('L', G, w); hands.holding('R', G, (9.4, -.6, .55), (-1, .25, -.05), (0, 0, -1), .15)
+        flock(cam, 'R3', t, [('blue', .05, [(4.8, .05, .30, 18), (5.8, .22, .24, 20), (7.0, .32, .30, 26), (8.6, .18, .22, 30)]), ('pink', .035, [(4.8, .4, .2, 24), (6.6, .52, .28, 28), (8.6, .44, .2, 34)])]); drift(cam, 'R3', t, 26, ('#fff0c0', '#ffe28a'), .0035, (12, 34), .025, 5, glow=2.5)
+        sun(cam, 'rim', 2.6, '#ffe0a0', .5, .6); air(cam, 'R3', t, [('rays', '#ffe6b0', .30, 46), ('rays', '#fff0cc', .10, 14)])
     if s == 'R4':
         aim(cam, L3((-23, -3, 12), (-20, -3.5, 11), u), (17, -7.6, 10.6), .54, .5, 55, 0)
-        G.location = (17, -7.6, .0 + .2 * sin(t * 2.4)); H.rotation_euler = (.14 * sin(t * 2.4), 0, 0); AL.rotation_euler = (.15, -1.2, 0); AR.rotation_euler = (-.55, -1.75 + .08 * sin(t * 6), 0)
-        S.location = (5.0, -10.4, 7.0 + .2 * sin(t * 6)); S.scale = (1.0,) * 3; S.rotation_euler = (.25 * sin(t * 9), 0, 0)
+        q = (t - 8.5) * 1.7; op = snip(q); bite = math.exp(-((q % 1.0) - .97) ** 2 / .004); G.location = (17, -7.6, .2 * sin(t * 2.4)); G.rotation_euler = (.03 * sin(t * 1.2), 0, pi + .06 * sin(t * 1.2)); H.rotation_euler = (.12 * sin(t * 2.4), .05 * sin(t * 4.8), .10 * sin(t * 1.2))
+        lp = sin(t * 1.25); w = hands.cut(hands.shears(), (4.0, -9.4 + .7 * lp, 4.5 + .2 * sin(t * 2.5) + .15 * bite), (-1.24 + .08 * lp - .04 * bite, 0, -.05), .80, op * .62); hands.reach('L', G, w); hands.holding('R', G, (7.4, -1.2, 1.0), (-1, .3, .05), (0, 0, -1), .15)
+        me = [o for o in O if o.name.startswith('fxclip')]
+        if not me:
+            ms = [M([mt('clip%d' % k, c, .5, .12)]) for k, c in enumerate(('#5cc024', '#98dc34', '#2c8c14'))]
+            for k, b in enumerate(ms): b.grid([[(x, wd * y, .14 * x * x) for y in (-1, 0, 1)] for x, wd in ((-.5, .02), (-.2, .24), (.1, .26), (.5, .02))], 0, True)
+            mm = [b.mesh('clipm%d' % k) for k, b in enumerate(ms)]; me = [place(mm[k % 3], name='fxclip%02d' % k) for k in range(42)]
+        for k, o in enumerate(sorted(me, key=lambda o: o.name)):           # each bite lets a few leaves go
+            r_ = random.Random(k); n_ = k // 6; age = (q - n_ - .97) / 1.7 - r_.uniform(0, .05); o.hide_render = age < 0
+            if age >= 0: v = Vector((r_.uniform(-2.5, .5), r_.uniform(-2.5, 3), r_.uniform(1.5, 5))); z = 6.8 + v.z * age - 5.5 * age * age; sp = 1 / (1 + .8 * age); o.location = (3.8 + v.x * age * sp, -5.0 + v.y * age * sp + .5 * sin(age * 6 + k), max(.12, z)); o.rotation_euler = (age * r_.uniform(-7, 7), age * r_.uniform(-7, 7), k) if z > .12 else (0, 0, k); o.scale = (r_.uniform(.6, 1.0),) * 3
+        flock(cam, 'R4', t, [('orange', .06, [(8.3, .02, .20, 20), (9.4, .20, .14, 20), (10.4, .34, .20, 22), (11.7, .5, .06, 24)]), ('yellow', .045, [(8.3, 1.1, .3, 22), (9.8, .90, .22, 24), (11.7, .8, .1, 26)])]); drift(cam, 'R4', t, 24, ('#fff0c0', '#ffe28a'), .0035, (12, 34), .025, 6, glow=2.5)
+        sun(cam, 'rim', 2.8, '#ffe0a0', .5, .6); air(cam, 'R4', t, [('rays', '#ffe6b0', .30, 38), ('rays', '#fff0cc', .10, 14)])
     if s == 'R5':
-        w = ease((t - 11.5) / 1.8); G.location = L3((10, -16, 0), (8, -22.5, 0), w); G.rotation_euler = (0, 0, pi + .12)
-        hold = L3((0, -10, 1.0), (-1.0, -25.0, -.8 - 1.2 * ease((t - 13.6) / 1.2)), w); B.location = hold; B.scale = (.85,) * 3
-        AL.rotation_euler = (-.22, -1.45, 0); AR.rotation_euler = (.22, -1.45, 0); H.rotation_euler = (0, .12, 0)
-        aim(cam, L3((-31, -17, 13), (-28, -20, 12), u), (-2, -26, -5), .52, .80, 62, 0)
+        # he walks over with the tree in both hands: weight on each step, then lowers it over the bin
+        w = ease((t - 11.5) / 1.9); st = sin(pi * 3 * w) if w < 1 else 0; bob = -.35 * abs(cos(pi * 3 * w)) * (1 - w) + .10 * sin(t * 1.9); sad = sm((t - 13.3) / .5); G.location = L3((10, -14.5, 0), (8, -22.5, 0), w) + V3(0, 0, bob - .25 * sad); G.rotation_euler = (.05 * st * (1 - w), .05 * sad, pi + .12)
+        hold = L3((0, -10, 1.0), (-1.0, -25.6, -.9 - 1.6 * ease((t - 13.7) / 1.2)), w) + V3(0, .2 * st, bob * .7); B.location = hold; B.scale = (.85,) * 3; B.rotation_euler = (.05 * st * (1 - w) + .02 * sin(t * 1.9), 0, .06 * sin(t * 1.1)); H.rotation_euler = (.05 * sin(t * 1.3), .16 + .10 * sad, .10 * sin(t * .9))
+        aim(cam, L3((-31, -17, 13), (-28, -20, 12), u), (-2, -26, -5), .52, .80, 62, 0); bpy.context.view_layer.update()
+        for sd, q in (('L', -1), ('R', 1)): hands.holding(sd, G, hold + V3(.4, q * POTR * .85, 1.55), (-1, -q * .25, .12), (0, -q, .15), .30, (-.2, q * -.9, -.9))
+        me = [o for o in O if o.name.startswith('fxfall')]
+        if not me:
+            b = M([mt('fallc', '#c8a024', .55, .1)]); b.grid([[(x, wd * y, .14 * x * x) for y in (-1, 0, 1)] for x, wd in ((-.5, .02), (-.2, .24), (.1, .26), (.5, .02))], 0, True); m_ = b.mesh('fallm'); me = [place(m_, name='fxfall%02d' % k) for k in range(20)]
+        for k, o in enumerate(sorted(me, key=lambda o: o.name)):
+            r_ = random.Random(k); q = ((t * .42 + k * .39) % 1.6); o.hide_render = False; o.location = hold + V3(r_.uniform(-4, 1), r_.uniform(-6.5, 6.5) + .8 * sin(q * 5 + k), 8.5 - 11 * q * (.5 + .5 * q)); o.rotation_euler = (q * 5 + k, sin(q * 6) * .9, k); o.scale = (.8,) * 3
+        sun(cam, 'rim', 2.2, '#ffdca0', .8, .6); air(cam, 'R5', t, [('rays', '#ffe6b0', .26, 34), ('rays', '#fff0cc', .08, 12)]); drift(cam, 'R5', t, 20, ('#fff0c0', '#ffe28a'), .0035, (10, 30), .025, 7, glow=2.5)
     if s not in ('R3', 'R5'): B.scale = (1,) * 3
     for n in FACES: show(O['gf_' + n], s != 'R1' and n == face)
 

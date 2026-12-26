@@ -12,7 +12,7 @@ def cfg(W, spp, thr=0):
 def frame(t, out, W, spp, thr=0):
     pose(t); cfg(W, spp, thr); bpy.context.scene.render.filepath = out; t0 = time.time(); bpy.ops.render.render(write_still=True); print('FRAME', out, round(time.time() - t0, 1), flush=True)
 if __name__ == '__main__':
-    a = sys.argv[1:]
+    import shots; shots.MAGIC = True; a = sys.argv[1:]
     if a[0] == 'build': t0 = time.time(); setup(); bpy.ops.wm.save_as_mainfile(filepath=CACHE + '/hive.blend', compress=False); print('BUILD', round(time.time() - t0, 1), sum(len(m.polygons) for m in bpy.data.meshes))
     else:
         bpy.ops.wm.open_mainfile(filepath=CACHE + '/hive.blend'); out, W, spp = a[1], int(a[2]), int(a[3]); os.makedirs(out, exist_ok=True)

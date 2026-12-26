@@ -118,34 +118,63 @@ def pose_end(t):
         if o.name.startswith('st_') and o.parent is None: show(o, s != 'E1')
     G, H = O['giant'], O['g_head']; show(G, s == 'E4'); G.rotation_euler = (0, 0, pi)
     for n in FACES: show(O['gf_' + n], s == 'E4' and n == 'wow')
-    B, M_, Sg = O['st_booth'], O['st_mayor'], O['st_sign']; Q = [O['st_q%d' % i] for i in range(1, 5)]
-    arm = lambda P, k: O[P.name + k]
+    B, M_, Sg = O['st_booth'], O['st_mayor'], O['st_sign']; Q = [O['st_q%d' % i] for i in range(1, 5)]; Hr = O['st_hero']
+    import hands
+    from motion import rig, go, stay, spring, sm, cruise
+    from fx import flock, drift, air, sun, prop, fmat
+    from mathutils import Euler
+    hands.hideall(O)
+    for o in O:
+        if o.name.startswith('fx'): o.hide_render = True
+    def coin(nm):
+        b = M([fmat('coin', '#ffc41c', .2, .30), fmat('coin2', '#e89a08', .25, .15)]); b.tube([(0, 0, -.05), (0, 0, .05)], .42, 0, 30); b.ball((0, 0, .06), (.24, .24, .03), 1, 16, 8); b.ball((0, 0, -.06), (.24, .24, .03), 1, 16, 8)
+        b.tube([(.42 * cos(a), .42 * sin(a), 0) for a in np.linspace(0, 2 * pi, 33)], .07, 1, 8); return b.obj(nm)
+    def loc(r, p): return Matrix.LocRotScale(r.location, Euler(r.rotation_euler), r.scale) @ Vector(p)
+    warm = [('rays', '#ffe6b0', .30, 44), ('rays', '#fff0cc', .09, 13)]
+    for q in Q: show(q, s in ('E1', 'E3'))
+    show(Hr, s == 'E4'); Hr.scale = (1.2,) * 3; B.scale = (1, 1, .9 if s == 'E2' else 1); M_.scale = (1.06 if s == 'E2' else 1,) * 3
     if s == 'E1':
         aim(cam, L3((-29, 6.5, 19.5), (-25.5, 5.5, 18.3), ease(u)), (6, 1, 7.5), .52, .60, 55, 0)
-        L = O['e1_lady']; L.location = L3((-5.5, 5.6, 10.0), (-2.0, 3.6, 11.6), u) + V3(0, 0, .35 * sin(t * 4)); L.rotation_euler = (.08 * sin(t * 3), -.08, -.22)
-        for i in range(2): w = O['e1_wing%d' % i]; sd = -1 if i == 0 else 1; w.rotation_euler = (sd * (.75 + .35 * sin(t * 38)), -.45, sd * 1.75)
-    for q in Q: show(q, s == 'E3')
-    Hr = O['st_hero']; show(Hr, s == 'E4'); Hr.scale = (1.2,) * 3; B.scale = (1, 1, .9 if s == 'E2' else 1); M_.scale = (1.06 if s == 'E2' else 1,) * 3
+        L = O['e1_lady']; p = lambda x: V3(-8.5 + 2.35 * x, 7.2 - 1.55 * x + .5 * sin(x * 1.7), 9.0 + .95 * x + .35 * sin(x * 2.6)); v = p(t + .05) - p(t - .05); L.location = p(t); L.rotation_euler = (.12 * sin(t * 1.7 + 1), -.10 - .06 * cos(t * 2.6), atan2(v.y, v.x) + .22)
+        for i in range(2): w = O['e1_wing%d' % i]; sd = -1 if i == 0 else 1; w.rotation_euler = (sd * (.80 + .42 * sin(2 * pi * 7.0 * t)), -.45, sd * (1.75 + .08 * cos(2 * pi * 7.0 * t)))
+        # neighbours crossing the new bridge down to the desk
+        p0, p1 = V3(3.0, .2, 2.7), V3(-12, -3.0, .15); D = (p1 - p0).length
+        for i, (q, k0, sg, vv) in enumerate(zip(Q, (.10, .34, .62, .80), (1, 1, 1, 1), (1.45, 1.55, 1.5, 1.5))):
+            q.scale = (.36,) * 3; f = lambda x, k0=k0, sg=sg, vv=vv, i=i: (lambda k: p0 + (p1 - p0) * k + V3(0, (.25, -.3, .2, -.2)[i], .3 * 4 * k * (1 - k) + .10))(k0 + sg * vv * x / D)
+            go(rig(q), f, t, -1.0, z=f(t).z, look=(-.1, .35 * sin(t * 1.3 + i), 0))
+        flock(cam, 'E1', t, [('blue', .055, [(-.3, .02, .62, 20), (.9, .22, .72, 20), (2.1, .40, .80, 21), (3.4, .62, .74, 22)]), ('orange', .050, [(-.3, 1.05, .26, 22), (1.0, .84, .20, 24), (2.2, .66, .26, 26), (3.4, .5, .18, 28)]), ('pink', .035, [(-.3, .3, .24, 30), (1.6, .40, .18, 32), (3.4, .3, .1, 34)])])
+        sun(cam, 'rim', 2.8, '#ffe0a0', .5, .6); air(cam, 'E1', t, warm); drift(cam, 'E1', t, 28, ('#fff0c0', '#ffe28a', '#9adc3c'), .0040, (12, 34), .03, 5, glow=2.0)
     if s == 'E2':
         Sg.location = (6, 30, 0); show(Sg, False)
-        B.location = (2.0, 0, 0); M_.location = (-7.0, 0, 0); M_.rotation_euler = (0, 0, pi); b_ = .12 * sin(t * 7)
-        arm(M_, 'armL').rotation_euler = (1.2 + b_, -.25, 0); arm(M_, 'armR').rotation_euler = (-1.2 - b_, -.25, 0)
         aim(cam, L3((-22, 0, 3.4), (-20.3, 0, 3.4), ease(u)), (-7, 0, 3.9), .5, .59, 40, 0)
+        B.location = (2.0, 0, 0); q = t - 3.2; R = rig(M_); w = spring(q / .55, 1.4, 5.5); M_.rotation_euler = (0, 0, pi); fl = min(1, max(0, (q - .38) / .72)); ct = math.exp(-((q - 1.10) / .07) ** 2)
+        stay(R, t, (-7.0, 0, 0), look=(.02 - .34 * sin(pi * fl) + .05 * ct, .10 * sin(q * 3), .06 * sin(q * 4)), twist=.10 * sin(q * 2.4), lean=-.05 + .03 * ct); M_.rotation_euler.z = pi
+        R.ik('armL', (.42, 1.62, 2.42 + .03 * sin(q * 6)), pole=(-.35, 1, .1)); pt = Vector((1.35, -1.35, 2.75 + .35 * sm(q / .3) + .35 * math.exp(-((q - .36) / .08) ** 2) - .22 * ct)); R.ik('armR', pt, pole=(-.2, -1, -.6), foot=None)
+        c = prop('fxcoin', coin); c.hide_render = False; hp = loc(M_, pt + Vector((.15, 0, .45))); c.location = hp + V3(0, 0, 2.9 * 4 * fl * (1 - fl)); c.scale = (1.15,) * 3; c.rotation_mode = 'XYZ'; c.rotation_euler = (0, pi / 2 + 2 * pi * 4 * fl, .3)
+        flock(cam, 'E2', t, [('yellow', .055, [(3.0, .02, .5, 11), (3.8, .14, .40, 12), (4.9, .10, .24, 13)])])
+        sun(cam, 'rim', 2.6, '#ffe0a0', .5, .6); air(cam, 'E2', t, [('rays', '#ffe6b0', .22, 24), ('rays', '#fff0cc', .08, 9)]); drift(cam, 'E2', t, 22, ('#fff0c0', '#ffe28a'), .0040, (8, 22), .025, 6, glow=2.5)
     if s in ('E3', 'E4'):
-        B.location = (3.0, -7.5, 0); Sg.location = (-2.0, .8, 0)
-        v = ease((t - 4.8) / 3.2)
-        aim(cam, L3((-42, 1, 15.0), (-39, 1.5, 14.0), v), (-3, -.6, 5.4), .5, .53, 41, 0)
+        B.location = (3.0, -7.5, 0); Sg.location = (-2.0, .8, 0); Sg.rotation_euler = (.018 * sin(t * 3), 0, 0)
+        v = ease((t - 4.8) / 3.2); aim(cam, L3((-42, 1, 15.0), (-39, 1.5, 14.0), v), (-3, -.6, 5.4), .5, .53, 41, 0)
+        sun(cam, 'rim', 2.8, '#ffe0a0', .5, .6); air(cam, 'E3', t, warm); drift(cam, 'E3', t, 28, ('#fff0c0', '#ffe28a'), .0036, (14, 38), .025, 7, glow=2.5)
+        flock(cam, 'E3', t, [('blue', .05, [(4.6, -.05, .34, 28), (5.6, .16, .26, 28), (6.4, .10, .40, 30), (7.2, .08, .56, 30), (8.2, .14, .62, 32)]), ('orange', .042, [(4.6, 1.05, .26, 28), (5.7, .84, .20, 30), (7.0, .92, .22, 30), (8.2, .84, .14, 32)])])
     if s == 'E3':
-        M_.location = (-4.5, -5.4, 0); M_.rotation_euler = (0, 0, pi - .2); k = ease(u)
-        for i, (q, y) in enumerate(zip(Q, (6.6, 4.3, 2.0, -.3))):
-            q.location = (-8.0 + .12 * i, y - .9 * k, .09 * abs(sin(t * 6 + i * 1.7))); q.rotation_euler = (0, 0, -pi / 2 - .22)
-        arm(M_, 'armR').rotation_euler = (-1.0, -.5 - .25 * sin(t * 6), 0); arm(M_, 'armL').rotation_euler = (.35, -.9 - .2 * sin(t * 6 + 1), 0)
+        # the line moves up one place, everybody walks; the first one hands over a coin
+        for i, (q, y) in enumerate(zip(Q, (7.6, 5.2, 2.8, .4))):
+            q.scale = (1,) * 3; dl = 4.72 + .10 * (3 - i); f = lambda x, i=i, y=y, dl=dl: V3(-8.0 + .12 * i, y - 1.9 * cruise((x - dl) / 1.05, .3), 0); go(rig(q), f, t, 4.4, look=(-.05, .30 * (-1) ** i * sm((t - 5.7) / .3), 0)); q.rotation_euler = (0, 0, -pi / 2 - .22)
+        q = t - 4.8; M_.rotation_euler = (0, 0, pi - .2); R = rig(M_); stay(R, t, (-4.9, -5.0, 0), look=(.03, -.55 * sm((q - .1) / .4), .05 * sin(q * 5)), twist=-.20 * sm(q / .4)); M_.rotation_euler.z = pi - .2
+        Rq = rig(Q[3]); k = sm((q - .55) / .3); a_ = loc(Q[3], (1.95, -.2, 2.9)); b_ = loc(M_, (1.75, -.9, 2.9)); gv = sm((q - .88) / .22); m = a_.lerp(b_, .5) ; hq = loc(Q[3], (.6, -1.2, 2.0)).lerp(m, k * (1 - .7 * sm((q - 1.1) / .3))); hm = loc(M_, (.7, -1.6, 2.2)).lerp(m + V3(0, 0, -.35), sm((q - .45) / .35)); iv = lambda r, p: Matrix.LocRotScale(r.location, Euler(r.rotation_euler), r.scale).inverted() @ Vector(p)
+        Rq.ik('armR', iv(Q[3], hq), maxs=1.35); R.ik('armR', iv(M_, hm), maxs=1.35); R.bend('armL', (.3, -.35 - .15 * sin(q * 7), 0), .9 + .2 * sin(q * 7), .1)
+        c = prop('fxcoin', coin); c.hide_render = False; c.location = (hq + V3(0, 0, .35)).lerp(hm + V3(0, 0, .5), gv); c.rotation_euler = (0, pi / 2, q * 4); c.scale = (1.0,) * 3
     if s == 'E4':
-        M_.location = (-6.0, -4.0, 0); M_.rotation_euler = (0, 0, pi - .2)
-        arm(M_, 'armR').rotation_euler = (-.6, -.2, 0); arm(M_, 'armL').rotation_euler = (.35, -.9 - .2 * sin(t * 6), 0)
-        Hr.location = (-13.4, .9, .12 * abs(sin(t * 8))); Hr.rotation_euler = (0, 0, pi); w = ease((t - 6.5) / .35); j = .2 * sin(t * 11)
-        arm(Hr, 'armL').rotation_euler = (.5 + (1.9 + j) * w, -.2, 0); arm(Hr, 'armR').rotation_euler = (-.5 - (1.9 + j) * w, -.2, 0)
-        G.scale = (1.68,) * 3; G.location = (23, 5.0, -35 + 29.0 * ease((t - 6.2) / .6)); H.rotation_euler = (.08 * sin(t * 2), .08, -.12)
+        q = t - 6.2; R = rig(M_); M_.rotation_euler = (0, 0, pi - .2); up = sm((q - .35) / .3); stay(R, t, (-6.0, -4.0, 0), look=(-.20 * up, -.45 * up * (1 - sm((q - 1.1) / .3)), 0), lean=-.04 * up); M_.rotation_euler.z = pi - .2; w = spring((q - .3) / .6, 1.4, 5.5) if q > .3 else 0
+        R.bend('armR', (-.3 - 1.7 * w + .12 * sin(q * 9) * w, -.4 * w, 0), .4, .1); R.bend('armL', (.35, -.7, 0), .9 + .1 * sin(q * 6), .1)
+        # the hero turns to the viewers and presents him
+        Rh = rig(Hr); w = spring((t - 6.42) / .6, 1.5, 5.5) if t > 6.42 else 0; hop = max(0, sin((q - .5) * 6.2)) * .75 * sm((q - .5) / .3); stay(Rh, t, (-13.4, .9, hop), look=(-.06, .20 * sin(q * 2.6), .06 * sin(q * 5)), twist=.08 * sin(q * 3.1)); Hr.rotation_euler = (0, 0, pi)
+        for k, g in (('armL', 1), ('armR', -1)): Rh.bend(k, (g * (.2 + 1.95 * w) + .22 * sin(q * 9 + g) * w, -.3 * w, 0), .35 + .22 * sin(q * 9 + g + .8) * w, .1)
+        r = spring((t - 6.22) / .95, 1.15, 5) if t > 6.22 else 0; G.scale = (1.68,) * 3; G.location = (23, 5.0, -35 + 29.0 * r); H.rotation_euler = (.07 * sin(t * 2), .08, -.12 + .10 * sin(t * 1.4)); bpy.context.view_layer.update()
+        k = spring((t - 6.55) / .8, 1.2, 5) if t > 6.55 else 0; wv = sin((t - 6.6) * 7.5) * .28
+        hands.holding('L', G, (15.0, -8.8 + 1.6 * wv, -8 + 24.3 * k), (-.05, -.12 + wv, 1), (-1, 0, .1), .15)
 
 def frame_end(t, out, W, spp, thr=0):
     pose_end(t); cfg(W, spp, thr); c = bpy.context.scene.cycles; c.use_fast_gi = False; c.diffuse_bounces = max(2, c.diffuse_bounces); c.max_bounces = c.diffuse_bounces + 3; bpy.context.scene.render.filepath = out; t0 = time.time(); bpy.ops.render.render(write_still=True); print('FRAME', out, round(time.time() - t0, 1), flush=True)

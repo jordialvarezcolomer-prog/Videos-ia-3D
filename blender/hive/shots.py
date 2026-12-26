@@ -124,12 +124,27 @@ def foreground(H):
     for q in P[1:14]: [leaf(b, np.array(q) + (r.uniform(-.3, .3), r.uniform(-.3, .3), .2), r.uniform(.4, .8), 1) for _ in range(3)]
     b.obj('fg4_branch')
 def heading(p0, p1): return atan2(p1[1] - p0[1], p1[0] - p0[0])
+MAGIC = False                        # switched on when act 1 itself is rendered, not when other acts borrow its cameras
+def magic(s, t, cam):
+    """what floats in the air of every shot of act 1: butterflies crossing in front of the camera, petals or fireflies, light"""
+    if not MAGIC: return
+    from fx import flock, drift, air, sun
+    bpy.context.view_layer.update()
+    if s == 'S1':
+        flock(cam, s, t, [('blue', .052, [(-.3, 1.08, .60, 15), (.6, .86, .50, 17), (1.4, .66, .42, 20), (2.0, .56, .30, 23), (2.8, .36, .16, 26)]), ('orange', .046, [(-.3, -.06, .38, 20), (.7, .14, .32, 21), (1.6, .26, .38, 23), (2.8, .10, .30, 24)]), ('pink', .030, [(-.3, .45, .60, 30), (1, .60, .56, 30), (2.8, .78, .50, 32)]), ('yellow', .030, [(-.3, .3, .16, 30), (1.2, .44, .20, 32), (2.8, .62, .12, 34)])])
+        drift(cam, s, t, 26, ('#ffd850', '#ff9ac8', '#a8e040'), .0075, (14, 44), .06, 3); air(cam, s, t, [('rays', '#ffe49a', .22, 46), ('rays', '#fff0c0', .08, 13)])
+    if s == 'S2':
+        flock(cam, s, t, [('yellow', .046, [(2.4, .10, .78, 18), (3.2, .26, .66, 20), (4.0, .30, .52, 24), (4.7, .44, .40, 28)]), ('blue', .042, [(2.4, 1.05, .62, 20), (3.3, .84, .54, 22), (4.7, .66, .36, 28)]), ('pink', .030, [(2.4, .6, .8, 28), (4.7, .74, .66, 30)])]); drift(cam, s, t, 22, ('#ffd850', '#a8e040'), .0075, (14, 44), .06, 4)
+    if s in ('S3', 'S4'):
+        flock(cam, s, t, [('blue', .046, [(4.3, -.05, .56, 18), (5.2, .16, .46, 19), (6.2, .20, .30, 22), (7.4, .16, .44, 22), (8.6, .30, .30, 26)]), ('violet', .042, [(4.3, 1.06, .62, 20), (5.4, .86, .56, 21), (6.2, .80, .44, 23), (7.2, .84, .34, 24), (8.6, .66, .24, 28)])]); drift(cam, s, t, 44, ('#ffe08a', '#7af0ff'), .0036, (12, 44), -.05, 5, glow=6.0); air(cam, 'S3', t, [('rays', '#6ab0ff', .16, 40)])
+    if s == 'S5':
+        flock(cam, s, t, [('blue', .062, [(8.2, -.08, .52, 10), (8.9, .16, .42, 11), (9.6, .34, .34, 13), (10.6, .56, .22, 16)]), ('pink', .046, [(8.2, .55, .40, 18), (9.2, .40, .30, 18), (10.6, .16, .20, 18)]), ('orange', .046, [(8.2, 1.1, .30, 14), (9.4, .84, .36, 15), (10.6, .70, .30, 17)])]); drift(cam, s, t, 24, ('#ffd850', '#ff9ac8', '#a8e040'), .0080, (9, 30), .07, 6); air(cam, s, t, [('rays', '#ffe49a', .26, 40), ('rays', '#fff0c0', .09, 10)])
 def pose(t):
     s = shot_of(t); look(SHOTLOOK[s], t); cam = bpy.data.objects['cam']
     for ob in bpy.data.objects:
-        if ob.type in ('MESH', 'EMPTY'): ob.hide_render = ob.name.startswith('st_') != (s == 'S5')
-    if s == 'S5': street.pose(t, cam, aim); return
-    aim(cam, *lerp(KEYS[s], t)); S1 = s == 'S1'; night = s in ('S3', 'S4')
+        if ob.type in ('MESH', 'EMPTY'): ob.hide_render = ob.name.startswith('fx') or ob.name.startswith('st_') != (s == 'S5')
+    if s == 'S5': street.pose(t, cam, aim); magic(s, t, cam); return
+    aim(cam, *lerp(KEYS[s], t)); magic(s, t, cam); S1 = s == 'S1'; night = s in ('S3', 'S4')
     show(('deck', 'flowers', 'hero'), S1); show(('arm',), S1); show(('wall_back', 'terraces_back', 'mossbrackets_back', 'fences_back', 'vines_back'), s not in ('S1', 'S2')); show(('rays',), not night); show(('dbridges',), s == 'S1'); show(('bridge_S2',), s == 'S2'); show(('nbridges',), s in ('S1', 'S4'))
     show(('fg4_',), s == 'S4'); show(('brroot',), s in ('S2', 'S3', 'S4')); show(('hollows',), s == 'S3')
     for q in ('S1', 'S2', 'S3', 'S4'): show(('fall_' + q, 'foam_' + q), q == s)

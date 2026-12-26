@@ -5,6 +5,8 @@ import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file_
 from room import *
 from sos import mushmesh
 from end import mayor
+from motion import rig, stay, spring, sm
+from fx import flock, drift, air, sun
 CUTS_A = [(0, 2.2, 'A1'), (2.2, 5.0, 'A2'), (5.0, 7.2, 'A3'), (7.2, 9.6, 'A4'), (9.6, 12.0, 'A5'), (12.0, 15.01, 'A6')]
 # cut: camera position, point looked at, its place in the frame, vertical fov
 CAMS = {'A1': ((-33, 7, 17), (16, 0, 2), .52, .64, 46), 'A2': ((-42, 5, 20), (16, -1, 3), .55, .66, 50),
@@ -255,18 +257,48 @@ def pose_canopy(t):
     elif s == 'A6':
         for o in O:
             if 'shield' in o and o.get('cut') == s and 'base' in o: o.location = o['base']; o.rotation_euler.y = 0
-    # people: breathing, a little bounce; arms up when scared
     for o in O:
-        if o.get('cut') == s and o.type == 'EMPTY' and not o.name.endswith('_blades') and o.parent is None:
-            kids = {k: next((c for c in o.children if c.name.split('.')[0].endswith(k)), None) for k in ('armL', 'armR')}
-            if not kids['armL']: continue
-            ph = o.location.y * 3.1; z = .0
-            aL = (.12 + .04 * sin(t * 2 + ph), 0, 0); aR = (-.12 - .04 * sin(t * 2 + ph), 0, 0)
-            if s == 'A3': w = ease((t - 5.0) / .3); j = .18 * sin(t * 13 + ph); aL = (.12 + (2.0 + j) * w, -.25, 0); aR = (-.12 - (2.0 + j) * w, -.25, 0); z = .25 * abs(sin(t * 9 + ph)) * math.exp(-(t - 5) * 1.5)
-            if s == 'A2' and t > 3.3: w = ease((t - 3.3) / .4); aL = (.12 + 2.2 * w, -.2, 0); aR = (-.12 - 2.2 * w, -.2, 0)
-            if s == 'A5': aL = (.2, -1.15 - .05 * sin(t * 3 + ph), 0); aR = (-.2, -1.15 - .05 * sin(t * 3 + ph), 0); z = .12 * abs(sin(t * 5 + ph))
-            if s == 'A6' and t > IMPACT['A6']: w = ease(ti / .25); aL = (.2 + 2.0 * w, -.3, 0); aR = (-.2 - 2.0 * w, -.3, 0)
-            kids['armL'].rotation_euler = aL; kids['armR'].rotation_euler = aR; o.location.z = z
+        if o.name.startswith('fx'): o.hide_render = True
+    bpy.context.view_layer.update(); act_people(s, t, ti, O)
+    sun(cam, 'rim', 2.8 if s != 'A3' else 2.0, '#fff2b0', -.7, .7)
+    air(cam, s, t, [('haze', '#dcec80', .20, 62), ('rays', '#fff0a0', .40, 46), ('rays', '#fff6c8', .10, 14)])
+    drift(cam, s, t, 24, ('#9adc3c', '#e8f070', '#ffd850'), .010, (26, 60), .09 if s in ('A1', 'A5') else .20, 9)
+    if s == 'A1': flock(cam, s, t, [('blue', .058, [(-.3, 1.1, .5, 26), (.6, .84, .42, 28), (1.3, .62, .36, 30), (2.4, .70, .22, 34)]), ('orange', .048, [(-.3, .06, .42, 30), (.8, .18, .34, 30), (1.7, .30, .40, 32), (2.4, .2, .5, 34)]), ('pink', .038, [(-.3, .9, .66, 34), (1, .92, .56, 34), (2.4, .84, .5, 36)])])
+    if s == 'A2': flock(cam, s, t, [('yellow', .045, [(2.3, .2, .6, 34), (3.2, .3, .5, 34), (3.8, .25, .42, 32), (4.5, -.15, .15, 22)]), ('blue', .045, [(2.3, .42, .44, 38), (3.6, .36, .52, 36), (4.2, .3, .4, 34), (4.7, -.1, .3, 24)])])
+    if s == 'A5': flock(cam, s, t, [('violet', .040, [(9.5, 1.1, .45, 40), (10.6, .8, .42, 40), (12.0, .55, .34, 42)]), ('orange', .036, [(9.5, .3, .3, 44), (12.0, .12, .4, 40)])])
+
+def act_people(s, t, ti, O):
+    """everyone acts: calm chat, the look up, the leap back, panic, bracing behind the shields, being thrown"""
+    P = [o for o in O if o.get('cut') == s and o.type == 'EMPTY' and not o.name.endswith('_blades') and o.parent is None and any(c.name.split('.')[0].endswith('armL') for c in o.children)]
+    for o in P:
+        if 'b' not in o: o['b'] = list(o.location); o['h'] = o.rotation_euler.z
+        R = rig(o); sc = o.scale[0]; B_ = Vector(o['b']); h = o['h']; fw = Vector((cos(h), sin(h), 0)); ph = (o.location.y * 3.1) % 6.28; i = int(''.join(q for q in o.name[2:] if q.isdigit()) or 0); o.rotation_euler = (0, 0, h); left = o.name.endswith('h')
+        if s == 'A1':                                     # a morning chat, one waves, the other laughs
+            if left: stay(R, t, B_, look=(-.05, .50 * sm((t - .5) / .5), 0)); w = sm((t - .55) / .4) * (1 - sm((t - 1.9) / .4)); R.bend('armL', (.2 + 1.85 * w + .30 * w * sin(t * 10), -.35 * w, 0), .45 + .28 * w * sin(t * 10 + .8), .1)
+            else: q = sm((t - 1.1) / .3); stay(R, t, B_, look=(-.10 * q + .05 * q * sin(t * 15), -.50 * sm((t - .2) / .5), 0), lean=-.05 * q); R.bend('armR', (-.25, -.95 * q, 0), .3 + 1.0 * q)
+        elif s == 'A2':
+            up = sm((t - 3.05 - .10 * (not left)) / .28); d = t - 4.02 - .05 * (not left); hop = max(0, 1 - ((d - .22) / .22) ** 2) if 0 < d < .44 else 0; back = sm(d / .44); sd = 1 if left else -.25; r = spring((t - 3.35) / .5, 1.5, 6) if t > 3.35 else 0
+            stay(R, t, B_ - fw * (2.6 * sc * back) + Vector((0, 0, 1.2 * sc * hop)), look=(-.42 * up * (1 - .6 * back), (-.35 if left else .30) * up, 0), lean=-.10 * up - .22 * back * math.exp(-max(0, d - .4) * 3))
+            for k, q in (('armL', 1), ('armR', -1)): R.bend(k, (q * (.12 + .75 * r + 1.3 * back), -.45 * r, 0), .35 + .9 * r - .5 * back)
+            if hop: [R.bend(k, (0, -.45, 0), .8) for k in ('legL', 'legR')]
+        elif s == 'A3':                                   # hands to the head, trembling, a step back
+            w = spring((t - 4.92) / .55, 1.6, 6) if t > 4.92 else 0; tr = .025 * sin(t * 34 + ph) * min(1, w); stay(R, t, B_ - fw * (.9 * sc * sm((t - 5.05) / .5)) + Vector((0, 0, .5 * sc * max(0, 1 - ((t - 5.1) / .16) ** 2))), look=(-.12 + tr, (.42 if left else -.42) * sm((t - 5.9) / .35) * (1 - sm((t - 6.7) / .3)), tr), twist=tr, lean=-.06 * w, arms=False)
+            for k, q in (('armL', 1), ('armR', -1)):
+                a_ = Vector((.75, q * 1.02, 4.65 + tr)); R.bend(k, (q * .15, 0, 0), .4)
+                if w > .05: R.ik(k, a_.lerp(Vector((.1, q * 1.75, 2.1)), 1 - min(1, w)), pole=(.1, q, -.35), maxs=1.35)
+        elif s == 'A5':                                   # shields planted one after another, weight behind them
+            k_ = 9.72 + .10 * i; e = sm((t - k_ + .22) / .22); d = max(0, t - k_); imp = math.exp(-d * 7) * (t > k_); br = .5 + .5 * sin(t * 2.6 + ph); stay(R, t, B_ + fw * (.35 * sc * e), arms=False, lean=.10 + .16 * e + .02 * br, look=(-.12 - .10 * e, .28 * sin(t * .9 + i * 1.7), 0), twist=.12 * (-1) ** i * e)
+            for k, q in (('armL', 1), ('armR', -1)): R.ik(k, (1.5, q * .72, 2.95 + .15 * br - .2 * imp))
+            z = O.get('shield%02d' % i); z = next((c for c in O if c.get('cut') == s and c.get('shield') == i), None)
+            if z:
+                if 'b' not in z: z['b'] = list(z.location); z['h'] = list(z.rotation_euler)
+                z.location = Vector(z['b']) + Vector((0, 0, z.scale[0] * (.30 * (1 - e) + .02 * abs(sin(t * 5 + i)) * e))); z.rotation_euler = (z['h'][0] + .05 * sin(t * 2 + i) * (1 - e), z['h'][1] - .10 * (1 - e) + .06 * imp, z['h'][2])
+        elif s == 'A6':
+            near = max(0, 1 - abs(i - 5.5) / 5.0); d = max(0, ti - .03 * abs(i - 5.5)); L = spring(d / .7, 1.0, 4) if d > 0 else 0; hop = max(0, 1 - ((d - .26) / .26) ** 2) if 0 < d < .52 else 0; sg = 1 if i > 5 else -1; up = sm((t - 12.45) / .3)
+            stay(R, t, B_ + Vector((2.0 * near * L * sc * .5, -sg * 2.4 * near * min(1, L) * sc, 1.9 * near * hop * sc)), arms=False, lean=.18 * (1 - min(1, L)) - .55 * near * hop, look=(-.40 * up * (1 - min(1, L)), .1 * sin(t * 3 + i), 0)); o.rotation_euler.x = 0
+            for k, q in (('armL', 1), ('armR', -1)):
+                if d <= 0: R.ik(k, (1.4, q * .72, 2.95))
+                else: R.bend(k, (q * (.5 + 1.6 * min(1, L) + .15 * sin(t * 12 + i)), -.4, 0), .35, .1)
 
 def frame_canopy(t, out, W, spp, thr=0):
     pose_canopy(t); cfg(W, spp, thr); c = bpy.context.scene.cycles; c.use_fast_gi = False; c.diffuse_bounces = max(2, c.diffuse_bounces); c.max_bounces = c.diffuse_bounces + 3; c.transparent_max_bounces = 24
