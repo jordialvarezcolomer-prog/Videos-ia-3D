@@ -88,12 +88,7 @@ def queue():
     return L
 
 def hero():
-    def extra(b, ms):
-        n = len(ms); ms += [mt('hcream', '#f8e8c4', .6, .1), mt('hbrown', '#7a3c0c', .55, .05, .15), mt('hgold', '#ffbe10', .3, .1), mt('hink', '#241008', .5), mt('hleaf', '#58c41c', .5, .1)]
-        b.box((.515, 0, 3.15), (.05, .8, 1.7), n, b=.02); b.box((0, 0, 2.18), (1.06, 2.06, .34), n + 1, b=.05); b.box((.56, 0, 2.18), (.08, .4, .28), n + 2, b=.03)
-        for s in (-1, 1): b.box((.535, s * .6, 3.15), (.08, .22, 1.7), n + 1, b=.02); b.tube([(.6, s * .08, 4.73), (.6, s * .36, 4.86)], .04, n + 3, 6)
-        b.lathe([(.02, 0), (.26, .2), (.02, .62)], n + 4, 8, c=(-.35, -.35, 5.25))
-    return person('st_hero', '#22a81c', '#22a81c', '#8a4a10', hair='#a85410', extra=extra, shoe='#5a2c0c')
+    from climb import buddy; return buddy('st_hero', angry=True)
 
 def build_end():
     bpy.ops.wm.read_factory_settings(use_empty=True)

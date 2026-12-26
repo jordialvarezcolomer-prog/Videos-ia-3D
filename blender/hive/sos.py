@@ -117,12 +117,7 @@ def street_():
         for p in P[2::4]: b.tube([p, (p[0], p[1], p[2] - .5)], .025, 5, 4); b.ball((p[0], p[1], p[2] - .9), (.26, .26, .34), 6, 10, 8)
     b.obj('u_flags')
     # the two friends carrying a big mushroom each, and people behind
-    def extra(b, ms):
-        n = len(ms); ms += [mt('hc2', '#f8e8c4', .6, .1), mt('hb2', '#7a3c0c', .55, .05, .15), mt('hg2', '#ffbe10', .3, .1), mt('hk2', '#241008', .5)]
-        b.box((.515, 0, 3.15), (.05, .8, 1.7), n, b=.02); b.box((0, 0, 2.18), (1.06, 2.06, .34), n + 1, b=.05); b.box((.56, 0, 2.18), (.08, .4, .28), n + 2, b=.03)
-        for s in (-1, 1): b.box((.535, s * .6, 3.15), (.08, .22, 1.7), n + 1, b=.02); b.tube([(.6, s * .08, 4.73), (.6, s * .36, 4.86)], .04, n + 3, 6)
-    A = person('u_hero', '#22a81c', '#22a81c', '#8a4a10', hair='#a85410', extra=extra, shoe='#5a2c0c')
-    B = person('u_friend', '#e8641c', '#e8641c', '#2a2050', skin='#b87448', hair='#140c0a')
+    from climb import buddy, friend; A, B = buddy('u_hero', angry=True), friend('u_friend')
     for i, (P, y) in enumerate(((A, 1.55), (B, -1.75))):
         P['root'].location = (14.5 + i * 1.4, SY + y, 0); P['root'].rotation_euler.z = pi
         o = place(meshes[(0, 1)[i]], (0, 0, 5.4), 0, (1.15,) * 3, name='u_held'); o.parent = P['root']; o.location = (.4, 0, 5.35)

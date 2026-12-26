@@ -181,7 +181,7 @@ def build_canopy():
     # ── A3: they stare, the house falls apart
     s = 'A3'; deck(s, (-.05, 1.02), (1.05, .94), fence=False)
     house(s, 'h_double', .02, .69, .60, 3.9, '#f5b81c', .25); house(s, 'h_acorn', 1.04, .60, .50, 3.55, '#b4561c', -.3); house(s, 'h_berry', .02, .72, .14, 2.9, '#d81f2c', .2)
-    person_at(s, scared('a3h', '#22a81c', '#8a4a10', '#a85410'), .29, .79, .265, -.05); person_at(s, scared('a3n', '#f0485c', '#2a1420', None, True, True), .72, .785, .25, .05)
+    person_at(s, hero_('a3h', True), .29, .79, .265, -.05); person_at(s, scared('a3n', '#f0485c', '#2a1420', None, True, True), .72, .785, .25, .05)
     foliage(s, .58, 303); bits(s, 22, 40, wood); dust(s, 32, 13, dustmat('haze', '#ffeeb4', .3, False, 3.0), 1.9)
     # ── A5: the shields
     s = 'A5'; deck(s, (-.05, .805), (1.05, .93), fence=False)
@@ -208,13 +208,9 @@ def build_canopy():
     for name, rot, en, col in (('sun', (.62, -.72, 0), 3.6, '#fff0c4'), ('sun2', (-.9, -.6, 0), .9, '#e8ffd0')):
         l = bpy.data.lights.new(name, 'SUN'); l.energy = en; l.color = hexc(col)[:3]; l.angle = .04; o = bpy.data.objects.new(name, l); S.collection.objects.link(o); o.rotation_euler = rot
 
-def hero_(name):
-    def extra(b, ms):
-        n = len(ms); ms += [mt('hcream', '#f8e8c4', .6, .1), mt('hbrown', '#7a3c0c', .55, .05, .15), mt('hgold', '#ffbe10', .3, .1), mt('hleaf', '#58c41c', .5, .1)]
-        b.box((.515, 0, 3.15), (.05, .8, 1.7), n, b=.02); b.box((0, 0, 2.18), (1.06, 2.06, .34), n + 1, b=.05); b.box((.56, 0, 2.18), (.08, .4, .28), n + 2, b=.03)
-        for q in (-1, 1): b.box((.535, q * .6, 3.15), (.08, .22, 1.7), n + 1, b=.02)
-        b.lathe([(.02, 0), (.26, .2), (.02, .62)], n + 3, 8, c=(-.35, -.35, 5.25))
-    return person(name, '#22a81c', '#22a81c', '#8a4a10', hair='#a85410', extra=extra, shoe='#5a2c0c')
+def hero_(name, shock=False):
+    """the narrator, the same model as in the other acts"""
+    from climb import buddy; return buddy(name, shock)
 def scared_calm(name):
     def extra(b, ms):
         n = len(ms); ms.append(mt('cink2', '#1c0c04', .4))
