@@ -351,3 +351,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Colmena: un objeto que se lanza o se sujeta con la palma va **por delante** de ella (la moneda del alcalde), y un objeto largo (lanza, palo) no cruza nunca la cara de quien lo lleva.
 - Colmena: la mariquita de los planos cercanos es `cute_lady` en `life.py`: ojos con pupila, sonrisa, mofletes, antenas amarillas y manta azul, como en la referencia. `ladybug` de `assets.py` solo sirve de lejos.
 - Colmena: el render final se reparte entre varias sesiones por tramos que acaban en un cambio de plano. Los fotogramas de dos máquinas con la misma escena y los mismos ajustes son idénticos, así que se pueden mezclar.
+- Colmena: el ajuste de color puede cambiar un color plano (la mariquita roja salía naranja en el balcón). Comprobar siempre el MP4 acabado, no solo el PNG; los dos planos de la mariquita usan el mismo ajuste.
