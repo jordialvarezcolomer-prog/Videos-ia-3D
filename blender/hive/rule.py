@@ -168,7 +168,7 @@ def pose_wall(t):
     # two guards bring their spears across the door, hands on the shafts
     e = spring((t - 4.02) / .62, 1.55, 6.0) if t > 4.02 else 0; ant = .10 * sm((t - 3.80) / .16) * (1 - sm((t - 3.98) / .12)); knock = math.exp(-max(0, t - 4.32) * 7) * (t > 4.32); O_ = {}
     me = min(P, key=lambda o: abs(screen_u(cam, o) - .5)); G = sorted((o for o in P if o is not me), key=lambda o: screen_u(cam, o))
-    for nm, u0, u1, x in (('spear1', .315, .575, 27.0), ('spear2', .645, .425, 26.6)):
+    for nm, u0, u1, x in (('spear1', .315, .575, 26.25), ('spear2', .645, .425, 26.6)):
         sd = 1 if nm == 'spear1' else -1; k = e - ant; foot = onx(u0 + ((.12 if nm == 'spear1' else .88) - u0) * k, .755, x); tip = onx(u0 + (u1 - u0) * k, .365, x); d = tip - foot; o = O[nm]; o.location = foot; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); o.scale = (d.length,) * 3; O_[nm] = (foot, tip)
     for i, o in enumerate(G):
         R = rig(o); foot, tip = O_['spear1' if i == 0 else 'spear2']; tw = (-.22 if i == 0 else .22) * e; stay(R, t, o['b'], arms=False, twist=tw, lean=.05 * e, look=(.05, -tw * .5, 0)); m = Matrix.LocRotScale(o.location, Euler(o.rotation_euler), o.scale); inv = m.inverted(); ax = (tip - foot); L = ax.length; ax.normalize(); sc = o.scale[0]; bs = m @ Vector((.55, 0, 3.0)); q = min(max((bs - foot).dot(ax), .9 * sc), L * .6)
