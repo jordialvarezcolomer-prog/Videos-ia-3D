@@ -366,3 +366,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - El usuario rechazó las diez primeras ideas: *"no me convenze porque creo que no terminas de pillar estos giros de historia"*. El fallo: los giros solo revelaban el lugar (nevera, reloj, cama). Pasó un análisis del creador de referencia; el método está en `docs/GIROS.md` y se usa **siempre** antes de proponer ideas.
 - Mejor pocas ideas con giro, pista y final cerrados que muchas premisas sueltas.
 - Las ideas aún no publicadas no se escriben en el repositorio, porque es público.
+- El usuario quiere además ideas con *"la primera escena atractiva visualmente"*: pueblo sobre una criatura gigante en marcha, rutina absurda con minutos contados, presentación del narrador, amenaza anual y causa escondida en el propio pueblo que se arregla con un gesto. Fórmula en `docs/GIROS.md`.

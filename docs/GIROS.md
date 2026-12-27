@@ -43,3 +43,18 @@ Un mundo imposible contado como si fuera normal, roto por una pérdida, y resuel
 
 ## Giros que funcionan
 El enemigo quería otra cosa · el descartado salva a quien lo descartó · la excusa era la solución · el ausente dejó la llave · nosotros éramos lo observado · la norma causaba el daño.
+
+## Fórmula «primera imagen» (explicada por el usuario con un ejemplo)
+El gancho es la primera escena: **un pueblo entero sobre algo enorme y vivo que se mueve**, visto desde arriba, con colores limpios y mucho detalle. Tiene que apetecer mirarlo sin sonido.
+
+1. **Imagen**: el pueblo y la criatura enteros en el primer fotograma. Algo se mueve ya.
+2. **Misterio en una frase**: lleva 300 años en marcha y nadie sabe adónde va.
+3. **Paseo corto** por el pueblo.
+4. **Rutina absurda con un número**: cada vez que la criatura hace algo normal, ellos tienen X minutos para algo ridículo.
+5. **«My name is…»**: el narrador se presenta después de enseñar el mundo.
+6. **Problema que vuelve cada año** y se lleva un trozo del pueblo.
+7. **El narrador mira donde nadie ha mirado nunca.**
+8. **La causa la llevaban encima**: el atacante venía a por algo que ellos tenían sin saberlo.
+9. **Un solo gesto físico lo arregla** (cortar, soltar, abrir) y la amenaza se va.
+
+El giro se entiende **viéndolo**, sin explicación. No copiar la historia del ejemplo (tortuga, ballenas, red): se copia la fórmula.
