@@ -145,7 +145,7 @@ def pose_end(t):
         B.location = (2.0, 0, 0); q = t - 3.2; R = rig(M_); w = spring(q / .55, 1.4, 5.5); M_.rotation_euler = (0, 0, pi); fl = min(1, max(0, (q - .38) / .72)); ct = math.exp(-((q - 1.10) / .07) ** 2)
         stay(R, t, (-7.0, 0, 0), look=(.02 - .34 * sin(pi * fl) + .05 * ct, .10 * sin(q * 3), .06 * sin(q * 4)), twist=.10 * sin(q * 2.4), lean=-.05 + .03 * ct); M_.rotation_euler.z = pi
         R.ik('armL', (.42, 1.62, 2.42 + .03 * sin(q * 6)), pole=(-.35, 1, .1)); pt = Vector((1.35, -1.35, 2.75 + .35 * sm(q / .3) + .35 * math.exp(-((q - .36) / .08) ** 2) - .22 * ct)); R.ik('armR', pt, pole=(-.2, -1, -.6), foot=None)
-        c = prop('fxcoin', coin); c.hide_render = False; hp = loc(M_, pt + Vector((.15, 0, .45))); c.location = hp + V3(0, 0, 2.9 * 4 * fl * (1 - fl)); c.scale = (1.15,) * 3; c.rotation_mode = 'XYZ'; c.rotation_euler = (0, pi / 2 + 2 * pi * 4 * fl, .3)
+        c = prop('fxcoin', coin); c.hide_render = False; hp = loc(M_, pt + Vector((.80, 0, .16))); c.location = hp + V3(0, 0, 2.9 * 4 * fl * (1 - fl)); c.scale = (1.15,) * 3; c.rotation_mode = 'XYZ'; c.rotation_euler = (0, pi / 2 + 2 * pi * 4 * fl, .3)
         flock(cam, 'E2', t, [('yellow', .055, [(3.0, .02, .5, 11), (3.8, .14, .40, 12), (4.9, .10, .24, 13)])])
         sun(cam, 'rim', 2.6, '#ffe0a0', .5, .6); air(cam, 'E2', t, [('rays', '#ffe6b0', .22, 24), ('rays', '#fff0cc', .08, 9)]); drift(cam, 'E2', t, 22, ('#fff0c0', '#ffe28a'), .0040, (8, 22), .025, 6, glow=2.5)
     if s in ('E3', 'E4'):
