@@ -40,7 +40,7 @@ def fit(ref, my, ts, a=.9, b=.8):
     json.dump(G, open(GR, 'w'))
 WF = os.path.join(H, f'words_{PART}.json' if ROOM else 'words.json'); WORDS = json.load(open(WF)) if os.path.exists(WF) else []
 FONT = os.path.join(H, 'caption.ttf') # Outfit ExtraBold (OFL)
-CAPY = {'B3': .575, 'A2': .565}  # ladder close-up: the word goes in the gap between the two climbers, off the friend's face
+CAPY = {'B3': .575, 'A2': .565, 'F3': .635}  # the word goes in the gap: between the climbers, off the friend's face, over the narrator's head at the gate
 def caption(im, t):
     w = next((w for w in WORDS if w[1] <= t < w[2]), None)
     if not w: return im
