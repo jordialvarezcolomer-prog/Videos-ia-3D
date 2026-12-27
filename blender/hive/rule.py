@@ -169,7 +169,7 @@ def pose_wall(t):
     e = spring((t - 4.02) / .62, 1.55, 6.0) if t > 4.02 else 0; ant = .10 * sm((t - 3.80) / .16) * (1 - sm((t - 3.98) / .12)); knock = math.exp(-max(0, t - 4.32) * 7) * (t > 4.32); O_ = {}
     me = min(P, key=lambda o: abs(screen_u(cam, o) - .5)); G = sorted((o for o in P if o is not me), key=lambda o: screen_u(cam, o))
     for nm, u0, u1, x in (('spear1', .315, .575, 26.25), ('spear2', .645, .425, 26.6)):
-        sd = 1 if nm == 'spear1' else -1; k = e - ant; foot = onx(u0 + ((.12 if nm == 'spear1' else .88) - u0) * k, .755, x); tip = onx(u0 + (u1 - u0) * k, .365, x); d = tip - foot; o = O[nm]; o.location = foot; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); o.scale = (d.length,) * 3; O_[nm] = (foot, tip)
+        sd = 1 if nm == 'spear1' else -1; k = e - ant; foot = onx(u0 + ((.145 if nm == 'spear1' else .838) - u0) * k, .755, x); tip = onx(u0 + (u1 - u0) * k, .365, x); d = tip - foot; o = O[nm]; o.location = foot; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); o.scale = (d.length,) * 3; O_[nm] = (foot, tip)
     for i, o in enumerate(G):
         R = rig(o); foot, tip = O_['spear1' if i == 0 else 'spear2']; tw = (-.22 if i == 0 else .22) * e; stay(R, t, o['b'], arms=False, twist=tw, lean=.05 * e, look=(.05, -tw * .5, 0)); m = Matrix.LocRotScale(o.location, Euler(o.rotation_euler), o.scale); inv = m.inverted(); ax = (tip - foot); L = ax.length; ax.normalize(); sc = o.scale[0]
         # the hand on the door side never lets go; the other one swings over and joins it, so no hand ever jumps
@@ -220,13 +220,23 @@ def build_leaf():
     for o in list(bpy.data.objects):
         if 'cx' in o and o.parent is None:
             for q in [o] + list(o.children_recursive): q.hide_render = True
-    for nm, mk, u, v in (('f4_me', buddy, .285, .695), ('f4_friend', friend, .535, .70)):
+    for nm, mk, u, v in (('f4_me', buddy, .335, .695), ('f4_friend', friend, .548, .70)):
         P = mk(nm); wearing(P, 'F4'); r = P['root']; p = C.floor(u, v); r.location = p; r.scale = (C.tall(p, .138) / 5.45,) * 3; r.rotation_euler.z = atan2(p.y - cam.location.y, p.x - cam.location.x); mossback(P, len(nm))
     bm = mushmesh('bluem', simple('bluecap', '#22d8f4', .35, .6, 0, .08, .2, haze=False), random.Random(4))
     p = C.floor(.775, .735); o = place(bm, p, 1.0, C.tall(p, .135) / 2.0, name='f4_mush')
     b = M([mt('bw', '#18a0f0', .35, .3), mt('bk', '#101828', .5)])
     for q in (-1, 1): b.ball((0, q * .55, .12), (.34, .55, .05), 0, 12, 8); b.ball((-.42, q * .38, .06), (.24, .34, .05), 0, 10, 8)
     b.ball((-.1, 0, .1), (.55, .08, .08), 1, 10, 8); b.obj('f4_fly')
+
+def bark(o, p, R=.55):
+    """height of the branch under the feet, smoothed so that walking over the bark does not shake the body"""
+    g = bpy.data.objects['branch_path']; inv = g.matrix_world.inverted(); d = (inv.to_3x3() @ Vector((0, 0, -1))).normalized(); sc = o.scale[0]; h = o.rotation_euler.z if 'h' not in o else o['h']
+    fw = Vector((cos(h), sin(h), 0)); sd = Vector((-fw.y, fw.x, 0)); H = []; W = []
+    for i in range(-3, 4):
+        for j in (-1, 0, 1):
+            q = Vector((p[0], p[1], 0)) + fw * (i * .3 * R * 3) * sc + sd * (j * .5) * sc; ok, l, n, k = g.ray_cast(inv @ Vector((q.x, q.y, 8)), d)
+            if ok: w = math.exp(-(i / 1.6) ** 2); H.append((g.matrix_world @ l).z * w); W.append(w)
+    return sum(H) / sum(W) - .03 * sc if W else p[2]
 
 def pose_leaf(t):
     t0, t1 = span3('F4'); u = (t - t0) / (t1 - t0); O = bpy.data.objects; cam = C.setcam('B1'); m = cam.matrix_world.copy(); f = m.to_3x3() @ Vector((0, 0, -1))
@@ -242,9 +252,9 @@ def pose_leaf(t):
     for i, nm in enumerate(('f4_me', 'f4_friend')):
         o = O[nm]
         if 'b' not in o: o['b'] = list(o.location)
-        R = rig(o); sc = o.scale[0]; h = o.rotation_euler.z if 'h' not in o else o['h']; o['h'] = h; fw = Vector((cos(h), sin(h), 0)); path = lambda x, o=o, fw=fw, sc=sc, i=i: Vector(o['b']) - fw * (3.0 * sc) * (1 - cruise((x - 4.9) / (1.55 + .15 * i), .25))
-        if t < 6.45 + .15 * i: go(R, path, t, 4.8, look=(-.18, .25 * sin(t * 2 + i), 0))
-        else: stay(R, t, o['b'], look=(-.38 * sm((t - 6.5 - .15 * i) / .5), .55 * (-1 if i == 0 else 1) * sm((t - 7.05) / .35) * (1 - sm((t - 7.75) / .3)), .05))
+        R = rig(o); sc = o.scale[0]; h = o.rotation_euler.z if 'h' not in o else o['h']; o['h'] = h; fw = Vector((cos(h), sin(h), 0)); path = lambda x, o=o, fw=fw, sc=sc, i=i: Vector(o['b']) - fw * (3.0 * sc) * (1 - cruise((x - 4.9) / (1.55 + .15 * i), .25)); here = path(t); gz = bark(o, here)
+        if t < 6.45 + .15 * i: go(R, path, t, 4.8, z=gz, look=(-.18, .25 * sin(t * 2 + i), 0))
+        else: stay(R, t, (here.x, here.y, gz), look=(-.38 * sm((t - 6.5 - .15 * i) / .5), .55 * (-1 if i == 0 else 1) * sm((t - 7.05) / .35) * (1 - sm((t - 7.75) / .3)), .05))
         o.rotation_euler.z = h
         if i == 0: w = spring((t - 6.65) / .9, 1.4, 5.5); R.bend('armR', (-.15 - .2 * w, -2.35 * w, 0), .3, .1)
     m.translation = m.translation + f * 2.0 * ease(u); cam.matrix_world = m; bpy.context.view_layer.update()
