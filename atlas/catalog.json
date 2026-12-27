@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20",
+ "generated": "2026-12-27",
  "how": "Each entry points to the sheet (atlas/<sheet>.jpg) and the row/cell where the asset is drawn.",
  "entries": {
   "motions": {
@@ -1093,55 +1093,70 @@
     "col": 6,
     "el": -0.6
    },
-   "shot:push": {
+   "shot:dollyIn": {
     "sheet": "atlas/camera.jpg",
     "row": 3,
+    "desc": "Slow dolly-in: travels along the lens axis, subject centred and whole."
+   },
+   "shot:pullOut": {
+    "sheet": "atlas/camera.jpg",
+    "row": 4,
+    "desc": "Slow pull-out: back and slightly up, uncovers the surroundings."
+   },
+   "shot:pedestal": {
+    "sheet": "atlas/camera.jpg",
+    "row": 5,
+    "desc": "Rises or sinks looking 15–20° up: monumental height."
+   },
+   "shot:push": {
+    "sheet": "atlas/camera.jpg",
+    "row": 6,
     "desc": "Slow dolly-in (dominant reference move)."
    },
    "shot:pull": {
     "sheet": "atlas/camera.jpg",
-    "row": 4,
+    "row": 7,
     "desc": "Dolly-out revealing the set."
    },
    "shot:static": {
     "sheet": "atlas/camera.jpg",
-    "row": 5,
+    "row": 8,
     "desc": "Locked-off with a breath of handheld."
    },
    "shot:orbit": {
     "sheet": "atlas/camera.jpg",
-    "row": 6,
+    "row": 9,
     "desc": "Arc around the subject."
    },
    "shot:crane": {
     "sheet": "atlas/camera.jpg",
-    "row": 7,
+    "row": 10,
     "desc": "Camera rises/tilts down (reveal)."
    },
    "shot:truck": {
     "sheet": "atlas/camera.jpg",
-    "row": 8,
-    "desc": "Lateral slide parallel to the subject."
+    "row": 11,
+    "desc": "Lateral travelling: camera and target slide together (profile / 3/4 action)."
    },
    "shot:crashZoom": {
     "sheet": "atlas/camera.jpg",
-    "row": 9,
+    "row": 12,
     "desc": "Accelerating zoom into a detail, ends on a cut."
    },
    "shot:whip": {
     "sheet": "atlas/camera.jpg",
-    "row": 10,
+    "row": 13,
     "desc": "Fast whip-pan between subjects."
    },
    "shot:dutchPush": {
     "sheet": "atlas/camera.jpg",
-    "row": 11,
+    "row": 14,
     "desc": "Push with a slow dutch roll (tension)."
    },
    "shot:follow": {
     "sheet": "atlas/camera.jpg",
-    "row": 12,
-    "desc": "Tracks a moving subject with a critically damped lag."
+    "row": 15,
+    "desc": "Travels at the speed of the subject."
    }
   },
   "textures": {
@@ -1246,6 +1261,51 @@
     "sheet": "atlas/palette.jpg",
     "row": 4,
     "desc": "Cinematic exterior (high-budget Blender look): warm key sun with crisp 4K shadows, blue sky/brown bounce hemisphere, sky reflections (IBL), back rim light, exponential sky-blue haze for colossal depth."
+   },
+   "memeNight": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Meme Street at night: deep indigo sky with a pale moon, warm lamps, coloured neon, wet-looking asphalt glow, strong bloom."
+   },
+   "giantGold": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "The land of the sleeping giant: warm raking morning sun, very saturated blue sky fading to cream, aerial haze that grows with distance for scale."
+   },
+   "giantWinter": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "The same land under snow: low pale-gold sun, deep blue shadows, crisp cold sky."
+   },
+   "giantDusk": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Snowy evening: violet-blue sky, orange horizon, warm windows and lanterns glowing."
+   },
+   "gutWarm": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Inside the giant: warm coral half-light, lantern pools, soft red haze."
+   },
+   "ogreGold": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Giant valley at golden morning: warm low sun with long crisp shadows, deep blue sky, warm bounce, light aerial haze for scale."
+   },
+   "ogreWinter": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Cold bright winter morning: pale blue sky, low soft sun, blue snow shadows."
+   },
+   "champDay": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Championship day: high bright sun, crisp blue sky, long clean shadows, light haze, strong colour; stadium-poster look."
+   },
+   "memeDusk": {
+    "sheet": "atlas/palette.jpg",
+    "row": 4,
+    "desc": "Meme Street: late-afternoon gold, warm low sun with long soft shadows, saturated blue sky fading to peach, light haze, lamps and bulbs glowing (bloom)."
    },
    "goldenCity": {
     "sheet": "atlas/palette.jpg",

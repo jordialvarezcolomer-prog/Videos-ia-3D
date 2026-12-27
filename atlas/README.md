@@ -1,6 +1,6 @@
 # Atlas visual de la biblioteca
 
-> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-20.
+> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-27.
 
 El atlas existe para que la IA **vea** cada recurso antes de combinarlo. Antes de escribir o corregir un guion de beats:
 
@@ -348,16 +348,19 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 | `angle:high` | camera.jpg | fila 2, col 4 |  |
 | `angle:birdsEye` | camera.jpg | fila 2, col 5 |  |
 | `angle:wormsEye` | camera.jpg | fila 2, col 6 |  |
-| `shot:push` | camera.jpg | fila 3 | Slow dolly-in (dominant reference move). |
-| `shot:pull` | camera.jpg | fila 4 | Dolly-out revealing the set. |
-| `shot:static` | camera.jpg | fila 5 | Locked-off with a breath of handheld. |
-| `shot:orbit` | camera.jpg | fila 6 | Arc around the subject. |
-| `shot:crane` | camera.jpg | fila 7 | Camera rises/tilts down (reveal). |
-| `shot:truck` | camera.jpg | fila 8 | Lateral slide parallel to the subject. |
-| `shot:crashZoom` | camera.jpg | fila 9 | Accelerating zoom into a detail, ends on a cut. |
-| `shot:whip` | camera.jpg | fila 10 | Fast whip-pan between subjects. |
-| `shot:dutchPush` | camera.jpg | fila 11 | Push with a slow dutch roll (tension). |
-| `shot:follow` | camera.jpg | fila 12 | Tracks a moving subject with a critically damped lag. |
+| `shot:dollyIn` | camera.jpg | fila 3 | Slow dolly-in: travels along the lens axis, subject centred and whole. |
+| `shot:pullOut` | camera.jpg | fila 4 | Slow pull-out: back and slightly up, uncovers the surroundings. |
+| `shot:pedestal` | camera.jpg | fila 5 | Rises or sinks looking 15–20° up: monumental height. |
+| `shot:push` | camera.jpg | fila 6 | Slow dolly-in (dominant reference move). |
+| `shot:pull` | camera.jpg | fila 7 | Dolly-out revealing the set. |
+| `shot:static` | camera.jpg | fila 8 | Locked-off with a breath of handheld. |
+| `shot:orbit` | camera.jpg | fila 9 | Arc around the subject. |
+| `shot:crane` | camera.jpg | fila 10 | Camera rises/tilts down (reveal). |
+| `shot:truck` | camera.jpg | fila 11 | Lateral travelling: camera and target slide together (profile / 3/4 action). |
+| `shot:crashZoom` | camera.jpg | fila 12 | Accelerating zoom into a detail, ends on a cut. |
+| `shot:whip` | camera.jpg | fila 13 | Fast whip-pan between subjects. |
+| `shot:dutchPush` | camera.jpg | fila 14 | Push with a slow dutch roll (tension). |
+| `shot:follow` | camera.jpg | fila 15 | Travels at the speed of the subject. |
 
 ### textures
 
@@ -388,6 +391,15 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 |---|---|---|---|
 | `sunny` | palette.jpg | fila 4 | Outdoor midday (v1 meadow, v3 city), cinematic: warm key sun #fff5e4, sky-blue/earth bounce, rim light, sky re |
 | `brightDay` | palette.jpg | fila 4 | Cinematic exterior (high-budget Blender look): warm key sun with crisp 4K shadows, blue sky/brown bounce hemis |
+| `memeNight` | palette.jpg | fila 4 | Meme Street at night: deep indigo sky with a pale moon, warm lamps, coloured neon, wet-looking asphalt glow, s |
+| `giantGold` | palette.jpg | fila 4 | The land of the sleeping giant: warm raking morning sun, very saturated blue sky fading to cream, aerial haze  |
+| `giantWinter` | palette.jpg | fila 4 | The same land under snow: low pale-gold sun, deep blue shadows, crisp cold sky. |
+| `giantDusk` | palette.jpg | fila 4 | Snowy evening: violet-blue sky, orange horizon, warm windows and lanterns glowing. |
+| `gutWarm` | palette.jpg | fila 4 | Inside the giant: warm coral half-light, lantern pools, soft red haze. |
+| `ogreGold` | palette.jpg | fila 4 | Giant valley at golden morning: warm low sun with long crisp shadows, deep blue sky, warm bounce, light aerial |
+| `ogreWinter` | palette.jpg | fila 4 | Cold bright winter morning: pale blue sky, low soft sun, blue snow shadows. |
+| `champDay` | palette.jpg | fila 4 | Championship day: high bright sun, crisp blue sky, long clean shadows, light haze, strong colour; stadium-post |
+| `memeDusk` | palette.jpg | fila 4 | Meme Street: late-afternoon gold, warm low sun with long soft shadows, saturated blue sky fading to peach, lig |
 | `goldenCity` | palette.jpg | fila 4 | Golden hour over the field city: warm low sun #ffe4b5 (2.6) from a diagonal for long shadows, vivid sky/turf-g |
 | `cityDay` | palette.jpg | fila 4 | Sky City hook: brightDay with a thinner haze (density 0.0009) so a city 500 studs wide is still readable from  |
 | `celestial` | palette.jpg | fila 4 | Heavenly hook (Sky League v4): crisp noon sun, deep saturated blue sky fading to white at the horizon, a whisp |
