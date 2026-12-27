@@ -30,9 +30,34 @@ def hcam(s, u):
     dp = {'H1': (3.0, -.6, -.8), 'H2': (0, 0, 2.6), 'H6': (2.0, 0, -.3), 'H7': (1.5, -1.0, -1.0)}[s]
     aim(cam, (pos[0] + dp[0] * e, pos[1] + dp[1] * e, pos[2] + dp[2] * e), P, a, b, fov, 0); bpy.context.view_layer.update(); return cam
 
+def cute_lady(col, name):
+    """close-up ladybug: smooth shell with a seam, big eyes with pupils, a smile, pink cheeks, yellow antenna tips and a blue saddle blanket"""
+    from assets import wing, wingmat, facing
+    b = M([mt('ql' + name, col, .22, .05), mt('qlk', '#0c0a0c', .22), mt('qlw', '#fffaf0', .3, .25, 0), mt('qlp', '#ff6a78', .5, .15), mt('qly', '#ffc81c', .35, .12), mt('qlb', '#1f62d8', .7, .06), mt('qlb2', '#6ab4ff', .7, .08)])
+    top = lambda x, y, k=1.0: .1 + .72 * k * math.sqrt(max(0, 1 - (x / (1.15 * k)) ** 2 - (y / (.85 * k)) ** 2))
+    b.ball((0, 0, .1), (1.15, .85, .72), 0, 56, 26, 0, 90); b.ball((0, 0, .1), (1.17, .87, .42), 1, 56, 14, -90, 0)
+    b.tube([(x, 0, top(x, 0) + .004) for x in np.linspace(-1.1, .9, 30)], .018, 1, 6)
+    for x, y in ((.55, .35), (.0, .58), (-.55, .38), (.55, -.35), (.0, -.58), (-.55, -.38), (-.92, .16), (-.92, -.16)):
+        z = top(x, y); X = b.X; b.X = X @ facing((x, y, z), (x / 1.32, y / .72, (z - .1) / .52)); b.ball((0, 0, 0), (.035, .17, .17), 1, 32, 12); b.X = X
+    b.ball((1.15, 0, .15), (.42, .46, .4), 1, 40, 24)
+    def on(az, el, k=1.0):                                          # a point of the head and the way it faces
+        d = Vector((cos(el) * cos(az), cos(el) * sin(az), sin(el))); return Vector((1.15 + .42 * d.x * k, .46 * d.y * k, .15 + .4 * d.z * k)), d
+    def stick(az, el, r, m, k=1.0, dy=0, dz=0): p, d = on(az, el, k); X = b.X; b.X = X @ facing(p, d); b.ball((0, dy, dz), r, m, 28, 18); b.X = X
+    for q in (-1, 1):
+        az = q * .56; stick(az, .36, (.075, .150, .175), 2); stick(az, .36, (.040, .090, .110), 1, 1.13, -q * .022, -.012); stick(az, .36, (.020, .034, .040), 2, 1.215, -q * .022 + .028, .034)
+        stick(q * .72, -.14, (.035, .075, .055), 3, .99)
+        b.tube([(1.28, q * .14, .48), (1.42, q * .20, .74), (1.60, q * .25, .88)], .024, 1, 8); b.ball((1.62, q * .255, .90), .07, 4, 20, 14)
+        for x in (.55, 0, -.55): b.tube([(x, q * .6, -.05), (x + .05, q * .85, -.3), (x, q * .8, -.62)], .045, 1, 10)
+    b.tube([on(a, -.22 - .13 * cos(a / .36 * pi / 2), 1.02)[0] for a in np.linspace(-.36, .36, 13)], .017, 2, 6)
+    # the blanket follows the shell
+    for m, x0, x1, k, h in ((6, -.80, .52, .47, 1.035), (5, -.75, .47, .42, 1.05)):
+        ys = np.linspace(-k, k, 15); b.grid([[(x, y, top(x, y, h)) for y in ys] for x in np.linspace(x0, x1, 15)], m)
+    o = b.obj('ladybug_' + name); W = []
+    for q in (-1, 1): g = M([wingmat()]); wing(g, 0, 1.7, .5); p = g.obj('lw'); p.parent = o; p.location = (-.35, q * .25, .85); W.append((p, q, -.5))
+    return o, W
+
 def lady_with_riders(name, tag):
-    o, W = ladybug('#e01810', '#1f9a3a', name); bm = bmesh.new(); bm.from_mesh(o.data)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in (2, 3, 4)], context='FACES'); bm.to_mesh(o.data); bm.free()
+    o, W = cute_lady('#d80a10', name)
     for i, (mk, x) in enumerate(((buddy, .28), (friend, -.5))):
         P = mk(tag + 'r%d' % i); r = P['root']; r.parent = o; s = .23; r.location = (x, 0, .84 - 2.0 * s); r.scale = (s,) * 3
         wearing(P, tag)
@@ -143,7 +168,7 @@ def pose_side2(t):
         for p_ in (c for c in o.children if c.name.startswith('lw')):
             sg = 1 if p_.location.y > 0 else -1; p_.rotation_euler = (0, 0, 0); p_.matrix_basis = Matrix.Translation(p_.location) @ Matrix.Rotation(sg * (.55 + flap * (.1 if s == 'H6' else .5)), 4, 'X') @ Matrix.Rotation(sg * 1.9, 4, 'Z')
         if s == 'H6':
-            d = cam.location - o.location; j = sm((t - 11.55) / .35) * (1 - sm((t - 11.95) / .2)); o.rotation_euler = (.03 * sin(t * 2.3), .035 * sin(t * 3) + .10 * j, atan2(d.y, d.x) - .65 + .05 * sin(t * 1.4)); o.location.z = o['z'] + .06 * sin(t * 4) - .30 * j
+            d = cam.location - o.location; j = sm((t - 11.55) / .35) * (1 - sm((t - 11.92) / .27)); o.rotation_euler = (.03 * sin(t * 2.3), .035 * sin(t * 3) + .10 * j, atan2(d.y, d.x) - .65 + .05 * sin(t * 1.4)); o.location.z = o['z'] + .06 * sin(t * 4) - .30 * j
             flock(cam, 'H6', t, [('orange', .060, [(10.2, 1.1, .50, 18), (11, .88, .40, 19), (11.7, .66, .30, 21), (12.4, .4, .2, 23)]), ('blue', .045, [(10.2, .05, .28, 24), (11.2, .26, .36, 24), (12.4, .10, .52, 22)])])
         else:
             e = cruise(u, .3); p = Vector(at(cam, *spline([(0, .30, .72, 28), (.35, .42, .67, 24), (.7, .50, .55, 22), (1, .57, .50, 21)], e))); o.location = p + Vector((0, 0, .16 * sin(t * 6)))
