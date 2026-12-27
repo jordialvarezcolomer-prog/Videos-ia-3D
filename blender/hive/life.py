@@ -178,10 +178,9 @@ def pose_night(t):
     aim(cam, (mix(-8.4, -10.6, cruise(u, .3)), SY + mix(.8, -.3, ease(u)), 4.6), (12, SY, 5.2), .5, .50, 54, 0); bpy.context.view_layer.update()
     A, B = rig('nn_me'), rig('nn_bee'); go(A, lambda x: Vector((9.8 - 2.3 * (x - 7.4), SY + 2.2 + .1 * sin(x), .02)), t, 6.5, look=(-.12 - .15 * sm((t - 8.2) / .5), .45 * sin((t - 7.4) * 1.5), 0)); B.root.scale = (.86,) * 3
     go(B, lambda x: Vector((9.2 - 2.3 * (x - 7.4), SY - 2.1 + .08 * sin(x * 1.4), .02)), t, 6.5, look=(-.10, .5 * sm((t - 8.6) / .4) - .3, 0)); w = sm((t - 8.7) / .35) * (1 - sm((t - 9.9) / .3)); B.bend('armL', (.15 + .3 * w, .1 - 2.2 * w, 0), .4 + .1 * w, .1)      # points at the caps
-    for i in range(4):
-        r = O['u_p%d' % i]
-        if 'x0' not in r: r['x0'] = r.location.x; r['y0'] = r.location.y
-        d = -1 if i % 2 else 1; go(rig(r), lambda x, r=r, d=d, i=i: Vector((r['x0'] + d * 1.7 * (x - 8.8), r['y0'] + (.9 if d > 0 else -.6), .02)), t, 6.5)
+    for i in range(4):                                      # only one strolls behind, in the clear lane between the two: the caps hide the heads of the others
+        r = O['u_p%d' % i]; [setattr(q, 'hide_render', i != 1) for q in [r] + list(r.children_recursive) if not q.name.startswith('u_held')]
+    r = O['u_p1']; r.scale = (.92,) * 3; go(rig(r), lambda x: Vector((20.2 - 1.75 * (x - 7.4), SY + .12 + .06 * sin(x), .02)), t, 6.5, look=(-.04, .22 * sin(t * 1.6), 0))
     sun(cam, 'rim', .9, '#78b4ff', .5, .8); air(cam, 'H5', t, [('haze', '#2c7cc0', .30, 40), ('haze', '#4a50c8', .16, 28), ('rays', '#58b8ff', .30, 34), ('rays', '#a0d8ff', .08, 12)])
     flock(cam, 'H5', t, [('blue', .050, [(7.2, .1, .40, 15), (8.2, .28, .32, 16), (9.2, .46, .36, 18), (10.5, .7, .24, 20)]), ('violet', .045, [(7.2, 1.0, .5, 16), (8.4, .80, .42, 17), (9.6, .66, .30, 19), (10.5, .5, .2, 20)])])
 
