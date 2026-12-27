@@ -361,3 +361,8 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - La colmena v3 es el listón de calidad: un vídeo nuevo no se entrega si queda por debajo.
 - Guardar siempre la versión acabada **sin subtítulos** (`CLEAN=1` en `finish.py`).
 - Los planos acabados de la colmena, sin subtítulos ni sonido, están en dos páginas privadas de artefactos del usuario: «Colmena: planos limpios, actos 1 a 4» y «… actos 5 a 8» (con `sha256.txt`). Se encuentran con `list_artifacts`; con ellas se vuelve a montar el vídeo sin renderizar.
+
+## Ideas y giros de historia (2026-12-27)
+- El usuario rechazó las diez primeras ideas: *"no me convenze porque creo que no terminas de pillar estos giros de historia"*. El fallo: los giros solo revelaban el lugar (nevera, reloj, cama). Pasó un análisis del creador de referencia; el método está en `docs/GIROS.md` y se usa **siempre** antes de proponer ideas.
+- Mejor pocas ideas con giro, pista y final cerrados que muchas premisas sueltas.
+- Las ideas aún no publicadas no se escriben en el repositorio, porque es público.

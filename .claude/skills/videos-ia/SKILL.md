@@ -4,6 +4,7 @@ description: "Videos IA — convierte cualquier idea (de cualquier tema: fútbol
 ---
 
 > **¿Máxima calidad o una narración nueva?** Usa la skill `video-blender` (Blender, calidad de la colmena). Esta es para vídeos rápidos en Three.js.
+> **¿Hay que inventar la historia?** Lee `docs/GIROS.md`.
 
 
 # Videos IA

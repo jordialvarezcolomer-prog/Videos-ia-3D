@@ -26,8 +26,9 @@ blender/studio/farm.sh setup
 ```
 
 ### 1. Idea → guion
+- **Lee `docs/GIROS.md` antes de proponer ninguna idea.** Se diseña primero el giro (qué significaba de verdad la regla) y la pista que lo prepara; después, el resto hacia atrás. Revelar «dónde están» no es un giro.
 - Propón la historia en 8 actos cortos: mundo asombroso → vida diaria → una regla → la regla se rompe → descubrimiento → peligro → solución → remate con gracia.
-- Empieza por «In this town, …». Frases de 4 a 9 palabras. De 170 a 210 palabras dan de 65 a 80 s; máximo 1:30.
+- Empieza por «In this town, …». Frases de 4 a 9 palabras. De 170 a 240 palabras dan de 65 a 90 s; máximo 1:30.
 - Entrega al usuario una tabla con el texto en inglés y su significado en español (modelo: `narracion-colmena.md`).
 - Decide con él los decorados. Reutiliza lo que ya existe (tabla de decorados de la guía).
 
