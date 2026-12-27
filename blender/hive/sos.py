@@ -182,9 +182,14 @@ def pose_sos(t):
         aim(cam, L3((-6.0, SY, 4.3), (-3.6, SY, 4.3), u), (12, SY, 3.9), .5, .56, 56, 0)
         for i, n in enumerate(('u_hero', 'u_friend', 'u_p0', 'u_p1', 'u_p2', 'u_p3')):
             r = O[n]; p0 = base(r); v = 2.5 + .12 * (i % 3); R = rig(r); go(R, lambda x: p0 + Vector((-v * x + 0.0, .10 * sin(x * 1.4 + i), .02)), t, -1.6, arms=False, look=(-.04, (-.30 if i == 0 else .34) * sm((t - .5) / .4) * (1 - sm((t - 1.35) / .35)) if i < 2 else 0, 0))
-            for k, q in (('armL', 1), ('armR', -1)): R.ik(k, (.42, q * .86, 5.55), pole=(-.15, q, -.25), maxs=1.35)
+            for k, q in (('armL', 1), ('armR', -1)): R.ik(k, (.40, q * .80, 5.86), pole=(-.15, q, -.25), maxs=1.45)
             for c in r.children:                                    # the cap rides on both hands and lags a little
-                if c.name.startswith('u_held'): c.location = (.42, 0, 5.32); c.rotation_euler = (.05 * sin(t * 6.4 + i), .05 * sin(t * 12.8 + i * 1.3), 0)
+                if c.name.startswith('u_held'): c.scale = ((1.78, 1.66)[i] if i < 2 else 1.4,) * 3; c.location = (.34, 0, 5.40); c.rotation_euler = (.05 * sin(t * 6.4 + i), .05 * sin(t * 12.8 + i * 1.3), 0)
+        me = O['u_flags'].data                                      # the nearest bunting would cross the big caps they carry: lifted out of frame
+        if 'up' not in me:
+            me['up'] = 1
+            for v in me.vertices:
+                if abs((O['u_flags'].matrix_world @ v.co).x - 8) < .3: v.co.z += 9
         sun(cam, 'rim', 1.0, '#78c8ff', .5, .8); air(cam, 'G1', t, [('haze', '#1c8ca0', .26, 40), ('haze', '#5a50d0', .12, 26), ('rays', '#60d8ff', .30, 34), ('rays', '#b0e8ff', .07, 11)]); drift(cam, 'G1', t, 40, ('#ffe08a', '#7af0ff', '#ff9ae0'), .0040, (6, 30), -.05, 3, glow=5.0)
         flock(cam, 'G1', t, [('blue', .050, [(-.3, .02, .34, 14), (.7, .20, .26, 15), (2.0, .40, .16, 18)]), ('violet', .045, [(-.3, 1.0, .42, 16), (.9, .84, .30, 17), (2.0, .62, .18, 20)])])
     men = [O['p_man%d' % i] for i in range(10)]
