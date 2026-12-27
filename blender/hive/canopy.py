@@ -263,8 +263,25 @@ def pose_canopy(t):
     if s == 'A2': flock(cam, s, t, [('yellow', .045, [(2.3, .2, .6, 34), (3.2, .3, .5, 34), (3.8, .25, .42, 32), (4.5, -.15, .15, 22)]), ('blue', .045, [(2.3, .42, .44, 38), (3.6, .36, .52, 36), (4.2, .3, .4, 34), (4.7, -.1, .3, 24)])])
     if s == 'A5': flock(cam, s, t, [('violet', .040, [(9.5, 1.1, .45, 40), (10.6, .8, .42, 40), (12.0, .55, .34, 42)]), ('orange', .036, [(9.5, .3, .3, 44), (12.0, .12, .4, 40)])])
 
+def shocked_twins(t, O):
+    """same clothes, frightened face: they take over the instant the steel lands in A2 (built here, so the cached scene stays valid)"""
+    import motion
+    if 'a2xh' not in O:
+        def extra(b, ms):
+            n = len(ms); ms += [mt('cwhite', '#ffffff', .4, .2, 0), mt('cink', '#1c0c04', .4), mt('cink2', '#1c0c04', .4)]
+            for q in (-1, 1):
+                b.ball((.555, q * .24, 4.68), (.03, .15, .18), n, 12, 10); b.ball((.585, q * .23, 4.67), (.025, .055, .07), n + 1, 10, 8); b.tube([(.57, q * .1, 5.0), (.57, q * .34, 4.92)], .028, n + 1, 5)
+                b.tube([(0, q * .3, 5.2), (.1, q * .55, 6.1)], .05, n + 2, 6); b.ball((.1, q * .57, 6.18), .18, 0, 10, 8)
+            b.ball((.56, 0, 4.3), (.04, .13, .15), n + 1, 12, 10)
+        for nm, P in (('h', hero_('a2xh', True)), ('n', person('a2xn', '#f0485c', '#f0485c', '#2a1420', hair='#4a2a12', extra=extra, face=False))):
+            c, r = O['a2' + nm], P['root']; r.scale = c.scale; r.location = c.location; r['cut'] = 'A2'; r['b'] = list(c['b'] if 'b' in c else c.location); r['h'] = c['h'] if 'h' in c else c.rotation_euler.z
+            motion.RIGS[r.as_pointer()] = motion.Rig(r, motion.rig(c).seed)
+        bpy.context.view_layer.update()
+    for nm in 'hn': on = t >= 4.12 + .05 * (nm == 'n'); show(O['a2x' + nm], on); show(O['a2' + nm], not on)
+
 def act_people(s, t, ti, O):
     """everyone acts: calm chat, the look up, the leap back, panic, bracing behind the shields, being thrown"""
+    if s == 'A2': shocked_twins(t, O)
     P = [o for o in O if o.get('cut') == s and o.type == 'EMPTY' and not o.name.endswith('_blades') and o.parent is None and any(c.name.split('.')[0].endswith('armL') for c in o.children)]
     for o in P:
         if 'b' not in o: o['b'] = list(o.location); o['h'] = o.rotation_euler.z
