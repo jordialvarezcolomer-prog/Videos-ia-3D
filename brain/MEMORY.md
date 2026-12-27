@@ -372,3 +372,5 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - «No se integran muy bien, es como artificial»: el pueblo no puede ir puesto encima como un sombrero. **El propio cuerpo tiene que ser el pueblo** (como las placas del caparazón de la tortuga de referencia).
 - Colores de animal real. El lila en un animal natural no le convence.
 - Transición sin corte: piel, musgo o arena, hierba y casa en una misma superficie. Las casas se excavan, brotan o usan una parte del animal como tejado, rama o bosque.
+- El pueblo ocupa **todo** el lomo y repite la silueta del animal; nunca una mancha redonda con piel vacía alrededor.
+- La ciudad se ve **ordenada desde arriba**, como el Eixample de Barcelona: manzanas iguales con esquinas cortadas y jardín interior, tejado continuo del mismo color, avenidas rectas, simetría y una plaza central.
