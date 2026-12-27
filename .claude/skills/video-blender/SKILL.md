@@ -78,7 +78,7 @@ blender/studio/farm.sh final mi_episodio 0 600
 1. Haz commit y push de todo el código del episodio, más `plan.json` copiado dentro del repo (solo texto y tiempos).
 2. Crea cada sesión con el repositorio en la rama de trabajo y un encargo completo: `farm.sh setup`, copiar el plan a `renders/<episodio>/`, `build`, `final` con su tramo (siempre planos enteros, acabados en un corte), `status`, y qué devolver.
 3. Las máquinas dan la misma imagen píxel a píxel, así que los tramos se pueden mezclar.
-4. Devuelven MP4 **sin subtítulos** (`-crf 12`, partes de menos de 30 MB) en una página privada de artefactos, con sha256 de cada archivo. Aquí se bajan con `read_file` y `paths: [archivo, archivo.gz.part1]`, luego `part2`…; se juntan con `cat … | gunzip` y se comprueba el sha256.
+4. Devuelven MP4 **sin subtítulos** (`-crf 12`, partes de menos de 30 MB) en una página privada de artefactos, con sha256 de cada archivo. Límites: 64 MB por subida y 256 MB por página; los archivos no pueden ser enlaces duros. Aquí se bajan con `read_file` y `paths: [archivo, archivo.gz.part1]`, luego `part2`…; se juntan con `cat … | gunzip` y se comprueba el sha256.
 5. Que **conserven los PNG** hasta que el usuario dé el vídeo por bueno.
 6. Los contenedores se reinician: `seq` se salta lo hecho; borra los fotogramas a medias con `status`.
 

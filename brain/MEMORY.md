@@ -360,3 +360,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - **Orden de trabajo para el próximo vídeo**: idea → guion → **el usuario puede mandar la narración antes de renderizar nada** → cortes con sus palabras → escenas → prueba de movimiento → render final (*"tambien usando 3 sesiones si quieres"*) → mezcla y entrega.
 - La colmena v3 es el listón de calidad: un vídeo nuevo no se entrega si queda por debajo.
 - Guardar siempre la versión acabada **sin subtítulos** (`CLEAN=1` en `finish.py`).
+- Los planos acabados de la colmena, sin subtítulos ni sonido, están en dos páginas privadas de artefactos del usuario: «Colmena: planos limpios, actos 1 a 4» y «… actos 5 a 8» (con `sha256.txt`). Se encuentran con `list_artifacts`; con ellas se vuelve a montar el vídeo sin renderizar.
