@@ -29,6 +29,10 @@ import { Track } from '../core/curves.js';
 import { Character } from '../rig/Character.js';
 import { Animator } from '../anim/Animator.js';
 import { CameraRig, lensFov, lensScale } from '../camera/CameraRig.js';
+import { planMoves } from '../camera/moves.js';
+import { scoutShots } from '../camera/scout.js';
+import { QUALITY } from '../core/quality.js';
+import { readableYaw } from '../scene/props_solid.js';
 import { Captions } from '../fx/Captions.js';
 import { Particles } from '../fx/Particles.js';
 import { CHARACTERS } from '../library/characters.js';
@@ -56,9 +60,11 @@ export class Director {
   load(script, { legacy = this.legacy } = {}) {
     this.legacy = legacy;
     this.script = script;
+    // sharp picture + balanced camera for everything, except scenes that ask for the older look; "In this town" (itt_*) stays as delivered
+    QUALITY.classic = script.quality === 'classic' || (script.quality === undefined && /^itt_/.test(script.id || ''));
     const S = this.stage.scene;
-    if (this.world) S.remove(this.world);
-    if (this.particles) S.remove(this.particles.scene);
+    if (this.world) { S.remove(this.world); this._free(this.world); }
+    if (this.particles) { S.remove(this.particles.scene); if (this.particles.scene !== S) this._free(this.particles.scene); }
     this.world = new THREE.Group();
     S.add(this.world);
     this.stage._occ = null; // new set → re-collect occluders
@@ -69,7 +75,56 @@ export class Director {
     this.stage.setLighting(script.lighting || this.env.lighting);
     this.stage.setShadow?.(this.env.shadow || {});
     this.stage.setPost?.(this.env.post || null);
-    { const sc = this.stage.sun.shadow.camera, e = this.env.shadowExtent || 40; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.far = e * 5 + 120; sc.updateProjectionMatrix(); const ms = e > 100 ? 4096 : 2048, sh = this.stage.sun.shadow; if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); sh.map?.dispose(); sh.map = null; } }
+    if (QUALITY.classic) { const sc = this.stage.sun.shadow.camera, e = this.env.shadowExtent || 40; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.far = e * 5 + 120; sc.updateProjectionMatrix(); const ms = e > 100 ? 4096 : 2048, sh = this.stage.sun.shadow; if (sh.mapSize.x !== ms) { sh.mapSize.set(ms, ms); sh.map?.dispose(); sh.map = null; } }
+    this._buildCast(script); this._buildProps(script);
+    this.ropes = (script.ropes || []).map((r) => {
+      const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: r.color ?? 0xd9c9a3, roughness: 0.85 }));
+      m.castShadow = true; m.frustumCulled = false; this.world.add(m);
+      return { ...r, mesh: m };
+    });
+    this.particles = new Particles(S);
+    for (const [kind, opts] of script.fx || []) this.particles[kind](this._resolveOpts(opts || {}));
+    this.actions = (script.actions || []).slice().sort((a, b) => a[0] - b[0]);
+    this.shots = (script.shots || []).slice().sort((a, b) => a.t - b.t);
+    this.balanced = !QUALITY.classic && !script.inspect;   // inspect: fixed camera for reference sheets (atlas), never for a video
+    if (this.balanced) this.shots = planMoves(this.shots, script.duration ?? Infinity);   // five moves, 1–1.5 s each, never the same twice in a row
+    this.rig.minY = (this.env.ground || 0) + 0.6; this.rig.bounds = this.env.cameraBounds || null;
+    if (this.balanced) scoutShots(this, script);   // faces visible, nobody in front of the lens, heads inside the picture
+    this.stage._shadowKey = this.stage._losKey = null;
+    this.stage.sharpen(this.world); this.stage.sharpen(this.particles.scene);
+    this.captions.setStyle(script.captionStyle);
+    this.captions.set(script.captions || []);
+    this.time = 0; this._ai = 0; this._si = -1;
+    this._acc = 0;
+    this._applyDue();
+    this._cutIfDue();
+    // words lying on the ground read upright from the opening camera (never upside down or mirrored); an explicit `ry` is only corrected if reversed
+    this.world.updateMatrixWorld(true);
+    this.world.traverse((o) => {
+      if (!o.userData.readable || QUALITY.classic) return;
+      const yaw = readableYaw(o.getWorldPosition(new THREE.Vector3()), this.stage.camera.position), up = new THREE.Euler().setFromQuaternion(o.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y, off = Math.atan2(Math.sin(yaw - up), Math.cos(yaw - up));
+      const own = Object.values(script.props || {})[Object.values(this.props).indexOf(o)];
+      if (own && own.ry === undefined) o.rotation.y += off; else if (Math.abs(off) > Math.PI / 2) o.rotation.y += Math.PI;
+    });
+    // pose everything that animates itself before the very first frame (a set piece placed by its own tick must not flash at the origin)
+    this.env.update?.(0);
+    for (const k in this.props) this.props[k].userData.tick?.(0);
+    this.particles.update(0);
+    if (this.ropes.length) this._updateRopes();
+    for (const r of this.recorders) r.reset?.();
+    return this;
+  }
+
+  /** gives back the graphics memory of a scene that is no longer shown (shared textures are simply uploaded again when reused) */
+  _free(root) {
+    root.traverse((o) => {
+      o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose();
+      for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) { for (const v of Object.values(m)) if (v?.isTexture && !v.isRenderTargetTexture) v.dispose(); m.dispose(); }
+    });
+  }
+
+  _buildCast(script) {
+    const legacy = this.legacy;
     this.cast = {};
     this.anim = {};
     let seed = 1;
@@ -93,6 +148,9 @@ export class Director {
       if (c.hidden) ch.root.visible = false;                 // enters later with [t, who, 'show']
       this.cast[key] = ch; this.anim[key] = a;
     }
+  }
+
+  _buildProps(script) {
     this.props = {}; this._propMotion = {}; this._ride = {};
     for (const [key, d] of Object.entries(script.props || {})) {
       if (typeof PROPS[d.type] !== 'function') throw new Error(`Unknown prop "${d.type}"`);
@@ -111,28 +169,6 @@ export class Director {
       }
       this.world.add(o); this.props[key] = o;
     }
-    this.ropes = (script.ropes || []).map((r) => {
-      const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: r.color ?? 0xd9c9a3, roughness: 0.85 }));
-      m.castShadow = true; m.frustumCulled = false; this.world.add(m);
-      return { ...r, mesh: m };
-    });
-    this.particles = new Particles(S);
-    for (const [kind, opts] of script.fx || []) this.particles[kind](this._resolveOpts(opts || {}));
-    this.actions = (script.actions || []).slice().sort((a, b) => a[0] - b[0]);
-    this.shots = (script.shots || []).slice().sort((a, b) => a.t - b.t);
-    this.captions.setStyle(script.captionStyle);
-    this.captions.set(script.captions || []);
-    this.time = 0; this._ai = 0; this._si = -1;
-    this._acc = 0;
-    this._applyDue();
-    this._cutIfDue();
-    // pose everything that animates itself before the very first frame (a set piece placed by its own tick must not flash at the origin)
-    this.env.update?.(0);
-    for (const k in this.props) this.props[k].userData.tick?.(0);
-    this.particles.update(0);
-    if (this.ropes.length) this._updateRopes();
-    for (const r of this.recorders) r.reset?.();
-    return this;
   }
 
   /** Attach a prop to a body slot: handR/handL (palm), footR/footL (sole), head (top), back. */
@@ -224,7 +260,7 @@ export class Director {
   }
 
   _sceneVerb(verb, args) {
-    if (verb === 'fx') this.particles[args[0]]({ ...this._resolveOpts(args[1] || {}), start: this.time });
+    if (verb === 'fx') { this.particles[args[0]]({ ...this._resolveOpts(args[1] || {}), start: this.time }); this.stage.sharpen(this.particles.scene); }
     else if (verb === 'call') args[0](this);
     else if (verb === 'lighting') this.stage.setLighting(args[0]);
     else if (verb === 'propShow') this.props[args[0]].visible = args[1] !== false;
@@ -266,33 +302,38 @@ export class Director {
     };
   }
 
+  /** full camera spec of shot i, with the cast (or the scout's stand-ins) where it is now */
+  _shotSpec(i, cast = this.cast) {
+    if (!this.shots[i]) return null;
+    const s = { ...this.shots[i] };
+    if (s.fov === undefined) s.fov = lensFov(this.env.lens, s.framing); // exteriors: epic wide lens
+    const subject = typeof s.subject === 'string' ? (cast[s.subject] || (this.props?.[s.subject] && { pos: this.props[s.subject].position.clone(), height: 1.2 })) : s.subject;
+    const pair = s.between ? s.between.map((k) => cast[k]) : null;
+    let subj = subject;
+    let fit = {};
+    if (pair) { // two-shot: centroid, and distance chosen so BOTH fit the 9:16 width
+      const a = pair[0].root.position, b = pair[1].root.position;
+      const p = a.clone().add(b).multiplyScalar(0.5);
+      subj = { pos: p, height: 5.4 };
+      const az = s.az || 0, side = new THREE.Vector3(Math.cos(az), 0, -Math.sin(az));
+      const span = Math.abs(b.clone().sub(a).dot(side)) + 3.6; // projected separation + body widths
+      const vfov = THREE.MathUtils.degToRad(s.fov || 40);
+      const needH = span / this.stage.camera.aspect;
+      if (s.dist === undefined) fit.dist = Math.max(needH, 6) / 2 / Math.tan(vfov / 2);
+    }
+    const V = (st) => st && { pos: new THREE.Vector3(...st.pos), target: new THREE.Vector3(...st.target), fov: st.fov ?? s.fov, roll: st.roll || 0 };   // explicit camera moves: from/to = {pos:[x,y,z], target:[x,y,z]}
+    if (s.from && Array.isArray(s.from.pos)) { s.from = V(s.from); s.to = V(s.to); }
+    this.rig.minY = (this.env.ground || 0) + 0.6;
+    this.rig.bounds = this.env.cameraBounds || null;
+    s.distScale = s.distScale ?? lensScale(this.env.lens); // epic exteriors: camera pulled back, nothing cut by the edges
+    if (this.balanced) { s.balanced = true; delete s.duration; }
+    return { ...s, ...fit, subject: subj, duration: s.duration ?? ((this.shots[i + 1]?.t ?? this.script.duration) - s.t) };
+  }
+
   _cutIfDue() {
     let changed = false;
     while (this._si + 1 < this.shots.length && this.shots[this._si + 1].t <= this.time + 1e-9) { this._si++; changed = true; }
-    if (changed) {
-      const s = { ...this.shots[this._si] };
-      if (s.fov === undefined) s.fov = lensFov(this.env.lens, s.framing); // exteriors: epic wide lens
-      const subject = typeof s.subject === 'string' ? (this.cast[s.subject] || (this.props[s.subject] && { pos: this.props[s.subject].position.clone(), height: 1.2 })) : s.subject;
-      const pair = s.between ? s.between.map((k) => this.cast[k]) : null;
-      let subj = subject;
-      let fit = {};
-      if (pair) { // two-shot: centroid, and distance chosen so BOTH fit the 9:16 width
-        const a = pair[0].root.position, b = pair[1].root.position;
-        const p = a.clone().add(b).multiplyScalar(0.5);
-        subj = { pos: p, height: 5.4 };
-        const az = s.az || 0, side = new THREE.Vector3(Math.cos(az), 0, -Math.sin(az));
-        const span = Math.abs(b.clone().sub(a).dot(side)) + 3.6; // projected separation + body widths
-        const vfov = THREE.MathUtils.degToRad(s.fov || 40);
-        const needH = span / this.stage.camera.aspect;
-        if (s.dist === undefined) fit.dist = Math.max(needH, 6) / 2 / Math.tan(vfov / 2);
-      }
-      const V = (st) => st && { pos: new THREE.Vector3(...st.pos), target: new THREE.Vector3(...st.target), fov: st.fov ?? s.fov, roll: st.roll || 0 };   // explicit camera moves: from/to = {pos:[x,y,z], target:[x,y,z]}
-      if (s.from && Array.isArray(s.from.pos)) { s.from = V(s.from); s.to = V(s.to); }
-      this.rig.minY = (this.env.ground || 0) + 0.6;
-      this.rig.bounds = this.env.cameraBounds || null;
-      s.distScale = s.distScale ?? lensScale(this.env.lens); // epic exteriors: camera pulled back, nothing cut by the edges
-      this.rig.cut({ ...s, ...fit, subject: subj, duration: s.duration ?? ((this.shots[this._si + 1]?.t ?? this.script.duration) - s.t) });
-    }
+    if (changed) this.rig.cut(this._shotSpec(this._si));
   }
 
   /** Advance simulation by dt seconds (sub-stepped at SIM_HZ). */
@@ -338,6 +379,7 @@ export class Director {
       if (!this.cast[k].root.visible || (aim && p.distanceTo(aim) > 22)) continue;
       c.add(p); n++;
     }
+    if (!QUALITY.classic) return;   // the sharp profile fits the shadow box in render()
     if (n) this.stage.focusShadows(c.multiplyScalar(1 / n));
     else this.stage.focusShadows(this.rig.aim || new THREE.Vector3());
   }
@@ -349,12 +391,13 @@ export class Director {
   }
 
   render() {
-    if (this.env.shadow?.auto) {   // huge sets: shadow frustum follows the framing
+    if (!QUALITY.classic) this.stage.fitShadow(this.rig.aim || new THREE.Vector3(), this._si);
+    else if (this.env.shadow?.auto) {   // huge sets: shadow frustum follows the framing
       const aim = this.rig.aim || new THREE.Vector3();
       this.stage.autoShadow(this.stage.camera.position.distanceTo(aim));
       this.stage.focusShadows(aim);
     }
-    if (!this.script.keepScenery) this.stage.clearLineOfSight(this.rig.aim);   // keepScenery: trees/lamps never vanish (Petryk + Trial)
+    if (!this.script.keepScenery) this.stage.clearLineOfSight(this.rig.aim, QUALITY.classic ? null : this._si);   // keepScenery: trees/lamps never vanish (Petryk + Trial)
     this.stage.render();
     this.captions.draw(this.time);
   }

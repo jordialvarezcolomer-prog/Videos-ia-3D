@@ -6,6 +6,9 @@
  *  - ropes    : rope samples that pass inside a solid piece (a rope through a building)
  *  - floating : interior furniture whose lowest point is not on the floor (|min y − ground| > tol)
  *  - zfight   : coplanar flat surfaces sharing area (same height within 0.005)
+ *  - signs    : a board (userData.sign) that touches neither the ground, nor a wall, nor a hand
+ *  - cuts     : a big open tube (trunk, shaft, tower) whose top or bottom rim ends in nothing: close it with treeCrown / rootFlare,
+ *               a floor or a roof (userData.cap marks pieces that close a rim on purpose; userData.openRim = why it may stay open)
  * Ground planes, grass, roads, clouds, crowds and anything larger than `maxSize` are ignored.
  */
 import * as THREE from 'three';
@@ -23,7 +26,7 @@ export function auditEnvironment(env, { times = [0, 3.1, 7.7], maxSize = 160, in
     if (cloud) return 'cloud';
     return 'solid';
   };
-  const report = { overlaps: [], ropes: [], floating: [], zfight: [] };
+  const report = { overlaps: [], ropes: [], floating: [], zfight: [], signs: [], cuts: [] };
   const seen = new Set();
   const label = (o, i) => `${i}:${o.name || o.type}@${o.position.toArray().map((v) => v.toFixed(1)).join(',')}`;
   for (const t of times) {
@@ -68,6 +71,25 @@ export function auditEnvironment(env, { times = [0, 3.1, 7.7], maxSize = 160, in
       if (!ba.intersectsBox(bb)) continue;
       const key = 'z' + ia + '|' + ib; if (seen.has(key)) continue; seen.add(key);
       report.zfight.push({ a: label(oa, ia), b: label(ob, ib), y: +ba.max.y.toFixed(3) });
+    }
+  }
+  env.group.updateMatrixWorld(true);
+  const all = []; env.group.traverse((m) => { if (m.isMesh && m.visible && m.geometry?.attributes?.position) all.push(m); });
+  const within = (m, root) => { for (let q = m; q; q = q.parent) if (q === root) return true; return false; };
+  env.group.traverse((o) => {
+    if (!o.userData.sign || !o.visible) return;
+    const b = new THREE.Box3().setFromObject(o, true), c = b.getCenter(new THREE.Vector3()), g = env.heightAt ? env.heightAt(c.x, c.z) : (env.ground || 0);
+    if (b.min.y <= g + 0.1) return;
+    const near = b.clone().expandByScalar(0.35);
+    if (!all.some((m) => !within(m, o) && !m.userData.shell && near.intersectsBox(new THREE.Box3().setFromObject(m, true)))) report.signs.push({ sign: `${o.userData.sign}@${c.toArray().map((v) => v.toFixed(1)).join(',')}`, above: +(b.min.y - g).toFixed(2) });
+  });
+  for (const m of all) {
+    const q = m.geometry.parameters; if (m.geometry.type !== 'CylinderGeometry' || !q?.openEnded || m.userData.openRim || m.material?.blending === THREE.AdditiveBlending) continue;
+    const sc = m.getWorldScale(new THREE.Vector3()), r = Math.min(q.radiusTop, q.radiusBottom) * sc.x, h = q.height * sc.y; if (r < 6 || h < 10) continue;
+    for (const [end, y] of [['top', h / 2], ['bottom', -h / 2]]) {
+      const c = m.localToWorld(new THREE.Vector3(0, y / sc.y, 0)), rim = (end === 'top' ? q.radiusTop : q.radiusBottom) * sc.x;
+      const closed = all.some((o) => { if (o === m || o.userData.shell) return false; const b = new THREE.Box3().setFromObject(o, true), s = size(b); return Math.max(s.x, s.z) > rim * 0.8 && b.min.y - 6 < c.y && b.max.y + 6 > c.y && Math.abs(b.getCenter(new THREE.Vector3()).x - c.x) < rim && Math.abs(b.getCenter(new THREE.Vector3()).z - c.z) < rim; });
+      if (!closed) report.cuts.push({ tube: `r${r.toFixed(0)} h${h.toFixed(0)}@${m.getWorldPosition(new THREE.Vector3()).toArray().map((v) => v.toFixed(0)).join(',')}`, end, y: +c.y.toFixed(1) });
     }
   }
   if (interior !== null) pieces.forEach((o, i) => {

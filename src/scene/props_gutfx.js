@@ -3,6 +3,7 @@
  * soupFall (the golden waterfall from his throat between `from` and `to`), noseAlarm (red beacons + shake after `at`).
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
 import { bodyTop } from './giant_shape.js';
@@ -84,7 +85,7 @@ export function emptySacks({ n = 7, spread = 6, seed = 5 } = {}) {
   return g;
 }
 
-const soft = (() => { let t; return () => { if (t) return t; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (t = new THREE.CanvasTexture(c)); }; })();
+const soft = (() => { let t; return () => { if (t) return t; const c = hiCanvas(64); const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (t = new THREE.CanvasTexture(c)); }; })();
 
 /** the blast of a giant sneeze: expanding rings of air and a cone of soft cloud, from the origin toward local +z, at `at` */
 export function sneezeBoom({ at = 1e9, size = 60, seed = 6 } = {}) {

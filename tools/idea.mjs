@@ -34,7 +34,7 @@ console.log(`🧠 ${sheet.title}`);
 console.log(`   tema ${sheet.theme} → escenario ${scene.environment} (${scene.lighting}) · ${scene.duration}s`);
 console.log(`   reparto: ${Object.entries(sheet.cast).map(([k, c]) => `${k}=${c.role}${c.name ? ' "' + c.name + '"' : ''}`).join(', ')}`);
 sheet.beats.forEach((b, i) => console.log(`   ${String(i + 1).padStart(2)} [${b.who}] ${b.emotion.padEnd(10)} ${(b.actions || []).join('+').padEnd(14)} ${b.say}`));
-console.log(`   planos ${report.stats.shots} · media ${report.stats.meanShot}s (ref 1.8) · push ${Math.round(report.stats.pushShare * 100)}% (ref ~70)`);
+console.log(`   planos ${report.stats.shots} · media ${report.stats.meanShot}s (regla 1.0–1.5) · ${Object.entries(report.stats.moves).map(([k, n]) => `${n} ${k}`).join(', ')}`);
 for (const e of report.errors) console.log('   ✖', e);
 for (const w of report.warnings) console.log('   ⚠', w);
 if (report.ok && !report.warnings.length) console.log('   ✔ fiel a la biblioteca y al estilo');

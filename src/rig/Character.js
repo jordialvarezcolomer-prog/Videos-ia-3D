@@ -25,6 +25,7 @@
  *   elbow.rx / knee.rx  positive = bend
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { applySurface } from '../scene/textures.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { Face } from './Face.js';
@@ -76,7 +77,7 @@ const mesh = (geo, mat, x = 0, y = 0, z = 0) => {
 
 /** canvas for a kit decal: optional stripes + number */
 function kitTexture({ stripes, number, chestText = null, numColor = '#ffffff', numOutline = null, name = null, w = 256, h = 256, back = false }) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), k = w / 128;
+  const c = hiCanvas(w, h); const x = c.getContext('2d'), k = w / 128;
   if (stripes) { const n = stripes.n || 6; for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? stripes.b : stripes.a; x.fillRect(i * w / n, 0, w / n + 1, h); } }
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
   const text = (str, y, size, maxW, outlineW) => {   // sports lettering: heavy, outlined, fitted to the shirt, never mirrored
@@ -295,7 +296,7 @@ export class Character {
       hg.add(mesh(new THREE.CylinderGeometry(d.hw * 0.64, d.hw * 0.64, 0.12, 18), toonMat(a.band ?? 0xc9a24a, 0.5), 0, 0.12, 0));
     } else if (type === 'scar') {    // the lightning-bolt scar on the forehead
       if (typeof document === 'undefined') return;
-      const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+      const c = hiCanvas(64); const x = c.getContext('2d');
       x.strokeStyle = '#b0231c'; x.fillStyle = '#d63a2a'; x.lineWidth = 7; x.lineJoin = 'round'; x.beginPath(); x.moveTo(40, 4); x.lineTo(22, 30); x.lineTo(36, 30); x.lineTo(18, 60); x.stroke();
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -4, toneMapped: false }));
@@ -340,7 +341,7 @@ export class Character {
       spine.add(mesh(rbox(0.3, 0.26, 0.07, 0.03), tm, 0, d.torsoH - 0.18, d.td / 2 + 0.03));
     } else if (type === 'nameTag') {
       if (typeof document === 'undefined') return;
-      const c = document.createElement('canvas'); c.width = 256; c.height = 80; const x = c.getContext('2d');
+      const c = hiCanvas(256, 80); const x = c.getContext('2d');
       x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 256, 80); x.strokeStyle = '#2b2b33'; x.lineWidth = 6; x.strokeRect(3, 3, 250, 74);
       x.fillStyle = '#17171d'; x.font = '900 50px "Arial Black", Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(a.text || 'PETRYK', 128, 44, 236);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;

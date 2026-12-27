@@ -4,6 +4,7 @@
  * on a single ground plane; fog and the cloud sheet make it a distant, hazy but unmistakable city.
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { rng } from '../core/spring.js';
 import { towerMat } from './skycity.js';
 
@@ -23,7 +24,7 @@ export function farCity({ center = [0, -1900, 2650], cfg = { cityFrom: Infinity,
     blocks.push({ x, z, d, k, river, park: !river && k < 0.07 + 0.08 * Math.min(1, d) });
   }
   // ground: asphalt, parks, river (one texture, no repeat)
-  const S = 2048, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), u = S / (2 * N * CELL);
+  const S = 2048, c = hiCanvas(S); const x = c.getContext('2d'), u = S / (2 * N * CELL);
   x.fillStyle = '#3a3d46'; x.fillRect(0, 0, S, S);
   x.strokeStyle = 'rgba(255,225,140,0.35)'; x.lineWidth = 1.5; for (let k = -N; k <= N; k++) { const p = (k * CELL + N * CELL) * u; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, S); x.moveTo(0, p); x.lineTo(S, p); x.stroke(); }
   for (const b of blocks) { const px = (b.x - CELL / 2 + N * CELL) * u, pz = (b.z - CELL / 2 + N * CELL) * u, w = (CELL - 30) * u; if (b.park) { x.fillStyle = '#3f8f4a'; x.fillRect(px + 15 * u, pz + 15 * u, w, w); for (let q = 0; q < 24; q++) { x.fillStyle = '#2d7a3c'; x.beginPath(); x.arc(px + (15 + R() * (CELL - 30)) * u, pz + (15 + R() * (CELL - 30)) * u, 3 + R() * 3, 0, 7); x.fill(); } } else if (!b.river) { x.fillStyle = '#555963'; x.fillRect(px + 15 * u, pz + 15 * u, w, w); } }

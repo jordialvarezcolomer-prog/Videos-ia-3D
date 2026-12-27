@@ -8,10 +8,11 @@
  * All motion is analytic in time (deterministic → frame-exact renders).
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { rng } from '../core/spring.js';
 
 function heartTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const c = hiCanvas(64);
   const x = c.getContext('2d');
   x.fillStyle = '#ff6fae'; x.strokeStyle = '#ffffff'; x.lineWidth = 3;
   x.beginPath(); x.moveTo(32, 54);
@@ -19,7 +20,7 @@ function heartTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function dotTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const c = hiCanvas(64);
   const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, 'rgba(255,255,220,1)'); g.addColorStop(0.3, 'rgba(255,220,120,0.7)'); g.addColorStop(1, 'rgba(255,200,80,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);

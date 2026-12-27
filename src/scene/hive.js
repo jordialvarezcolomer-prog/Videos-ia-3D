@@ -9,12 +9,13 @@
  *   configure({ night:true }) → glowing mushrooms, stars through the skylight, violet air.
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { rng } from '../core/spring.js';
 
 const R_TRUNK = 70, H_TOP = 176, Y0 = 24, PITCH = 10, NT = 14, rN = R_TRUNK - 1.2;
 const GREENS = [0x2f9a2a, 0x58c43a, 0x86dc3c, 0x1f7a34, 0x41b86a, 0xa6e04a, 0x14884a, 0x6ab82a].map((c) => new THREE.Color(c));
 const S = (color, rough = 0.7, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
-const cv = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(...rep); return t; };
+const cv = (w, h, f, rep) => { const c = hiCanvas(w, h); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(...rep); return t; };
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const mk = (geo, mat, x = 0, y = 0, z = 0, role, glow) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.updateMatrix(); if (role) m.userData.role = role; if (glow) m.userData.glow = glow; return m; };
 const tierY = (i) => Y0 + i * PITCH;
@@ -156,7 +157,7 @@ export const HIVE_ENVIRONMENTS = {
     // trunk wall: bark/moss above the street, vertical warm planks below
     const bt = barkTexture();
     const wallM = new THREE.MeshStandardMaterial({ map: bt, side: THREE.BackSide, roughness: 0.95 });
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(R_TRUNK, R_TRUNK, H_TOP + 24 - Y0, 96, 1, true), wallM); trunk.position.y = Y0 + (H_TOP + 24 - Y0) / 2 - 2; trunk.receiveShadow = true; g.add(trunk);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(R_TRUNK, R_TRUNK, H_TOP + 24 - Y0, 96, 1, true), wallM); trunk.position.y = Y0 + (H_TOP + 24 - Y0) / 2 - 2; trunk.receiveShadow = true; trunk.userData.openRim = 'leafy skylight'; g.add(trunk);
     const streetTex = plankTexture('#e0903a', 'rgba(90,40,10,0.7)', 6); streetTex.repeat.set(36, 1);
     const streetWall = new THREE.Mesh(new THREE.CylinderGeometry(R_TRUNK, R_TRUNK, Y0 + 2, 96, 1, true), new THREE.MeshStandardMaterial({ map: streetTex, side: THREE.BackSide, roughness: 0.85 })); streetWall.position.y = (Y0 + 2) / 2 - 1; streetWall.receiveShadow = true; g.add(streetWall);
     const floorTex = plankTexture('#e89a40', 'rgba(90,40,10,0.7)', 8); floorTex.repeat.set(12, 12);

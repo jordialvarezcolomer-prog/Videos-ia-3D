@@ -7,6 +7,7 @@
  *  castle({seed, rock})  faces +Z (front courtyard side); plateau at y = 34; units are studs.
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toonMat } from '../rig/Character.js';
 import { applySurface } from './textures.js';
@@ -15,7 +16,7 @@ import { rng } from '../core/spring.js';
 const M = (c, r = 0.75, e = {}) => toonMat(c, r, e);
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 const rbox = (w, h, d, r = 0.1) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001));
-const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const mkCanvas = (w, h) => { const c = hiCanvas(w, h); return c; };
 const tex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
 
 const BAY = { w: 12, h: 15, n: 4 };            // one bay = 12 × 15 studs; the atlas holds 4 bays side by side (a different lit/unlit pattern)
@@ -116,7 +117,7 @@ export function castle({ seed = 4, rock = true } = {}) {
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.computeVertexNormals();
     const rm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97 }); applySurface(rm, 'stone', 10);
-    const r = new THREE.Mesh(geo, rm); r.scale.set(118, 1, 58); r.position.y = (base + 14) / 2 - 14; r.castShadow = r.receiveShadow = true; g.add(r);
+    const r = new THREE.Mesh(geo, rm); r.scale.set(118, 1, 58); r.position.y = (base + 14) / 2 - 14; r.castShadow = r.receiveShadow = true; r.userData.openRim = 'stands under the water of the lake'; g.add(r);
     const top = new THREE.Mesh(new THREE.CircleGeometry(1, 72), M(0x4f6a3a, 0.95, { surface: 'grass', repeat: 24 })); top.rotation.x = -Math.PI / 2; top.scale.set(94, 46, 1); top.position.y = base + 0.05; top.receiveShadow = true; g.add(top);
   }
   const block = (x, z, w, h, d, kind = 'gothic', y0 = base) => { const geo = uvBox(new THREE.BoxGeometry(w, h, d), w, h, d); const b = new THREE.Mesh(geo, [wm(kind), wm(kind), stoneD, stoneD, wm(kind), wm(kind)]); b.position.set(x, y0 + h / 2, z); b.castShadow = b.receiveShadow = true; g.add(b); return b; };

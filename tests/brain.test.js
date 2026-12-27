@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { ideaToScene, parseIdea, compile, validate, emphasize } from '../src/brain/compiler.js';
 import { detectTheme, detectRole, THEMES } from '../src/brain/themes.js';
 import { detectEmotion, detectActions } from '../src/brain/lexicon.js';
+import { checkMoves, planMoves } from '../src/camera/moves.js';
 import { STYLE } from '../src/brain/style.js';
 
 const IDEAS = {
@@ -34,14 +35,14 @@ test('every idea compiles to a library-faithful scene (no unknown clip/expressio
   }
 });
 
-test('camera grammar matches the measured references (shot length, push share, face rule)', () => {
+test('camera grammar: five moves, 1.0–1.5 s per shot, never the same twice in a row, face rule', () => {
   for (const [name, idea] of Object.entries(IDEAS)) {
     const { scene, report } = ideaToScene(idea);
-    assert.ok(report.stats.meanShot >= 1.2 && report.stats.meanShot <= 2.6, `${name}: mean shot ${report.stats.meanShot}`);
-    assert.ok(report.stats.pushShare >= 0.55, `${name}: push share ${report.stats.pushShare}`);
+    assert.deepEqual(checkMoves(scene.shots, scene.duration), [], name);
+    assert.ok(report.stats.meanShot >= 1 && report.stats.meanShot <= 1.5, `${name}: mean shot ${report.stats.meanShot}`);
+    assert.ok(Object.keys(report.stats.moves).length >= 3, `${name}: only ${Object.keys(report.stats.moves)}`);
     for (const s of scene.shots) if (typeof s.subject === 'string' && s.relative) assert.ok(Math.abs(s.az) <= 1.0, `${name}: face hidden by az ${s.az}`);
-    const sorted = scene.shots.map((s) => s.t).sort((a, b) => a - b);
-    for (let i = 1; i < sorted.length; i++) assert.ok(sorted[i] - sorted[i - 1] >= STYLE.pacing.shotMin - 0.15, `${name}: shot shorter than ${STYLE.pacing.shotMin}s at ${sorted[i - 1]}`);
+    assert.deepEqual(planMoves(scene.shots, scene.duration).map((s) => [s.t, s.type]), scene.shots.map((s) => [s.t, s.type]), `${name}: the Director must film the plan as written`);
   }
 });
 

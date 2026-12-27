@@ -8,37 +8,34 @@ Este documento es la parte del "cerebro" que se puede leer. La versión que ejec
 > **Regla 0.** El tema de la idea (fútbol, agricultura, el espacio, lo que sea) **solo cambia el decorado, los roles y los props**. Nunca cambia el estilo: personajes de bloques tipo juguete, paleta saturada, luz PBR suave, gramática de cámara medida y captions palabra a palabra.
 
 ## 1. Formato
-- Vertical 9:16, 576×1024, 30 fps.
+- Vertical 9:16, **1080×1920**, 30 fps, dibujado al doble (`pixelRatio 2` → 2160×3840) y reducido con Lanczos. PNG sin pérdida, H.264 CRF 14 con techo de 20 Mb/s, `yuv420p`, BT.709.
+- «In this town» (`itt_*`) conserva su aspecto: usa el perfil `classic` (`src/core/quality.js`).
 - Duración habitual de 8 a 20 s por idea. Las referencias duran unos 45 s con 75 planos.
 
-## 2. Ritmo (medido)
+## 2. Ritmo
 | Parámetro | Valor | Origen |
 |---|---|---|
-| Duración media de plano | **1,8 s** (0,6–2,9) | 75 planos en v1+v2+v3 |
+| Duración de cada plano | **1,0–1,5 s** (media ≈1,25) | regla del usuario (2026-12-27); las referencias miden 1,8 s de media |
 | Arranque | se habla desde 0,25 s (gancho inmediato) | las 3 referencias |
 | Captions | 1 palabra cada vez, unas 2,7 palabras/s | cadencia observada |
 | Respiro tras una frase | 0,45 s | — |
 
-## 3. Cámara (medida)
-- **~70 % push-in** (+5…35 % de zoom por plano), **~15 % pull-out**, y el resto estáticos u otros.
-- Curva de progreso **smoothstep**: encaja en 60 de 71 planos (RMS 0,022).
-- **Corte en movimiento**: la velocidad en los bordes del plano es ≈0,3 del pico (`trim 0.12`).
-- **Crash zoom** para el shock: +137 % en 0,7 s. Empieza en plano medio y acaba en primer plano.
-- **Dutch roll** en momentos de tensión, como máximo 25°.
-- **Regla de la cara** (la añadimos nosotros; en las referencias falla a veces): la cámara nunca ve la nuca de quien habla. El azimut es *relativo* al personaje, |az| ≤ 0,55, y se pone **del lado al que mira**.
-- **Plano/contraplano**: hablante (`medium`) → oyente (`cowboy`) → plano a dos (`full`), sin repetir el mismo plano dos veces seguidas.
-- **El establishing** (primer plano) es `wide`, con el elemento característico del set al fondo: la portería y la grada, el granero, la pizarra…
+## 3. Cámara equilibrada (`src/camera/moves.js`)
+- **Un solo movimiento por plano**, físico (posición y punto de mira; nunca `scale` ni cambio de lente), **lineal y a velocidad constante**. El encuadre cambia entre el **5 % y el 12 %** de principio a fin. Nunca una cámara quieta, nunca un zoom agresivo, sin temblor ni inclinación.
+- **Catálogo de cinco**, y nunca el mismo dos veces seguidas:
 
-| Momento | Encuadre | Tipo |
-|---|---|---|
-| Apertura | wide | push (crane en fantasía) |
-| Diálogo | medium / cowboy / full | push alternando |
-| Sorpresa / shock / miedo | medium → close | crashZoom → dutchPush contrapicado |
-| Tristeza | medium, cámara alta | pull lento |
-| Alegría | medium → full | push → orbit |
-| Desplazamiento | full (wide en la carrera de un chut) | follow por delante del personaje |
-| Trabajo (plantar, cavar) | full, perfil 3/4 | push |
-| Chut | full 3/4 → wide de la portería → medium celebración | push |
+| id | Movimiento |
+|---|---|
+| `dollyIn` | avance lento hacia el sujeto |
+| `pullOut` | retroceso (+Z) con subida suave (+Y) |
+| `truck` | lateral: `camera.x` y `target.x` a la par |
+| `pedestal` | subida vertical en contrapicado de 15–20° |
+| `follow` | acompaña al personaje a su misma velocidad |
+
+- Los tipos antiguos (`push`, `pull`, `orbit`, `crane`, `crashZoom`, `whip`, `static`…) siguen siendo válidos en un guion escrito a mano: `planMoves()` los convierte en uno de los cinco y parte las tomas largas en planos de 1,0–1,5 s, cada uno con otro ángulo o distancia para que el corte se lea.
+- **Explorador de cámara** (`src/camera/scout.js`): antes del primer fotograma recorre la escena y revisa cada plano. Si no se ve la cara, si alguien (o un brazo, o la grada) se pone delante o si la cabeza se sale, hace el cambio de ángulo, altura o distancia más pequeño que lo arregla. `contact-sheet` lista lo que ha corregido. `lock: true` en un plano lo deja intacto.
+- **Regla de la cara**: nunca se ve la nuca de quien habla; |az| ≤ 0,55 relativo al personaje, del lado al que mira.
+- **Plano/contraplano**: hablante (`medium`) → oyente (`cowboy`) → plano a dos (`full`). El primer plano es `wide`, con el elemento característico del set al fondo.
 
 ## 4. Personajes
 - **Proporciones R6** de bloques: torso 2×2×1, extremidades 1×2×1 con codo y rodilla, cabeza ≈1,25. Rig real con articulaciones en 3 ejes.
@@ -58,6 +55,17 @@ Este documento es la parte del "cerebro" que se puede leer. La versión que ejec
 - Los personajes son siempre **lo más saturado del plano**. El fondo se aclara con niebla y distancia.
 - Iluminación por estado de ánimo: `sunny` (alegre / exterior), `goldenHour` (calma, recuerdo), `softIndoor` (interior), `warmInterior` (acogedor o fantástico) y `nightGlow` (noche).
 
+## 6 bis. Nitidez (`src/core/quality.js`)
+- Exposición 1,05 con ACES, sin bloom ni desenfoque de profundidad. Sombras de 4096 ajustadas a lo que enseña el plano. Niebla lineal de 180 a 450.
+- Texturas de lienzo de 1024 px como mínimo (`hiCanvas`), anisotropía 16 y mipmaps trilineales en todas. Ruido de 0,015 en cielos y haces de luz: sin escalones de color.
+
+## 6 ter. Geometría continua
+- **Nada flota sin apoyo**: carteles con poste clavado, cadena, soporte a la pared o mano (`nameSign`, `hangingSign`, `heldSign`). `node tools/audit.mjs` avisa de los que no tocan nada.
+- **Las roturas son reales**: `splitProp` corta la malla en dos mitades cerradas, con habitaciones y ladrillo en el corte, apoyadas sobre los escombros.
+- **Texto en el suelo** (`groundText`): se orienta a la cámara que abre la escena, nunca del revés.
+- **Ningún borde cortado**: arriba copas de árbol (`treeCrown`), abajo raíces (`rootFlare`) o tierra con roca (`worldIsland`).
+- **Misma escala de cerca y de lejos**: en un plano general se ve el mismo decorado; ningún objeto aparece o desaparece mientras la cámara se mueve.
+
 ## 7. Texturas (`src/scene/textures.js`)
 - Mapas PBR sutiles (normal y roughness) que **nunca cambian el color base**.
 - Asignación: `plastic` en piel, pelo y props; `fabric`/`knit` en la ropa; material real en los sets (`turf`, `soil`, `wood`, `bark`, `asphalt`, `stone`, `metal`).
@@ -73,8 +81,8 @@ Este documento es la parte del "cerebro" que se puede leer. La versión que ejec
 ## 9. Lo que NO se hace
 - Inventar assets fuera de la biblioteca: `validate()` lo rechaza.
 - Fondos más saturados que los personajes, texturas con dibujo en la ropa o colores planos sin luz.
-- Un plano de más de unos 3 s sin corte, o la cámara detrás de quien habla.
-- Movimiento lineal, poses congeladas o giros instantáneos (los fallos que se midieron en las referencias).
+- Un plano de más de 1,5 s, el mismo movimiento dos veces seguidas, zoom digital, cambio de lente o la cámara detrás de quien habla.
+- Personajes con movimiento lineal (la cámara sí es lineal), poses congeladas o giros instantáneos (los fallos que se midieron en las referencias).
 
 ## 10. Mundos flotantes (Sky League, reglas del hook v5)
 - **Isla**: UNA isla elíptica grande; por debajo una roca profunda **marrón oscuro y tierra** (estratos, repisas, estalactitas, raíces, cristales, cascadas): `islandRock`. Nunca una losa plana. Nada de baldosas de color: la roca se lee como roca.

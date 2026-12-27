@@ -6,6 +6,7 @@
  *   cloudSea     a dense layer of cumulus/stratus below and round the island
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng } from '../core/spring.js';
 
@@ -60,14 +61,14 @@ export function islandRock({ a = 357, b = 289, depth = 250, seed = 5, cap = fals
         c.setXYZ(f + v, cc.r * k, cc.g * k, cc.b * k);
       }
     } }
-  const grain = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#a0a0a0'; x.fillRect(0, 0, 256, 256); for (let k = 0; k < 2600; k++) { const v = 90 + Math.random() * 130; x.fillStyle = `rgba(${v},${v},${v},0.5)`; const w = 2 + Math.random() * 10; x.fillRect(Math.random() * 256, Math.random() * 256, w, 1 + Math.random() * 3); } x.strokeStyle = 'rgba(30,20,12,0.55)'; x.lineWidth = 1.4; for (let k = 0; k < 26; k++) { x.beginPath(); let px = Math.random() * 256, py = Math.random() * 256; x.moveTo(px, py); for (let q = 0; q < 9; q++) { px += (Math.random() - 0.5) * 34; py += Math.random() * 26 - 6; x.lineTo(px, py); } x.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+  const grain = (() => { const c = hiCanvas(256); const x = c.getContext('2d'); x.fillStyle = '#a0a0a0'; x.fillRect(0, 0, 256, 256); for (let k = 0; k < 2600; k++) { const v = 90 + Math.random() * 130; x.fillStyle = `rgba(${v},${v},${v},0.5)`; const w = 2 + Math.random() * 10; x.fillRect(Math.random() * 256, Math.random() * 256, w, 1 + Math.random() * 3); } x.strokeStyle = 'rgba(30,20,12,0.55)'; x.lineWidth = 1.4; for (let k = 0; k < 26; k++) { x.beginPath(); let px = Math.random() * 256, py = Math.random() * 256; x.moveTo(px, py); for (let q = 0; q < 9; q++) { px += (Math.random() - 0.5) * 34; py += Math.random() * 26 - 6; x.lineTo(px, py); } x.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
   const rock = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: grain, bumpMap: grain, bumpScale: 4.5, vertexColors: true, flatShading: true, roughness: 0.96, metalness: 0, side: THREE.DoubleSide }));
   rock.castShadow = true; rock.receiveShadow = true; g.add(rock);
   if (cap) {   // the lawn that tops the island: a fan from the centre to the rim (slightly domed up to the rim so it never meets the stadium floor)
     const cp = [0, -0.8, 0], cu = [0, 0], ci = [];
     for (let i = 0; i < A; i++) { const [x, y, z] = rows[0][i]; cp.push(x, y, z); cu.push(x, z); ci.push(0, 1 + (i + 1) % A, 1 + i); }
     const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute(cu.map((v) => v / 128), 2)); cg.setIndex(ci); cg.computeVertexNormals();
-    const lawn = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#4f9a3a' : '#5fae45'; x.fillRect(i * 32, 0, 33, 256); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const lawn = (() => { const c = hiCanvas(256); const x = c.getContext('2d'); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#4f9a3a' : '#5fae45'; x.fillRect(i * 32, 0, 33, 256); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; })();
     const top = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ map: lawn, roughness: 0.95, side: THREE.DoubleSide })); top.receiveShadow = true; g.add(top);
   }
   // surface point at (angle, layer) for dressing
@@ -100,10 +101,10 @@ const cloudRes = () => CLOUD ||= (() => {
   const p = geo.attributes.position, uv = [];
   for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), d = 1 + (fbm(x * 2.1 + 7, y * 2.1, z * 2.1, 3) - 0.5) * 0.34 + (noise3(x * 6, y * 6 + 3, z * 6) - 0.5) * 0.07; p.setXYZ(k, x * d, y * d, z * d); uv.push(Math.atan2(z, x) / 6.283 + 0.5, Math.asin(Math.max(-1, Math.min(1, y))) / 3.1416 + 0.5); }
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.computeVertexNormals();
-  const tc = document.createElement('canvas'); tc.width = tc.height = 256; const tx = tc.getContext('2d'), id = tx.createImageData(256, 256);
+  const tc = hiCanvas(256); const tx = tc.getContext('2d'), id = tx.createImageData(256, 256);
   for (let yy = 0; yy < 256; yy++) for (let xx = 0; xx < 256; xx++) { const n = fbm(xx / 40, yy / 40, 1.7, 4), v = 214 + n * 52; const o = (yy * 256 + xx) * 4; id.data[o] = v; id.data[o + 1] = v + 2; id.data[o + 2] = Math.min(255, v + 8); id.data[o + 3] = 255; }
   tx.putImageData(id, 0, 0); const map = new THREE.CanvasTexture(tc); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-  const hc = document.createElement('canvas'); hc.width = hc.height = 128; const hx = hc.getContext('2d'), gr = hx.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.45, 'rgba(240,247,255,0.35)'); gr.addColorStop(1, 'rgba(235,244,255,0)'); hx.fillStyle = gr; hx.fillRect(0, 0, 128, 128);
+  const hc = hiCanvas(128); const hx = hc.getContext('2d'), gr = hx.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.45, 'rgba(240,247,255,0.35)'); gr.addColorStop(1, 'rgba(235,244,255,0)'); hx.fillStyle = gr; hx.fillRect(0, 0, 128, 128);
   const halo = new THREE.CanvasTexture(hc); halo.colorSpace = THREE.SRGBColorSpace;
   return { geo, mat: new THREE.MeshStandardMaterial({ color: 0xffffff, map, roughness: 1, metalness: 0, emissive: 0xe6efff, emissiveIntensity: 0.3, fog: true }), halo: new THREE.SpriteMaterial({ map: halo, color: 0xf2f7ff, opacity: 0.14, transparent: true, depthWrite: false, fog: true }) };
 })();

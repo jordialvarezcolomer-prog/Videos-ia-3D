@@ -12,6 +12,7 @@
  *   Life            instanced players (tiny, running), balls passed between them, balls flying between fields
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as P from './props.js';
 import { toonMat } from '../rig/Character.js';
@@ -24,7 +25,7 @@ import { TEAMS } from '../library/kits.js';
 const [PW, PD] = FIELD.pitch, [WW, WD] = FIELD.pod;
 const M = (c, r = 0.75, e) => toonMat(c, r, e);
 const TURF = ['#2e8b57', '#3cb371'];
-const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const cv = (w, h, f) => { const c = hiCanvas(w, h); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 
 // ─────────────────────────────── shared resources (built once) ───────────────────────────────
 /** every white marking of the pitch (touchlines, halfway, circle, boxes, arcs, corner arcs) on a w × h canvas */
@@ -44,7 +45,7 @@ function turfHQ(style = 0) {
   if (TURFHQ[style]) return TURFHQ[style];
   const kind = TURF_STYLES[style % TURF_STYLES.length], W = 1536, H = 1024;
   const DARK = ['#2c8a4a', '#2f8f4e', '#2a8446'], LIGHT = ['#46b565', '#4ab968', '#41ad60'];
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const c = hiCanvas(W, H); const x = c.getContext('2d');
   let s = 17 + style * 101; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const band = (i, j) => { const q = kind === 'checker' ? (i + j) % 2 : kind === 'diagonal' ? (i + j) % 2 : i % 2; return q; };
   const nx = kind === 'wide' ? 8 : kind === 'checker' ? 16 : kind === 'cross' ? 12 : 20, ny = kind === 'checker' ? 10 : kind === 'cross' ? 8 : kind === 'diagonal' ? 14 : 1;
@@ -63,11 +64,11 @@ function turfHQ(style = 0) {
   drawMarks(x, W, H);
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16;
   // fine grass relief (bump): small noisy blobs, repeated
-  const b = document.createElement('canvas'); b.width = b.height = 256; const bx = b.getContext('2d'); bx.fillStyle = '#808080'; bx.fillRect(0, 0, 256, 256);
+  const b = hiCanvas(256); const bx = b.getContext('2d'); bx.fillStyle = '#808080'; bx.fillRect(0, 0, 256, 256);
   for (let k2 = 0; k2 < 9000; k2++) { const v = 70 + r() * 150; bx.strokeStyle = `rgb(${v},${v},${v})`; bx.lineWidth = 1 + r(); const px = r() * 256, py = r() * 256; bx.beginPath(); bx.moveTo(px, py); bx.lineTo(px + (r() - 0.5) * 3, py - 3 - r() * 4); bx.stroke(); }
   const bump = new THREE.CanvasTexture(b); bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(16, 11); bump.anisotropy = 8;
   // close-up detail: a tiny seamless grass-noise tile multiplied over the albedo (so the turf stays sharp when the camera is a few studs away)
-  const dc = document.createElement('canvas'); dc.width = dc.height = 256; const dx = dc.getContext('2d'); dx.fillStyle = '#9a9a9a'; dx.fillRect(0, 0, 256, 256);
+  const dc = hiCanvas(256); const dx = dc.getContext('2d'); dx.fillStyle = '#9a9a9a'; dx.fillRect(0, 0, 256, 256);
   for (let k2 = 0; k2 < 14000; k2++) { const v = 60 + r() * 190, px = r() * 256, py = r() * 256, l = 3 + r() * 8; dx.strokeStyle = `rgba(${v},${v},${v},0.55)`; dx.lineWidth = 0.8 + r() * 1.2; for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { dx.beginPath(); dx.moveTo(px + ox, py + oy); dx.lineTo(px + ox + (r() - 0.5) * 4, py + oy - l); dx.stroke(); } }
   const detail = new THREE.CanvasTexture(dc); detail.wrapS = detail.wrapT = THREE.RepeatWrapping; detail.anisotropy = 16;
   const mat = new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.6, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
@@ -79,14 +80,14 @@ function turfHQ(style = 0) {
  *  detail = how many times the 256 px detail tile repeats over the plane [x, y] (≈ one tile per 2 studs) */
 export function grassMaterial({ colors = [0x2c8a4a, 0x46b565], stripes = 12, detail = [40, 40], seed = 5 } = {}) {
   const W = 1536, H = 768, hx = (n) => '#' + n.toString(16).padStart(6, '0');
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const c = hiCanvas(W, H); const x = c.getContext('2d');
   let sd = seed * 977 + 13; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < stripes; i++) { x.fillStyle = hx(colors[i % 2]); x.fillRect(i * W / stripes, 0, W / stripes + 1, H); }
   for (let k = 0; k < 30; k++) { const gx = r() * W, gy = r() * H, gr = x.createRadialGradient(gx, gy, 0, gx, gy, 100 + r() * 200); const light = r() < 0.5; gr.addColorStop(0, light ? 'rgba(255,255,200,0.06)' : 'rgba(0,40,10,0.07)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, W, H); }
   x.lineCap = 'round';
   for (let k = 0; k < 90000; k++) { const bx = r() * W, by = r() * H, len = 3 + r() * 6, lean = (r() - 0.5) * 1.6, t = r(); x.strokeStyle = t < 0.4 ? `rgba(130,220,120,${0.1 + r() * 0.18})` : t < 0.75 ? `rgba(15,85,40,${0.1 + r() * 0.18})` : `rgba(210,240,130,${0.05 + r() * 0.1})`; x.lineWidth = 0.8 + r() * 0.9; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + lean * 2, by - len); x.stroke(); }
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16;
-  const dc = document.createElement('canvas'); dc.width = dc.height = 256; const dx = dc.getContext('2d'); dx.fillStyle = '#9a9a9a'; dx.fillRect(0, 0, 256, 256);
+  const dc = hiCanvas(256); const dx = dc.getContext('2d'); dx.fillStyle = '#9a9a9a'; dx.fillRect(0, 0, 256, 256);
   for (let k = 0; k < 14000; k++) { const v = 60 + r() * 190, px = r() * 256, py = r() * 256, l = 3 + r() * 8; dx.strokeStyle = `rgba(${v},${v},${v},0.55)`; dx.lineWidth = 0.8 + r() * 1.2; for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { dx.beginPath(); dx.moveTo(px + ox, py + oy); dx.lineTo(px + ox + (r() - 0.5) * 4, py + oy - l); dx.stroke(); } }
   const dt = new THREE.CanvasTexture(dc); dt.wrapS = dt.wrapT = THREE.RepeatWrapping; dt.anisotropy = 16;
   const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.9 });

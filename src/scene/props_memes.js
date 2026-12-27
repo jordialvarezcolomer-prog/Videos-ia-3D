@@ -15,6 +15,7 @@
  *  welcomeGate      two posts and a wooden banner across the road
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
@@ -23,7 +24,7 @@ const M = (c, r = 0.75, e = {}) => toonMat(c, r, e);
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 const rbox = (w, h, d, r = 0.1) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001));
 const shadowed = (o, cast = true, recv = true) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = cast; m.receiveShadow = recv; } }); return o; };
-const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const cv = (w, h, f) => { const c = hiCanvas(w, h); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const GL = () => M(0x5f92c4, 0.5, { metalness: 0.1, surface: 'none', emissive: 0x16283c, emissiveIntensity: 0.25 });
 const smooth = (x) => x * x * (3 - 2 * x);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -148,11 +149,13 @@ export function tungBat({ s = 1, knocks = [], knockDur = 0.34 } = {}) {
 }
 
 /** red LED clock sign: "3:00 AM" */
-export function clockSign({ text = '3:00 AM', w = 7, h = 2.6 } = {}) {
+export function clockSign({ text = '3:00 AM', w = 7, h = 2.6, arms = 1.3 } = {}) {
   const g = new THREE.Group();
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) g.add(mesh(rbox(0.22, 0.22, arms, 0.05), M(0x2b2e36, 0.45, { metalness: 0.6 }), sx * w * 0.36, sy * h * 0.3, -0.2 - arms / 2)); // brackets into the wall behind
   g.add(mesh(rbox(w + 0.5, h + 0.5, 0.5, 0.15), M(0x15151b, 0.5), 0, 0, 0));
   const t = cv(512, Math.round(512 * h / w), (x, W, H) => { x.fillStyle = '#12090a'; x.fillRect(0, 0, W, H); x.fillStyle = '#ff2a2a'; x.shadowColor = '#ff3030'; x.shadowBlur = 24; x.font = `700 ${H * 0.72}px "Courier New", monospace`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, H / 2 + 6, W - 40); });
   const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); face.position.z = 0.27; g.add(face);
+  g.userData.sign = 'wall';
   g.userData.tick = (tt) => { face.material.color.setScalar(0.85 + 0.15 * (Math.sin(tt * 9) > -0.6 ? 1 : 0.2)); };
   return shadowed(g);
 }
@@ -290,10 +293,11 @@ export function cornField({ rows = 12, cols = 16, gap = 2.0, seed = 4, height = 
 /** big roadside sign on two posts (faces +Z) */
 export function roadSign({ text = 'WELCOME TO OHIO', sub = 'ONLY IN OHIO', w = 16, h = 6 } = {}) {
   const g = new THREE.Group();
-  for (const sx of [-1, 1]) g.add(mesh(rbox(0.7, 7.5, 0.7, 0.1), M(0x6b4326, 0.85, { surface: 'wood' }), sx * (w / 2 - 1.2), 3.75, -0.2));
+  for (const sx of [-1, 1]) g.add(mesh(rbox(0.7, 8.5, 0.7, 0.1), M(0x6b4326, 0.85, { surface: 'wood' }), sx * (w / 2 - 1.2), 3.25, -0.2));
   g.add(mesh(rbox(w + 0.6, h + 0.6, 0.6, 0.2), M(0xf4f4f4, 0.5), 0, 7.5 + h / 2 - 0.4, 0));
   const t = cv(1024, Math.round(1024 * h / w), (x, W, H) => { const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#c0392b'); gr.addColorStop(1, '#8e1b13'); x.fillStyle = gr; x.fillRect(0, 0, W, H); x.strokeStyle = '#ffffff'; x.lineWidth = 16; x.strokeRect(10, 10, W - 20, H - 20); x.fillStyle = '#ffffff'; x.font = `900 ${H * 0.3}px "Arial Black", Impact, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, H * 0.36, W - 70); x.fillStyle = '#ffd34a'; x.font = `900 ${H * 0.2}px "Arial Black", Impact, sans-serif`; x.fillText(sub, W / 2, H * 0.74, W - 90); });
   g.add(mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), 0, 7.5 + h / 2 - 0.4, 0.32));
+  g.userData.sign = 'posts';
   return shadowed(g);
 }
 

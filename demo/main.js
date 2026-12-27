@@ -13,7 +13,8 @@ import { giantReady } from '../src/scene/props_giant.js';
 const qs = new URLSearchParams(location.search);
 const $ = (s) => document.querySelector(s);
 const canvas = $('#gl'), overlay = $('#ov');
-const director = new Director({ canvas, overlay, width: 576, height: 1024, pixelRatio: +qs.get('ss') || 1 });   // ?ss=2 → 2× supersampled render (downscaled by ffmpeg)
+// final picture: 1080×1920 at pixel ratio 2 (2160×3840, reduced by ffmpeg). The live page draws 576×1024 at the same ratio so it plays smoothly.
+const render = qs.has('render'), director = new Director({ canvas, overlay, width: +qs.get('w') || (render ? 1080 : 576), height: +qs.get('h') || (render ? 1920 : 1024), pixelRatio: +(qs.get('dpr') || qs.get('ss')) || 2 });
 window.director = director;
 window.auditEnvironment = auditEnvironment; window.buildEnvironment = buildEnvironment; window.ENV_NAMES = Object.keys(ENVIRONMENTS); // tools/audit.mjs
 
@@ -64,7 +65,7 @@ if (!qs.has('render')) {
   $('#ease').onchange = drawEase;
   drawEase();
 }
-load(sceneId);
+if (!render || qs.has('scene')) load(sceneId);   // a capture page starts empty: the textures are painted for the profile of its own scene
 
 // ─────────────── graph drawing ───────────────
 function drawGraph() {
@@ -149,7 +150,7 @@ if (!qs.has('render') && $('#ideaGo')) {
     if (![...$('#scene').options].some((o) => o.value === scene.id)) $('#scene').insertAdjacentHTML('beforeend', `<option value="${scene.id}">🧠 ${scene.title}</option>`);
     $('#scene').value = scene.id;
     load(scene.id); playing = true;
-    $('#ideaOut').textContent = `tema: ${sheet.theme} · escenario: ${scene.environment} · ${report.stats.beats} beats · ${report.stats.shots} planos (media ${report.stats.meanShot}s, push ${Math.round(report.stats.pushShare * 100)}%)` + (report.errors.length ? '\n✖ ' + report.errors.join('\n✖ ') : '') + (report.warnings.length ? '\n⚠ ' + report.warnings.join('\n⚠ ') : '\n✔ fiel a la biblioteca y al estilo');
+    $('#ideaOut').textContent = `tema: ${sheet.theme} · escenario: ${scene.environment} · ${report.stats.beats} beats · ${report.stats.shots} planos (media ${report.stats.meanShot}s: ${Object.entries(report.stats.moves).map(([k, n]) => `${n} ${k}`).join(', ')})` + (report.errors.length ? '\n✖ ' + report.errors.join('\n✖ ') : '') + (report.warnings.length ? '\n⚠ ' + report.warnings.join('\n⚠ ') : '\n✔ fiel a la biblioteca y al estilo');
     $('#ideaSheet').value = JSON.stringify(sheet, null, 1);
   };
   $('#sheetGo').onclick = () => { $('#idea').value = $('#ideaSheet').value; $('#ideaGo').onclick(); };

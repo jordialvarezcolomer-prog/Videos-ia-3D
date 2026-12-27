@@ -9,6 +9,7 @@
  *  hogStation   Platform 9¾: glass-and-iron roof, brick barrier, luggage; the track is at x = +24 (the train goes along z)
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import * as P from './props.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
@@ -43,7 +44,7 @@ function glowingEyes(g, { n = 26, x = [-300, -150], z = [-200, 40], seed = 8 } =
   for (let i = 0; i < n; i++) { const px = x[0] + R() * (x[1] - x[0]), pz = z[0] + R() * (z[1] - z[0]), y = 1.1 + R() * 3.2, m = mats[i % 4], a = R() * 6.28, gap = 0.5 + R() * 0.5; for (const sx of [-1, 1]) { const e = new THREE.Mesh(geo, m); e.position.set(px + Math.cos(a) * sx * gap, y, pz - Math.sin(a) * sx * gap); e.scale.set(1, 0.55 + R() * 0.4, 0.5); g.add(e); } pairs.push(0); }
 }
 function mist(g, { n = 36, area = [-420, -300, 0, 160], y = 4, seed = 4, op = 0.28, size = 90 } = {}) {
-  const R = rng(seed), tex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(190,215,230,0.9)'); gr.addColorStop(1, 'rgba(190,215,230,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); return t; })();
+  const R = rng(seed), tex = (() => { const c = hiCanvas(128); const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(190,215,230,0.9)'); gr.addColorStop(1, 'rgba(190,215,230,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); return t; })();
   for (let i = 0; i < n; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: op * (0.5 + R() * 0.5), depthWrite: false, color: 0xa8c4d4 })); s.position.set(area[0] + R() * (area[1] - area[0]), y + R() * 6, area[2] + R() * (area[3] - area[2])); s.scale.set(size * (0.7 + R() * 0.9), size * 0.3, 1); g.add(s); }
 }
 export const HOG = { castleZ: -245 };

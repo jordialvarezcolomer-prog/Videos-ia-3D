@@ -4,6 +4,7 @@
  * `gormHook` (opening, nobody on him) · `gormLand` · `gormWinter` · `gormRiver` (he sits in a river) · `gormDusk`.
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import * as P from './props.js';
 import { toonMat } from '../rig/Character.js';
@@ -15,7 +16,7 @@ const M = (c, r = 0.75, e) => toonMat(c, r, e);
 const put = (g, o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); g.add(o); return o; };
 const mesh = (g, geo, mat, x, y, z, ry = 0, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = cast; m.receiveShadow = true; g.add(m); return m; };
 const flat = (g, geo, mat, x, y, z, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.rotation.set(-Math.PI / 2, 0, rz); m.position.set(x, y, z); m.receiveShadow = true; g.add(m); return m; };
-const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const cv = (w, h, f) => { const c = hiCanvas(w, h); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const beam = (g, a, b, r, mat) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 7), mat); m.position.copy(A).lerp(B, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); m.castShadow = true; g.add(m); return m; };
 
 const KEEP = [[-190, -200, 18], [-80, -110, 15], [-58, -158, 13], [-120, 20, 40], [-72, 128, 13], [72, 135, 40]];
@@ -112,7 +113,7 @@ function build({ winter = false, skin = true, night = false, pose = 'lie' } = {}
   // patchwork fields
   const cols = winter ? ['#e3eaf6', '#d6e0f0', '#eef3fb'] : ['#e8c446', '#93c440', '#c9a03a', '#6cab34', '#dcd656', '#ab7a3c'];
   const texs = cols.map((col) => cv(128, 128, (c, W, H) => { c.fillStyle = col; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(70,45,10,.3)'; c.lineWidth = 4; for (let y = 4; y < H; y += 12) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } }));
-  for (let i = 0; i < 230; i++) { const a = R() * 6.28, d = 210 + R() * 620, x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 30)) continue; flat(g, new THREE.PlaneGeometry(36 + R() * 50, 28 + R() * 46), new THREE.MeshStandardMaterial({ map: texs[i % texs.length], roughness: 1 }), x, 0.35 + (i % 7) * 0.02, z, R() * 3.14); }
+  for (let i = 0; i < 230; i++) { const a = R() * 6.28, d = 210 + R() * 620, x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 30)) continue; flat(g, new THREE.PlaneGeometry(36 + R() * 50, 28 + R() * 46), new THREE.MeshStandardMaterial({ map: texs[i % texs.length], roughness: 1 }), x, 0.35 + i * 0.0006 + (i % 7) * 0.02, z, R() * 3.14); }   // each field on its own level: no flicker where two overlap
   // landmarks: church, bakery walls, market square, near houses along both flanks
   const stone = M(0xdccfb2, 0.85, { surface: 'stone', repeat: 4 }), slate = M(winter ? 0xe8eef8 : 0x3f567c, 0.7, { surface: 'stone' });
   const church = new THREE.Group(); put(g, church, -80, 0, -110, 0.5, 0.68);

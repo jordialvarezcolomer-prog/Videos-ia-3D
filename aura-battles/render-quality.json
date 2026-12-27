@@ -1,0 +1,8 @@
+{
+  "dpr": 2,
+  "crf": 14,
+  "maxRate": "20M",
+  "bufferSize": "40M",
+  "pixelFormat": "yuv420p",
+  "imageFormat": "png"
+}

@@ -2,16 +2,16 @@ import React, { forwardRef, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Bloom, EffectComposer, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
-import { Effect, ToneMappingMode, BlendFunction, EffectAttribute } from "postprocessing";
+import { EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { Effect, ToneMappingMode, BlendFunction } from "postprocessing";
 import { getInputProps, useCurrentFrame, useVideoConfig } from "remotion";
-import { blurAt, Director } from "./director";
+import { Director } from "./director";
 
-/** radial speed blur for dives and whip cuts */
-class SpeedBlurImpl extends Effect {
-  constructor() { super("SpeedBlur", "uniform float k; void mainImage(const in vec4 i, const in vec2 uv, out vec4 o){ if(k<0.004){o=i;return;} vec2 d=(uv-vec2(.5,.52))*k*.34; vec4 s=vec4(0.); for(int n=0;n<14;n++){ s+=texture2D(inputBuffer, uv-d*(float(n)/13.-.35)); } o=s/14.; }", { attributes: EffectAttribute.CONVOLUTION, blendFunction: BlendFunction.NORMAL, uniforms: new Map([["k", new THREE.Uniform(0)]]) }); }
+/** ±0.75 % of static noise after tone mapping: skies and glows never show the steps of 8 bits */
+class DitherImpl extends Effect {
+  constructor() { super("Dither", "void mainImage(const in vec4 i, const in vec2 uv, out vec4 o){ float n=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5; o=vec4(i.rgb+n*.015*max(i.rgb,vec3(.02))*1.6,i.a); }", { blendFunction: BlendFunction.NORMAL }); }
 }
-const SpeedBlur = forwardRef<SpeedBlurImpl, { k: number }>(({ k }, ref) => { const e = useMemo(() => new SpeedBlurImpl(), []); e.uniforms.get("k")!.value = k; return <primitive ref={ref} object={e} dispose={null} />; });
+const Dither = forwardRef<DitherImpl>((_, ref) => { const e = useMemo(() => new DitherImpl(), []); return <primitive ref={ref} object={e} dispose={null} />; });
 
 const World: React.FC = () => {
   const frame = useCurrentFrame(), { gl, scene, set } = useThree(), last = useRef(-1);
@@ -20,16 +20,14 @@ const World: React.FC = () => {
   return <primitive object={d.scene} />;
 };
 export const Stage: React.FC = () => {
-  const { width, height } = useVideoConfig(), f = useCurrentFrame();
+  const { width, height } = useVideoConfig();
   return (
-    <ThreeCanvas width={width} height={height} dpr={(getInputProps() as { dpr?: number }).dpr ?? 1} shadows={{ type: THREE.PCFSoftShadowMap }} gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}>
+    <ThreeCanvas width={width} height={height} dpr={(getInputProps() as { dpr?: number }).dpr ?? 2} shadows={{ type: THREE.PCFSoftShadowMap }} gl={{ antialias: true, powerPreference: "high-performance", stencil: false }}>
       <World />
-      <EffectComposer multisampling={0} enableNormalPass={false}>
-        <SpeedBlur k={blurAt(f)} />
-        <Bloom luminanceThreshold={1.15} luminanceSmoothing={0.3} intensity={0.5} mipmapBlur radius={0.62} levels={6} />
-        <ToneMapping mode={ToneMappingMode.NEUTRAL} />
-        <SMAA />
-        <Vignette offset={0.32} darkness={0.42} />
+      <EffectComposer multisampling={4} enableNormalPass={false}>
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        <Vignette offset={0.32} darkness={0.3} />
+        <Dither />
       </EffectComposer>
     </ThreeCanvas>
   );

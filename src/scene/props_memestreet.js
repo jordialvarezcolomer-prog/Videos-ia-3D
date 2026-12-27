@@ -10,6 +10,7 @@
  *  streetLamp     warm lamp with a glowing bulb;  stringLights  a sagging line of coloured bulbs between two points
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toonMat } from '../rig/Character.js';
 import * as P from './props.js';
@@ -19,7 +20,7 @@ const M = (c, r = 0.75, e = {}) => toonMat(c, r, e);
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 const rbox = (w, h, d, r = 0.1) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001));
 const shadowed = (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; };
-const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const cv = (w, h, f) => { const c = hiCanvas(w, h); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const GL = (c = 0x9fd0f5, em = 0x203a55) => M(c, 0.12, { metalness: 0.2, surface: 'none', emissive: em, emissiveIntensity: 0.5 });
 const smooth = (x) => x * x * (3 - 2 * x);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));

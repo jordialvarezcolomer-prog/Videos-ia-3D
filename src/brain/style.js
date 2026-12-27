@@ -7,11 +7,11 @@
  * values; it never invents its own. brain/STYLE.md is the human version.
  */
 export const STYLE = {
-  format: { width: 576, height: 1024, fps: 30, aspect: '9:16' },
+  format: { width: 1080, height: 1920, pixelRatio: 2, fps: 30, aspect: '9:16' },   // drawn at 2160×3840, delivered at 1080×1920
 
   pacing: {
-    // 75 shots measured: mean 1.8 s, range 0.6–2.9 s
-    shotMean: 1.8, shotMin: 0.6, shotMax: 2.9,
+    // user's rule (2026-12-27): every shot lasts 1.0–1.5 s (the references averaged 1.8 s, 0.6–2.9 s)
+    shotMean: 1.25, shotMin: 1.0, shotMax: 1.5,
     // narration speed used by Captions.fromText (≈ measured caption cadence)
     wordsPerSecond: 2.7,
     beatTail: 0.45,          // breath after the last word before the next beat
@@ -21,20 +21,17 @@ export const STYLE = {
   },
 
   camera: {
-    // measured shot grammar: ~70 % push-in, ~15 % pull-out, rest static/other
-    mix: { push: 0.7, pull: 0.15, other: 0.15 },
-    push: [0.1, 0.3],                  // fraction of distance covered per shot (+5…35 % zoom measured)
-    ease: 'camera',                    // smoothstep fitted 60/71 shots (RMS 0.022)
-    trim: [0.12, 0.12],                // cut-in-motion: edge velocity ≈ 0.3 of peak
-    crashZoom: { push: 0.55, duration: 0.7 }, // +137 % in 0.7 s (v3)
-    dutchRollMax: 0.44,                // up to 25°
-    handheld: 0.02,
+    // the five balanced moves (camera/moves.js): one per shot, constant speed, fixed lens, never the same twice in a row
+    moves: ['dollyIn', 'pullOut', 'truck', 'pedestal', 'follow'],
+    change: [0.05, 0.12],              // share of the picture that changes from the first to the last frame of a shot
+    ease: 'linear', handheld: 0, roll: 0, zoom: false,
+    pedestalPitch: [15, 20],           // degrees looking up
     faceAz: 0.55,                      // |relative azimuth| ≤ this → the face is always readable
     el: { neutral: 0.03, low: -0.14, high: 0.16 },
   },
 
   framing: {
-    establish: 'wide', dialogue: 'medium', listen: 'cowboy', reaction: 'medium', // crash zoom STARTS at medium and ends ≈ close
+    establish: 'wide', dialogue: 'medium', listen: 'cowboy', reaction: 'medium',
     action: 'full', emotional: 'medium', punch: 'close', travel: 'full',
   },
 
@@ -56,7 +53,7 @@ export const STYLE = {
     // saturated toy primaries sampled from the references
     primaries: [0xe94b3c, 0x2d63c8, 0xf3c623, 0x3fae5a, 0xd457b8, 0xf27b3d, 0x7b4fd6, 0x34bfae],
     neutrals: [0xffffff, 0xf3efe6, 0x2b2523, 0x34384a],
-    rule: 'one dominant hue per character; background desaturated by fog/distance, characters always the most saturated thing in frame',
+    rule: 'one dominant hue per character; no haze in the first 180 units (pure colours), characters always the most saturated thing in frame',
   },
 
   lighting: {

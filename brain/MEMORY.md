@@ -381,3 +381,10 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Pide efectos de sonido, por ejemplo cuando la gente se va a dormir. Se fabrican en local (campana, interruptores, ronquidos, pasos, agua) y quedan unos 14 dB por debajo de la voz en las pausas y 18 dB mientras habla.
 - El render se puede repartir entre sesiones; el código de un vídeo sin publicar viaja por una página privada, no por el repositorio.
 - Repasar siempre fotogramas a 1080 antes de repartir: en pequeño no se ven un mechón sobre un ojo, un pez delante de la cara, la luz que se cuela entre piedras o un gesto cortado por el borde.
+
+## Cámara, continuidad y nitidez: reglas fijas (2026-12-27)
+- El usuario pidió la cámara equilibrada: un movimiento físico, lineal y continuo por plano de 1,0–1,5 s, con un cambio del 5–12 %; cinco movimientos que se alternan. Nada de zoom digital, zoom agresivo ni cámara quieta.
+- Continuidad: roturas con dos mitades reales y escombros, ningún cartel sin apoyo, textos del suelo legibles, decorados cerrados arriba y abajo, misma escala de cerca y de lejos.
+- Nitidez para móvil: doble resolución, anisotropía 16, texturas de 1024 px o más, sombras de 4096, niebla 180–450, exposición 1,05, sin bloom ni desenfoque, PNG y CRF 14 con techo de 20 Mb/s.
+- «In this town» no cambia (perfil `classic`). Límites técnicos: x264 no admite CRF y bitrate fijo a la vez (el bitrate queda como techo) y three r187 ya no tiene `PCFSoftShadowMap` (el suave es `PCFShadowMap`).
+- Mirar siempre la hoja de contactos: cumplir los números no basta. En la primera prueba había una nuca, un brazo y una grada delante de la cara; de ahí salió el explorador de cámara.

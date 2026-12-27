@@ -4,6 +4,7 @@
 // The episode module exports SEGMENTS/buildScenes() (one library scene per set, local clocks), AUDIO and DURATION.
 //   (default) writes episodes/<name>/build/<segment>.json
 //   --sheet   one frame per voice line (0.45 s after the cut) → renders/<episode>_<segment>_sheet.jpg
+//   --draft   with --render: quick 540×960 version
 //   --render  renders every segment with tools/render.mjs, joins them and muxes the voice → renders/<episode>.mp4
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, basename } from 'node:path';
@@ -39,7 +40,7 @@ if (args.includes('--sheet')) {
   await pool(todo, jobs, async (s) => {
     const page = await browser.newPage({ viewport: { width: 1000, height: 1100 } });
     page.on('pageerror', (e) => console.error(`[${s.id}]`, e.message));
-    await page.goto('file://' + resolve('dist/index.html') + '?render=1');
+    await page.goto('file://' + resolve('dist/index.html') + '?render=1&w=576&h=1024&dpr=1');
     await page.waitForFunction(() => window.ready === true, null, { timeout: 60000 });
     await page.evaluate((d) => window.loadSceneData(d, false), s);
     const stepN = +opt('step', 0), from = +opt('from', 0), to = +opt('to', 1e9);
@@ -117,7 +118,7 @@ if (args.includes('--mix-only')) { // re-mux the existing video with a fresh sou
 
 if (args.includes('--render')) {
   await pool(todo, jobs, (s) => new Promise((ok, ko) => {
-    const p = spawn('node', ['tools/render.mjs', `${buildDir}/${s.id}.json`, '--out', `${out}/${name}_parts`], { stdio: ['ignore', 'ignore', 'inherit'] });
+    const p = spawn('node', ['tools/render.mjs', `${buildDir}/${s.id}.json`, '--out', `${out}/${name}_parts`, ...(args.includes('--draft') ? ['--draft'] : [])], { stdio: ['ignore', 'ignore', 'inherit'] });
     p.on('exit', (c) => (c ? ko(new Error(s.id + ' failed')) : (console.log('rendered', s.id), ok())));
   }));
   const list = `${out}/${name}_parts/list.txt`;

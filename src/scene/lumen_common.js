@@ -5,6 +5,7 @@
  *  banner / flag helpers, a seeded canvas painter, small mesh helpers shared by the lumen_* modules.
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
@@ -17,7 +18,7 @@ export const smooth = (x) => x * x * (3 - 2 * x);
 export const clamp01 = (x) => Math.min(1, Math.max(0, x));
 export { rng };
 
-export const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+export const cv = (w, h, f) => { const c = hiCanvas(w, h); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 export const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
 /** the four houses of the Lumengarde academy (all invented: name, colours and emblem are ours) */

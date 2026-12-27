@@ -11,6 +11,8 @@ import { Arena, FLOOR } from "./arena";
 import { Crowd } from "./crowd";
 import { Fx, type Pop } from "./fx";
 import { makeTown } from "./town";
+import { plan, type Cam } from "../lib/camera";
+import { sharpen } from "../lib/sharp";
 
 const { hook: H, r1: A, r2: B, semi: S, final: G } = T;
 const GOLD = new THREE.Color("#ffb52e"), VIOLET = new THREE.Color("#a24dff"), CYAN = new THREE.Color("#35dcff"), RED = new THREE.Color("#ff2f3f"), LIME = new THREE.Color("#7dff6a");
@@ -29,22 +31,21 @@ const POPS: Pop[] = [
 ];
 /** where the launched ones disappear with a twinkle */
 const STAR: V3 = [5, 38, -36];
-type Cam = { f: number; a: V3; b?: V3; t: V3; u?: V3; fov?: number; fov2?: number; e?: (x: number) => number; punch?: number; roll?: number };
 const aerialA: V3 = [5, 74, 44], aerialT: V3 = [0, 0, -1];
-const wheelCam = (f: number, lock: number): Cam[] => [{ f, a: [2.6, 3.6, 9.4], b: [0.7, 4.6, 6.8], t: [0, 5.2, -6], u: [0, 5.5, -6.2], fov: 48, fov2: 44, e: outCubic }, { f: lock, a: [0, 5.3, 4.6], b: [0, 5.5, 3.8], t: [0, 5.95, -6.4], fov: 46, fov2: 42, e: outBack }];
-/** the edit: one entry per shot. The view holds the dancer in the central safe area (HUD above, captions / buttons below and right) */
+const wheelCam = (f: number, lock: number): Cam[] => [{ f, a: [2.6, 3.6, 9.4], b: [0.7, 4.6, 6.8], t: [0, 5.2, -6], u: [0, 5.5, -6.2], fov: 48, fov2: 44 }, { f: lock, a: [0, 5.3, 4.6], b: [0, 5.5, 3.8], t: [0, 5.95, -6.4], fov: 46, fov2: 42 }];
+/** the edit: compositions and cut points; SHOTS turns them into balanced moves of 1.0–1.5 s. The view holds the dancer in the central safe area (HUD above, captions / buttons below and right) */
 export const CAMS: Cam[] = [
-  { f: 0, a: aerialA, b: [0.6, 3.1, 10.6], t: aerialT, u: [0, 1.95, 0], fov: 46, fov2: 42, e: (x) => 1 - (1 - x) ** 3.4 },
-  { f: H.twerk + H.twerkBeat, a: [-1.0, 1.0, 6.9], b: [-0.3, 1.3, 6.3], t: [0, 1.6, 0], fov: 42, punch: 1.3 },
+  { f: 0, a: aerialA, b: [0.6, 3.1, 10.6], t: aerialT, u: [0, 1.95, 0], fov: 46, fov2: 42 },
+  { f: H.twerk + H.twerkBeat, a: [-1.0, 1.0, 6.9], b: [-0.3, 1.3, 6.3], t: [0, 1.6, 0], fov: 42 },
   { f: H.drop - 8, a: [0.7, 2.2, 8.0], b: [0.35, 2.3, 7.0], t: [0, 2.3, 0], fov: 42 },
-  { f: H.launch - 10, a: [-1.7, 1.0, 10.4], b: [-1.7, 1.2, 12], t: [0, 1.9, 0], u: [0, 5.2, 0], fov: 46, fov2: 52, e: (x) => x ** 3 },
-  { f: H.launch + 12, a: [0, 2.2, 13.5], b: [0, 6.6, 11.6], t: [0, 9, -1], u: [0, 10.9, -2.4], fov: 50, fov2: 44, e: outCubic },
+  { f: H.launch - 10, a: [-1.7, 1.0, 10.4], b: [-1.7, 1.2, 12], t: [0, 1.9, 0], u: [0, 5.2, 0], fov: 46, fov2: 52 },
+  { f: H.launch + 12, a: [0, 2.2, 13.5], b: [0, 6.6, 11.6], t: [0, 9, -1], u: [0, 10.9, -2.4], fov: 50, fov2: 44 },
   ...wheelCam(A.wheel, A.lock),
-  { f: A.flex, a: [-1.5, 1.15, 12], b: [-0.7, 1.3, 11.2], t: [0, 2.5, 0], fov: 42, punch: 1 }, { f: A.flex + 3 * A.flexBeat, a: [2.4, 1.3, 10.4], b: [1.4, 1.4, 10.2], t: [0, 2.6, 0], fov: 43, punch: 1 }, { f: A.flex + 6 * A.flexBeat, a: [-0.8, 2.6, 9.8], b: [-0.4, 2.6, 8.8], t: [0, 2.9, 0], fov: 42, punch: 1 },
+  { f: A.flex, a: [-1.5, 1.15, 12], b: [-0.7, 1.3, 11.2], t: [0, 2.5, 0], fov: 42 }, { f: A.flex + 3 * A.flexBeat, a: [2.4, 1.3, 10.4], b: [1.4, 1.4, 10.2], t: [0, 2.6, 0], fov: 43 }, { f: A.flex + 6 * A.flexBeat, a: [-0.8, 2.6, 9.8], b: [-0.4, 2.6, 8.8], t: [0, 2.9, 0], fov: 42 },
   { f: A.dogIn, a: [3.6, 1.3, 8.0], b: [1.2, 1.7, 8.6], t: [1.4, 1.4, 0], u: [0, 1.75, 0], fov: 40 },
-  { f: A.dance, a: [0, 1.7, 9.0], b: [-0.7, 1.6, 8.4], t: [0, 1.95, 0], fov: 41, punch: 1 }, { f: A.dance + 4 * A.beat, a: [-2.6, 1.1, 7.6], b: [-1.5, 1.15, 7.4], t: [0, 2.0, 0], fov: 42, punch: 1 },
-  { f: A.dance + 6 * A.beat, a: [-2.4, 2.8, 5.6], b: [-2.8, 2.8, 4.9], t: [-4.3, 3.3, -1.4], fov: 42 }, { f: A.dance + 7 * A.beat, a: [0.5, 2.3, 5.6], b: [0.1, 2.35, 4.9], t: [0, 2.6, 0], fov: 42, punch: 1 },
-  { f: A.dance + 8 * A.beat, a: [1.6, 1.0, 9.6], b: [0.2, 1.4, 10.4], t: [0, 2.05, 0], fov: 42, punch: 1 },
+  { f: A.dance, a: [0, 1.7, 9.0], b: [-0.7, 1.6, 8.4], t: [0, 1.95, 0], fov: 41 }, { f: A.dance + 4 * A.beat, a: [-2.6, 1.1, 7.6], b: [-1.5, 1.15, 7.4], t: [0, 2.0, 0], fov: 42 },
+  { f: A.dance + 6 * A.beat, a: [-2.4, 2.8, 5.6], b: [-2.8, 2.8, 4.9], t: [-4.3, 3.3, -1.4], fov: 42 }, { f: A.dance + 7 * A.beat, a: [0.5, 2.3, 5.6], b: [0.1, 2.35, 4.9], t: [0, 2.6, 0], fov: 42 },
+  { f: A.dance + 8 * A.beat, a: [1.6, 1.0, 9.6], b: [0.2, 1.4, 10.4], t: [0, 2.05, 0], fov: 42 },
   { f: A.collapse, a: [-1.7, 3.0, 8.8], b: [-2.0, 4.0, 7.4], t: [-3.9, 2.4, -1.2], u: [-3.8, 1.2, -0.4], fov: 48 },
   ...wheelCam(B.wheel, B.lock),
   { f: B.strut, a: [2.2, 1.0, 9.2], b: [0.2, 1.4, 9.2], t: [-1.6, 2.3, 0], u: [0, 2.4, 0], fov: 42 },
@@ -52,30 +53,27 @@ export const CAMS: Cam[] = [
   { f: B.flip, a: [4.0, 1.5, 10.0], b: [2.8, 1.5, 9.4], t: [0, 2.5, 0], u: [0, 1.9, 0.2], fov: 46 },
   { f: B.pigeon, a: [3.1, 1.45, 2.7], b: [3.4, 1.45, 2.0], t: [4.3, 1.62, -1.3], fov: 40, fov2: 36 },
   { f: B.getup, a: [-0.6, 1.8, 8.2], b: [-0.3, 2.4, 8.0], t: [0, 1.7, 0.2], u: [0, 2.7, 0], fov: 42 },
-  { f: B.launch - 10, a: [2.0, 1.1, 10.4], b: [2.0, 1.2, 12], t: [0, 2.0, 0], u: [0, 5.2, 0], fov: 46, fov2: 52, e: (x) => x ** 3 }, { f: B.launch + 12, a: [0.5, 1.2, 12.5], b: [0.5, 1.2, 12.8], t: [0, 11, -4], u: [0, 17, -12], fov: 50, e: outCubic },
+  { f: B.launch - 10, a: [2.0, 1.1, 10.4], b: [2.0, 1.2, 12], t: [0, 2.0, 0], u: [0, 5.2, 0], fov: 46, fov2: 52 }, { f: B.launch + 12, a: [0.5, 1.2, 12.5], b: [0.5, 1.2, 12.8], t: [0, 11, -4], u: [0, 17, -12], fov: 50 },
   ...wheelCam(S.wheel, S.lock),
   { f: S.cash, a: [-1.4, 0.95, 8.4], b: [-0.5, 1.1, 7.7], t: [0, 2.5, 0], fov: 44 },
-  { f: S.dance, a: [0, 1.6, 9.6], b: [0.8, 1.5, 9.0], t: [0, 2.5, 0], fov: 42, punch: 1.2 }, { f: S.dance + 3 * S.beat, a: [3.4, 0.95, 8.2], b: [2.2, 1.0, 8.3], t: [0, 2.55, 0], fov: 43, punch: 1.2 },
-  { f: S.dance + 6 * S.beat, a: [-0.6, 1.7, 9.5], b: [0, 1.6, 9.1], t: [0, 2.5, 0], fov: 42, punch: 1.2 }, { f: S.dance + 9 * S.beat, a: [-2.4, 0.9, 7.8], b: [-1.2, 1.0, 7.8], t: [0, 2.65, 0], fov: 43, punch: 1.2 },
+  { f: S.dance, a: [0, 1.6, 9.6], b: [0.8, 1.5, 9.0], t: [0, 2.5, 0], fov: 42 }, { f: S.dance + 3 * S.beat, a: [3.4, 0.95, 8.2], b: [2.2, 1.0, 8.3], t: [0, 2.55, 0], fov: 43 },
+  { f: S.dance + 6 * S.beat, a: [-0.6, 1.7, 9.5], b: [0, 1.6, 9.1], t: [0, 2.5, 0], fov: 42 }, { f: S.dance + 9 * S.beat, a: [-2.4, 0.9, 7.8], b: [-1.2, 1.0, 7.8], t: [0, 2.65, 0], fov: 43 },
   { f: S.cop, a: [2.4, 1.3, 9.0], b: [0.8, 1.5, 9.2], t: [1.6, 2.4, 0], u: [0, 2.5, 0], fov: 42 },
   { f: S.copy, a: [0, 1.6, 9.2], b: [0, 1.7, 8.8], t: [0, 2.5, 0], fov: 43 }, { f: S.crack - 3, a: [2.2, 2.2, 7.6], b: [2.1, 2.2, 7.2], t: [0.3, 2.35, 0], fov: 42 },
   { f: S.forfeit, a: [2.4, 1.5, 8.8], b: [3.0, 1.5, 8.8], t: [0.9, 2.2, 0], u: [2.7, 2.1, -0.4], fov: 42 },
   ...wheelCam(G.wheel, G.lock),
   { f: G.laugh, a: [0.9, 2.0, 7.0], b: [0.4, 2.0, 6.2], t: [0, 1.95, 0], fov: 41 }, { f: G.laughed, a: [-1.4, 2.2, 6.2], b: [-1.7, 2.3, 5.4], t: [-3.6, 2.5, -1.2], fov: 42 },
-  { f: G.toss, a: [0.2, 1.2, 9.2], b: [0, 1.45, 6.6], t: [0, 2.3, 0], u: [0, 2.1, 0], fov: 46, fov2: 38, e: smooth },
-  { f: G.dance, a: [0, 1.5, 9.0], b: [0.5, 1.4, 8.4], t: [0, 1.85, 0], fov: 42, punch: 1.5 }, { f: G.dance + 4 * G.beat, a: [-2.8, 0.95, 7.4], b: [-1.8, 1.0, 7.3], t: [0, 1.9, 0], fov: 43, punch: 1.5 },
+  { f: G.toss, a: [0.2, 1.2, 9.2], b: [0, 1.45, 6.6], t: [0, 2.3, 0], u: [0, 2.1, 0], fov: 46, fov2: 38 },
+  { f: G.dance, a: [0, 1.5, 9.0], b: [0.5, 1.4, 8.4], t: [0, 1.85, 0], fov: 42 }, { f: G.dance + 4 * G.beat, a: [-2.8, 0.95, 7.4], b: [-1.8, 1.0, 7.3], t: [0, 1.9, 0], fov: 43 },
   { f: G.dance + 7 * G.beat, a: [-2.6, 2.7, 5.4], b: [-3.0, 2.7, 4.7], t: [-4.3, 3.0, -1.4], fov: 42 },
-  { f: G.dance + 8 * G.beat, a: [0, 1.7, 10.4], b: [0, 1.6, 9.8], t: [0, 2.1, 0], fov: 42, punch: 1.5 }, { f: G.dance + 11 * G.beat, a: [2.8, 1.0, 8.8], b: [1.6, 1.0, 8.6], t: [0, 2.1, 0], fov: 43, punch: 1.5 },
+  { f: G.dance + 8 * G.beat, a: [0, 1.7, 10.4], b: [0, 1.6, 9.8], t: [0, 2.1, 0], fov: 42 }, { f: G.dance + 11 * G.beat, a: [2.8, 1.0, 8.8], b: [1.6, 1.0, 8.6], t: [0, 2.1, 0], fov: 43 },
   { f: G.dance + 14 * G.beat, a: [-0.4, 1.0, 9.0], b: [0.2, 1.6, 8.2], t: [0, 2.0, 0], fov: 44 },
-  { f: G.freeze, a: [0.6, 1.5, 9.2], b: [0.4, 1.7, 8.0], t: [0.25, 2.05, 0], fov: 42, fov2: 41, e: outCubic },
+  { f: G.freeze, a: [0.6, 1.5, 9.2], b: [0.4, 1.7, 8.0], t: [0.25, 2.05, 0], fov: 42, fov2: 41 },
   { f: G.bow, a: [0.3, 2.4, 10.6], b: [0, 2.2, 9.8], t: [-0.1, 1.85, 0], fov: 45 },
-  { f: G.throne, a: [1.8, 2.2, 8.6], b: [0.5, 2.6, 6.4], t: [0, 2.55, 0], u: [0, 2.75, 0], fov: 42, fov2: 40, e: smooth },
-  { f: G.rise, a: [0.5, 2.6, 6.4], b: aerialA, t: [0, 2.75, 0], u: aerialT, fov: 40, fov2: 46, e: (x) => x * x * (2.2 * x - 1.2 + (1 - (2.2 - 1.2))) },
+  { f: G.throne, a: [1.8, 2.2, 8.6], b: [0.5, 2.6, 6.4], t: [0, 2.55, 0], u: [0, 2.75, 0], fov: 42, fov2: 40 },
+  { f: G.rise, a: [0.5, 2.6, 6.4], b: aerialA, t: [0, 2.75, 0], u: aerialT, fov: 40, fov2: 46 },
 ];
-/** frames where the picture whips: directional blur peaks here */
-const WHIPS: [number, number, number][] = [[0, 26, 0.5], [A.wheel - 4, 8, 1], [B.wheel - 4, 8, 1], [S.wheel - 4, 8, 1], [G.wheel - 4, 8, 1], [A.flex - 4, 7, 0.8], [B.strut - 4, 7, 0.8], [S.cash - 4, 7, 0.8], [G.laugh - 4, 7, 0.8], [G.rise, 30, 0.45]];
-export const blurAt = (f: number) => Math.max(0, ...WHIPS.map(([a, n, k]) => (f < a || f > a + n ? 0 : Math.sin(((f - a) / n) * Math.PI) * k)));
-const SHAKES: [number, number, number][] = [[H.launch, 0.28, 5], [A.lock, 0.12, 3], [A.dance + 8 * A.beat, 0.3, 5], [A.collapse + 22, 0.22, 4], [B.lock, 0.12, 3], [B.slam, 0.42, 4], [B.launch, 0.32, 5], [S.lock, 0.12, 3], [S.cash + 6, 0.16, 4], [G.lock, 0.16, 4], [G.dance, 0.4, 6], [G.freeze, 0.34, 6]];
+export const SHOTS = plan(CAMS, T.duration);
 
 const blinkOr = (f: number, e: Expr, s = 0): Expr => ((f + s) % 97 < 4 ? "blink" : e);
 export class Director {
@@ -83,7 +81,7 @@ export class Director {
   victim = makeVictim(); buff = makeBuff(); dog = makeDog(); hero = makeHero(); rich = makeRich(); cop = makeCop(); granny = makeGranny(); pigeon = new Pigeon(); walker = makeWalker(); dogShades = makeShades(1.05); gShades = makeShades(1.02); throne = new THREE.Group(); flag = new THREE.Group(); star: THREE.Mesh; env?: THREE.Texture;
   constructor() {
     const s = this.scene, hemi = new THREE.HemisphereLight(0xb4d2ff, 0xd9a57c, 0.95); s.add(makeTown(), this.arena.group, this.crowd.group, this.fx.group, hemi, this.sun, this.sun.target);
-    this.sun.position.set(9, 17, 13); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); const c = this.sun.shadow.camera; c.left = c.bottom = -15; c.right = c.top = 15; c.near = 1; c.far = 60; this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 4;
+    this.sun.position.set(9, 17, 13); this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096); const c = this.sun.shadow.camera; c.left = c.bottom = -15; c.right = c.top = 15; c.near = 1; c.far = 60; this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 4;
     for (const a of this.actors()) s.add(a.root); s.add(this.pigeon.root, this.walker, this.throne);
     this.dog.head.add(this.dogShades); this.granny.head.add(this.gShades);
     // white flag for the officer
@@ -96,7 +94,7 @@ export class Director {
     this.star = new THREE.Mesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.8, 2), fog: false, toneMapped: false })); s.add(this.star);
   }
   actors() { return [this.victim, this.buff, this.dog, this.hero, this.rich, this.cop, this.granny]; }
-  init(gl: THREE.WebGLRenderer, scene: THREE.Scene) { const p = new THREE.PMREMGenerator(gl); this.env = p.fromScene(new RoomEnvironment(), 0.04).texture; scene.environment = this.env; scene.environmentIntensity = 0.26; scene.fog = new THREE.FogExp2(0xd6dcf0, 0.0048); }
+  init(gl: THREE.WebGLRenderer, scene: THREE.Scene) { const p = new THREE.PMREMGenerator(gl); this.env = p.fromScene(new RoomEnvironment(), 0.04).texture; scene.environment = this.env; scene.environmentIntensity = 0.26; scene.fog = new THREE.Fog(0xd6dcf0, 180, 450); gl.toneMappingExposure = 1.05; sharpen(this.scene); }
   private put(c: BlockCharacter, pose: Pose, face: Expr, x: number, y: number, z: number, ry = 0, o: { rx?: number; cy?: number; grey?: number } = {}) {
     c.root.visible = true; c.root.position.set(x, y, z); c.root.rotation.set(0, ry, 0); c.apply(pose); c.setFace(face);
     const rx = o.rx ?? 0, m = 1.75; c.body.rotation.x = rx; c.body.position.set(0, (o.cy ?? m) - m * Math.cos(rx), -m * Math.sin(rx)); c.grey(o.grey ?? 0);
@@ -164,15 +162,16 @@ export class Director {
     }
     const pulse = dancing ? down : 0.3; this.arena.update(f, { spin, spinning, aura: aura > 0.05 ? col : CYAN, pulse, launches: [H.launch, B.launch] });
     this.crowd.update(f >= S.crack + 2 && f < S.crack + 20 ? 0 : beat, hype, bow);
-    this.cam(f, beat, dancing);
+    this.cam(f);
     this.fx.update(f, this.camera, { aura, color: col, color2: col2, x: ax, y: FLOOR, z: az, r: ar, beams, bolts, cash: f >= S.wheel && f < G.wheel ? [S.cash + 9, S.dance + 4 * S.beat, S.dance + 8 * S.beat] : [], confetti: [A.dance + 8 * A.beat, G.freeze, G.throne + 8].filter((x) => f < x + 88), dust: [[H.launch, 0, FLOOR, 0], [A.collapse + 22, -X, 0.2, Z + 1], [B.slam, 0, FLOOR, 0.4], [B.launch, 0, FLOOR, 0], [G.dance, 1.32, FLOOR, 1.25], [G.freeze, 0, FLOOR, 0]] });
   }
-  cam(f: number, beat: number, dancing: string) {
-    let i = 0; while (i + 1 < CAMS.length && f >= CAMS[i + 1].f) i++; const c = CAMS[i], end = CAMS[i + 1]?.f ?? T.duration, u = (c.e ?? ((x: number) => x))(clamp((f - c.f) / (end - c.f))), L = (a: V3, b: V3 | undefined, k: number) => lerp(a[k], (b ?? a)[k], u), cam = this.camera;
-    const pos = [0, 1, 2].map((k) => L(c.a, c.b, k)), tg = [0, 1, 2].map((k) => L(c.t, c.u, k)); let sh = 0; for (const [a, k, h] of SHAKES) sh += k * hit(f, a, h) * (f - a < 40 ? 1 : 0);
-    const n = Math.floor(beat), since = (beat - n) * 13, pk = dancing && c.punch ? c.punch * hit(since, 0, 3.2) * (n % 2 ? 0.55 : 1) : 0; if (pk) sh += pk * 0.018;
-    cam.position.set(pos[0] + (wobble(f * 0.9, 1) * sh + wobble(f * 0.03, 4) * 0.05), pos[1] + (wobble(f * 1.1, 2) * sh + wobble(f * 0.035, 7) * 0.04), pos[2]);
-    cam.up.set(0, 1, 0); cam.lookAt(tg[0], tg[1] + wobble(f * 1.2, 5) * sh * 0.5, tg[2]); cam.rotateZ(wobble(f, 9) * sh * 0.06 + (c.roll ?? 0)); cam.fov = lerp(c.fov ?? 42, c.fov2 ?? c.fov ?? 42, u) - pk * 3.4; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  /** constant speed, fixed lens; the shadow box is fitted to what the shot shows */
+  cam(f: number) {
+    let i = 0; while (i + 1 < SHOTS.length && f >= SHOTS[i + 1].f) i++;
+    const c = SHOTS[i], u = clamp((f - c.f) / (c.end - c.f)), cam = this.camera, at = (a: V3, b: V3) => [0, 1, 2].map((k) => lerp(a[k], b[k], u)) as V3, p = at(c.a, c.b), t = at(c.t, c.u);
+    cam.position.set(...p); cam.up.set(0, 1, 0); cam.lookAt(...t); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const d = Math.hypot(c.a[0] - c.t[0], c.a[1] - c.t[1], c.a[2] - c.t[2]), r = Math.max(15, Math.min(90, d * 0.95)), s = this.sun.shadow.camera;
+    if (s.right !== r) { s.left = s.bottom = -r; s.right = s.top = r; s.near = 1; s.far = 60 + r * 2; s.updateProjectionMatrix(); this.sun.position.set(9, 17, 13).multiplyScalar(Math.max(1, r / 15)); this.sun.shadow.normalBias = 0.02 + r * 0.0007; }
   }
 }
 void mirror; void LIME;

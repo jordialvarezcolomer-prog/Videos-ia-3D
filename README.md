@@ -46,7 +46,7 @@ node tools/render.mjs ideas/<slug>.scene.json
 node tools/contact-sheet.mjs <escena>
 ```
 
-`render.mjs` genera el MP4 de forma determinista a 30 fps y 576×1024 (con `--legacy` usa el modelo antiguo). `contact-sheet.mjs` crea una hoja de contactos con un fotograma por plano, para la revisión visual.
+`render.mjs` genera el MP4 de forma determinista a 30 fps y 1080×1920 (dibujado al doble; `--draft` hace una prueba rápida) (con `--legacy` usa el modelo antiguo). `contact-sheet.mjs` crea una hoja de contactos con un fotograma por plano, para la revisión visual.
 
 ## Añadir recursos
 - **Personaje**: `variant('noah', { colors: {...}, hair, accessories })` en `src/library/characters.js` o como rol en `src/brain/themes.js`.

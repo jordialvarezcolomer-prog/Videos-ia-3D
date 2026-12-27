@@ -12,6 +12,7 @@
  *  soupBowl, cabbageSoupPot (the soup nobody gets any more)
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
@@ -22,7 +23,7 @@ const M = (c, r = 0.75, e = {}) => toonMat(c, r, e);
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 const rbox = (w, h, d, r = 0.1) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001));
 const shadowed = (o, cast = true, recv = true) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = cast; m.receiveShadow = recv; } }); return o; };
-const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const cv = (w, h, f) => { const c = hiCanvas(w, h); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const smooth = (x) => x * x * (3 - 2 * x);
 
 /** A detailed blocky hare facing +Z (size 1 ≈ dog-sized). Fur tufts, buck teeth, pink inner ears, claws, fluffy tail, PETRYK collar tag.
@@ -186,7 +187,8 @@ export function nameSign({ text = 'PETRYK', w = 5, h = 1.6, color = '#f1d9a0', i
   const tex = cv(512, Math.round(512 * h / w), (x, W, H) => { x.fillStyle = color; x.fillRect(0, 0, W, H); x.strokeStyle = '#8a5a2a'; x.lineWidth = 12; x.strokeRect(6, 6, W - 12, H - 12); x.fillStyle = ink; x.font = `900 ${H * 0.55}px "Arial Black", Impact, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, H / 2 + 4, W - 50); });
   g.add(mesh(rbox(w, h, 0.25, 0.08), M(0x8a5a2a, 0.8, { surface: 'wood' }), 0, h / 2 + (post ? 2.2 : 0), 0));
   g.add(mesh(new THREE.PlaneGeometry(w - 0.1, h - 0.1), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), 0, h / 2 + (post ? 2.2 : 0), 0.14));
-  if (post) for (const s of [-1, 1]) g.add(mesh(rbox(0.3, 2.6, 0.3, 0.06), M(0x6b4326, 0.85, { surface: 'wood' }), s * (w / 2 - 0.5), 1.3, 0));
+  if (post) for (const s of [-1, 1]) g.add(mesh(rbox(0.3, 3.4, 0.3, 0.06), M(0x6b4326, 0.85, { surface: 'wood' }), s * (w / 2 - 0.5), 0.9, 0));   // driven 0.8 into the ground
+  g.userData.sign = post ? 'posts' : 'wall';   // audit.js checks that it touches something
   return shadowed(g);
 }
 

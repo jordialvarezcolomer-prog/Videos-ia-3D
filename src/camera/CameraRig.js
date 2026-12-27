@@ -1,6 +1,9 @@
 /**
  * CAMERA SHOTS
  * ---------------------------------------------------------------------------
+ * Since 2026-12-27 every scene is filmed with the five balanced moves of `moves.js` (constant speed, 5–12 % of the picture, fixed lens,
+ * no noise, no roll): see `balanced` in cut(). What follows documents the older grammar, kept for scenes in the classic profile.
+ *
  * Measured reference grammar (tools/analysis, 75 shots):
  *   - average shot length 1.8 s (0.6 – 2.9 s); cut on (almost) every caption phrase
  *   - ~70 % slow push-ins (+5…+35 % zoom per shot), ~15 % pull-outs, few pans
@@ -21,6 +24,7 @@
 import * as THREE from 'three';
 import { getEase } from '../core/easing.js';
 import { makeNoise } from '../core/spring.js';
+import { MOVES, safeMove, moveAmount, mixPoints } from './moves.js';
 
 /** Height of the frame (studs) each framing must cover, and the aim point height (fraction of character height). */
 export const FRAMING = {
@@ -52,18 +56,21 @@ export const ANGLES = {
   eye: 0.04, lowHero: -0.32, low: -0.15, high: 0.35, birdsEye: 1.25, wormsEye: -0.6,
 };
 
-/** Shot types with defaults (all overridable). push/pull are fractions of distance. */
+/** Shot types: the five moves of the catalogue, and the older names (accepted in scripts; the Director translates them, see planMoves). */
 export const SHOT_TYPES = {
+  dollyIn:   { push: 0.08, ease: 'linear', handheld: 0, desc: MOVES.dollyIn.desc },
+  pullOut:   { push: -0.08, ease: 'linear', handheld: 0, desc: MOVES.pullOut.desc },
+  pedestal:  { rise: 0.08, ease: 'linear', handheld: 0, desc: MOVES.pedestal.desc },
   push:      { push: 0.22, ease: 'camera', trim: [0.12, 0.1], desc: 'Slow dolly-in (dominant reference move).' },
   pull:      { push: -0.25, ease: 'camera', trim: [0.1, 0.12], desc: 'Dolly-out revealing the set.' },
   static:    { push: 0.0, ease: 'camera', handheld: 0.015, desc: 'Locked-off with a breath of handheld.' },
   orbit:     { orbit: 0.45, push: 0.05, ease: 'cameraGentle', trim: [0.08, 0.08], desc: 'Arc around the subject.' },
   crane:     { rise: 0.35, push: 0.1, ease: 'cameraGentle', desc: 'Camera rises/tilts down (reveal).' },
-  truck:     { truck: 0.35, ease: 'camera', trim: [0.1, 0.1], desc: 'Lateral slide parallel to the subject.' },
+  truck:     { truck: 0.35, ease: 'camera', trim: [0.1, 0.1], desc: MOVES.truck.desc },
   crashZoom: { push: 0.75, fovTo: 0.6, ease: 'cameraCrash', roll: 0.12, desc: 'Accelerating zoom into a detail, ends on a cut.' },
   whip:      { orbit: 0.9, ease: 'cameraWhip', desc: 'Fast whip-pan between subjects.' },
   dutchPush: { push: 0.2, roll: 0.14, ease: 'camera', trim: [0.1, 0.1], desc: 'Push with a slow dutch roll (tension).' },
-  follow:    { follow: true, ease: 'camera', desc: 'Tracks a moving subject with a critically damped lag.' },
+  follow:    { follow: true, ease: 'camera', desc: MOVES.follow.desc },
 };
 
 const tmp = new THREE.Vector3();
@@ -101,6 +108,7 @@ export class CameraRig {
    * spec = { type, duration, from?, to?, subject?, framing, az, el, fov, ease, trim, push, orbit, rise, truck, roll, handheld, fovTo }
    */
   cut(spec) {
+    if (spec.balanced) return this._cutBalanced(spec);
     const T = SHOT_TYPES[spec.type || 'push'] || {};
     const s = { ...T, ...spec };
     const from = s.from || this.frame(s.subject, s);
@@ -124,10 +132,46 @@ export class CameraRig {
     this.update(0);
   }
 
+  /**
+   * One physical move at constant speed between two states computed up front (moves.js). `track` / follow: the pair of states travels
+   * with the subject, at its own speed. The floor and the walls limit the ends of the move, never single frames.
+   */
+  _cutBalanced(s) { this.shot = this.planShot(s, this.shot?.type); this._follow = null; this.update(0); }
+
+  /** the shot as data (also used by the scout to compare angles). s.fix = correction found by the scout */
+  planShot(s, avoid) {
+    if (s.fix) s = { ...s, az: (s.az || 0) + s.fix.az, el: (s.el ?? ANGLES.eye) + s.fix.el, step: (s.step ?? 1) * s.fix.step };
+    const [k, n] = s.part || [0, 1], arr = (v) => v.toArray(), V = (a) => new THREE.Vector3(...a);
+    let base;
+    if (s.from) { const u = (k + 0.5) / n, to = s.to || s.from; base = { pos: mixPoints(arr(s.from.pos), arr(to.pos), u), target: mixPoints(arr(s.from.target), arr(to.target), u), fov: s.from.fov + ((to.fov ?? s.from.fov) - s.from.fov) * u }; }
+    else { const f = this.frame(s.subject, s); base = { pos: arr(f.pos), target: arr(f.target), fov: f.fov }; }
+    if (s.step) base.pos = mixPoints(base.target, base.pos, s.step);
+    const m = safeMove(s.type, { ...base, aspect: this.aspect, amount: s.amount ?? moveAmount(s.duration), minY: this.minY, side: s.side || 1, bounds: this.bounds, avoid });
+    const track = s.track && s.subject && !s.from ? { subject: s.subject, at: this.frame(s.subject, s).target } : null;
+    return { ...s, type: m.type, change: m.change, from: { pos: V(m.from.pos), target: V(m.from.target) }, to: { pos: V(m.to.pos), target: V(m.to.target) }, fov: base.fov, track, t: 0 };
+  }
+
+  _updateBalanced(s) {
+    const u = Math.min(1, s.t / s.duration), cam = this.camera;
+    cam.position.lerpVectors(s.from.pos, s.to.pos, u);
+    tmp.lerpVectors(s.from.target, s.to.target, u);
+    if (s.track) {
+      const now = this.frame(s.track.subject, s).target.sub(s.track.at);
+      cam.position.add(now); tmp.add(now);
+      if (this.bounds?.x) cam.position.x = Math.min(this.bounds.x[1], Math.max(this.bounds.x[0], cam.position.x));
+      if (this.bounds?.z) cam.position.z = Math.min(this.bounds.z[1], Math.max(this.bounds.z[0], cam.position.z));
+    }
+    this.baseNear ??= cam.near; cam.near = s.near ?? this.baseNear;
+    cam.fov = s.fov; cam.updateProjectionMatrix();
+    cam.up.set(0, 1, 0); cam.lookAt(tmp);
+    this.aim = tmp.clone();
+  }
+
   update(dt) {
     const s = this.shot;
     if (!s) return;
     s.t += dt;
+    if (s.balanced) return this._updateBalanced(s);
     const u = Math.min(1, s.t / s.duration);
     // trimmed ease: evaluate the curve on [trimIn, 1 - trimOut] and renormalise distance so the
     // move starts/ends with non-zero velocity (cut-in-motion, as measured in the references)

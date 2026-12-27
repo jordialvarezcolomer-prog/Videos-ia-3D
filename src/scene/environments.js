@@ -13,6 +13,7 @@
  *   treeVillage   v2  inside a giant hollow tree: ring platforms, mushroom houses, lantern, bridges
  */
 import * as THREE from 'three';
+import { hiCanvas, QUALITY } from '../core/quality.js';
 import * as P from './props.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
@@ -46,13 +47,13 @@ export const ENVIRONMENTS = {
   studio() {
     // neutral cyclorama for motion/expression inspection: grid floor shows foot sliding
     const g = new THREE.Group();
-    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const c = hiCanvas(128);
     const x = c.getContext('2d'); x.fillStyle = '#e9edf3'; x.fillRect(0, 0, 128, 128); x.strokeStyle = '#c3cad6'; x.lineWidth = 2; x.strokeRect(0, 0, 128, 128);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 30);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor);
     const cyc = new THREE.Mesh(new THREE.CylinderGeometry(60, 60, 60, 64, 1, true, Math.PI * 0.5, Math.PI), M(0xdfe6f0, 0.95, { side: THREE.BackSide, emissive: 0xb8c2d2, emissiveIntensity: 0.55 }));
-    cyc.position.y = 30; cyc.receiveShadow = true; g.add(cyc);
+    cyc.position.y = 30; cyc.receiveShadow = true; cyc.userData.openRim = 'studio backdrop'; g.add(cyc);
     return { group: g, lighting: 'sunny', ground: 0, spots: { center: [0, 0], left: [-4, 0], right: [4, 0], back: [0, -8], front: [0, 6] } };
   },
 
@@ -70,7 +71,8 @@ export const ENVIRONMENTS = {
       const isl = P.floatingIsland({ radius: 8 + r() * 6, depth: 26 + r() * 12, seed: 70 + i, trees: 2 });
       place(g, isl, -90 + i * 45 + r() * 10, 18 + r() * 20, -120 - r() * 40);
     }
-    cloudsRing(g, r, { count: 18, radius: 110, y: -4, size: 10 });
+    g.add(P.worldIsland({ rx: 78, rz: 78, keep: [48, 56], seed: 11 }));                 // the meadow ends in a natural edge, not in a straight cut
+    cloudsRing(g, r, { count: 18, radius: 130, y: -14, size: 10 });
     return { group: g, lighting: 'sunny', lens: 'epic', ground: 0, spots: { center: [0, 0], left: [-3.5, 0.5], right: [3.5, 0], back: [0, -12], treeL: [-12, -14], farL: [-20, -20], farR: [18, -16] } };
   },
 
@@ -110,6 +112,12 @@ export const ENVIRONMENTS = {
     place(g, P.car({ color: 0xf2c230 }), -3.5, 0, -30);
     place(g, P.car({ color: 0x5fb0ff }), 3.5, 0, -62, Math.PI);
     place(g, P.billboard({}), 0, 30, -128);
+    // the city stands on its own piece of land: parks around the blocks, turning circles where the street ends
+    if (!QUALITY.classic) {
+      g.add(P.worldIsland({ rx: 125, rz: 240, z: -60, keep: [32, 150], trees: 60, bushes: 90, seed: 15 }));
+      const loop = new THREE.Mesh(new THREE.CircleGeometry(15, 48), M(0x3a3d46, 0.95, { surface: 'asphalt', repeat: 6 })); loop.rotation.x = -Math.PI / 2; loop.position.set(0, 0.012, 134); loop.receiveShadow = true; g.add(loop);
+      place(g, P.flowerBed({ length: 7, seed: 4 }), 0, 0, 136); place(g, P.tree({ height: 8, crown: 3, seed: 91 }), 0, 0, 128);
+    }
     // plaza with fountain at the far end
     const plaza = new THREE.Mesh(new THREE.CircleGeometry(30, 48), M(0xdfe6f0, 0.7)); plaza.rotation.x = -Math.PI / 2; plaza.position.set(0, 0.05, -95); plaza.receiveShadow = true; g.add(plaza);
     place(g, P.fountain({ radius: 6 }), 0, 0, -95);
@@ -119,7 +127,7 @@ export const ENVIRONMENTS = {
   classroom() {
     const g = new THREE.Group();
     const W = 40, D = 34, H = 16;
-    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const c = hiCanvas(64);
     const x = c.getContext('2d'); x.fillStyle = '#f6f8fb'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#d8dde6'; x.lineWidth = 2; x.strokeRect(0, 0, 64, 64);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(W / 4, D / 4);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), applySurface(new THREE.MeshStandardMaterial({ map: t, roughness: 0.35 }), 'plastic', 4)); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor);
@@ -148,7 +156,7 @@ export const ENVIRONMENTS = {
   livingRoom() {
     const g = new THREE.Group();
     const W = 34, D = 26, H = 15;
-    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+    const c = hiCanvas(128, 128);
     const x = c.getContext('2d');
     for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#e8d4f4' : '#f4e6fb'; x.fillRect(i * 16, 0, 16, 128); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 1);
@@ -171,13 +179,18 @@ export const ENVIRONMENTS = {
   treeVillage() {
     const g = new THREE.Group();
     const R = 46, Hh = 120;
-    const bark = document.createElement('canvas'); bark.width = 256; bark.height = 256;
+    const bark = hiCanvas(256, 256);
     const x = bark.getContext('2d'); x.fillStyle = '#7a4a26'; x.fillRect(0, 0, 256, 256);
     const rb = rng(77); for (let i = 0; i < 60; i++) { x.fillStyle = i % 2 ? 'rgba(60,30,10,0.35)' : 'rgba(160,100,50,0.25)'; x.fillRect(rb() * 256, 0, 3 + rb() * 8, 256); }
     const bt = new THREE.CanvasTexture(bark); bt.colorSpace = THREE.SRGBColorSpace; bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(10, 3);
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.1, Hh, 48, 1, true), applySurface(new THREE.MeshStandardMaterial({ map: bt, side: THREE.BackSide, roughness: 0.9 }), 'bark', 6));
     trunk.position.y = Hh / 2 - 20; trunk.receiveShadow = true; trunk.userData.shell = true; g.add(trunk);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(R * 1.1, 48), M(0x6a9a3a, 0.9, { surface: 'grass', repeat: 20 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -20; g.add(floor);
+    // the trunk ends in leaves above and in roots below; the main platform stands on its own stump
+    place(g, P.treeCrown({ r: R + 1, hole: 15, height: 20, seed: 5 }), 0, 99, 0);
+    place(g, P.rootFlare({ r: R * 1.08, inside: true, height: 26, spread: 15, n: 17, seed: 7 }), 0, -20, 0);
+    const stump = new THREE.Mesh(new THREE.CylinderGeometry(9, 7, 20, 40), M(0x7a4a26, 0.92, { surface: 'bark', repeat: 3 })); stump.position.y = -10.6; stump.castShadow = stump.receiveShadow = true; stump.userData.shell = true; g.add(stump);
+    place(g, P.rootFlare({ r: 7.4, height: 9, spread: 8, n: 9, seed: 9 }), 0, -20, 0);
     // main platform (where the action happens) + ring platforms above
     g.add(P.woodPlatform({ radius: 16, railing: true }));
     const r = rng(9);
@@ -185,6 +198,9 @@ export const ENVIRONMENTS = {
     for (let lvl = 1; lvl <= 4; lvl++) {
       const y = lvl * 16;
       const ring = new THREE.Mesh(new THREE.TorusGeometry(R - 6, 3.2, 6, 64), M(0xc98c46, 0.7)); ring.rotation.x = Math.PI / 2; ring.position.y = y; ring.scale.z = 0.25; ring.receiveShadow = true; ring.userData.hollow = true; g.add(ring);
+      // boards from the ring to the bark, on brackets: every storey is held by the trunk
+      const deck = new THREE.Mesh(new THREE.LatheGeometry([[R - 8, -0.35], [R + 1.5, -0.35], [R + 1.5, 0.62], [R - 8, 0.62], [R - 8, -0.35]].map(([a, b]) => new THREE.Vector2(a, b)), 72), M(0xb87a3a, 0.75, { surface: 'wood', repeat: 10, side: THREE.DoubleSide })); deck.position.y = y; deck.castShadow = deck.receiveShadow = true; deck.userData.shell = true; g.add(deck);
+      for (let k = 0; k < 14; k++) { const a = ((k + 0.5) / 14) * Math.PI * 2 + lvl * 0.4, br = new THREE.Mesh(P.rbox(0.9, 0.9, 11, 0.12), M(0x8a5a32, 0.8, { surface: 'wood' })); br.position.set(Math.cos(a) * (R - 3.4), y - 3.2, Math.sin(a) * (R - 3.4)); br.rotation.order = 'YXZ'; br.rotation.y = Math.PI / 2 - a; br.rotation.x = 0.6; br.castShadow = true; br.userData.shell = true; g.add(br); }
       for (let k = 0; k < 14; k++) {
         const a = (k / 14) * Math.PI * 2 + lvl * 0.4;
         place(g, P.mushroomHouse({ size: 3.6 + r() * 1.5, capColor: caps[(k + lvl) % caps.length] }), Math.cos(a) * (R - 6), y + 0.8, Math.sin(a) * (R - 6), -a + Math.PI / 2);
@@ -196,12 +212,17 @@ export const ENVIRONMENTS = {
       place(g, P.mushroomHouse({ size: 3.8 + r() * 0.8, capColor: caps[k % caps.length] }), Math.cos(a) * 13, 0, Math.sin(a) * 13, -a - Math.PI / 2);
     }
     for (const [mx, mz] of [[-5.5, -4], [-2, -5.6], [2, -5.6], [5.5, -4]]) place(g, P.mushroom({ height: 2.2 + r(), capColor: [0x5fd0ff, 0xb070ff][mx > 0 ? 1 : 0], glow: true, spots: false }), mx, 0, mz);
-    const lan = P.lantern({ size: 4 }); place(g, lan, 0, 48.5, 0); // between the bridges at 40 and 56
-    for (let k = 0; k < 3; k++) { const b = P.ropeBridge({ length: 36 }); place(g, b, 0, 24 + k * 16, 0, k * 1.1); }
-    // canopy light shafts (additive cones)
-    for (let k = 0; k < 6; k++) {
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 2.5, 90, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff6c0, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-      shaft.position.set((r() - 0.5) * 50, 40, (r() - 0.5) * 50 - 10); shaft.rotation.z = (r() - 0.5) * 0.3; shaft.userData.shell = true; g.add(shaft);
+    const lan = P.lantern({ size: 4 }); place(g, lan, 0, 46.5, 0); // hangs from the highest bridge
+    { const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 15, 8), M(0xd9c9a3, 0.9, { surface: 'fabric' })); cord.position.y = 57; cord.userData.shell = true; g.add(cord); }
+    [[32, 0, 0.35, 76], [48, 20, 0, 65], [64, 0, 2.2, 76]].forEach(([y, x, ry, length]) => { const b = P.ropeBridge({ length }); b.userData.shell = true; place(g, b, x, y + 0.5, 0, ry); });   // from ring to ring, both ends on the boards
+    // light shafts through the opening of the crown: soft in every direction, no visible edges
+    const ray = hiCanvas(64, 256), rx = ray.getContext('2d'), rg = rx.createLinearGradient(0, 0, 64, 0); [[0, 0], [0.25, 0.28], [0.5, 1], [0.75, 0.28], [1, 0]].forEach(([k, a]) => rg.addColorStop(k, `rgba(255,255,255,${a})`)); rx.fillStyle = rg; rx.fillRect(0, 0, 64, 256);
+    rx.globalCompositeOperation = 'destination-in'; const rv = rx.createLinearGradient(0, 0, 0, 256); [[0, 0], [0.2, 1], [0.6, 0.6], [1, 0]].forEach(([k, a]) => rv.addColorStop(k, `rgba(0,0,0,${a})`)); rx.fillStyle = rv; rx.fillRect(0, 0, 64, 256);
+    const rayT = new THREE.CanvasTexture(ray); rayT.colorSpace = THREE.SRGBColorSpace;
+    for (let k = 0; k < 7; k++) {
+      const shaft = new THREE.Group(), m = new THREE.MeshBasicMaterial({ map: rayT, color: 0xfff0b8, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+      for (const a of [0, 1.05, 2.1]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(7 + r() * 5, 105), m); q.rotation.y = a; q.userData.shell = true; shaft.add(q); }
+      shaft.position.set((r() - 0.5) * 24, 46, (r() - 0.5) * 24 - 6); shaft.rotation.z = (r() - 0.5) * 0.5; shaft.userData.shell = true; g.add(shaft);
     }
     return { group: g, lighting: 'warmInterior', ground: 0, spots: { center: [0, 0], front: [0, 8], left: [-6, 4], right: [6, 4], back: [0, -8] } };
   },
@@ -209,12 +230,13 @@ export const ENVIRONMENTS = {
   /** Football stadium (theme: fútbol / soccer / deporte). Field length along X, camera side +Z, crowd behind (−Z). */
   soccerField() {
     const g = new THREE.Group();
-    const c = document.createElement('canvas'); c.width = 512; c.height = 64;
+    const c = hiCanvas(512, 64);
     const x = c.getContext('2d');
     for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? '#4fa83a' : '#5cba44'; x.fillRect(i * (512 / 12), 0, 512 / 12 + 1, 64); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
     const turf = new THREE.Mesh(new THREE.PlaneGeometry(130, 100), applySurface(new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), 'turf', 24));
     turf.rotation.x = -Math.PI / 2; turf.receiveShadow = true; g.add(turf);
+    g.add(P.worldIsland({ rx: 92, rz: 78, keep: [66, 51], color: 0x57b041, seed: 21, trees: 34 }));   // park around the pitch, natural edge
     const line = M(0xffffff, 0.6, { surface: 'none' }), y = 0.02;
     let li = 0; const strip = (w, d, px, pz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), line); m.rotation.x = -Math.PI / 2; m.position.set(px, y + (li++) * 0.006, pz); /* each line 0.006 higher: crossings never z-fight */ m.receiveShadow = true; g.add(m); };
     const L = 30, W = 20;
@@ -249,7 +271,8 @@ export const ENVIRONMENTS = {
     const treeSpots = [[-41, -21], [30, -36], [-40, -48], [12, -52], [38, -20]]; // clear of the barn
     treeSpots.forEach(([tx, tz], i) => place(g, P.tree({ height: 10 + r() * 5, crown: 3.8 + r() * 1.2, seed: 50 + i }), tx, 0, tz, r() * 6));
     for (let i = 0; i < 7; i++) place(g, P.pine({ height: 7 + r() * 5 }), -50 + i * 17 + r() * 5, 0, -66 - r() * 8);
-    cloudsRing(g, r, { count: 16, radius: 120, y: 10, size: 10 });
+    g.add(P.worldIsland({ rx: 92, rz: 98, keep: [56, 80], seed: 31, trees: 30 }));
+    cloudsRing(g, r, { count: 16, radius: 150, y: 14, size: 10 });
     return { group: g, lighting: 'sunny', lens: 'epic', ground: 0, spots: { center: [0, 0], left: [-3.5, 0.5], right: [3.5, 0], field: [2, -7.5], path: [-6, -2], barnDoor: [-18, -22], tractor: [15, -9], hay: [-9, -8], fence: [10, -3.5] } };
   },
 

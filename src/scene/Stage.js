@@ -7,7 +7,11 @@
  *   - sky gradient deep blue at top → warm haze near the sun (v1 glare)
  *   - aerial perspective: distant objects wash out towards the horizon colour
  *   - ACES filmic tone mapping, exposure slightly high, saturated materials
- * Vertical 9:16 output (576×1024 in the references, 30 fps).
+ * Vertical 9:16 output, 1080×1920 drawn at pixel ratio 2, 30 fps.
+ *
+ * SHARP PROFILE (core/quality.js, on by default): no haze in the first 180 units, ACES at a constant exposure of 1.05, no bloom,
+ * 16× anisotropy on every texture, a 4096² shadow map fitted to what the camera sees, and 0.015 of dithering in skies and light shafts.
+ * The numbers of the presets below keep the balance of each light; setLighting() translates them.
  */
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -16,6 +20,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { QUALITY } from '../core/quality.js';
 
 /** final film grade: a touch of contrast and saturation, warm highlights, cool shadows, soft vignette */
 const GRADE = {
@@ -356,7 +361,7 @@ varying vec3 vDir;
 void main(){ vDir = normalize((modelMatrix * vec4(position,1.0)).xyz - cameraPosition);
   vec4 p = projectionMatrix * viewMatrix * modelMatrix * vec4(position,1.0); gl_Position = p.xyww; }`;
 const skyFrag = /* glsl */`
-uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; uniform vec3 glow; uniform vec3 sunDir;
+uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; uniform vec3 glow; uniform vec3 sunDir; uniform float noise;
 varying vec3 vDir;
 void main(){
   float h = vDir.y;
@@ -367,7 +372,15 @@ void main(){
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  if (noise > 0.0) {   // breaks the 8-bit steps of the gradient (banding); scaled by the colour when the picture is still linear HDR
+    float n = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) - 0.5;
+    gl_FragColor.rgb += n * noise * max(gl_FragColor.rgb, vec3(0.02)) * 1.6;
+  }
 }`;
+
+/** light shafts: ±0.75 % of their own light, so soft cones do not show rings */
+const DITHER = /* glsl */`#include <dithering_fragment>
+  gl_FragColor.rgb *= 1.0 + ${QUALITY.noise.toFixed(3)} * 4.0 * (fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) - 0.5);`;
 
 export class Stage {
   constructor(canvas, { width = 576, height = 1024, pixelRatio = 1, shadows = true } = {}) {
@@ -406,13 +419,41 @@ export class Stage {
 
     this.skyMat = new THREE.ShaderMaterial({
       vertexShader: skyVert, fragmentShader: skyFrag, side: THREE.BackSide, depthWrite: false,
-      uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, bottom: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() } },
+      uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, bottom: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() }, noise: { value: 0 } },
     });
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), this.skyMat);
     this.sky.frustumCulled = false;
     this.sky.renderOrder = -1;
     this.scene.add(this.sky);
     this.scene.fog = new THREE.Fog(0xffffff, 50, 300);
+  }
+
+  /**
+   * Sharpness pass, once per loaded scene: every texture of the set gets 16× anisotropy and trilinear mipmaps (no shimmer, no blur at
+   * grazing angles), and see-through additive materials (light shafts, halos) get the dithering of the skies.
+   */
+  sharpen(root) {
+    if (QUALITY.classic) return 0;
+    const seen = new Set(), mats = new Set();
+    const tex = (t) => {
+      if (!t?.isTexture || seen.has(t) || t.isRenderTargetTexture || t.isDataTexture || t.isCubeTexture || t.isVideoTexture) return;
+      seen.add(t);
+      if (t.anisotropy === QUALITY.anisotropy && t.minFilter === THREE.LinearMipmapLinearFilter && t.magFilter === THREE.LinearFilter) return;
+      t.anisotropy = QUALITY.anisotropy; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+      if (t.image) t.needsUpdate = true;
+    };
+    root.traverse((o) => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) mats.add(m); if (o.customDepthMaterial) mats.add(o.customDepthMaterial); });
+    for (const m of mats) {
+      for (const k in m) tex(m[k]);
+      if (m.uniforms) for (const k in m.uniforms) tex(m.uniforms[k]?.value);
+      if (m.transparent && m.blending === THREE.AdditiveBlending && !m.isShaderMaterial && !m.userData.dithered) {
+        m.userData.dithered = true; const inner = m.onBeforeCompile, key = m.customProgramCacheKey;
+        m.onBeforeCompile = function (sh, r) { inner?.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', DITHER); };
+        m.customProgramCacheKey = function () { return key.call(this) + '|dither'; };
+        m.needsUpdate = true;
+      }
+    }
+    return seen.size;
   }
 
   /** big sets ask for a wider, finer shadow map: env returns `shadow: { size, map }` (default ±40, 2048²). */
@@ -427,16 +468,24 @@ export class Stage {
     const L = typeof name === 'string' ? LIGHTING[name] : name;
     if (!L) throw new Error(`Unknown lighting "${name}"`);
     this.lighting = L;
-    this.sun.color.set(L.sun.color); this.sun.intensity = L.sun.intensity;
+    // sharp profile: the exposure is always 1.05 and each preset's own exposure moves into its lights, so its balance does not change
+    const sharp = !QUALITY.classic, k = sharp ? L.exposure / QUALITY.exposure : 1;
+    this.sun.color.set(L.sun.color); this.sun.intensity = L.sun.intensity * k;
     this._sunOffset = new THREE.Vector3(...L.sun.pos);
-    this.hemi.color.set(L.hemi.sky); this.hemi.groundColor.set(L.hemi.ground); this.hemi.intensity = L.hemi.intensity;
+    this.hemi.color.set(L.hemi.sky); this.hemi.groundColor.set(L.hemi.ground); this.hemi.intensity = L.hemi.intensity * k;
     const u = this.skyMat.uniforms;
     u.top.value.set(L.sky.top); u.mid.value.set(L.sky.mid); u.bottom.value.set(L.sky.bottom); u.glow.value.set(L.sky.sunGlow); u.sunDir.value.set(...L.sky.sunDir);
-    if (L.fog.density) this.scene.fog = new THREE.FogExp2(L.fog.color, L.fog.density);
+    u.noise.value = sharp ? QUALITY.noise : 0;
+    if (k !== 1) for (const c of [u.top, u.mid, u.bottom, u.glow]) c.value.multiplyScalar(k);
+    if (sharp) {   // pure colours up to 180 units; the haze only closes the horizon (vast sets keep their own longer horizon)
+      const f = QUALITY.fog;
+      this.scene.fog = new THREE.Fog(L.fog.color, Math.max(f.near, L.fog.near || 0), Math.max(f.far, L.fog.far || 0, L.fog.density ? 1.6 / L.fog.density : 0));
+      this.scene.fog.color.multiplyScalar(k);
+    } else if (L.fog.density) this.scene.fog = new THREE.FogExp2(L.fog.color, L.fog.density);
     else { this.scene.fog = new THREE.Fog(L.fog.color, L.fog.near, L.fog.far); }
-    this.renderer.toneMappingExposure = L.exposure;
-    this.fill.intensity = L.fill ?? 0.7;
-    this.rim.intensity = L.rim ?? 0;
+    this.renderer.toneMappingExposure = sharp ? QUALITY.exposure : L.exposure;
+    this.fill.intensity = (L.fill ?? 0.7) * k;
+    this.rim.intensity = (L.rim ?? 0) * k;
     this.rim.color.set(L.sun.color);
     this._setEnvironment(L);
     this._setBloom(L.bloom);
@@ -451,7 +500,8 @@ export class Stage {
     if (!L.env) { this.scene.environment = null; return; }
     const sc = new THREE.Scene();
     const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({ vertexShader: skyVert, fragmentShader: skyFrag, side: THREE.BackSide, depthWrite: false, uniforms: THREE.UniformsUtils.clone(this.skyMat.uniforms) }));
-    for (const k of Object.keys(this.skyMat.uniforms)) dome.material.uniforms[k].value.copy(this.skyMat.uniforms[k].value);
+    for (const k of Object.keys(this.skyMat.uniforms)) dome.material.uniforms[k].value.copy?.(this.skyMat.uniforms[k].value);
+    dome.material.uniforms.noise.value = 0;
     sc.add(dome);
     // ground half: the bounce colour, so reflections of the lower hemisphere are not sky
     const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 32), new THREE.MeshBasicMaterial({ color: L.hemi.ground }));
@@ -477,6 +527,7 @@ export class Stage {
       this._composer.addPass(this._bloom);
       this._composer.addPass(new OutputPass());
     }
+    this._bloom.enabled = QUALITY.classic;   // sharp profile: no glow over the picture; the composer stays for ambient occlusion and the grade
     this._bloom.strength = b.strength; this._bloom.radius = b.radius ?? 0.6; this._bloom.threshold = b.threshold ?? 0.9;
     this.composer = this._composer;
   }
@@ -508,6 +559,28 @@ export class Stage {
     this.sun.shadow.normalBias = 0.03 + size * 0.0016;
   }
 
+  /**
+   * Sharp profile: a 4096² map fitted to the part of the set the camera sees. The box is the bounding sphere of the view between the lens
+   * and 2.5× the distance of the subject; its size is fixed for the whole shot and it moves in whole texels, so shadow edges never crawl.
+   */
+  fitShadow(aim, key) {
+    const cam = this.camera, sh = this.sun.shadow, c = sh.camera, map = Math.min(QUALITY.shadowMap, this.renderer.capabilities.maxTextureSize);
+    const D = Math.max(cam.position.distanceTo(aim) * (key === this._shadowKey ? 0 : 2.5), 0);
+    if (key !== this._shadowKey) { this._shadowKey = key; this._shadowDepth = Math.min(1500, Math.max(60, D)); }
+    const depth = this._shadowDepth, t = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2), k2 = t * t * (1 + cam.aspect * cam.aspect);
+    // smallest sphere around the view pyramid: apex and far corners on its surface (or centred on the far plane for very wide lenses)
+    const mid = Math.min(depth, (depth * (1 + k2)) / 2), r = Math.ceil(Math.max(mid, Math.hypot(depth - mid, depth * Math.sqrt(k2))) * 1.02);
+    const centre = cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(mid).add(cam.position);
+    const L = this._sunOffset.clone().normalize(), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(L, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)));
+    const texel = (2 * r) / map, p = centre.clone().applyQuaternion(q.clone().invert());
+    p.x = Math.round(p.x / texel) * texel; p.y = Math.round(p.y / texel) * texel; centre.copy(p.applyQuaternion(q));
+    const back = r + Math.max(120, r);                                  // tall things outside the picture still throw their shadow into it
+    this.sun.target.position.copy(centre); this.sun.position.copy(centre).addScaledVector(L, back);
+    c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = back + r * 1.2; c.updateProjectionMatrix();
+    sh.bias = -0.0002; sh.normalBias = 0.02 + texel * 1.5; sh.radius = 2.5;
+    if (sh.mapSize.x !== map) { sh.mapSize.set(map, map); sh.map?.dispose(); sh.map = null; }
+  }
+
   /** keep the shadow frustum centred on the action (tight frustum = crisp soft shadows) */
   focusShadows(center) {
     this.sun.target.position.copy(center);
@@ -519,7 +592,13 @@ export class Stage {
    * Set dressing tagged userData.occluder (trees, lamp posts) is hidden for this frame when it
    * sits between the camera and the subject, or right in front of the lens.
    */
-  clearLineOfSight(aim) {
+  clearLineOfSight(aim, key = null) {
+    // sharp profile (key = shot number): decided once per shot, so nothing appears or vanishes while the camera moves,
+    // and never in general views: a wide shot shows exactly the set of the close ones
+    if (key !== null) {
+      if (key !== this._losKey || !this._occ) { this._losKey = key; if (this._occ) for (const e of this._occ) e.o.visible = true; } else return;
+      if (aim && this.camera.position.distanceTo(aim) > 45) return;
+    }
     if (!this._occ) { this._occ = []; this.scene.traverse((o) => { if (o.userData.occluder) this._occ.push({ o, box: new THREE.Box3() }); }); }
     if (!this._occ.length || !aim) return;
     const cam = this.camera.position, d = aim.clone().sub(cam), len = d.length();

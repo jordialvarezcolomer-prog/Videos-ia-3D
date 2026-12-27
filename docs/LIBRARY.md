@@ -140,6 +140,7 @@ Pose a pose con interpolación Hermite monótona C1, easing por segmento, holds 
 ## E. Recursos técnicos
 
 **Tipos de plano** (`src/camera/CameraRig.js`):
+- Movimientos del catálogo: **dollyIn**, **pullOut**, **truck**, **pedestal**, **follow** (`src/camera/moves.js`). Los siguientes son nombres antiguos que se convierten a uno de ellos.
 - **push**: Slow dolly-in (dominant reference move).
 - **pull**: Dolly-out revealing the set.
 - **static**: Locked-off with a breath of handheld.

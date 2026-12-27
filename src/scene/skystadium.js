@@ -5,6 +5,7 @@
  * each pitch with its own giant waving flag.
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import * as P from './props.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
@@ -12,7 +13,7 @@ import { fieldTop, mast, crowdMesh, TURF_STYLE_COUNT } from './fieldcity.js';
 import { STADIUM, islandLayout, racetrack } from './skyleague_layout.js';
 
 const M = (c, r = 0.8, e) => toonMat(c, r, e);
-const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+const cv = (w, h, f) => { const c = hiCanvas(w, h); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
 /** sweep a list of segments [o1, y1, o2, y2] (offset from the path, outward +) along a closed path: hard-edged quad strips */
 export function sweep(path, segs, mat, { u = 24, v = 1 } = {}) {

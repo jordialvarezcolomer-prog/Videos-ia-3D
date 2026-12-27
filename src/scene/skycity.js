@@ -4,6 +4,7 @@
  *   floatBall  a ball that hovers, bobs and turns (balls never rest in the sky)
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import * as P from './props.js';
 import { rng } from '../core/spring.js';
 
@@ -11,7 +12,7 @@ const matCache = new Map();
 /** window-grid material shared by every tower of one palette entry */
 export function towerMat([base, glass, lit = '#ffe9b0']) {
   const key = base + glass + lit; if (matCache.has(key)) return matCache.get(key);
-  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'), R = rng(base.length * 31 + glass.charCodeAt(2));
+  const c = hiCanvas(64, 128); const x = c.getContext('2d'), R = rng(base.length * 31 + glass.charCodeAt(2));
   x.fillStyle = base; x.fillRect(0, 0, 64, 128);
   for (let r = 0; r < 11; r++) for (let k = 0; k < 4; k++) {
     const on = R() < 0.18; x.fillStyle = on ? lit : glass; x.fillRect(5 + k * 15, 6 + r * 11.2, 11, 7.4);

@@ -7,6 +7,7 @@
  * Front = +Z. Islet top at y = 0, lake at y = −38.
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { M, Builder, slateMat, rng, noise2, fbm, cv, glowSprite, HOUSES, HOUSE_IDS, smooth } from './lumen_common.js';
 import { sweepBeam, fogLayer, motes } from './props_lumenfx.js';
 
@@ -32,7 +33,7 @@ export class Windows {
 }
 
 export function waterNormal() {
-  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), H = (u, v) => Math.sin(u * 6.283 * 3 + Math.sin(v * 6.283 * 2) * 1.4) * 0.5 + Math.sin(v * 6.283 * 4 + u * 6.283) * 0.35 + Math.sin((u + v) * 6.283 * 6) * 0.25 + Math.sin((u - v * 2) * 6.283 * 9) * 0.12;
+  const S = 256, c = hiCanvas(S); const x = c.getContext('2d'), im = x.createImageData(S, S), H = (u, v) => Math.sin(u * 6.283 * 3 + Math.sin(v * 6.283 * 2) * 1.4) * 0.5 + Math.sin(v * 6.283 * 4 + u * 6.283) * 0.35 + Math.sin((u + v) * 6.283 * 6) * 0.25 + Math.sin((u - v * 2) * 6.283 * 9) * 0.12;
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const e = 1 / S, dx = H(i / S + e, j / S) - H(i / S - e, j / S), dy = H(i / S, j / S + e) - H(i / S, j / S - e); let nx = -dx * 4, ny = -dy * 4, nz = 1; const l = Math.hypot(nx, ny, nz); const q = (j * S + i) * 4; im.data[q] = (nx / l * 0.5 + 0.5) * 255; im.data[q + 1] = (ny / l * 0.5 + 0.5) * 255; im.data[q + 2] = (nz / l * 0.5 + 0.5) * 255; im.data[q + 3] = 255; }
   x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }

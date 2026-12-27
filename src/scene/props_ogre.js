@@ -9,6 +9,7 @@
  *  sneezeGust  a burst of white air streaks + leaves from a point at `at` toward +z
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toonMat } from '../rig/Character.js';
 import { rng } from '../core/spring.js';
@@ -19,7 +20,7 @@ const rbox = (w, h, d, r = 0.1) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r
 const ball = (r, sx = 1, sy = 1, sz = 1) => new THREE.SphereGeometry(r, 32, 24).scale(sx, sy, sz);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => x * x * (3 - 2 * x);
-const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+const cv = (w, h, f) => { const c = hiCanvas(w, h); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
 const speckle = (base, dots, n, rmin, rmax, seed) => cv(512, 512, (x, W, H) => { const R = rng(seed); x.fillStyle = base; x.fillRect(0, 0, W, H); for (let i = 0; i < n; i++) { x.fillStyle = dots[Math.floor(R() * dots.length)]; x.beginPath(); x.ellipse(R() * W, R() * H, rmin + R() * (rmax - rmin), (rmin + R() * (rmax - rmin)) * 0.8, R() * 3, 0, 7); x.fill(); } });
 const weave = (base, a, b, seed) => cv(256, 256, (x, W, H) => { const R = rng(seed); x.fillStyle = base; x.fillRect(0, 0, W, H); for (let i = 0; i < H; i += 4) { x.fillStyle = R() < 0.5 ? a : b; x.globalAlpha = 0.35; x.fillRect(0, i, W, 2); } for (let i = 0; i < W; i += 4) { x.fillStyle = R() < 0.5 ? a : b; x.fillRect(i, 0, 2, H); } x.globalAlpha = 1; });
 const std = (map, rough = 0.75, extra = {}) => new THREE.MeshStandardMaterial({ map, roughness: rough, bumpMap: map, bumpScale: 1.2, ...extra });
@@ -208,7 +209,7 @@ export function ogreBroth({ r = 9, drops = [], cheeseAt = 1e9, seed = 5 } = {}) 
   face.add(mesh(new THREE.TorusGeometry(0.42, 0.09, 8, 20, Math.PI), M(0x6a3a10, 0.5), 0, -0.55, 0.05));
   cheese.add(mesh(new THREE.ConeGeometry(1.5, 1.6, 4), M(0xf4f1e6, 0.6), 0, 1.7, 0));
   g.add(cheese);
-  const puff = document.createElement('canvas'); puff.width = puff.height = 64; { const x = puff.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
+  const puff = hiCanvas(64); { const x = puff.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
   const steamTex = new THREE.CanvasTexture(puff);
   const steam = []; for (let i = 0; i < 26; i++) { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, transparent: true, opacity: 0.3, depthWrite: false })); g.add(p); steam.push({ p, a: R() * 6.28, d: R() * r * 0.7, ph: R() }); }
   g.userData.tick = (t) => {

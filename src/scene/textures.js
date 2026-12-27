@@ -17,8 +17,10 @@
  * 1, so the library palette is kept and only the material reads (high-budget Blender look).
  */
 import * as THREE from 'three';
+import { hiCanvas, QUALITY } from '../core/quality.js';
 
-const SIZE = 256;
+/** texels per tile: 1024 in the sharp profile, the original 256 in the classic one */
+let SIZE = 1024;
 const cache = new Map();
 
 /** tileable value noise: lattice of period `p` wraps exactly across the canvas */
@@ -110,11 +112,13 @@ export const SURFACES = Object.keys(KINDS);
 /** Build (once) and return { normalMap, roughnessMap, normalScale, rough } for a kind. Null outside a browser. */
 export function surface(kind) {
   if (!KINDS[kind] || typeof document === 'undefined') return null;
-  if (cache.has(kind)) return cache.get(kind);
-  const K = KINDS[kind];
+  SIZE = QUALITY.classic ? 256 : QUALITY.minTexture;
+  const key = kind + SIZE;
+  if (cache.has(key)) return cache.get(key);
+  const K = KINDS[kind], slope = K.strength * (SIZE / 256);   // the Sobel step is one texel: same relief at any resolution
   const H = new Float32Array(SIZE * SIZE);
   for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) H[y * SIZE + x] = K.h(x / SIZE, y / SIZE);
-  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = SIZE; return c; };
+  const mk = () => { const c = hiCanvas(SIZE); return c; };
   const nc = mk(), rc = mk();
   const nd = nc.getContext('2d').createImageData(SIZE, SIZE), rd = rc.getContext('2d').createImageData(SIZE, SIZE);
   const at = (x, y) => H[((y + SIZE) % SIZE) * SIZE + ((x + SIZE) % SIZE)];
@@ -122,7 +126,7 @@ export function surface(kind) {
     // Sobel on the wrapped height field → tangent-space normal (tiles seamlessly)
     const dx = (at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x - 1, y) + at(x - 1, y + 1));
     const dy = (at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x, y - 1) + at(x + 1, y - 1));
-    let nx = -dx * K.strength, ny = -dy * K.strength, nz = 1; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+    let nx = -dx * slope, ny = -dy * slope, nz = 1; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
     const i = (y * SIZE + x) * 4;
     nd.data[i] = (nx * 0.5 + 0.5) * 255; nd.data[i + 1] = (ny * 0.5 + 0.5) * 255; nd.data[i + 2] = (nz * 0.5 + 0.5) * 255; nd.data[i + 3] = 255;
     // roughness map multiplies material.roughness: 1 ± variation following the height (cavities rougher)
@@ -138,7 +142,7 @@ export function surface(kind) {
     ac.getContext('2d').putImageData(ad, 0, 0);
     out.map = tex(ac, THREE.SRGBColorSpace);
   }
-  cache.set(kind, out);
+  cache.set(key, out);
   return out;
 }
 

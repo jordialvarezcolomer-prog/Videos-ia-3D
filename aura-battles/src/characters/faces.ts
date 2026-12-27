@@ -4,8 +4,9 @@ export const EXPRS: Expr[] = ["idle", "blink", "smug", "happy", "shock", "panic"
 export type FaceStyle = { brow: string; browW?: number; glasses?: string; wrinkles?: string; stache?: string; lash?: boolean; noMouth?: boolean; blush?: string; iris?: string; eyeY?: number; beard?: string; lip?: string };
 const S = 512;
 export const canvasTexture = (w: number, h: number, f: (x: CanvasRenderingContext2D) => void) => {
-  const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d")!);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  const k = Math.max(1, Math.min(1024 / Math.min(w, h), 2048 / Math.max(w, h))), c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);   // drawn as vectors at 1024 px or more
+  const x = c.getContext("2d")!; x.scale(c.width / w, c.height / h); f(x);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; return t;
 };
 export const drawFace = (x: CanvasRenderingContext2D, st: FaceStyle, e: Expr) => {
   const ey = st.eyeY ?? 235, ex = 104, C = S / 2; x.lineCap = "round"; x.lineJoin = "round";

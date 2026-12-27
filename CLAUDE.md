@@ -34,7 +34,9 @@ Si pide la calidad del vídeo de la colmena, máxima calidad, o manda una **narr
 - `src/library`: clips, expresiones, presets de personaje y recetas (combinaciones probadas). **Es la fuente de verdad.**
 - `atlas/`: biblioteca visual generada desde el código (hojas etiquetadas + `catalog.json`).
 - `src/scene`: Stage, props, environments y textures (PBR procedural).
-- `src/camera`: CameraRig, con SHOT_TYPES y FRAMING.
+- `src/camera`: CameraRig (SHOT_TYPES, FRAMING), `moves.js` (los cinco movimientos y sus límites) y `scout.js` (corrige los planos donde no se ve la cara).
+- `src/core/quality.js`: nitidez (resolución de texturas, sombras, niebla, exposición) y el perfil `classic` de «In this town».
+- `src/scene/props_solid.js`: roturas reales, carteles con apoyo, texto en el suelo, copas, raíces e islas que cierran los decorados.
 - `src/director`: ejecuta guiones (verbos de cast y de escena: fx, propSet, propThrow, propPath).
 - `src/brain`: style, lexicon, themes, compiler.
 - `tools`: build, render, idea, contact-sheet y `analysis/` (medición de vídeos con OpenCV).
@@ -45,4 +47,4 @@ Si pide la calidad del vídeo de la colmena, máxima calidad, o manda una **narr
 ## Comandos
 - `npm run build`: genera `dist/index.html`, la demo de un solo archivo con el panel del cerebro.
 - `npm test`: tests de movimiento (continuidad C1, jerk PRO frente a LEGACY) y del cerebro (fidelidad a la biblioteca y al estilo).
-- `node tools/render.mjs <sceneId|scene.json> [--legacy]`: genera el MP4 de forma determinista a 30 fps.
+- `node tools/render.mjs <sceneId|scene.json> [--legacy]`: genera el MP4 de forma determinista a 30 fps, 1080×1920, CRF 14. `--draft` hace una prueba rápida.

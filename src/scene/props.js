@@ -11,6 +11,7 @@
  *  fantasy: mushroom house, acorn house, wooden platform, rope bridge
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { applySurface } from './textures.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toonMat } from '../rig/Character.js';
@@ -193,7 +194,7 @@ export function pollen({ count = 1400, size = [60, 22, 110], seed = 1, color = 0
   const r = rng(seed), base = new Float32Array(count * 3), pos = new Float32Array(count * 3), ph = new Float32Array(count);
   for (let i = 0; i < count; i++) { base[i * 3] = (r() - 0.5) * size[0]; base[i * 3 + 1] = 0.5 + r() * size[1]; base[i * 3 + 2] = (r() - 0.5) * size[2]; ph[i] = r() * 100; }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  const c = hiCanvas(32); const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
   const tex = new THREE.CanvasTexture(c);
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size: 0.09, map: tex, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true, blending: THREE.AdditiveBlending }));
@@ -337,7 +338,7 @@ export function mushroomHouse({ size = 4, capColor = 0xd94a8c, wallColor = 0xf6e
 
 // ─────────────────────────────── URBAN ───────────────────────────────
 function windowTexture(base = '#9fc4f2', frame = '#ffffff', cols = 3, rows = 4, lit = 0) {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+  const c = hiCanvas(128, 256);
   const x = c.getContext('2d');
   x.fillStyle = frame; x.fillRect(0, 0, 128, 256);
   const w = 128 / cols, h = 256 / rows;
@@ -348,7 +349,7 @@ function windowTexture(base = '#9fc4f2', frame = '#ffffff', cols = 3, rows = 4, 
     x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(i * w + w * 0.18, j * h + h * 0.18, w * 0.15, h * 0.6);
   }
   // PBR mask (G = roughness, B = metalness): facade matte, glass panes mirror-like (rough 0.1, metal 0.8)
-  const mc = document.createElement('canvas'); mc.width = 128; mc.height = 256;
+  const mc = hiCanvas(128, 256);
   const y = mc.getContext('2d'); y.fillStyle = 'rgb(0,190,0)'; y.fillRect(0, 0, 128, 256);
   y.fillStyle = 'rgb(0,26,204)';
   for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) y.fillRect(i * w + w * 0.15, j * h + h * 0.15, w * 0.7, h * 0.68);
@@ -384,7 +385,7 @@ export function road({ length = 200, width = 14 } = {}) {
 }
 
 export function sidewalk({ length = 200, width = 8 } = {}) {
-  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const c = hiCanvas(64);
   const x = c.getContext('2d'); x.fillStyle = '#e6ebf2'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#c9d0dc'; x.lineWidth = 2; x.strokeRect(1, 1, 62, 62);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(width / 3, length / 3);
   const s = mesh(rbox(width, 0.4, length, 0.1), applySurface(new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }), 'concrete', 2), 0, 0.2, 0);
@@ -427,7 +428,7 @@ export function car({ color = 0xf2c230, seed = 1 } = {}) {
 }
 
 export function billboard({ w = 6, h = 9, color = '#ff5fb0', text = '$' } = {}) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 384;
+  const c = hiCanvas(256, 384);
   const x = c.getContext('2d');
   const gr = x.createLinearGradient(0, 0, 0, 384); gr.addColorStop(0, color); gr.addColorStop(1, '#ffb347');
   x.fillStyle = gr; x.fillRect(0, 0, 256, 384);
@@ -459,7 +460,7 @@ export function chair({ color = 0x8a5adf } = {}) {
 }
 
 export function chalkboard({ w = 16, h = 6, lines = ['2 + 2 = ?', 'PAGE 12'] } = {}) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 384;
+  const c = hiCanvas(1024, 384);
   const x = c.getContext('2d');
   x.fillStyle = '#2f7a55'; x.fillRect(0, 0, 1024, 384);
   x.fillStyle = 'rgba(255,255,255,0.05)'; const rc = rng(5); for (let i = 0; i < 40; i++) x.fillRect(rc() * 1024, rc() * 384, 120, 6);
@@ -494,7 +495,7 @@ export function sofa({ color = 0x3fd1b3, cushion = 0xd65ab0 } = {}) {
 }
 
 export function stripedRug({ w = 14, d = 10, a = '#ffffff', b = '#e0507a' } = {}) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const c = hiCanvas(256, 256);
   const x = c.getContext('2d');
   for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(i * 32, 0, 32, 256); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
@@ -503,7 +504,7 @@ export function stripedRug({ w = 14, d = 10, a = '#ffffff', b = '#e0507a' } = {}
 }
 
 export function pictureFrame({ w = 3, h = 2.2, color = 0xe0b04a, art = ['#ffd84a', '#5fbfff'] } = {}) {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 96;
+  const c = hiCanvas(128, 96);
   const x = c.getContext('2d'); x.fillStyle = art[0]; x.fillRect(0, 0, 128, 48); x.fillStyle = art[1]; x.fillRect(0, 48, 128, 48);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const g = new THREE.Group();
@@ -532,7 +533,7 @@ export function lantern({ size = 3, color = 0xffb84a } = {}) {
 // ─────────────────────────────── FANTASY / STRUCTURE ───────────────────────────────
 export function woodPlatform({ radius = 10, height = 0.6, railing = true, color = 0xd99a4e } = {}) {
   const g = new THREE.Group();
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const c = hiCanvas(256, 256);
   const x = c.getContext('2d'); x.fillStyle = '#d99a4e'; x.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? '#c9893f' : '#e0a75a'; x.fillRect(0, i * 16, 256, 15); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(radius / 4, radius / 4);
@@ -582,7 +583,7 @@ export function soccerGoal({ w = 14, h = 5, d = 3.5 } = {}) {
   const g = new THREE.Group(), post = M(0xffffff, 0.35, { surface: 'metal' });
   for (const z of [-w / 2, w / 2]) g.add(mesh(new THREE.CylinderGeometry(0.22, 0.22, h, 12), post, 0, h / 2, z));
   g.add(mesh(new THREE.CylinderGeometry(0.22, 0.22, w + 0.44, 12).rotateX(Math.PI / 2), post, 0, h, 0));
-  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const c = hiCanvas(64); const x = c.getContext('2d');
   x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.strokeRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
   const netMat = (rx, ry) => { const tt = t.clone(); tt.repeat.set(rx, ry); tt.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: tt, alphaMap: tt, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.9, color: 0xf4f4f4 }); };
@@ -1068,3 +1069,4 @@ export * from './props_hoghall.js';
 export * from './props_lumenspells.js';
 export * from './lumen_citadel.js';
 export * from './props_giant.js';
+export { splitProp, hangingSign, heldSign, groundText, treeCrown, rootFlare, worldIsland } from './props_solid.js';

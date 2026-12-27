@@ -17,10 +17,12 @@ const cols = +opt('cols', 6);
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1000, height: 1100 } });
 page.on('pageerror', (e) => console.error('[pageerror]', e.message));
-await page.goto('file://' + resolve('dist/index.html') + '?render=1');
+await page.goto('file://' + resolve('dist/index.html') + '?render=1&w=576&h=1024&dpr=1');
 await page.waitForFunction(() => window.ready === true, null, { timeout: 60000 });
 const dur = data ? await page.evaluate((d) => window.loadSceneData(d, false), data) : await page.evaluate((s) => window.loadScene(s, false), arg);
 const shots = await page.evaluate(() => window.director.shots.map((s) => s.t));
+const fixes = await page.evaluate(() => window.director.shots.filter((s) => s.fix).map((s) => `${s.t}s ${s.type}: giro ${s.fix.az.toFixed(2)}, altura ${s.fix.el}, distancia ×${s.fix.step}${s.fix.change?.track ? ', acompaña' : ''}${s.fix.change?.subject ? ', solo ' + s.subject : ''} (fallo ${s.fix.before} → ${s.fix.after})`));
+if (fixes.length) console.log('planos corregidos para que se vea la cara:\n   ' + fixes.join('\n   '));
 let times = opt('times') ? opt('times').split(',').map(Number) : shots.map((t, i) => (t + (shots[i + 1] ?? dur)) / 2);
 times = [...new Set([0.05, ...times, dur - 0.05].map((t) => +t.toFixed(2)))].sort((a, b) => a - b);
 

@@ -6,6 +6,7 @@
  * Front (the open edge, "out") faces +z; the referee waits on the plaza at z ≈ 235.
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import * as P from './props.js';
 import { rng } from '../core/spring.js';
 import { floatBall } from './skycity.js';
@@ -21,12 +22,12 @@ export function skyIsland({ seed = 21, tick = [], cfg = { ballsFrom: Infinity, c
   g.add(islandRock({ a, b, depth: 330, seed: 5, cap: true, calmTop: 0.07 }));
   const st = stadium({ tick, plot }); g.add(st); g.userData.plots = st.userData.plots; g.userData.plot = st.userData.plot;
   // an endless sheet of soft stratus far below (no void under the island)
-  const sheet = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.clearRect(0, 0, 512, 512); for (let k = 0; k < 55; k++) { const px = R() * 512, py = R() * 512, r = 30 + R() * 80, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(244,249,255,0.12)'); gr.addColorStop(1, 'rgba(244,249,255,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, 2 * r, 2 * r); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const sheet = (() => { const c = hiCanvas(512); const x = c.getContext('2d'); x.clearRect(0, 0, 512, 512); for (let k = 0; k < 55; k++) { const px = R() * 512, py = R() * 512, r = 30 + R() * 80, gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(244,249,255,0.12)'); gr.addColorStop(1, 'rgba(244,249,255,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, 2 * r, 2 * r); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const floor = new THREE.Mesh(new THREE.CircleGeometry(5200, 48), new THREE.MeshBasicMaterial({ map: sheet, fog: true, transparent: true, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = -470; g.add(floor);
   // far below: the metropolis, visible ONLY in the look-down shot (cfg.cityFrom..cityTo), glimpsed between the clouds
   const city = farCity({ cfg }); g.add(city); tick.push(city);
   // balls that have been kicked out: they tumble down for ever (looping), all round and far beyond the rim
-  const NB = 260, ballTex = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 64); x.fillStyle = '#16181f'; for (let k = 0; k < 9; k++) { x.beginPath(); const px = (k % 5) * 26 + (k > 4 ? 13 : 0), py = k > 4 ? 44 : 18; for (let q = 0; q < 5; q++) { const an = q * 1.2566 + 0.3; x[q ? 'lineTo' : 'moveTo'](px + Math.cos(an) * 9, py + Math.sin(an) * 9); } x.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const NB = 260, ballTex = (() => { const c = hiCanvas(128, 64); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 64); x.fillStyle = '#16181f'; for (let k = 0; k < 9; k++) { x.beginPath(); const px = (k % 5) * 26 + (k > 4 ? 13 : 0), py = k > 4 ? 44 : 18; for (let q = 0; q < 5; q++) { const an = q * 1.2566 + 0.3; x[q ? 'lineTo' : 'moveTo'](px + Math.cos(an) * 9, py + Math.sin(an) * 9); } x.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.5 }), NB), bo = new THREE.Object3D(), fb = [];
   for (let i = 0; i < NB; i++) { const front = i < 130, an = front ? Math.PI / 2 + (R() - 0.5) * 1.8 : R() * 6.283, d = front ? 1.01 + R() * 0.35 : 1.02 + R() * R() * 1.6; fb.push({ x: Math.cos(an) * a * d, z: Math.sin(an) * b * d, sp: 80 + R() * 70, dl: R() * 1.8, ph: 0, r: 4 + R() * 6, sx: (R() - 0.5) * 3, sy: (R() - 0.5) * 3, ox: (R() - 0.5) * 8, oz: (R() - 0.5) * 8 }); }
   const updB = (t) => { for (let i = 0; i < NB; i++) { const f = fb[i], tau = t - cfg.ballsFrom - f.dl; if (tau < 0) { bo.position.set(0, -9000, 0); bo.scale.setScalar(0.001); bo.updateMatrix(); balls.setMatrixAt(i, bo.matrix); continue; } const y = 25 - ((f.sp * tau) % 1500); bo.position.set(f.x + Math.sin(t * 0.7 + f.ph) * f.ox, y, f.z + Math.cos(t * 0.6 + f.ph) * f.oz); bo.rotation.set(tau * f.sx, tau * f.sy, 0); bo.scale.setScalar(f.r); bo.updateMatrix(); balls.setMatrixAt(i, bo.matrix); } balls.instanceMatrix.needsUpdate = true; };

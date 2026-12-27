@@ -28,9 +28,9 @@ Proceso completo y repetible para crear vídeos con este proyecto. **Objetivo: f
 
 | Aspecto | Regla |
 |---|---|
-| Formato | 9:16, 576×1024, 30 fps; vídeos de 8 a 20 s por idea |
-| Ritmo | plano medio de **1,8 s** (entre 0,6 y 2,9); se habla desde 0,25 s; unas 2,7 palabras/s |
-| Cámara | **~70 % push-in** (+5…35 %), ~15 % pull-out; curva smoothstep con corte en movimiento (trim 0,12); en el shock, crash zoom de 0,7 s seguido de un dutchPush; dutch roll de 25° como máximo |
+| Formato | 9:16, 1080×1920 (dibujado al doble), 30 fps; vídeos de 8 a 20 s por idea |
+| Ritmo | cada plano dura **1,0–1,5 s**; se habla desde 0,25 s; unas 2,7 palabras/s |
+| Cámara | **un movimiento lineal por plano, del 5 al 12 % del encuadre**: `dollyIn`, `pullOut`, `truck`, `pedestal`, `follow`, nunca el mismo dos veces seguidas; sin zoom, temblor ni inclinación. `planMoves` y el explorador de cámara lo aplican solos (`brain/STYLE.md` §3) |
 | Cara siempre legible | el azimut es relativo, \|az\| ≤ 0,55, del lado al que mira quien habla; nunca la nuca; plano y contraplano sin repetir el mismo plano seguido |
 | Personajes | R6 de bloques (torso 2×2×1, extremidades 1×2×1, cabeza ≈1,25); como máximo 3 colores saturados más la piel; roles nuevos con `variant()` |
 | Cara | ojos ovalados negros con brillo, cejas gruesas, boca granate y rubor en la alegría o el cariño |
@@ -140,7 +140,7 @@ Abre `renders/<id>_sheet.jpg` y comprueba, plano a plano, que:
 - nada tapa a los personajes;
 - la acción se lee entera: la mano, el balón, los pies;
 - no hay dos planos iguales seguidos;
-- la duración de plano y la mezcla push/pull cumplen la tabla de arriba;
+- la duración de plano y los cinco movimientos alternados cumplen la tabla de arriba;
 - los colores, la luz y las texturas son los de la paleta y el set.
 
 Si algo falla, corrige el guion (o la biblioteca) y repite.
@@ -205,7 +205,7 @@ Si algo choca con una orden concreta del usuario en el mismo encargo, manda la o
 ## Equipos, países y torneos (Sky League)
 - Para ideas con **equipos o países** usa `src/library/kits.js` (colores reales, dorsal, portero, árbitro) y los escenarios `sky*` (`src/scene/skyleague.js`). El hook es el entorno `skyIsland` (v5): UNA isla elíptica con roca marrón profunda (`skyrock.js`), nubes 3D, un estadio en pista con los 32 campos-país y su bandera (`skystadium.js`) y la ciudad con calles, edificios, coches y peatones (`skytown.js`); los balones que salieron caen en bucle por fuera del borde. Reglas completas en `brain/STYLE.md` §10. Ningún balón se queda quieto en el aire (`floatBall`). Nombres: país + mote del equipo; jugadores solo con dorsal (no personas reales, salvo que el usuario los pida).
 - **Audio del usuario en bloques** (un archivo por bloque del guion): `python3 tools/audio/align.py episodes/<n>/script.md episodes/<n>/align.json <audios en orden>` y `ffmpeg concat` de los originales a 48 kHz para `voice.flac`. Si el narrador va rápido las líneas < 0,6 s comparten plano.
-- **Hook de escala** (plano lejano que se acerca): un solo plano largo con `ease: 'weightShift'`, `trim: [0,0]`, `dist` grande y `push` 0,4–0,5; sin nubes en el camino (`HOOK_CLEAR`). Es la excepción a la regla anti-zoom.
+- **Hook de escala**: varios planos de 1,0–1,5 s cada vez más cerca (`pullOut` → `truck` → `dollyIn`) sobre el mismo decorado, sin una toma larga de acercamiento.
 - Gags de "fuera = cae": receta `ballFallsOffEdge` (patada + `propThrow` + `propPath` por el borde z > 36) y `ballComesBack`.
 
 ## Subtítulos (regla general, `brain/STYLE.md` §8)

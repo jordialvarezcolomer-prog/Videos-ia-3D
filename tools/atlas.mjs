@@ -43,7 +43,7 @@ const ENV_THEME = Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [t.e
 const ENVS = ['studio', 'meadow', 'skyIslands', 'city', 'classroom', 'livingRoom', 'treeVillage', 'soccerField', 'farm', 'floatTown', 'skyLeague', 'skyBrazil', 'skyJapan', 'skyItaly', 'skyEngland', 'skyArgentina', 'skyNetherlands', 'skyEgypt', 'skyFinal'];
 
 let sid = 0;
-const scene = (o) => ({ id: 'atlas_' + sid++, title: 'atlas', description: '', duration: 12, environment: 'studio', captions: [], ...o });
+const scene = (o) => ({ id: 'atlas_' + sid++, title: 'atlas', description: '', duration: 12, environment: 'studio', captions: [], inspect: true, ...o });
 const solo = (preset = 'leo', extra = {}) => ({ a: { preset, at: [0, 0], heading: 0, ...extra } });
 const catalog = { generated: new Date().toISOString().slice(0, 10), how: 'Each entry points to the sheet (atlas/<sheet>.jpg) and the row/cell where the asset is drawn.', entries: {} };
 const note = (kind, id, sheet, where, info) => { catalog.entries[kind] ??= {}; catalog.entries[kind][id] = { sheet: `atlas/${sheet}.jpg`, ...where, ...info }; };
@@ -146,13 +146,13 @@ add('environments', { file: 'environments', title: 'ESCENARIOS', legend: 'Por es
   Object.keys(FRAMING).forEach((f, i) => note('camera', 'framing:' + f, 'camera', { row: 1, col: i + 1 }, { desc: FRAMING[f].desc }));
   Object.keys(ANGLES).forEach((a, i) => note('camera', 'angle:' + a, 'camera', { row: 2, col: i + 1 }, { el: ANGLES[a] }));
   for (const [type, T] of Object.entries(SHOT_TYPES)) {
-    const dur = type === 'crashZoom' ? 0.7 : 2.4;
+    const dur = 1.4;
     const acts = type === 'follow' ? [...base.slice(2), [0.1, 'a', 'moveTo', [[-1.7, 30]], { style: 'walk' }]] : base;
-    const sc = scene({ environment: 'meadow', cast: pair, actions: acts, shots: [{ t: 0, type, subject: 'a', framing: type === 'follow' ? 'full' : 'medium', az: type === 'follow' ? 0.9 : 0.35, el: 0.03, duration: dur }, { t: dur, type: 'static', subject: 'a', framing: 'medium' }] });
+    const sc = scene({ inspect: false, environment: 'meadow', cast: pair, actions: acts, shots: [{ t: 0, type, subject: 'a', framing: type === 'follow' ? 'full' : 'medium', az: type === 'follow' ? 0.9 : 0.35, el: 0.03, duration: dur }, { t: dur, type: 'static', subject: 'a', framing: 'medium' }] });
     rows.push({ label: type, sub: `shot.type '${type}' · ${T.desc || ''}`, frames: [0.02, 0.25, 0.5, 0.75, 0.98].map((k) => ({ scene: sc, t: k * dur, tag: `${Math.round(k * 100)}%` })) });
     note('camera', 'shot:' + type, 'camera', { row: rows.length }, { desc: T.desc || '' });
   }
-  add('camera', { file: 'camera', title: 'CÁMARA', legend: `Gramática medida: plano medio ${STYLE.pacing.shotMean}s (${STYLE.pacing.shotMin}–${STYLE.pacing.shotMax}), ~70% push, ~15% pull. az = azimut (0 = de frente), |az| ≤ ${STYLE.camera.faceAz} para leer la cara.`, crop: [0, 0, 576, 1024], cell: [126, 224], rows });
+  add('camera', { file: 'camera', title: 'CÁMARA', legend: `Gramática medida: plano medio ${STYLE.pacing.shotMean}s (${STYLE.pacing.shotMin}–${STYLE.pacing.shotMax}), un solo movimiento lineal por plano (5–12 % del encuadre), nunca el mismo dos veces seguidas. az = azimut (0 = de frente), |az| ≤ ${STYLE.camera.faceAz} para leer la cara.`, crop: [0, 0, 576, 1024], cell: [126, 224], rows });
 }
 
 // ───────────────────────────── 7. TEXTURES ─────────────────────────────
@@ -262,7 +262,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 async function newPage() {
   const page = await browser.newPage({ viewport: { width: 1000, height: 1100 } });
   page.on('pageerror', (e) => console.error('[pageerror]', e.message));
-  await page.goto('file://' + resolve('dist/index.html') + '?render=1');
+  await page.goto('file://' + resolve('dist/index.html') + '?render=1&w=576&h=1024&dpr=1');
   await page.waitForFunction(() => window.ready === true, null, { timeout: 60000 });
   await page.evaluate(PAGE);
   return page;

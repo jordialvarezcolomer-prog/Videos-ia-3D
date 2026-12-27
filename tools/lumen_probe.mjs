@@ -11,7 +11,7 @@ const scene = { id: 'probe', title: 'probe', environment: env, lighting: light, 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1000, height: 1100 } });
 page.on('pageerror', (e) => console.error('[pageerror]', e.message)); page.on('console', (m) => { if (m.type() === 'error') console.error('[page]', m.text()); });
-await page.goto('file://' + resolve('dist/index.html') + '?render=1');
+await page.goto('file://' + resolve('dist/index.html') + '?render=1&w=576&h=1024&dpr=1');
 await page.waitForFunction(() => window.ready === true, null, { timeout: 60000 });
 scene.shots = cams.map((c, i) => { const [p, q] = c.split('>'); const pp = p.split('@'); return { t: i * 1, type: 'static', framing: 'wide', ease: 'camera', ...(pp[1] ? { fov: +pp[1] } : {}), from: { pos: P(pp[0]), target: P(q) }, to: { pos: P(pp[0]), target: P(q) } }; });
 scene.shots.forEach((s, i) => { s.t = i * 1; }); scene.duration = Math.max(12, cams.length + 2);

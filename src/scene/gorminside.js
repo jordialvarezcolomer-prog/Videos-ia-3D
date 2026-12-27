@@ -6,6 +6,7 @@
  * and, far away at x = 600, the NOSE ROOM: a control post whose two round windows are his nostrils.
  */
 import * as THREE from 'three';
+import { hiCanvas } from '../core/quality.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import * as P from './props.js';
 import { toonMat } from '../rig/Character.js';
@@ -17,7 +18,7 @@ const M = (c, r = 0.75, e) => toonMat(c, r, e);
 const put = (g, o, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); g.add(o); return o; };
 const mesh = (g, geo, mat, x, y, z, ry = 0, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = cast; m.receiveShadow = true; g.add(m); return m; };
 const beam = (g, a, b, r, mat) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 7), mat); m.position.copy(A).lerp(B, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); m.castShadow = true; g.add(m); return m; };
-const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+const cv = (w, h, f) => { const c = hiCanvas(w, h); f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
 const flesh = (seed, a, b, c) => cv(512, 512, (x, W, H) => { const r = rng(seed); x.fillStyle = a; x.fillRect(0, 0, W, H); for (let i = 0; i < 1500; i++) { x.fillStyle = i % 2 ? b : c; x.globalAlpha = 0.28; x.beginPath(); x.ellipse(r() * W, r() * H, 3 + r() * 24, 3 + r() * 14, r() * 3, 0, 7); x.fill(); } x.globalAlpha = 1; });
 const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
 
@@ -43,7 +44,7 @@ function build() {
   const g = new THREE.Group(), R = rng(19), ticks = [], wood = M(0x9a6236, 0.8, { surface: 'wood' }), bone = M(0xf1e4cc, 0.45), rope = M(0x6b5030, 0.9);
   // the cavern
   const tube = new THREE.CylinderGeometry(58, 58, 330, 96, 90, true).rotateX(Math.PI / 2);
-  shell(g, tube, flesh(3, '#b4485a', '#d8707a', '#7d2838'), [6, 5], 0.075, 0, 20, -10, 0.86);
+  shell(g, tube, flesh(3, '#b4485a', '#d8707a', '#7d2838'), [6, 5], 0.075, 0, 20, -10, 0.86).userData.openRim = 'closed by the two domes';
   for (const [z, s] of [[-176, 1], [158, 1]]) shell(g, new THREE.SphereGeometry(60, 64, 40), flesh(7, '#a83c50', '#cc6470', '#6e2030'), [4, 2], 0.05, 0, 20, z + Math.sign(z) * 38, 0.86).scale.z = 0.7;
   const floorT = flesh(11, '#d2737c', '#e8949a', '#a84a5a'); floorT.repeat.set(5, 14);
   const floor = mesh(g, new THREE.PlaneGeometry(130, 380).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: floorT, bumpMap: floorT, bumpScale: 3, roughness: 0.38 }), 0, 0, -10, 0, false); floor.receiveShadow = true;

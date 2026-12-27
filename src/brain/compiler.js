@@ -134,14 +134,11 @@ export function compile(sheet) {
   const actions = [], shots = [], captions = [];
   const A = (t, ...rest) => actions.push([r2(Math.max(0, t)), ...rest]);
   const props = JSON.parse(JSON.stringify(T.props || {}));
-  let t = P.startAt, pushCount = 0, shotCount = 0, revSide = 1;
+  let t = P.startAt, revSide = 1;
 
   /** shot helpers – character shots use RELATIVE azimuth so the face is always readable */
-  const shot = (start, spec) => {
-    if (spec.type === 'push' && typeof spec.subject === 'string' && shotCount % 6 === 5) spec = { ...spec, type: 'pull', push: -0.16 };
-    shots.push({ t: r2(start), trim: CAM.trim, ...spec }); shotCount++; if (spec.type === 'push' || spec.type === 'dutchPush') pushCount++;
-  };
-  const pushAmt = (k) => r2(CAM.push[0] + (CAM.push[1] - CAM.push[0]) * k);
+  // the grammar below decides WHO is seen, from where and how close; the move itself (dolly, truck, pedestal…) is dealt by planMoves
+  const shot = (start, spec) => { shots.push({ t: r2(start), ...spec }); };
   const pairAz = () => { // world azimuth ⟂ to the line between the first two cast members, camera side (+Z)
     const [p, q] = [pos[castKeys[0]], pos[castKeys[1]] || [pos[castKeys[0]][0] + 3, pos[castKeys[0]][1]]];
     let n = [-(q[1] - p[1]), q[0] - p[0]]; if (n[1] < 0) n = [-n[0], -n[1]];
@@ -167,9 +164,9 @@ export function compile(sheet) {
       let d = Math.min(b - s, n === 0 ? STYLE.pacing.shotMax : STYLE.pacing.shotMean + 0.3);
       if (b - (s + d) < STYLE.pacing.shotMin) d = b - s; // never leave a sliver
       const kind = n % 3;
-      if (kind === 0 || (kind === 2 && pairDist() > 9)) shot(s, { type: emotion === 'sad' ? 'pull' : 'push', subject: speaker, framing: kind === 2 ? 'full' : emotion === 'sad' ? F.emotional : F.dialogue, az: azToward(speaker, listener), relative: true, el: emotion === 'sad' ? CAM.el.high : CAM.el.neutral, push: emotion === 'sad' ? -0.18 : pushAmt(0.4) });
-      else if (kind === 1 && listener) shot(s, { type: 'push', subject: listener, framing: F.listen, az: azToward(listener, speaker), relative: true, el: CAM.el.neutral, push: pushAmt(0.2) });
-      else shot(s, { type: shotCount % 7 === 3 ? 'pull' : 'push', between: castKeys.slice(0, 2), framing: 'full', az: pairAz(), el: 0.06, push: shotCount % 7 === 3 ? -0.15 : pushAmt(0.3) });
+      if (kind === 0 || (kind === 2 && pairDist() > 9)) shot(s, { type: emotion === 'sad' ? 'pullOut' : 'push', subject: speaker, framing: kind === 2 ? 'full' : emotion === 'sad' ? F.emotional : F.dialogue, az: azToward(speaker, listener), relative: true, el: emotion === 'sad' ? CAM.el.high : CAM.el.neutral });
+      else if (kind === 1 && listener) shot(s, { type: 'push', subject: listener, framing: F.listen, az: azToward(listener, speaker), relative: true, el: CAM.el.neutral });
+      else shot(s, { type: 'push', between: castKeys.slice(0, 2), framing: 'full', az: pairAz(), el: 0.06 });
       s += d; n++; revSide = -revSide;
     }
   };
@@ -278,13 +275,11 @@ export function compile(sheet) {
 
     // ── camera grammar for this beat
     if (i === 0) {
-      const est = Math.min(1.5, (next - t) * 0.45);
-      shot(t - P.startAt, { type: theme === 'fantasy' ? 'crane' : 'push', between: castKeys.slice(0, 2), framing: F.establish, az: T.establishAz ?? pairAz(), el: 0.12, push: 0.28, ...(theme === 'fantasy' ? { rise: -0.12 } : {}) });
+      const est = Math.min(1.5, Math.max(1, (next - t) * 0.45));
+      shot(t - P.startAt, { type: theme === 'fantasy' ? 'pedestal' : 'dollyIn', between: castKeys.slice(0, 2), framing: F.establish, az: T.establishAz ?? pairAz(), el: 0.12 });
       coverage(t - P.startAt + est, next, speaker, listener, emotion);
     } else if (kind === 'reaction') {
-      shot(t, { type: 'crashZoom', subject: speaker, framing: F.reaction, az: 0, relative: true, el: CAM.el.low * 0.5, push: CAM.crashZoom.push, duration: CAM.crashZoom.duration });
-      const rest = t + CAM.crashZoom.duration;
-      if (next - rest > 0.05) shot(rest, { type: 'dutchPush', subject: speaker, framing: F.dialogue, az: azToward(speaker, lookTarget && lookTarget !== 'camera' ? listener : null, 0), relative: true, el: CAM.el.low, push: pushAmt(0.3), roll: r2(0.18 * revSide) });
+      shot(t, { type: 'dollyIn', subject: speaker, framing: F.reaction, az: azToward(speaker, lookTarget && lookTarget !== 'camera' ? listener : null, 0), relative: true, el: CAM.el.low });
       revSide = -revSide;
     } else if (kind === 'travel' || kind === 'kick' || kind === 'work') {
       let s0 = t;
@@ -296,31 +291,35 @@ export function compile(sheet) {
         const az = r2(kind === 'kick' ? [ahead + 0.9, ahead - 0.9].sort((p, q) => Math.cos(q) - Math.cos(p))[0] : ahead);
         shot(t, { type: 'follow', subject: travel.mover, framing: kind === 'kick' ? 'wide' : F.travel, az, el: 0.08 });
         s0 = travel.start + travel.dur;
-        if (kind === 'travel' && next - s0 > STYLE.pacing.shotMin) shot(s0, { type: 'pull', between: castKeys.slice(0, 2), framing: 'full', az: pairAz(), el: 0.08, push: -0.18 });
+        if (kind === 'travel' && next - s0 > STYLE.pacing.shotMin) shot(s0, { type: 'pullOut', between: castKeys.slice(0, 2), framing: 'full', az: pairAz(), el: 0.08 });
       }
       if (kind === 'kick') {
-        if (!travel || kick.t0 - s0 > -0.05) shot(Math.max(s0, kick.t0), { type: 'push', subject: speaker, framing: F.action, az: 0.9, relative: true, el: 0.05, push: pushAmt(0.3) });
-        shot(kick.contact + 0.12, { type: 'push', subject: kick.goal, framing: 'wide', az: 0.7, el: 0.1, push: pushAmt(0.6), dist: 20 });
-        if (next - (kick.land + 0.3) > STYLE.pacing.shotMin) shot(kick.land + 0.3, { type: 'push', subject: speaker, framing: F.dialogue, az: 0, relative: true, el: CAM.el.low, push: pushAmt(0.5) });
+        if (!travel || kick.t0 - s0 > -0.05) shot(Math.max(s0, kick.t0), { type: 'push', subject: speaker, framing: F.action, az: 0.9, relative: true, el: 0.05 });
+        shot(kick.contact + 0.12, { type: 'push', subject: kick.goal, framing: 'wide', az: 0.7, el: 0.1, dist: 20 });
+        if (next - (kick.land + 0.3) > STYLE.pacing.shotMin) shot(kick.land + 0.3, { type: 'push', subject: speaker, framing: F.dialogue, az: 0, relative: true, el: CAM.el.low });
       } else if (kind === 'work') {
-        shot(s0, { type: 'push', subject: speaker, framing: F.action, az: 0.8, relative: true, el: 0.06, push: pushAmt(0.4) }); // 3/4 profile: the hands' work reads
+        shot(s0, { type: 'push', subject: speaker, framing: F.action, az: 0.8, relative: true, el: 0.06 }); // 3/4 profile: the hands' work reads
         if (next - s0 > STYLE.pacing.shotMax) coverage(s0 + STYLE.pacing.shotMean + 0.4, next, speaker, listener, emotion);
       }
     } else if (kind === 'joy' && next - t > 2.2) {
-      shot(t, { type: 'push', subject: speaker, framing: F.dialogue, az: azToward(speaker, lookTarget && lookTarget !== 'camera' ? listener : null, 0), relative: true, el: CAM.el.neutral, push: pushAmt(0.6) });
-      shot(t + 1.3, { type: 'orbit', between: castKeys.slice(0, 2), framing: 'full', az: pairAz(), el: 0.06, orbit: 0.3 * revSide });
+      shot(t, { type: 'push', subject: speaker, framing: F.dialogue, az: azToward(speaker, lookTarget && lookTarget !== 'camera' ? listener : null, 0), relative: true, el: CAM.el.neutral });
+      shot(t + 1.3, { type: 'truck', between: castKeys.slice(0, 2), framing: 'full', az: pairAz(), el: 0.06 });
       revSide = -revSide;
     } else coverage(t, next, speaker, listener, emotion);
 
     t = next;
   });
 
-  const duration = r2(t + P.sceneTail);
+  // the five moves, 1.0–1.5 s each, never the same twice in a row; the tail of the scene gives or takes up to a quarter of a second
+  let duration = r2(t + P.sceneTail);
+  const plan = planMoves(shots, duration, { retime: true }), lastD = duration - plan[plan.length - 1].t;
+  if (lastD < 1 || lastD > 1.5) duration = r2(plan[plan.length - 1].t + (lastD < 1 ? 1 : 1.5));
+
   const scene = {
     id: 'idea_' + norm(sheet.title || 'idea').replace(/[^a-z0-9]+/g, '_').slice(0, 40),
     title: sheet.title || 'Idea', environment: T.environment, lighting: sheet.lighting || T.lighting, duration,
     description: `Generated by the brain from a ${theme} idea – ${beats.length} beats, ${shots.length} shots.`,
-    captionStyle: 'pop1', cast, actions, shots: shots.map((s) => ({ ...s })), captions: captions.map((c) => ({ t: r2(c.t), w: c.w, ...(c.emph ? { emph: true } : {}) })),
+    captionStyle: 'pop1', cast, actions, shots: plan, captions: captions.map((c) => ({ t: r2(c.t), w: c.w, ...(c.emph ? { emph: true } : {}) })),
     fx: T.particles ? [T.particles] : [], props,
     brain: { theme, sheet },
   };
@@ -331,6 +330,7 @@ export function compile(sheet) {
 import { CLIPS } from '../library/motions.js';
 import { EXPRESSIONS, MICRO } from '../library/expressions.js';
 import { SHOT_TYPES, FRAMING } from '../camera/CameraRig.js';
+import { checkMoves, planMoves } from '../camera/moves.js';
 
 import { ENVIRONMENTS } from '../scene/environments.js';
 import * as PROPS from '../scene/props.js';
@@ -357,17 +357,14 @@ export function validate(scene) {
   sh.forEach((s, i) => {
     if (!SHOT_TYPES[s.type]) errors.push(`shot ${i}: type "${s.type}" unknown`);
     if (!FRAMING[s.framing]) errors.push(`shot ${i}: framing "${s.framing}" unknown`);
-    const d = s.duration ?? ((sh[i + 1]?.t ?? scene.duration) - s.t);
-    if (d < STYLE.pacing.shotMin - 0.05) warnings.push(`shot ${i} at ${s.t}s lasts ${d.toFixed(2)}s (< ${STYLE.pacing.shotMin})`);
-    if (d > STYLE.pacing.shotMax + 0.6) warnings.push(`shot ${i} at ${s.t}s lasts ${d.toFixed(2)}s (> ${STYLE.pacing.shotMax})`);
     if (typeof s.subject === 'string' && scene.cast[s.subject] && s.relative && Math.abs(s.az) > 1.0) warnings.push(`shot ${i}: |az| ${s.az} may hide the face`);
   });
-  const pushes = sh.filter((s) => s.type === 'push' || s.type === 'dutchPush' || s.type === 'crashZoom').length / Math.max(1, sh.length);
-  if (pushes < 0.5) warnings.push(`push-in share ${(pushes * 100).toFixed(0)} % (references ≈ 70 %)`);
+  // what the Director will film: old move names are translated and long takes split before the rules are checked
+  const film = planMoves(sh, scene.duration), rules = checkMoves(film, scene.duration);
+  if (scene.brain) errors.push(...rules); else warnings.push(...rules);   // hand-written cuts are locked to a voice: only warn
   if (!scene.captions.length) warnings.push('no captions (the references caption every spoken word)');
-  const mean = scene.duration / Math.max(1, sh.length);
-  if (mean > STYLE.pacing.shotMean * 1.6) warnings.push(`mean shot ${mean.toFixed(2)}s (references 1.8 s)`);
-  return { ok: errors.length === 0, errors, warnings, stats: { shots: sh.length, meanShot: +mean.toFixed(2), pushShare: +pushes.toFixed(2), beats: scene.brain?.sheet?.beats?.length } };
+  const mean = scene.duration / Math.max(1, film.length);
+  return { ok: errors.length === 0, errors, warnings, stats: { shots: film.length, meanShot: +mean.toFixed(2), moves: film.reduce((o, s) => ({ ...o, [s.type]: (o[s.type] || 0) + 1 }), {}), beats: scene.brain?.sheet?.beats?.length } };
 }
 
 export function ideaToScene(text, opts = {}) {
