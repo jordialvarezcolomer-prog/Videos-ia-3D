@@ -346,3 +346,8 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Escalera: la mano libre pasa **por fuera de la cuerda con el codo abierto** (`climb` en `motion.py`, `wrist=.40`); si el objetivo queda cerca del hombro el brazo se arruga como un cubo. En el plano cercano el subtítulo va entre los dos (`CAPY` en `post.py`) para no tapar la cara.
 - Colmena: antes de un render final, `blender/hive/clip.py` dice qué personajes se atraviesan (sin renderizar). Dos que andan juntos necesitan unas 5 unidades locales entre centros; el brazo interior no se abre hacia el otro. Corregido en actos 1, 2, 3, 5, 6 y 7.
 - Colmena: una toma continua lleva **un solo ajuste de color** en `CUTS` de `post.py`; con dos se ve un salto a mitad del plano (pasaba en el paseo del acto 5 y en la ventana del 6).
+
+- Colmena: quien pisa un suelo curvo (la rama del acto 3) toma la altura con un rayo hacia la malla (`bark` en `rule.py`), suavizada; con un plano plano los pies flotan.
+- Colmena: un objeto que se lanza o se sujeta con la palma va **por delante** de ella (la moneda del alcalde), y un objeto largo (lanza, palo) no cruza nunca la cara de quien lo lleva.
+- Colmena: la mariquita de los planos cercanos es `cute_lady` en `life.py`: ojos con pupila, sonrisa, mofletes, antenas amarillas y manta azul, como en la referencia. `ladybug` de `assets.py` solo sirve de lejos.
+- Colmena: el render final se reparte entre varias sesiones por tramos que acaban en un cambio de plano. Los fotogramas de dos máquinas con la misma escena y los mismos ajustes son idénticos, así que se pueden mezclar.
