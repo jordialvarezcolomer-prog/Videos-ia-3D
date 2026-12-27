@@ -171,10 +171,10 @@ def pose_wall(t):
     for nm, u0, u1, x in (('spear1', .315, .575, 26.25), ('spear2', .645, .425, 26.6)):
         sd = 1 if nm == 'spear1' else -1; k = e - ant; foot = onx(u0 + ((.12 if nm == 'spear1' else .88) - u0) * k, .755, x); tip = onx(u0 + (u1 - u0) * k, .365, x); d = tip - foot; o = O[nm]; o.location = foot; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); o.scale = (d.length,) * 3; O_[nm] = (foot, tip)
     for i, o in enumerate(G):
-        R = rig(o); foot, tip = O_['spear1' if i == 0 else 'spear2']; tw = (-.22 if i == 0 else .22) * e; stay(R, t, o['b'], arms=False, twist=tw, lean=.05 * e, look=(.05, -tw * .5, 0)); m = Matrix.LocRotScale(o.location, Euler(o.rotation_euler), o.scale); inv = m.inverted(); ax = (tip - foot); L = ax.length; ax.normalize(); sc = o.scale[0]; bs = m @ Vector((.55, 0, 3.0)); q = min(max((bs - foot).dot(ax), .9 * sc), L * .6)
-        ks = ('armL', 'armR') if (inv @ foot).y > (inv @ tip).y else ('armR', 'armL'); near = 'armR' if (inv @ (foot + ax * q)).y < 0 else 'armL'; R.ik(near, inv @ (foot + ax * q), maxs=1.7); far = 'armL' if near == 'armR' else 'armR'; h2 = inv @ (foot + ax * max(.4, q - .9 * sc))
-        if (h2 - Vector((0, 1.5 if far == 'armL' else -1.5, 3.5))).length < 2.5: R.ik(far, h2, maxs=1.7)
-        else: R.bend(far, (.25 if far == 'armL' else -.25, -.2, 0), .6)
+        R = rig(o); foot, tip = O_['spear1' if i == 0 else 'spear2']; tw = (-.22 if i == 0 else .22) * e; stay(R, t, o['b'], arms=False, twist=tw, lean=.05 * e, look=(.05, -tw * .5, 0)); m = Matrix.LocRotScale(o.location, Euler(o.rotation_euler), o.scale); inv = m.inverted(); ax = (tip - foot); L = ax.length; ax.normalize(); sc = o.scale[0]
+        # the hand on the door side never lets go; the other one swings over and joins it, so no hand ever jumps
+        a, b_, sd = ('armL', 'armR', 1) if i == 0 else ('armR', 'armL', -1); at = lambda p: min(max((m @ Vector(p) - foot).dot(ax), .9 * sc), L * .6); qa = at((.6, sd * .9, 3.0)); qb = min(at((.6, -sd * .9, 2.6)), qa - .55 * sc)
+        R.ik(a, inv @ (foot + ax * qa), maxs=1.7); w = sm((t - 4.03 - .03 * i) / .24); rest = Vector((.25, -sd * 1.75, 2.1)); g = rest.lerp(inv @ (foot + ax * max(.4, qb)), w); g.x += .5 * sin(pi * w); R.ik(b_, g, maxs=1.7)
     R = rig(me); r = spring((t - 4.20) / .55, 1.6, 6) if t > 4.2 else 0; stay(R, t, Vector(me['b']) + Vector((-1.1 * sm((t - 4.18) / .28), 0, .42 * me.scale[0] * math.exp(-((t - 4.28) / .07) ** 2))), look=(-.10, .22 * sin(t * 1.6) * (1 - min(1, r)), 0), lean=-.16 * r * math.exp(-max(0, t - 4.5) * 1.8))
     for k, sd in (('armL', 1), ('armR', -1)): R.bend(k, (sd * (.15 + .75 * r * math.exp(-max(0, t - 4.6) * 1.6)), -.4 * r, 0), .3 + .8 * r)
     m = cam.matrix_world.copy(); m.translation += Vector((0, 0, .10 * knock * sin(t * 70))); cam.matrix_world = m
