@@ -90,7 +90,7 @@ def build_side2():
     b.lathe([(.02, -.3), (2.7, -.25), (2.8, .1), (.02, .1)], 3, 36)
     for k in range(20): a = 2 * pi * k / 20; b.tube([(2.65 * cos(a), 2.65 * sin(a), 0), (2.65 * cos(a), 2.65 * sin(a), 1.35)], .09, 4, 6)
     for zz in (.6, 1.4): b.tube([(2.68 * cos(a), 2.68 * sin(a), zz) for a in np.linspace(0, 2 * pi, 40)], .13, 3, 8)
-    for a in (.8, 2.35, 3.95, 5.5): b.tube([(2.5 * cos(a), 2.5 * sin(a), 0), (2.2 * cos(a), 2.2 * sin(a), 4.7)], .15, 4, 8)
+    for a in (.55, 1.62, 4.66, 5.73): b.tube([(2.5 * cos(a), 2.5 * sin(a), 0), (2.2 * cos(a), 2.2 * sin(a), 4.7)], .15, 4, 8)
     for a in (.4, 2.75, 3.55, 5.9): b.tube([(3.3 * cos(a), 3.3 * sin(a), 4.8), (2.2 * cos(a), 2.2 * sin(a), 44)], .1, 5, 6); b.tube([(2.75 * cos(a), 2.75 * sin(a), -.2), (3.4 * cos(a), 3.4 * sin(a), -30)], .08, 5, 6)
     lift = b.obj('cx_lift'); lift['cx'] = 'H2'; lift.location = c - Vector((0, 0, 3.0 * U)); lift.scale = (U,) * 3; lift['z'] = lift.location.z
     for nm, P, y in (('cx_l0', buddy('cx_l0'), 1.6), ('cx_l1', person('cx_l1', '#e83c8a', '#e83c8a', '#7a2ab0', hair='#d8d4d0'), -1.6)):
