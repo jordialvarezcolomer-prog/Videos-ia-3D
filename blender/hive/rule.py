@@ -82,7 +82,7 @@ def mural():
     greens([(-.05, .02, 29.6), (.25, .06, 29.6), (.5, .03, 29.6), (.75, .06, 29.6), (1.05, .02, 29.6)], 5, 150, 2.3, .8); greens([(.02, .66, 29), (.05, .45, 29), (.13, .18, 29.4)], 6, 44, 1.2, .35); greens([(.98, .66, 29), (.95, .45, 29), (.87, .18, 29.4)], 7, 44, 1.2, .35)
     for i, u in enumerate((.10, .90)): lantern_(P(u, .17, 28.2), 1.15, i)
     # the three looking at it, from behind
-    for nm, mk, u, v, h in (('f1_friend', friend, .15, .975, .31), ('f1_me', buddy, .66, 1.06, .34), ('f1_third', None, .955, 1.0, .29)):
+    for nm, mk, u, v, h in (('f1_friend', friend, .15, .975, .31), ('f1_me', buddy, .63, 1.06, .325), ('f1_third', None, .985, 1.0, .29)):
         Pp = mk(nm) if mk else person(nm, '#2cb41c', '#2cb41c', '#6a3a14', hair='#f0c860', face=False)
         r = Pp['root']; p = C.floor(u, v, z); r.location = p; r.scale = (C.tall(p, h) / 5.45,) * 3; r.rotation_euler.z = atan2(p.y * .4, p.x + 4.0); mossback(Pp, len(nm))
 
@@ -220,7 +220,7 @@ def build_leaf():
     for o in list(bpy.data.objects):
         if 'cx' in o and o.parent is None:
             for q in [o] + list(o.children_recursive): q.hide_render = True
-    for nm, mk, u, v in (('f4_me', buddy, .315, .695), ('f4_friend', friend, .505, .70)):
+    for nm, mk, u, v in (('f4_me', buddy, .285, .695), ('f4_friend', friend, .535, .70)):
         P = mk(nm); wearing(P, 'F4'); r = P['root']; p = C.floor(u, v); r.location = p; r.scale = (C.tall(p, .138) / 5.45,) * 3; r.rotation_euler.z = atan2(p.y - cam.location.y, p.x - cam.location.x); mossback(P, len(nm))
     bm = mushmesh('bluem', simple('bluecap', '#22d8f4', .35, .6, 0, .08, .2, haze=False), random.Random(4))
     p = C.floor(.775, .735); o = place(bm, p, 1.0, C.tall(p, .135) / 2.0, name='f4_mush')

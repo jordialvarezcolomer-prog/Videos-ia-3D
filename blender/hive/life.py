@@ -93,7 +93,7 @@ def build_side2():
     for a in (.8, 2.35, 3.95, 5.5): b.tube([(2.5 * cos(a), 2.5 * sin(a), 0), (2.2 * cos(a), 2.2 * sin(a), 4.7)], .15, 4, 8)
     for a in (.4, 2.75, 3.55, 5.9): b.tube([(3.3 * cos(a), 3.3 * sin(a), 4.8), (2.2 * cos(a), 2.2 * sin(a), 44)], .1, 5, 6); b.tube([(2.75 * cos(a), 2.75 * sin(a), -.2), (3.4 * cos(a), 3.4 * sin(a), -30)], .08, 5, 6)
     lift = b.obj('cx_lift'); lift['cx'] = 'H2'; lift.location = c - Vector((0, 0, 3.0 * U)); lift.scale = (U,) * 3; lift['z'] = lift.location.z
-    for nm, P, y in (('cx_l0', buddy('cx_l0'), 1.05), ('cx_l1', person('cx_l1', '#e83c8a', '#e83c8a', '#7a2ab0', hair='#d8d4d0'), -1.05)):
+    for nm, P, y in (('cx_l0', buddy('cx_l0'), 1.6), ('cx_l1', person('cx_l1', '#e83c8a', '#e83c8a', '#7a2ab0', hair='#d8d4d0'), -1.6)):
         r_ = P['root']; r_.parent = lift; r_.location = (-.7, y, .1); r_.scale = (.66,) * 3; r_.rotation_euler.z = atan2(cam.location.y - c.y, cam.location.x - c.x); wearing(P, 'H2')
     # H6: the ladybug waiting on a wooden balcony
     hcam('H6', .4); o, W = lady_with_riders('lbA', 'H6'); o.name = 'cx_lady6'
@@ -133,7 +133,7 @@ def pose_side2(t):
             r = R.root
             if 'b' not in r: r['b'] = list(r.location)
             stay(R, t, r['b'], look=(-.18 * w, (-.55 if i == 0 else .6) * sm((t - 2.7) / .4) * (1 - sm((t - 3.5) / .3)), 0))
-        A.bend('armL', (1.55 * w + .25 * sin(t * 9) * w, -.35 * w, 0), .4 + .25 * sin(t * 9 + .8) * w, .2 * w); B.ik('armR', (.95, -.9, 2.75)); B.ik('armL', (.95, .9, 2.75)); A.ik('armR', (.95, -.9, 2.75))
+        A.bend('armR', (-1.55 * w - .25 * sin(t * 9) * w, -.35 * w, 0), .4 + .25 * sin(t * 9 + .8) * w, .2 * w); B.ik('armR', (.95, -.9, 2.75)); B.ik('armL', (.95, .9, 2.75)); A.ik('armL', (.95, .9, 2.75))
         flock(cam, 'H2', t, [('pink', .055, [(1.6, -.1, .72, 18), (2.4, .20, .60, 18), (3.2, .24, .40, 19), (4.0, .1, .25, 20)]), ('blue', .042, [(1.6, 1.1, .40, 20), (2.6, .84, .30, 21), (3.4, .88, .52, 20), (4.1, 1.1, .6, 18)]), ('yellow', .032, [(1.7, .6, .95, 26), (2.8, .72, .82, 26), (4.0, .66, .70, 27)])])
         sun(cam, 'rim', 2.6, '#ffe8a8', .7, .7); air(cam, s, t, [('haze', '#c0a848', .19, 56), ('rays', '#ffe49a', .36, 40), ('rays', '#fff0c0', .12, 14)])
     if s in ('H6', 'H7'):
@@ -176,8 +176,8 @@ def pose_night(t):
         if o.name.startswith('u_held'): o.hide_render = True
     bg = bpy.context.scene.world.node_tree.nodes['Background']; bg.inputs[0].default_value = hexc('#16406a'); bg.inputs[1].default_value = .55
     aim(cam, (mix(-8.4, -10.6, cruise(u, .3)), SY + mix(.8, -.3, ease(u)), 4.6), (12, SY, 5.2), .5, .50, 54, 0); bpy.context.view_layer.update()
-    A, B = rig('nn_me'), rig('nn_bee'); go(A, lambda x: Vector((9.8 - 2.3 * (x - 7.4), SY + 1.35 + .1 * sin(x), .02)), t, 6.5, look=(-.12 - .15 * sm((t - 8.2) / .5), .45 * sin((t - 7.4) * 1.5), 0)); B.root.scale = (.86,) * 3
-    go(B, lambda x: Vector((9.2 - 2.3 * (x - 7.4), SY - 1.15 + .08 * sin(x * 1.4), .02)), t, 6.5, look=(-.10, .5 * sm((t - 8.6) / .4) - .3, 0)); w = sm((t - 8.7) / .35) * (1 - sm((t - 9.9) / .3)); B.bend('armL', (.15 + .3 * w, .1 - 2.2 * w, 0), .4 + .1 * w, .1)      # points at the caps
+    A, B = rig('nn_me'), rig('nn_bee'); go(A, lambda x: Vector((9.8 - 2.3 * (x - 7.4), SY + 2.2 + .1 * sin(x), .02)), t, 6.5, look=(-.12 - .15 * sm((t - 8.2) / .5), .45 * sin((t - 7.4) * 1.5), 0)); B.root.scale = (.86,) * 3
+    go(B, lambda x: Vector((9.2 - 2.3 * (x - 7.4), SY - 2.1 + .08 * sin(x * 1.4), .02)), t, 6.5, look=(-.10, .5 * sm((t - 8.6) / .4) - .3, 0)); w = sm((t - 8.7) / .35) * (1 - sm((t - 9.9) / .3)); B.bend('armL', (.15 + .3 * w, .1 - 2.2 * w, 0), .4 + .1 * w, .1)      # points at the caps
     for i in range(4):
         r = O['u_p%d' % i]
         if 'x0' not in r: r['x0'] = r.location.x; r['y0'] = r.location.y

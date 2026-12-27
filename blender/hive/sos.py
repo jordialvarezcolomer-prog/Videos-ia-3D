@@ -118,7 +118,7 @@ def street_():
     b.obj('u_flags')
     # the two friends carrying a big mushroom each, and people behind
     from climb import buddy, friend; A, B = buddy('u_hero', angry=True), friend('u_friend')
-    for i, (P, y) in enumerate(((A, 1.55), (B, -1.75))):
+    for i, (P, y) in enumerate(((A, 1.72), (B, -1.92))):
         P['root'].location = (14.5 + i * 1.4, SY + y, 0); P['root'].rotation_euler.z = pi
         o = place(meshes[(0, 1)[i]], (0, 0, 5.4), 0, (1.15,) * 3, name='u_held'); o.parent = P['root']; o.location = (.4, 0, 5.35)
     for i, (x, y, c) in enumerate(((19, 2.4, '#9a28c8'), (22, -2.0, '#18b8c8'), (27, 1.0, '#ffc414'), (32, -3.0, '#e83c8a'))):

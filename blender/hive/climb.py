@@ -233,11 +233,11 @@ def pose_branch(t):
         if o.name.startswith('fx'): o.hide_render = True
     cam = C.setcam('B1'); p0 = cam.location.copy(); f = cam.matrix_world.to_3x3() @ Vector((0, 0, -1)); rt = cam.matrix_world.to_3x3() @ Vector((1, 0, 0))
     if not SPOT:
-        for i, (u, v, h) in enumerate(((.275, .80, .325), (.725, .815, .33))): q = floor(u, v); SPOT[i] = (q, tall(q, h) / 5.45)
+        for i, (u, v, h) in enumerate(((.268, .80, .300), (.742, .815, .305))): q = floor(u, v); SPOT[i] = (q, tall(q, h) / 5.45)
     # they come walking along the branch towards us while the camera backs away, stop, look out… and see it
     k = 'C6' if shock else 'C5'; sh = spring((t - 9.15) / .75, 1.5, 4.5) if shock else 0
     for i, nm in enumerate(('cx_a' + k[1], 'cx_b' + k[1])):
-        R = rig(nm); q, sc = SPOT[i]; away = Vector((13.5 + 1.5 * i, (-1.2, .8)[i], 0)); R.root.scale = (sc,) * 3; tb, te = 5.4, 8.35 + .15 * (1 - i)
+        R = rig(nm); q, sc = SPOT[i]; away = Vector((13.5 + 1.5 * i, (-.75, .15)[i], 0)); R.root.scale = (sc,) * 3; tb, te = 5.4, 8.35 + .15 * (1 - i)
         path = lambda x, q=q, away=away, tb=tb, te=te: q + away * (1 - cruise((x - tb) / (te - tb), .16)) + Vector((1.5 * sm((x - 9.18) / .32), 0, 0))
         face = atan2(-q.y, cam.location.x - q.x) if False else atan2(cam.location.y - q.y, cam.location.x - q.x); moving = t < te + .02
         look = (0, .30 * (1 if i == 0 else -1) * sm((t - 6.7) / .4) * (1 - sm((t - 7.6) / .5)), 0)
@@ -250,7 +250,7 @@ def pose_branch(t):
             for kk, sd in (('legL', 1), ('legR', -1)): R.ik(kk, (.12 * sd - .15 * min(1, hop), sd * .58, .55 * hop * .55 - (z if z < .05 else z * .0) + .02), foot=-.35 * min(1, hop))
             out = i == 0
             for kk, sd in (('armL', 1), ('armR', -1)):
-                inner = (kk == 'armL') == (i == 0); R.bend(kk, (sd * (.30 + (.75 if inner else 1.15) * sh), -(1.05 if inner else .55) * sh + tr, 0), .5 + .55 * sh, .3 * sh)
+                inner = (kk == 'armL') == (i == 0); R.bend(kk, (sd * (.30 + (-.12 if inner else 1.15) * sh), -(1.25 if inner else .55) * sh + tr, 0), .5 + .55 * sh, .3 * sh)
     pull = 11.5 * (1 - sm((t - 5.7) / 2.5)) + 1.9 * sm((t - 8.3) / 1.2) - 1.0 * sm((t - 9.15) / .5); m = cam.matrix_world.copy(); kick = .10 * math.exp(-(t - 9.15) * 6) * sin(t * 60) if shock else 0
     m.translation = p0 + f * pull + rt * (.9 * (1 - sm((t - 5.9) / 2.4))) + Vector((0, 0, kick)); cam.matrix_world = m; bpy.context.view_layer.update()
     sun(cam, 'rim', 4.5, '#fff2b0', -.75, .62); air(cam, 'C4', t, [('haze', '#f4f080', .42, 47), ('haze', '#d8f070', .22, 41), ('rays', '#fff0a0', .42, 38), ('rays', '#fff4c0', .16, 20)])

@@ -273,11 +273,11 @@ def pose(t):
                 for q in (-.55, .55): b.tube([(-.95, q, 3.98 + .32 * sin(a)) if 0 else (-.95 + .33 * cos(a), q, 3.98 + .33 * sin(a)) for a in np.linspace(0, 2 * pi, 17)], .05, 1, 6)
                 for _ in range(7): b.ball((-1.40, r_.uniform(-.6, .6), r_.uniform(2.5, 3.5)), (.07, .16, .11), 4, 8, 6)
                 p = b.obj('bp%d' % i); p.parent = o
-            R = rig(o); d = t - 2.95 - .07 * i; hop = max(0, 1 - ((d - .17) / .17) ** 2) if 0 < d < .34 else 0; back = sm(d / .5); path = lambda x, sg=sg: Vector((-9.4 - 1.75 * max(0, 2.05 + .1 * sg - x) * sm((2.6 + .1 * sg - x) / .9), sg * (1.30 + .10 * sin(x * 2)), 8.55))
+            R = rig(o); d = t - 2.95 - .07 * i; hop = max(0, 1 - ((d - .17) / .17) ** 2) if 0 < d < .34 else 0; back = sm(d / .5); path = lambda x, sg=sg: Vector((-9.4 - 1.75 * max(0, 2.05 + .1 * sg - x) * sm((2.6 + .1 * sg - x) / .9), sg * (1.85 + .10 * sin(x * 2)), 8.55))
             if t < 2.3: go(R, path, t, -1.2, z=8.55, look=(-.12, sg * -.35 * sm((t - 1.1) / .4) * (1 - sm((t - 1.9) / .3)), 0))
             else: stay(R, t, path(2.4) + Vector((-.75 * back, 0, .55 * hop)), look=(-.34 * back, (.30 if i == 1 else .1) * sm((t - 2.6) / .3) * (1 - 2.0 * sm((t - 3.6) / .3)), 0), lean=-.16 * back * math.exp(-max(0, d - .5) * 1.2))
             o.rotation_euler.z = 0
-            if d > 0: w = spring(d / .5, 1.5, 6); [R.bend(k, (q * (.12 + 1.05 * w + .04 * sin(t * 14)), -.35 * w, 0), .35 + .4 * w) for k, q in (('armL', 1), ('armR', -1))]
+            if d > 0: w = spring(d / .5, 1.5, 6); [R.bend(k, (q * (.12 + (1.05 if q == sg else .10) * w + .04 * sin(t * 14)), -.35 * w, 0), .35 + .4 * w) for k, q in (('armL', 1), ('armR', -1))]
         if s == 'R2':
             r = ease((t - 2.75) / 1.15); r1 = 1 - (1 - sm((t - 2.5) / .8)) ** 1.0; bob = .18 * sin(t * 2.2); G.location = (13, -6.8, -17 + 17.8 * r + bob); O['br_shroom_cyan'].hide_render = r > .05; H.rotation_euler = (.05 * sin(t * 1.7), .04 * sin(t * 2), .22 * (1 - r) - .10 * sm((t - 4.1) / .3))
             sn = snip((t - 3.55) * 1.9) if t > 3.55 else 1.0; w = hands.cut(hands.shears(), (6.5, 7.0, 14.6 - 15.5 * (1 - r1) + bob), (.10 + .05 * sin(t * 2.6), 0, 0), 1.5, sn); hands.reach('R', G, w)
