@@ -29,3 +29,6 @@ python3 blender/hive/post.py seq /tmp/hive_frames hive-ref.mp4 0 308
 `post.py` usa el Python del sistema con `opencv-python`, `numpy` y `pillow`. Cada fotograma tarda unos 20 s en 4 núcleos; `seq` se salta los que ya existen, así que se puede cortar y reanudar.
 
 Para repartir el render final entre varias máquinas: `farm.sh setup`, `farm.sh render 0|1 acto…` (una mitad cada proceso, reanudable), `farm.sh check` y `farm.sh post acto`. Una copia nueva del repositorio da la misma imagen, píxel a píxel.
+
+## Para hacer un vídeo nuevo con esta calidad
+El proceso está en `.claude/skills/video-blender/SKILL.md`, los valores en `docs/BLENDER-VIDEO.md` y las herramientas genéricas en `blender/studio/`. `voice_words.json` (palabras oídas en la grabación) y `voice_plan.json` (cortes de la v3) guardan los tiempos del montaje con voz.

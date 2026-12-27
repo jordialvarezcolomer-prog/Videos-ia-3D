@@ -53,13 +53,15 @@ def shafts(im, t, amt):  # soft warm sun beams falling from above the frame (lad
     n = np.sin(ang * 23 + 1.3) * .5 + np.sin(ang * 41 + 4.1) * .3 + np.sin(ang * 71 + .7) * .2; n = np.clip(n * 1.5, 0, 1) * np.clip(1 - y / 1.9, 0, 1) ** 1.2
     a = cv2.resize(cv2.GaussianBlur((n + .25 * np.clip(1 - y / 1.4, 0, 1)).astype(np.float32), (0, 0), 3), (w, h))[..., None] * amt
     return 1 - (1 - im) * (1 - a * np.array([.55, .86, 1.0], np.float32))
+BLOOM = {'S1': .10, 'S2': .10, 'S3': .42, 'S4': .30, 'S5': .06, 'E1': .02, 'E2': .02, 'E3': .02, 'E4': .02, 'G1': .3, 'G2': .35, 'G3': .08, 'G4': .03, 'G5': .03, 'A1': .08, 'A2': .08, 'A3': .08, 'A4': .12, 'A5': .06, 'A6': .08, 'B1': .2, 'B2': .3, 'B3': .2, 'B4': .1, 'B5': .1, 'F1': .05, 'F2': .1, 'F3': .05, 'F4': .18, 'H1': .12, 'H2': .12, 'H3': .2, 'H4': .2, 'H5': .3, 'H6': .08, 'H7': .08}  # glow of the bright parts, per shot (.07 when missing): day .02-.12, forest canopy .2, night .3-.42
+HALO = {'S3': 1.0, 'S4': .6}  # halo round fireflies and lit windows: night shots only
 def finish(im, t, W=1080, cap=True):
     G = json.load(open(GR)) if os.path.exists(GR) else {}; s = shot(t); im = im.astype(np.float32) / 255
     if im.shape[1] != W: im = np.clip(cv2.resize(im, (W, W * 16 // 9), interpolation=cv2.INTER_LANCZOS4), 0, 1)
     if s in G: im = grade(im, G[s])
-    k = {'S1': .10, 'S2': .10, 'S3': .42, 'S4': .30, 'S5': .06, 'E1': .02, 'E2': .02, 'E3': .02, 'E4': .02, 'G1': .3, 'G2': .35, 'G3': .08, 'G4': .03, 'G5': .03, 'A1': .08, 'A2': .08, 'A3': .08, 'A4': .12, 'A5': .06, 'A6': .08, 'B1': .2, 'B2': .3, 'B3': .2, 'B4': .1, 'B5': .1, 'F1': .05, 'F2': .1, 'F3': .05, 'F4': .18, 'H1': .12, 'H2': .12, 'H3': .2, 'H4': .2, 'H5': .3, 'H6': .08, 'H7': .08}.get(s, .07); q = cv2.resize(im, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); b = np.clip(q - .62, 0, 1) * 1.6; b = cv2.GaussianBlur(b, (0, 0), W / 4 * .010) * .6 + cv2.GaussianBlur(b, (0, 0), W / 4 * .035) * .7; im = 1 - (1 - im) * (1 - np.clip(k * cv2.resize(b, (im.shape[1], im.shape[0])), 0, 1))
-    if s in ('S3', 'S4'): # halo round fireflies and windows (small bright spots only)
-        p = np.clip(im - cv2.GaussianBlur(im, (0, 0), 16) - .30, 0, 1); p = cv2.GaussianBlur(p, (0, 0), 5) * 1.6 + cv2.GaussianBlur(p, (0, 0), 13) * 2.6; im = 1 - (1 - im) * (1 - np.clip(p * (1.0 if s == 'S3' else .6), 0, .85))
+    k = BLOOM.get(s, .07); q = cv2.resize(im, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); b = np.clip(q - .62, 0, 1) * 1.6; b = cv2.GaussianBlur(b, (0, 0), W / 4 * .010) * .6 + cv2.GaussianBlur(b, (0, 0), W / 4 * .035) * .7; im = 1 - (1 - im) * (1 - np.clip(k * cv2.resize(b, (im.shape[1], im.shape[0])), 0, 1))
+    if s in HALO: # halo round fireflies and windows (small bright spots only)
+        p = np.clip(im - cv2.GaussianBlur(im, (0, 0), 16) - .30, 0, 1); p = cv2.GaussianBlur(p, (0, 0), 5) * 1.6 + cv2.GaussianBlur(p, (0, 0), 13) * 2.6; im = 1 - (1 - im) * (1 - np.clip(p * HALO[s], 0, .85))
     im = im + .35 * (im - cv2.GaussianBlur(im, (0, 0), 1.4)); im = np.clip(im, 0, 1).astype(np.float32); return np.clip(caption(im, t), 0, 1) if cap else im
 if __name__ == '__main__':
     a = sys.argv[1:]

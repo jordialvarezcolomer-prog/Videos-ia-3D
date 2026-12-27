@@ -3,6 +3,9 @@ name: videos-ia
 description: "Videos IA — convierte cualquier idea (de cualquier tema: fútbol, granja, ciudad, colegio, espacio…) en un vídeo vertical 9:16 con el estilo VALIDADO de los vídeos de referencia del proyecto: personajes 3D de bloques tipo juguete, cámara con la gramática medida, expresiones, colores, texturas y subtítulos palabra a palabra. Úsala siempre que el usuario envíe una idea, un guion o una historia para convertir en vídeo, pida rehacer o corregir un vídeo del proyecto, o pida añadir a la biblioteca un personaje, prop, set, movimiento o receta nueva."
 ---
 
+> **¿Máxima calidad o una narración nueva?** Usa la skill `video-blender` (Blender, calidad de la colmena). Esta es para vídeos rápidos en Three.js.
+
+
 # Videos IA
 
 Proceso completo y repetible para crear vídeos con este proyecto. **Objetivo: fidelidad del 100 % a los vídeos de referencia** (`docs/ANALYSIS.md`): mismo lenguaje visual y mismo ritmo, con un movimiento más suave que el de las referencias. El tema de la idea solo cambia el decorado, los roles y los props; **nunca cambia el estilo**.

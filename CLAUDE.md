@@ -2,6 +2,9 @@
 
 Proyecto: una biblioteca de animación 3D (Three.js) más un **cerebro local** que convierte cualquier idea en un vídeo vertical con el estilo de las referencias (personajes de bloques tipo juguete, cámara medida y captions palabra a palabra).
 
+## Calidad colmena (Blender)
+Si pide la calidad del vídeo de la colmena, máxima calidad, o manda una **narración** para un vídeo nuevo, usa la skill **video-blender** (`.claude/skills/video-blender/SKILL.md`) y lee `docs/BLENDER-VIDEO.md`. Primero la narración, luego los planos, al final el render. Los pasos de abajo son para los vídeos rápidos en Three.js.
+
 ## Cuando el usuario envía una IDEA (de cualquier tema)
 > El proceso completo está guardado como la skill **Videos IA** (`.claude/skills/videos-ia/SKILL.md`): úsala siempre. Antes de combinar recursos, **mira el atlas visual** (`atlas/README.md` y las hojas `atlas/*.jpg`; se regenera con `npm run atlas`) y empieza por las recetas de `src/library/recipes.js`.
 
@@ -35,7 +38,9 @@ Proyecto: una biblioteca de animación 3D (Three.js) más un **cerebro local** q
 - `src/director`: ejecuta guiones (verbos de cast y de escena: fx, propSet, propThrow, propPath).
 - `src/brain`: style, lexicon, themes, compiler.
 - `tools`: build, render, idea, contact-sheet y `analysis/` (medición de vídeos con OpenCV).
-- `docs`: ANALYSIS (referencias), MOTION (matemática del movimiento), LIBRARY (catálogo).
+- `blender/hive`: la colmena y todas sus piezas (casas, personajes, gigante, luz, movimiento, efectos).
+- `blender/studio`: herramientas para vídeos nuevos en Blender: `narration.py` (voz → cortes), `scene.py` (luces, cámara, render), `example.py` (plantilla), `finish.py` (color, subtítulos, montaje, comprobaciones), `looks.json` (colores medidos) y `farm.sh`.
+- `docs`: BLENDER-VIDEO (guía completa de la colmena), ANALYSIS (referencias), MOTION (matemática del movimiento), LIBRARY (catálogo).
 
 ## Comandos
 - `npm run build`: genera `dist/index.html`, la demo de un solo archivo con el panel del cerebro.
