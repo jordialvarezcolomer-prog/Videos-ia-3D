@@ -367,3 +367,8 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Mejor pocas ideas con giro, pista y final cerrados que muchas premisas sueltas.
 - Las ideas aún no publicadas no se escriben en el repositorio, porque es público.
 - El usuario quiere además ideas con *"la primera escena atractiva visualmente"*: pueblo sobre una criatura gigante en marcha, rutina absurda con minutos contados, presentación del narrador, amenaza anual y causa escondida en el propio pueblo que se arregla con un gesto. Fórmula en `docs/GIROS.md`.
+
+## Pueblos sobre criaturas (comentario del usuario)
+- «No se integran muy bien, es como artificial»: el pueblo no puede ir puesto encima como un sombrero. **El propio cuerpo tiene que ser el pueblo** (como las placas del caparazón de la tortuga de referencia).
+- Colores de animal real. El lila en un animal natural no le convence.
+- Transición sin corte: piel, musgo o arena, hierba y casa en una misma superficie. Las casas se excavan, brotan o usan una parte del animal como tejado, rama o bosque.
