@@ -155,6 +155,7 @@ def pose_sos(t):
     s = next((n for a, b, n in CUTS_G if a <= t < b), 'G5'); t0, t1 = next((a, b) for a, b, n in CUTS_G if n == s); u = (t - t0) / (t1 - t0); cam = bpy.data.objects['cam']; O = bpy.data.objects
     inroom = s in ('G3', 'G4', 'G5'); G, H, Mg = O['giant'], O['g_head'], O['mag']
     for n in ROOMSET: show(O[n], inroom)
+    show(O['notebook'], inroom)                                       # it peeped out from under the town
     for o in O:
         if o.parent is not None: continue
         if o.name.startswith('p_'): show(o, s in ('G2', 'G3', 'G5') and (o.name != 'p_leaves' or s == 'G2'))
@@ -165,7 +166,7 @@ def pose_sos(t):
         if o.name.startswith('n2_'): o.hide_render = s != 'G2'
     show(O['bonsai'], s == 'G4'); O['bonsai'].scale = (.74,) * 3; show(O['shelf'], False); show(G, inroom); show(Mg, s in ('G4', 'G5'))
     bg = bpy.context.scene.world.node_tree.nodes['Background']; bg.inputs[0].default_value = hexc('#ffe2b4' if inroom else '#0e4448'); bg.inputs[1].default_value = 1.35 if inroom else .55
-    face = 'wow' if s in ('G3', 'G4') or t > 9.0 else 'smile'
+    face = 'wow' if s in ('G3', 'G4') else 'smile'
     for n in FACES: show(O['gf_' + n], inroom and n == face)
     G.rotation_euler = (0, 0, pi); H.rotation_euler = (0, 0, 0); O['g_armL'].rotation_euler = O['g_armR'].rotation_euler = (0, 0, 0)
     def giant_at(p, sc): G.scale = (sc,) * 3; G.location = Vector(p) - Vector((0, 0, 10.6 * sc))
@@ -245,9 +246,10 @@ def pose_sos(t):
         fist_mag('R', .86, .30); hands.holding('L', G, scr(cam, .99, .60, 40), (-1, .3, -.05), (0, 0, -1), .15)
         flock(cam, 'G4', t, [('orange', .045, [(6.4, .05, .20, 24), (7.2, .22, .26, 26), (8.1, .36, .20, 28)])])
     if s == 'G5':
+        show(O['p_man1'], False)                                       # he would stand inside the giant's sleeve
         w = ease((t - 9.0) / .5); z = ease((t - 8.9) / .7)
         aim(cam, L3((-38, 0, 20), (-33, 0, 19), ease(u)), (-3, 0, PZ), .5, .71 + .18 * z, 46 - 5 * z, 0); bpy.context.view_layer.update()
-        giant_at(scr(cam, .5, .27, 66), 2.05); H.rotation_euler = (.03 * sin(t * 1.3), 0, .03 * sin(t))
+        dz = 66 - 5 * ease(u); giant_at(scr(cam, .5, .27, dz), 2.05 * dz / 66); H.rotation_euler = (.03 * sin(t * 1.3), 0, .03 * sin(t))
         Mg.location = scr(cam, .52 + .006 * sin(t * 1.7), .36 + .005 * sin(t * 2.6), 38); Mg.scale = (1.0 + .1 * z,) * 3; Mg.rotation_euler = (.03 * sin(t * 1.9), -.12, 0)
         O['mag_white'].scale = (1, 1 + .06 * w, .82 + .2 * w); O['mag_iris'].scale = (1.0 - .18 * w,) * 3
         gx = .16 * spring((t - 8.15) / .4, 1.2, 6) * (t > 8.15) - .30 * sm((t - 8.62) / .18) + .14 * sm((t - 9.0) / .2); O['mag_iris'].location = (0, gx * 2.0, -.30 * (1 - w) + .04 * sin(t * 9)); EY.location = (0, 0, -.35)
