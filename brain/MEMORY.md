@@ -388,3 +388,7 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Nitidez para móvil: doble resolución, anisotropía 16, texturas de 1024 px o más, sombras de 4096, niebla 180–450, exposición 1,05, sin bloom ni desenfoque, PNG y CRF 14 con techo de 20 Mb/s.
 - «In this town» no cambia (perfil `classic`). Límites técnicos: x264 no admite CRF y bitrate fijo a la vez (el bitrate queda como techo) y three r187 ya no tiene `PCFSoftShadowMap` (el suave es `PCFShadowMap`).
 - Mirar siempre la hoja de contactos: cumplir los números no basta. En la primera prueba había una nuca, un brazo y una grada delante de la cara; de ahí salió el explorador de cámara.
+
+## Segundo vídeo con voz propia (2026-12-28)
+- Terminado con la calidad de la colmena: 128,8 s, 50 planos, repartido entre siete máquinas. Sin música, porque el usuario no la mandó: ofrecerla al entregar. Pendiente de su opinión.
+- Los fallos encontrados al revisar están en la tabla de errores de `docs/BLENDER-VIDEO.md`, y el montaje por trozos en su sección 14.

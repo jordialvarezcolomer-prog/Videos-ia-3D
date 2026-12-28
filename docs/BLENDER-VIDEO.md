@@ -204,3 +204,13 @@ Si Three.js no llega tras dos o tres intentos, el problema es la geometría: pas
 | Vista cenital pobre | nivel intermedio de pasarelas, puentes cruzados, más casas pequeñas |
 | Interpretar la referencia con libertad | copiar plano a plano y comparar |
 | Dar por bueno lo que no lo estaba | no entregar sin comprobar; decir las diferencias |
+| La cámara atravesaba el brazo de un vecino a mitad de plano | mirar todos los fotogramas en miniatura; lo que quede delante del objetivo, invisible para la cámara (`visible_camera = False`) para que conserve su sombra |
+| Cejas de un animal asomando por detrás de la cabeza | si un personaje se ve de espaldas, comprobar que las piezas de la cara no sobresalen |
+| Anillos de luz en el agua en forma de ojo y quemados | que sean redondos desde el principio y con brillo limitado; revisar varios momentos de la expansión |
+| Cartel ya partido antes de la palabra «broke» | el objeto se ve entero primero y la rotura cae en la palabra exacta |
+| Personajes que se pisan en un grupo | medir la separación entre cuerpos en todos los fotogramas, no solo en el primero |
+
+## 14. Repartir y volver a montar por trozos
+- Un plano largo se parte en dos mitades entre dos máquinas; al juntarlas, comparar la diferencia media entre fotogramas en la unión con la de sus vecinos: tiene que ser parecida.
+- Si se corrige un plano después de acabar el color, `finish.py seq` vuelve a hacer solo su tramo; los tramos se unen con `ffmpeg -f concat -c copy` y los subtítulos se ponen al final con `finish.py captions`.
+- Montar un borrador completo en cuanto haya una versión de cada plano, y revisarlo mientras llegan las correcciones.
