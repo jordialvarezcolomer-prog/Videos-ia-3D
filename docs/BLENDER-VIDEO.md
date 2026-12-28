@@ -115,7 +115,7 @@ Tipos de plano que funcionaron:
 | Reacción de dos | (−27, −3, 15), 50°, personajes al 25 % | A3 |
 | Revelar escala | retroceder y subir mientras aparece lo grande | `room.py` R3 |
 | Pánico cenital | subir de 37 a 50 mirando hacia abajo | `sos.py` G2 |
-- **Acercamiento a ritmo constante** (apertura): la distancia al punto de interés se multiplica por el mismo factor en cada fotograma, `k = (1 - r**u) / (1 - r)` con `r = distancia final / inicial`; interpolar en línea recta parece acelerar y una curva suave parece frenar justo antes del corte. Lo que sale en el borde (animales, barcos) se recoloca para que no quede cortado al avanzar.
+- **Acercamiento de apertura**: la distancia a la cara se multiplica, no se resta: `k = (1 - r**e) / (1 - r)`, con `r = distancia final / inicial` y `e = .10*u + .90*u*u*(3 - 2*u)` para que arranque y frene suave. El plano siguiente empieza casi quieto. Antes de renderizar, comprobar en `plan.json` que el corte cae al final de una frase.
 - Las nubes que no se ven en el encuadre pueden dejar una sombra de borde duro en las montañas del fondo: en ese plano, `visible_shadow = False` en las nubes.
 
 ## 7. Movimiento (`motion.py`)
