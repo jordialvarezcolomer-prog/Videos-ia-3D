@@ -390,5 +390,6 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Mirar siempre la hoja de contactos: cumplir los números no basta. En la primera prueba había una nuca, un brazo y una grada delante de la cara; de ahí salió el explorador de cámara.
 
 ## Segundo vídeo con voz propia (2026-12-28)
-- Terminado con la calidad de la colmena: 128,8 s, 50 planos, repartido entre siete máquinas. Sin música, porque el usuario no la mandó: ofrecerla al entregar. Pendiente de su opinión.
+- Terminado con la calidad de la colmena: 128,8 s, 50 planos, repartido entre siete máquinas. Sin música, porque el usuario no la mandó: ofrecerla al entregar. Opinión del usuario: *"solo le cambiaria el hook (...) el resto bien"*.
+- **La primera toma va de lejos**: *"que sea una toma como la de la tortuga (...) mas de lejos y que se vea todo"*. Desde el primer fotograma se ve la criatura **entera**, casi de frente y desde arriba, centrada y ocupando dos tercios del ancho, con mucho mar alrededor, horizonte arriba y estela blanca curva detrás. Nunca empezar con un primer plano del ojo o del costado cortado; el acercamiento viene después.
 - Los fallos encontrados al revisar están en la tabla de errores de `docs/BLENDER-VIDEO.md`, y el montaje por trozos en su sección 14.
