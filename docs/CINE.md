@@ -82,3 +82,21 @@ El usuario quiere usar este nivel en piezas para su inmobiliaria: cine que sorpr
 - **Acabado**: destello suave de la ventana, saturación +10 %, enfoque 0,30, viñeta 13 % y grano 0,6 %.
 - **Tiempo**: 7 minutos por fotograma a 1080×1920 y 96 muestras en 4 núcleos, unas ocho veces más que el estilo juguete. Antes de animar hay que abaratarlo y volver a medir.
 - **Método**: pruebas a 432 px (25 s) de dos en dos; después, un recorte ampliado de la zona dudosa; el tamaño final solo cuando la composición está cerrada.
+
+## 10. Construir mundos que impresionan (pedido por el usuario el 2026-12-29)
+Lo que de verdad le asombra de la referencia son **los mundos**. Medido mirando sus planos a tamaño real:
+- **Un imposible que ocupa el cielo.** El fondo no es cielo vacío: es la mitad del espectáculo.
+- **Tres distancias llenas**: edificios grandes con todo su detalle, ciudad densa a media distancia y algo enorme al fondo. Ningún hueco sin nada.
+- **Una familia de color por mundo**: dos o tres tonos que se repiten en fachadas y tejados, y los opuestos en el otro mundo.
+- **Hitos que se reconocen** (torres con reloj, cúpulas, agujas) entre edificios más sencillos.
+- **Fachadas en relieve**: marcos, contraventanas, balcones con barandilla, cornisas, toldos, flores y azoteas con cosas. Ventanas encendidas de varios colores.
+- **Vida pequeña que da la escala**: coches, tranvía, gente, farolas, guirnaldas, globos y nubes por delante de lo gigante.
+
+Receta probada en imagen fija:
+- 14 edificios muy detallados, repetidos unas 2400 veces con alturas distintas. Caben 11 000 objetos con solo 400 000 caras.
+- Los edificios bajos junto a la avenida abren la vista; los altos van detrás.
+- Color con la vista `Khronos PBR Neutral`: mantiene los tonos vivos. AgX los lavaba y las fachadas acababan beige.
+- Sol cálido casi blanco (#ffd9a6) y ambiente azul: con un sol naranja todo se vuelve del mismo color.
+- La niebla se mezcla en el material según la distancia, sin volumen: no cuesta ni mete ruido. A lo gigante se le pone mucha menos (0,22), o se apaga.
+- Nada delante de la cara. Soldar los vértices antes de suavizar, o las curvas salen facetadas.
+- Tiempo: 34 s a 540 px y 7 min 20 s a 1080×1920 con 88 muestras (4 núcleos). Hay que abaratarlo antes de animar.
