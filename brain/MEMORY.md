@@ -415,3 +415,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 ## Tercera historia con voz propia (2026-12-29)
 - Encargo con la voz grabada: *"renderízalo al máximo detalle posible, no te dejes nada. Revisa todo lo aprendido y haz lo que ya sabes. Utiliza tus sesiones si quieres"*. Con la voz en la mano se produce entero, sin más preguntas, y se puede repartir entre sesiones.
 - El código y la historia viven en `renders/` y en una página privada hasta que el vídeo salga. Lo aprendido está en `docs/CINE.md`, sección 11.
+- Regla de trabajo: el final no se lanza sin mirar antes un fotograma a tamaño real de cada decorado.

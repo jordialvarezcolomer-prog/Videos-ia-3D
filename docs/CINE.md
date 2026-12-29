@@ -148,3 +148,8 @@ Cómo se llevó un mundo de 981 edificios a una película de 124 s (60 planos) s
 - **Los gestos que nombra la voz se ven**: si dice «saludó», la mano está dentro del cuadro y separada de la cara. Es el fallo que más se repitió con personajes gigantes, porque el brazo sale por el lado.
 - **Ropa y pared de colores distintos**: un personaje naranja en un cuarto naranja no se lee. Pared en el color opuesto.
 - **Revisión en tres pasos**: un fotograma por plano; principio, medio y final de cada plano; toda la película pequeña a 15 fps. Cada paso encuentra fallos que el anterior no enseña.
+- **Cuarto paso obligatorio: tamaño real.** Antes de lanzar el final, un fotograma de 1080×1920 por decorado, mirado al 100 %. Los cuadrados negros (caras superpuestas en el mismo plano, en esquinas de azoteas y cruces de ventanas) no se veían a 360 px y salieron con el final ya empezado. Remedio en el constructor de cajas: cada pieza con un grosor 2,5–3 mm distinto de la vecina, también entre fachadas. Dos caras nunca comparten plano.
+- **Un revisor independiente por tramo**: cada sesión mira su tramo entero antes de renderizarlo y escribe qué está mal con número de fotograma. Encontraron unos cuarenta fallos que el autor no vio. El arreglo se prueba en grande, se manda con huella y se repite solo lo que cambia.
+- **Las manos se apoyan en algo**: agarran el borde de la cortina, el cartel o el cajón, y lo siguen cuando se mueve. Bolsillos: pieza de bolsillo de verdad, en la cadera, con el pulgar fuera.
+- **Un saludo se ve de frente**, con los cuatro dedos separados. De canto, con un solo dedo hacia arriba, parece un insulto.
+- **Nada caliente ni afilado delante de una mano o una cara**: una vela alineada con la mano parece que la quema.
