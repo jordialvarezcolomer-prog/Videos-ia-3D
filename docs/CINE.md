@@ -55,6 +55,8 @@ Fórmula del vuelo: la **distancia al objetivo se multiplica**, no se resta: `di
 - La música de siempre, con los niveles aprobados en `BLENDER-VIDEO.md` sección 11, salvo que el usuario mande otra.
 
 ## 7. Piezas inmobiliarias
+**Orden obligatorio (corrección del usuario, 2026-12-29)**: historia con giro (`GIROS.md`) → su visto bueno → imágenes. Estilo por defecto, el de la referencia: personajes de bloques, color intenso y narración. Esto sustituye a la idea de buscar el fotorrealismo de entrada; la receta de la sección 9 queda guardada por si lo pide.
+
 El usuario quiere usar este nivel en piezas para su inmobiliaria: cine que sorprenda y emocione, no el vídeo típico de estancias.
 - Cada idea necesita: imagen imposible, sorpresa que cambie lo visto y una razón humana. La casa es el **desenlace**, no el catálogo.
 - **No engañar al comprador**: lo recreado se rotula como recreación; medidas, vistas, luz y estado de la vivienda real no se retocan. Cifras y clientes, solo verdaderos y con permiso.
