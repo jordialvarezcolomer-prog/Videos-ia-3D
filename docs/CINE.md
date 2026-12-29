@@ -59,7 +59,7 @@ El usuario quiere usar este nivel en piezas para su inmobiliaria: cine que sorpr
 - Cada idea necesita: imagen imposible, sorpresa que cambie lo visto y una razón humana. La casa es el **desenlace**, no el catálogo.
 - **No engañar al comprador**: lo recreado se rotula como recreación; medidas, vistas, luz y estado de la vivienda real no se retocan. Cifras y clientes, solo verdaderos y con permiso.
 - Los datos de una vivienda, una dirección o un propietario **no se escriben en este repositorio** (es público), ni tampoco las ideas sin publicar.
-- El acabado fotorrealista **todavía no está probado** en este proyecto: lo aprobado es el estilo juguete. Antes de prometerlo, una imagen fija de prueba a 1080×1920, comparada con una foto real del mismo tipo de lugar. Las personas realistas quedan fuera: manos, sombras, siluetas u objetos.
+- El acabado fotorrealista tiene una primera imagen fija hecha (2026-12-29, sección 9), pendiente de la opinión del usuario; en movimiento sigue sin probarse. Las personas realistas quedan fuera: manos, sombras, siluetas u objetos.
 - Fotorrealismo, qué cambia respecto al estilo juguete: luz de cielo real y una sola fuente principal, transformación AgX en lugar de Standard, materiales con rugosidad variable y huellas, aristas de décimas de milímetro, desenfoque de lente real (f/2–f/4 en macros), más muestras. Medir el tiempo por fotograma antes de dar un plazo.
 
 ## 8. Prueba antes de dar por buena una idea
@@ -69,3 +69,14 @@ El usuario quiere usar este nivel en piezas para su inmobiliaria: cine que sorpr
 - [ ] ¿Cada vuelo sale y llega a una composición quieta?
 - [ ] ¿Los cortes caen en palabras y hay un silencio antes del golpe?
 - [ ] ¿Se puede hacer con lo que hay, o se dice claramente qué falta?
+
+## 9. Receta fotorrealista (interior con paisaje, probada en imagen fija)
+- **Luz**: cielo físico (`ShaderNodeTexSky`, `MULTIPLE_SCATTERING`, sin disco) a 0,09, un sol de 10 con color (1, .74, .46), a 20° de altura y entrando casi de frente por la ventana, y una sola área cálida de relleno detrás de la cámara. AgX «Medium High Contrast», exposición +0,55.
+- **Cámara**: 65° en vertical, f/11, enfoque en el objeto principal.
+- **Árboles**: nunca bolas deformadas, que delatan el ordenador. Seis prototipos de 4000–5000 hojas sueltas, con un 38 % de luz que las atraviesa, instanciados miles de veces casi sin coste.
+- **Paisaje**: malla fina (6 m) cerca, relieve fractal lejos, y árboles de verdad hasta las montañas. Un prado liso parece acolchado: hay que llenarlo de viñas, olivos o surcos. Niebla mínima (0,000028) y azulada; la cálida convierte los montes en desierto.
+- **Pueblo**: cientos de casas con altura, giro y color distintos; tejas y piedra dibujadas en metros (UV en metros), para que la misma malla sirva a tamaño real y en miniatura.
+- **Objetos con uso**: papel con una esquina levantada, lápiz, llaves, café. Aristas de 4–8 mm y madera con veta, poros y desgaste.
+- **Acabado**: destello suave de la ventana, saturación +10 %, enfoque 0,30, viñeta 13 % y grano 0,6 %.
+- **Tiempo**: 7 minutos por fotograma a 1080×1920 y 96 muestras en 4 núcleos, unas ocho veces más que el estilo juguete. Antes de animar hay que abaratarlo y volver a medir.
+- **Método**: pruebas a 432 px (25 s) de dos en dos; después, un recorte ampliado de la zona dudosa; el tamaño final solo cuando la composición está cerrada.

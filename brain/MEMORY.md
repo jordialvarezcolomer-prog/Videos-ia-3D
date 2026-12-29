@@ -402,3 +402,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Quiere piezas *"verdaderamente asombrosas"* para su inmobiliaria: ideas de director creativo, ambiciosas, *"no te limites a los típicos vídeos inmobiliarios"*. Cada propuesta lleva concepto, desarrollo visual, cámara y efectos, sorpresa, ejecución técnica y por qué impacta.
 - Orden que pidió: analizar la referencia, guardar lo aprendido y presentar propuestas. **No generar vídeo hasta que elija.**
 - Lo aprendido de la referencia está en `docs/CINE.md`: calma casi siempre, pocos vuelos enormes, cortes en las palabras y silencio antes del golpe.
+- De las seis propuestas eligió la segunda (*"la 2 me gusta"*). Primera imagen clave fotorrealista hecha; código en `renders/` porque la idea no está publicada. Técnica en `docs/CINE.md`, sección 9.
