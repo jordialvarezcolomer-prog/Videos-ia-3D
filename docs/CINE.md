@@ -136,3 +136,15 @@ Carteles escritos a mano, de 2 a 6 palabras, con un color de tinta por personaje
 
 ### Lo que falta construir para llegar ahí
 Planeta con atmósfera y espacio, ciudad invertida como cielo, vuelo de escalas con destello y desenfoque radial, y carteles de mano. Probar cada pieza en imagen fija antes de prometer plazo.
+
+## 11. De la imagen fija a dos minutos animados (probado el 2026-12-29)
+Cómo se llevó un mundo de 981 edificios a una película de 124 s (60 planos) sin bajar el detalle:
+- **Abaratar sin que se note**: quitar el árbol de luces (`use_light_tree=False`) ahorró un tercio del tiempo con la imagen idéntica; sin luz dentro de la piel, 8 muestras más el quitarruido OIDN, 4 rebotes (2 difusos) y datos persistentes. De 7 min a 50–57 s por fotograma a 1080×1920. Comprobarlo siempre recortando al 100 % un interior oscuro. La iluminación rápida por oclusión se descartó: cambia los colores.
+- **Todo depende solo del tiempo**: cada plano es una función de `t`. Cualquier máquina puede hacer cualquier fotograma y sale igual.
+- **22 edificios prototipo** repetidos, con ventanas habitadas (cuarto pintado en el cristal) y tres casas protagonistas con interior de verdad.
+- **Un mismo personaje en dos escalas**: mismo modelo, dos tamaños. Una marca pequeña y visible (una tirita, un remiendo) hace que el público lo reconozca antes que el protagonista.
+- **Las luces de un objeto repetido o encogido no se encogen**: una lámpara de casa dentro de una maqueta la quema entera. Bajarlas o apagarlas en la versión pequeña.
+- **Personas dentro de una casa que se inclina**: colocarlas en las coordenadas de la casa, no en las del mundo, o desaparecen de la ventana.
+- **Los gestos que nombra la voz se ven**: si dice «saludó», la mano está dentro del cuadro y separada de la cara. Es el fallo que más se repitió con personajes gigantes, porque el brazo sale por el lado.
+- **Ropa y pared de colores distintos**: un personaje naranja en un cuarto naranja no se lee. Pared en el color opuesto.
+- **Revisión en tres pasos**: un fotograma por plano; principio, medio y final de cada plano; toda la película pequeña a 15 fps. Cada paso encuentra fallos que el anterior no enseña.

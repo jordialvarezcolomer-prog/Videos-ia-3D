@@ -412,3 +412,8 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - (2026-12-29) Elegida historia para el siguiente vídeo con `video-blender`; narración escrita, en `renders/` (sin publicar). Falta la voz del usuario.
 - (2026-12-29) Imagen de mundo rechazada: *"yo me imagino una ciudad muy grande y detallada con decoración de navidad y que cae la casa del cielo muy bruscamente, el chico ya dentro de las calles, no fuera"*. Causa: vista desde un tejado, lejana y quieta. Regla: el protagonista está a pie de calle, la acción viene hacia él, la ciudad le rodea; lo que cae, cae con violencia (desenfoque de movimiento, escombros, temblor de cámara).
 - (2026-12-29) Segunda imagen rechazada: *"me imaginaba que caen muchas casas, un plano general donde se vea la parte de arriba de las casas que van a caer, como dos mundos; y cuando dice que ha caído una chica, un enfoque de muy lejos hacia allí, mucho más detallado; los personajes no me gustan nada, parecen sin renderizar"*. Causa: un solo plano cercano, una sola casa y muñecos de cajas sin pulir. Reglas: gancho = plano enorme de dos mundos con muchas cosas cayendo + zambullida hasta la cara; personajes con bordes redondeados suaves, ojos con brillo, pelo de mechones, ropa con dibujo y manos con dedos; nunca cajas planas.
+
+
+## Tercera historia con voz propia (2026-12-29)
+- Encargo con la voz grabada: *"renderízalo al máximo detalle posible, no te dejes nada. Revisa todo lo aprendido y haz lo que ya sabes. Utiliza tus sesiones si quieres"*. Con la voz en la mano se produce entero, sin más preguntas, y se puede repartir entre sesiones.
+- El código y la historia viven en `renders/` y en una página privada hasta que el vídeo salga. Lo aprendido está en `docs/CINE.md`, sección 11.
