@@ -100,3 +100,39 @@ Receta probada en imagen fija:
 - La niebla se mezcla en el material según la distancia, sin volumen: no cuesta ni mete ruido. A lo gigante se le pone mucha menos (0,22), o se apaga.
 - Nada delante de la cara. Soldar los vértices antes de suavizar, o las curvas salen facetadas.
 - Tiempo: 34 s a 540 px y 7 min 20 s a 1080×1920 con 88 muestras (4 núcleos). Hay que abaratarlo antes de animar.
+
+## 11. Segunda lectura de la referencia (2026-12-29, pedida por el usuario: «intégralo muy bien»)
+Se revisó entera (cada 0,5 s; los primeros 8 s cada 0,1 s; fotogramas a tamaño real y las hojas plano a plano). Se copia el método, nunca la historia ni los diseños.
+
+### La trama completa en 5,8 s
+Tres piezas, cada una con su imagen: **vínculo imposible** (zambullida desde el espacio hasta la cara de la otra persona), **cuenta atrás con número** (vuelta al espacio, dos cuerpos que se acercan) y **lo que se pierde** (el choque). Una sola frase de narración. Antes de dar un guion por bueno: ¿en el segundo 6 se sabe quién, qué es imposible, cuánto tiempo queda y qué se pierde?
+
+### El primer segundo, paso a paso
+| Tiempo | Cámara |
+|---|---|
+| 0–0,2 s | Quieta, los dos mundos enteros y simétricos |
+| 0,2–0,7 s | Avanza acelerando hacia el punto de contacto; desenfoque radial creciente |
+| 0,8–0,9 s | Destello casi blanco: ahí se cambia de decorado |
+| 1,0–1,3 s | Vuela sobre la ciudad, con la otra colgando del cielo |
+| 1,4–1,5 s | Frena en seco en la ventana |
+| 1,5–2,2 s | Quieta: se ve la cara y la habitación |
+| 2,3–2,4 s | Sale en latigazo vertical; vuelve al espacio |
+
+### Cómo chocan los mundos
+- El otro mundo es el **techo**: ocupa entre un tercio y la mitad de casi todos los generales, al revés, con plazas redondas, calles con coches y árboles. Bajo su borde cuelgan rocas como estalactitas, y entre los dos queda una franja de cielo del atardecer. Sin esos tres detalles parece un fondo pintado.
+- Cada mundo tiene su familia de color **también en los interiores**: ladrillo, ámbar y pared turquesa contra piedra lila, rosa y pared lavanda. Flores, cortinas y luz siguen la misma regla.
+- **El plano del espacio es un marcador**: vuelve cuando cambia lo que está en juego y enseña cuánto falta sin decirlo. Toda historia con plazo necesita su marcador visual.
+
+### Luz y materiales
+- El día avanza con la historia: tarde dorada → noche azul con ventanas cálidas → amanecer pálido → naranja quemado → negro del espacio.
+- Sombras suaves de contacto, nunca negras; bombillas que emiten y florecen; yeso, ladrillo y punto con grano; aire teñido a lo lejos; sin desenfoque de lente.
+- Las caras se leen en todos los planos, también de noche.
+
+### La ventana (el decorado que sostiene media película)
+De arriba abajo: cornisa dentada, guirnalda de bombillas, cortinas, habitación (pared de color con molduras, lámpara, guirnalda, estantes y 2 o 3 objetos que dicen quién vive ahí), alféizar con taza humeante y maceta, jardinera desbordada con hojas colgando, muro. Siempre el mismo encuadre frontal.
+
+### Diálogo sin voces
+Carteles escritos a mano, de 2 a 6 palabras, con un color de tinta por personaje. Se entienden sin sonido, no piden animar bocas y dan los golpes emocionales. El papel entra por abajo, se sostiene quieto y sale.
+
+### Lo que falta construir para llegar ahí
+Planeta con atmósfera y espacio, ciudad invertida como cielo, vuelo de escalas con destello y desenfoque radial, y carteles de mano. Probar cada pieza en imagen fija antes de prometer plazo.
