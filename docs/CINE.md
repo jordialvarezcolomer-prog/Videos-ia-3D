@@ -46,7 +46,7 @@ Fórmula del vuelo: la **distancia al objetivo se multiplica**, no se resta: `di
 ## 5. Ritmo y emoción
 - Gancho completo en 5,4 s: qué pasa, por qué es imposible y qué se pierde.
 - Diálogo en plano y contraplano rápidos (0,6–1,6 s), siempre con la misma escala.
-- Antes del golpe todo se frena: cuenta atrás, cara, mano, botón. El golpe parece mayor por el silencio que lo precede: justo antes de la explosión el sonido casi desaparece (−20 dB en graves) y después entra el grave más fuerte de todo el vídeo.
+- Antes del golpe todo se frena: cuenta atrás, cara, mano, botón. El golpe parece mayor por el silencio que lo precede: unos segundos antes de la explosión los graves caen unos 14 dB, y con ella entra el grave más fuerte de todo el vídeo.
 - El final no se explica. Imagen, música que se apaga y nada de texto.
 
 ## 6. Sonido
