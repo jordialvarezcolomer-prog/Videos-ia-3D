@@ -1,11 +1,11 @@
 ---
 name: video-blender
-description: "Vídeo Blender — crea un vídeo vertical 9:16 con la calidad de la colmena (hive-completo-v3-voz.mp4): Blender/Cycles, decorados tipo juguete con mucho detalle, luz cálida, personajes que caminan y agarran de verdad, mariposas, subtítulos palabra a palabra, voz del usuario y música. Úsala cuando el usuario dé una idea, un guion o una narración nueva y quiera «la misma calidad que la colmena», «máxima calidad» o «como el último vídeo», cuando pida imitar un vídeo de referencia, o cuando haya que retocar la colmena. Incluye el flujo que empieza por la narración y el reparto del render en varias sesiones."
+description: "Vídeo Blender — crea un vídeo vertical 9:16 con la calidad de la colmena (hive-completo-v3-voz.mp4): Blender/Cycles, decorados tipo juguete con mucho detalle, luz cálida, personajes que caminan y agarran de verdad, mariposas, subtítulos palabra a palabra, voz del usuario y música. Úsala cuando el usuario dé una idea, un guion o una narración nueva y quiera «la misma calidad que la colmena», «máxima calidad» o «como el último vídeo», cuando pida imitar un vídeo de referencia, cuando pida una pieza cinematográfica, inmobiliaria o «al siguiente nivel», o cuando haya que retocar la colmena. Incluye el flujo que empieza por la narración y el reparto del render en varias sesiones."
 ---
 
 # Vídeo Blender (calidad colmena)
 
-Es la forma de trabajar aprobada por el usuario («perfecto», 2026-12-27). Los valores, materiales, luces, cámaras y errores ya resueltos están en **`docs/BLENDER-VIDEO.md`: léelo entero antes de construir nada**. Las preferencias de `brain/MEMORY.md` mandan sobre todo lo demás.
+Es la forma de trabajar aprobada por el usuario («perfecto», 2026-12-27). Los valores, materiales, luces, cámaras y errores ya resueltos están en **`docs/BLENDER-VIDEO.md`: léelo entero antes de construir nada**. Las preferencias de `brain/MEMORY.md` mandan sobre todo lo demás. Para que una pieza **asombre** (gancho, cámara, ritmo, ideas, vídeos inmobiliarios) lee también **`docs/CINE.md`**, y para el giro, `docs/GIROS.md`.
 
 La skill `videos-ia` (Three.js) sirve para vídeos rápidos; esta, para los de máxima calidad. Si el usuario no dice cuál, y pide calidad, es esta.
 
@@ -18,6 +18,26 @@ La skill `videos-ia` (Three.js) sirve para vídeos rápidos; esta, para los de m
 6. **No se entrega nada sin mirarlo**: hoja de contactos, fotogramas a tamaño completo y el MP4 final, no solo el PNG.
 7. **La voz, la música, los vídeos y los fotogramas no se suben a GitHub** (el repositorio es público) **ni la voz a ningún servicio externo.** Van en `renders/` (ignorado) y se entregan con `SendUserFile`.
 
+## Aprendizaje acumulativo (encargo permanente del usuario, 2026-12-29)
+El usuario no quiere repetir instrucciones. En **cada** producción, sin que lo pida:
+1. **Al empezar**: leer `brain/MEMORY.md`, `docs/BLENDER-VIDEO.md`, `docs/CINE.md` y `docs/GIROS.md`, y aplicarlo todo.
+2. **Con cada comentario suyo**: apuntarlo en `brain/MEMORY.md` con sus palabras y la causa del fallo, no solo el arreglo.
+3. **Al aprobar un vídeo**: pasar lo que funcionó a la guía, y lo reutilizable (herramienta, sonido, montaje de luz, movimiento) a `blender/studio/`.
+4. **Nunca borrar conocimiento**. Si algo nuevo lo contradice, se escribe la regla nueva con fecha y se dice cuál sustituye.
+5. Commit y push de las notas. Sin historias sin publicar ni datos de clientes: el repositorio es público.
+
+## Lo que ha aprobado y lo que ha rechazado
+| Aprobado | Rechazado |
+|---|---|
+| Primera imagen de lejos, con todo a la vista y algo en marcha | Empezar con un detalle cortado |
+| Acercarse hasta la cara, frenar y cortar al acabar la frase | Cortar a mitad de frase o con la cámara en marcha |
+| Segunda toma muy distinta y casi quieta | Dos tomas seguidas desde un ángulo parecido |
+| La música de siempre, sin que tenga que pedirla | Entregar sin música |
+| Detalle máximo, color cálido y saturado, verdes variados | Aligerar la calidad para ir más rápido |
+| Pueblo que nace del cuerpo de la criatura, ordenado desde arriba | Pueblo puesto encima, «artificial» |
+| Giro que cambia el significado de lo visto | Giro que solo revela dónde estaban |
+| Decir las diferencias que quedan | Entregar algo sin estar seguro |
+
 ## Flujo
 
 ### 0. Preparar la máquina
@@ -26,6 +46,7 @@ blender/studio/farm.sh setup
 ```
 
 ### 1. Idea → guion
+- Si hay vídeo de referencia, primero `python3 blender/studio/refscan.py video.mp4 salida` y mirar **todas** sus hojas.
 - **Lee `docs/GIROS.md` antes de proponer ninguna idea.** Se diseña primero el giro (qué significaba de verdad la regla) y la pista que lo prepara; después, el resto hacia atrás. Revelar «dónde están» no es un giro.
 - Propón la historia en 8 actos cortos: mundo asombroso → vida diaria → una regla → la regla se rompe → descubrimiento → peligro → solución → remate con gracia.
 - Empieza por «In this town, …». Frases de 4 a 9 palabras. De 170 a 240 palabras dan de 65 a 90 s; máximo 1:30.
@@ -84,6 +105,8 @@ blender/studio/farm.sh final mi_episodio 0 600
 6. Los contenedores se reinician: `seq` se salta lo hecho; borra los fotogramas a medias con `status`.
 
 ### 7. Montaje, voz y música
+Efectos de sonido propios: `blender/studio/sounds.py` (campanas, pasos, soplidos, clics, agua…), colocados en la palabra o la acción exacta.
+
 Copia la música como `renders/mi_episodio/music.mp3`:
 ```bash
 python3 blender/hive/voice.py mix renders/mi_episodio renders/mi_episodio/mix.wav

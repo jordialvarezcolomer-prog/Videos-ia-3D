@@ -395,3 +395,10 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - **La apertura es un acercamiento hasta la cara, y el corte llega con la frase** (corregido con su vídeo de referencia; la versión a ritmo constante cortada en el segundo 2 no le gustó: *"hace un corte un poco brusco (...) que se acerque más"*). La criatura empieza pequeña (la mitad del ancho) con mucho mar; la cámara arranca suave, vuela hacia la cara y **frena antes del corte**, con la cabeza a más de la mitad del ancho. Se corta cuando acaba la frase del gancho (unos 3 s), **nunca a mitad de frase ni con la cámara en marcha**. La segunda toma es muy distinta (desde detrás y arriba, criatura entera) y casi quieta.
 - **Música de siempre**: la canción de fondo que el usuario adjunta en cada vídeo (la misma de «In this town»). Va en todos los vídeos aunque no lo repita: unos 10 dB por debajo de la voz mientras habla, 3,5 dB más en las pausas y fundido final de 1,6 s.
 - Los fallos encontrados al revisar están en la tabla de errores de `docs/BLENDER-VIDEO.md`, y el montaje por trozos en su sección 14.
+
+## Salto a nivel cine (2026-12-29)
+- El segundo vídeo con voz propia queda **aprobado** en su versión 4 (*"Apruebo el vídeo anterior"*): la apertura que frena en la cara y corta al acabar la frase es la buena.
+- Encargo permanente: aprendizaje **acumulativo y automático**, sin que tenga que repetir instrucciones y sin borrar lo anterior. El protocolo está en la skill `video-blender`.
+- Quiere piezas *"verdaderamente asombrosas"* para su inmobiliaria: ideas de director creativo, ambiciosas, *"no te limites a los típicos vídeos inmobiliarios"*. Cada propuesta lleva concepto, desarrollo visual, cámara y efectos, sorpresa, ejecución técnica y por qué impacta.
+- Orden que pidió: analizar la referencia, guardar lo aprendido y presentar propuestas. **No generar vídeo hasta que elija.**
+- Lo aprendido de la referencia está en `docs/CINE.md`: calma casi siempre, pocos vuelos enormes, cortes en las palabras y silencio antes del golpe.
