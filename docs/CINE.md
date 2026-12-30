@@ -166,3 +166,12 @@ Cómo se llevó un mundo de 981 edificios a una película de 124 s (60 planos) s
 - **Mirar siempre los saltos del check**: no son solo ruido. De seis avisos, cinco eran normales (parpadeo, cortina que se abre) y uno era un tirón de verdad.
 - **Subtítulo y boca**: en un primer plano la palabra cae justo en la boca. Mirar una hoja de la película con subtítulos y bajar la palabra a la ropa en esos planos con `"caption": 0.87` (o `.89`) en `episode.json`.
 - **No borrar motas del cielo con filtros si hay bombillas, banderines o nubes cerca**: se come sus bordes. Mejor volver a renderizar solo la franja de cielo sin estrellas y pegarla.
+
+### Gancho en primera persona y pausas recortadas (2026-12-30, pedido por el usuario)
+- **Altura de los ojos y paso de persona**: cámara a 1,85 m, avanza 1,5 m/s, sube y baja 4 cm por paso, gran angular (78° en vertical). La mirada sigue la acción de un lado a otro con giros suaves; sin zoom y sin inclinar el horizonte.
+- **Tres golpes, cada uno más cerca** (75, 45 y 25 m) en 3 segundos, y el cuarto viene hacia la cámara y corta en el máximo. El plano siguiente empieza con el mismo gesto ya hecho: el corte no se nota.
+- **Primer fotograma con la acción empezada**: nada de calle vacía al arrancar.
+- **Quien corre hacia la cámara tiene que esquivarla por un lado fijo.** Si no, la cara se corta contra el objetivo; si el lado se decide en cada fotograma, salta de un lado al otro.
+- **Temblor solo en el golpe**, corto y que se apague en medio segundo; crece con la cercanía.
+- **Mirar el suelo**: en primera persona la calzada ocupa un tercio del cuadro y se ven los cruces de marcas viales que desde arriba no molestaban.
+- **Pausas**: `tighten.py` quita los últimos fotogramas del plano saliente donde la voz calla, sin volver a comprimir. En dos minutos salieron 13 segundos.
