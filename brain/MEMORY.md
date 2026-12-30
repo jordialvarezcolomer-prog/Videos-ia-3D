@@ -479,3 +479,9 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - *"ahora se llevan mucho… hay un animal y estos mini humanos… ayudan a este animal"*, *"va explicando cualquier tontería, pero sobre todo es esto que atrapa a la gente… que es esto más simple"*. Quiere que integre las historias y el estilo de las dos referencias, con otro animal «guapo», de tierra o de mar, elegido por mí.
 - Fórmula medida en `docs/GIROS.md` («El animal gigante y su pueblo diminuto»). Una idea simple de una frase vale más que una trama complicada.
 - (mismo día) El camaleón lo descartó: *"esta del camaleón ya la han hecho"*. Antes de proponer, evitar animales y mecánicas ya vistos (lobo, pez linterna, camaleón) y avisar de que no se puede garantizar que una idea no exista.
+
+## 2026-12-30 · Hook: copiar la referencia plano a plano
+- «el primer zoom lo haces enfocando como a la tierra… hazlo como en la referencia»: el primer zoom va recto al PUNTO DE CHOQUE (los dos mundos crecen igual arriba y abajo), acelera sin parar, destello, y sigue con desenfoque radial hasta la chica. No girar hacia un planeta.
+- «sigues a la casa que cae y después paseando y mirando hacia arriba, y que la ciudad va acercándose»: la ciudad de arriba baja de verdad durante el paseo.
+- «que se vean las grietas muy bien calibradas… como que se deshace el mundo hacia adentro… este efecto no, porque es que no hace nada»: choque de noche y de cerca, grietas ramificadas como ríos que crecen desde el contacto (no celdas), luces de ciudad; después el otro mundo se deforma y se vierte dentro del nuestro. Encoger una esfera y soltar rocas no cuenta como efecto.
+- Fallo de proceso: se miró la referencia a 2 imágenes por segundo; para copiar un movimiento de cámara hay que mirarlo a 15.
