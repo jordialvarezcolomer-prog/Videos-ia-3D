@@ -153,3 +153,12 @@ Cómo se llevó un mundo de 981 edificios a una película de 124 s (60 planos) s
 - **Las manos se apoyan en algo**: agarran el borde de la cortina, el cartel o el cajón, y lo siguen cuando se mueve. Bolsillos: pieza de bolsillo de verdad, en la cadera, con el pulgar fuera.
 - **Un saludo se ve de frente**, con los cuatro dedos separados. De canto, con un solo dedo hacia arriba, parece un insulto.
 - **Nada caliente ni afilado delante de una mano o una cara**: una vela alineada con la mano parece que la quema.
+
+### Lo que salió al renderizar el final (2026-12-30)
+- **Un gesto se prueba en sus extremos**: un saludo se mira en el punto más abierto y en el más cerrado, no solo en el fotograma de en medio. Dos planos con la mano dentro a mitad de gesto se cortaban por el borde al abrirse. Remedio: recoger el vaivén y apuntar la cámara un poco hacia la mano.
+- **Brazos abiertos: mirar el hombro.** Al separarlos puede quedar una rendija entre manga y cuerpo. Se cierra acercando el brazo al tronco 0,1–0,3 unidades.
+- **Pelo y sombrero**: con la cabeza inclinada el pelo atraviesa el ala. Recortar el pelo por debajo del ala y mirarlo ampliado.
+- **Estrellas de día**: si el cielo empieza a oscurecer poco a poco, las estrellas asoman demasiado pronto y parecen suciedad. No encenderlas hasta que el cielo sea claramente de noche.
+- **Arreglos pequeños sin repetir el plano**: como todo depende del tiempo, se renderiza solo el recuadro del fallo con los mismos ajustes y se pega con borde suave (7–15 s por fotograma en vez de 1–2 min). Guardar siempre los originales.
+- **Reparto entre sesiones**: cada plano se entrega en trozos mp4 casi sin pérdida de menos de 3,9 MB, con una lista de primer fotograma, cantidad y sha256. Quien monta comprueba huella y número, mira una hoja del plano, lo cierra y borra los PNG para no llenar el disco. Preguntar a todas qué les falta antes de repartir de nuevo.
+- **Las tareas largas se cortan a las 2 h**: el render debe saltarse lo ya hecho y poder relanzarse sin perder nada.
