@@ -193,3 +193,12 @@ Cómo se llevó un mundo de 981 edificios a una película de 124 s (60 planos) s
 - Si sobra una frase, las escenas buenas no se tiran: se mueven a la palabra que mejor las explica (la caída desde el cielo).
 - Una mano con los dedos hacia abajo se lee como mano; de canto o con el pulgar hacia abajo, no. Se prueba primero a 400 px con cuatro o cinco instantes por plano.
 - El sonido también cambia de sitio en cada plano: tirón y grietas, viento que crece hasta tapar el objetivo, viento de caída, cubiertos y cristales que tiemblan. Funciones en `blender/studio/sounds.py`.
+
+## Criatura gigante hecha de personas (receta probada, 2026-12-30)
+- **Una piel continua**: unir esferas a lo largo de curvas, remallar por vóxeles y suavizar. Sin eso se ven bolas y huecos.
+- **Dos niveles sobre los mismos puntos y colores**: de lejos, escamas brillantes; de cerca, personas. Puntos repartidos por área con separación mínima y más densos en la cabeza.
+- **Color por zonas continuo** (ruido suave, lomo oscuro, barriga con franjas), dado por `object color` a una sola malla instanciada.
+- **Ojos**: de lejos, esfera brillante con iris pintado por coordenadas; de cerca, anillos de personas. Siempre con párpados y ceja.
+- **Fuego**: de lejos, volumen con emisión y ruido; de cerca, velas y gente.
+- **Entorno completo**: terreno con río, montañas con nieve según la altura, miles de árboles, casas, hierba y flores, nubes remalladas, bruma por distancia, y al final bloom y viñeta suaves.
+- Coste medido: unos 7-8 min por imagen de 1080×1920 con 64 muestras en 4 núcleos; una prueba a 540 px, 1-2 min.
