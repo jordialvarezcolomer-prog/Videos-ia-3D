@@ -424,3 +424,11 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 ## 2026-12-29 · Gancho con planetas
 - «vale me gusta pero que la tierra humana se le vean mas continentes sabes mas detalles»: un planeta «Tierra» tiene que reconocerse al instante. Causa: las nubes tapaban la tierra y se veía poco continente. Regla: nubes finas sobre tierra, continentes grandes de cara a la cámara y costas marcadas.
 - «cuando hayas acabado de enviarme el hook puedes renderizar el resto sin que te lo pida»: tras entregar el gancho, seguir con el resto del vídeo sin esperar permiso.
+
+### 2026-12-30 · Retoques tras ver el gancho y parte del render
+- Comentario: *"los pueblos de las casas no están muy bien renderizados por el estilo (...) que sea como casas más ordenadas y más bonitas, y las de arriba también"*. Causa: ciudad densa con casas giradas al azar y luz de atardecer con niebla; se lee como ruido. Regla: pueblo en manzanas y filas rectas, fachadas bonitas y repetidas con variación, calles limpias, plaza central (mirar la referencia del usuario antes de construir).
+- *"los dos mundos ya estén como chocando (...) en el segundo 0,2 o 0,5 se vea la fricción, como chocan, y unas chispas"*. Regla: el choque y las chispas van en el primer medio segundo, no después.
+- *"las casas que ahora caen muy desproporcionadas y mal renderizadas, pues que caigan rectas, así, pum (...) como si ya tuvieran un lugar asignado"*. Regla: caen verticales, sin girar, a escala del pueblo, cada una a su solar.
+- *"el zoom como siguiendo la caída de arriba abajo"*, no como si la casa estuviera quieta: la cámara cae con la casa y el fondo corre hacia arriba.
+- *"como un poco oscuro y no muy nítido (...) hay detalle pero no se distingue"*. Regla: luz de día clara, contraste, poca niebla y poco brillo, resolución suficiente para que se distinga el detalle.
+- Ante un cambio de estilo, enseñar fotogramas fijos y esperar el visto bueno antes de renderizar el vídeo.
