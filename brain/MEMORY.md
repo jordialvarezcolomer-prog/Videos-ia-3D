@@ -441,3 +441,6 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 
 ### 2026-12-30 · Dos ciudades con el código de la ciudad ya aprobada
 - *"perfecto, y también cambia el hook de los mundos (...) mándame la imagen o el hook completo"*. Montaje que funcionó para las imágenes: reutilizar la ciudad aprobada, copiarla girada arriba (sin proyectar sombra), sol desde abajo para la de arriba, jardines en los patios, y que caigan los mismos edificios enteros, de pie, dejando su solar marcado. El código de la ciudad no se sube al repositorio.
+
+### 2026-12-30 · El gancho sigue el movimiento de la referencia
+- Las imágenes de las dos ciudades: *"mucho mejor"*. Pide, mirando una referencia nueva: cámara con finta (izquierda, diagonal a la derecha y dentro del mundo), a los 2 s la casa de la chica cayendo, hacia el segundo 3 volver al espacio y ver los mundos acercarse poco a poco hasta chocar (ahí irá la narración que explica por qué), y hacia el 7 alguien que mira arriba y ve el otro mundo. *"olvida la narración porque a lo mejor haremos otra"*, *"lo máximo detallado posible"*. Regla: copiar el ritmo y el lenguaje de cámara, con historia y personajes propios; el mundo de arriba con color propio (rosas y lilas) para que se distinga.
