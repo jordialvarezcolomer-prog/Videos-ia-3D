@@ -489,3 +489,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - (mismo día) *"haría como estilo que las personas forman el animal… la del canguro está bien pero dime otras"*: el animal gigante tiene que estar **hecho de personas** (como el lobo), no ser un animal que ellas cuidan.
 - (mismo día) Dragón: *"sí que me gusta, pero se tendría que renderizar mucho más… desde fuera no parece que haya personas, pero al que se acerca sí… todo lo de alrededor mucho mejor… máxima calidad"*. Ver `docs/GIROS.md`.
 - (mismo día) Aprobó el aspecto del dragón *"porque es una imagen"*: en el vídeo espera mucho más render y **sobre todo cada persona** con más detalle.
+- (mismo día, voz del dragón) *"renderízalo al detalle máximo… como enseña a los personajes y después a los personajes de dentro… cambios de escena cada 0,7-1,5 segundos. Un hook impactante y dinámico"*. Para este formato esta regla de cortes sustituye a la de cortar solo al acabar la frase.
