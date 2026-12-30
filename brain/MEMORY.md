@@ -461,3 +461,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 ## 2026-12-30 · Historia: gancho y giro
 - «dilo en el hook… puede durar más la historia. Dale un giro más inesperado y que sea impactante en el amor»: en historias de amor, la primera frase dice ya el enamoramiento y la pérdida con fecha; el giro tiene que cambiar el sentido de lo visto y golpear en la relación, no en el mecanismo. La duración puede crecer si el giro lo pide.
 - Antes de renderizar una historia nueva, pasarle el guion con su traducción y esperar el sí.
+- (mismo día) «no quiero datos innecesarios que no aportan mucho, sobre todo en el hook… que la historia se entienda fácil porque no la termino de entender»: cada frase tiene que hacer avanzar la historia; nada de chistes ni detalles de adorno al principio; el giro se cuenta con palabras llanas, sin contar pistas ni números que haya que descifrar.
