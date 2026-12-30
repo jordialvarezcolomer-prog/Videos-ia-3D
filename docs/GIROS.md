@@ -58,3 +58,7 @@ El gancho es la primera escena: **un pueblo entero sobre algo enorme y vivo que 
 9. **Un solo gesto físico lo arregla** (cortar, soltar, abrir) y la amenaza se va.
 
 El giro se entiende **viéndolo**, sin explicación. No copiar la historia del ejemplo (tortuga, ballenas, red): se copia la fórmula.
+
+## Primera frase sin incisos (2026-12-30)
+Lugar + hecho imposible, y nada más: ni frecuencia («cada domingo») ni remates cortos («solo una»). El usuario los quitó porque sobran y frenan. Si el dato hace falta para la historia, entra después del gancho.
+Al recortar una voz ya grabada: cortar de silencio a silencio dejando 0,2-0,3 s, conservar las escenas moviéndolas a otras palabras, y poner la cara de susto justo en la pausa antes del golpe.
