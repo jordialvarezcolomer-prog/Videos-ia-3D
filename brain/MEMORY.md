@@ -433,3 +433,6 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - *"el zoom como siguiendo la caída de arriba abajo"*, no como si la casa estuviera quieta: la cámara cae con la casa y el fondo corre hacia arriba.
 - *"como un poco oscuro y no muy nítido (...) hay detalle pero no se distingue"*. Regla: luz de día clara, contraste, poca niebla y poco brillo, resolución suficiente para que se distinga el detalle.
 - Ante un cambio de estilo, enseñar fotogramas fijos y esperar el visto bueno antes de renderizar el vídeo.
+
+### 2026-12-30 · Pueblo nuevo rechazado
+- *"no me convence demasiado (...) el pueblo quiero que sea estilo el vídeo que te he enviado (La mano) (...) también tienes que ponerlo de arriba (...) muy bien renderizado (...) el máximo de detalle (...) que las casas caigan de mejor manera y más bien renderizadas"*. Causa: rehice la ciudad con casas pequeñas y simples en vez de partir de la ciudad ya aprobada. Regla: cuando haya una ciudad o pieza aprobada en otro vídeo, se reutiliza su código (no se imita de memoria): edificios altos con mansardas, cúpulas, balcones, jardineras, torres, calles con coches y nubes; dos ciudades iguales en calidad, arriba y abajo; lo que cae usa los mismos edificios, con todo su detalle.
