@@ -419,6 +419,7 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - El código y la historia viven en `renders/` y en una página privada hasta que el vídeo salga. Lo aprendido está en `docs/CINE.md`, sección 11.
 - Regla de trabajo: el final no se lanza sin mirar antes un fotograma a tamaño real de cada decorado.
 - (2026-12-29) *"ahora sí es más o menos lo que me imaginaba"*. Pide: pueblos más impresionantes (sobre todo el de abajo: plaza, árbol gigante, noria, catedral, río con puentes, montañas) y **abrir desde fuera del mundo**: dos mundos o uno partido en dos, chocando, como la primera imagen de la referencia. Hecho como un mundo partido atado por cuerdas doradas.
+- (2026-12-30) Render final repartido: lo aprendido está en `docs/CINE.md`, «Lo que salió al renderizar el final». Lo principal: los gestos se prueban en sus extremos y los fallos pequeños se arreglan por recuadro.
 - (2026-12-29) Rechazado el gancho con planetas inventados y cuerdas: quiere **dos planetas Tierra de verdad** (el segundo puede variar), casi rozándose y con una unión clara (como la referencia); al entrar, **muchísimas casas cayendo** y la cámara **sigue la casa de la chica hasta el suelo** con una buena animación de golpe; luego, según la narración. Solo el hook por ahora. Permite abrir más sesiones de render si hacen falta. Texturas: Natural Earth (paquete `basemap_data` de PyPI, dominio público).
 
 ## 2026-12-29 · Gancho con planetas
