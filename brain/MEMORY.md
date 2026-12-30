@@ -470,3 +470,7 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Camino del gancho, para no repetirlo: vista general bonita (floja) → primera persona con la misma acción tres veces (repetitivo) → **cuatro puntos de vista** (bien) → **la misma idea sin incisos en la frase** (aprobado). La próxima vez se empieza por el último paso.
 - Cuando pide cambiar solo una parte, el resto tiene que quedar **idéntico**, y se le dice.
 - Mientras se renderiza algo largo, enviarle una imagen con los planos nuevos para que pueda corregir pronto.
+
+## 2026-12-30 · Formato que quiere ahora: animal gigante y humanos diminutos
+- *"ahora se llevan mucho… hay un animal y estos mini humanos… ayudan a este animal"*, *"va explicando cualquier tontería, pero sobre todo es esto que atrapa a la gente… que es esto más simple"*. Quiere que integre las historias y el estilo de las dos referencias, con otro animal «guapo», de tierra o de mar, elegido por mí.
+- Fórmula medida en `docs/GIROS.md` («El animal gigante y su pueblo diminuto»). Una idea simple de una frase vale más que una trama complicada.
