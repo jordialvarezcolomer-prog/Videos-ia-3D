@@ -456,3 +456,7 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - «el zoom… se ve muy poco a la persona… que vaya directamente a la chica y que siga cómo cae la casa de arriba al suelo… que impacte»: primer plano del personaje durante la caída, abrir para ver el impacto y volver a él; nubes quietas en el aire para que se note la velocidad.
 - «cuando miras arriba… un poco más cerca el mundo del revés»: distancia entre suelos 270 → 200 m.
 - «mucho mejor renderizado… no se ven tan bien como el vídeo de antes»: causa doble, render a media resolución ampliado y un color propio que lavaba el cielo y aplanaba fachadas. Partir siempre de la luz del vídeo aprobado, comparar lado a lado y entregar el final a 1080 nativo.
+
+## 2026-12-30 · Historia: gancho y giro
+- «dilo en el hook… puede durar más la historia. Dale un giro más inesperado y que sea impactante en el amor»: en historias de amor, la primera frase dice ya el enamoramiento y la pérdida con fecha; el giro tiene que cambiar el sentido de lo visto y golpear en la relación, no en el mecanismo. La duración puede crecer si el giro lo pide.
+- Antes de renderizar una historia nueva, pasarle el guion con su traducción y esperar el sí.
