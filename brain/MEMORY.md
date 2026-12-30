@@ -469,3 +469,5 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Camino del gancho, para no repetirlo: vista general bonita (floja) → primera persona con la misma acción tres veces (repetitivo) → **cuatro puntos de vista** (bien) → **la misma idea sin incisos en la frase** (aprobado). La próxima vez se empieza por el último paso.
 - Cuando pide cambiar solo una parte, el resto tiene que quedar **idéntico**, y se le dice.
 - Mientras se renderiza algo largo, enviarle una imagen con los planos nuevos para que pueda corregir pronto.
+
+- (mismo día) «me gusta mucho hasta que comiences a decir día 1, día 2… que vaya pasando como si fuera todo en un día… después del hook, lo del padre ya directamente… sobre todo muy emotivo, la despedida… lo de los 2 platos me parece muy bien»: no marcar el paso del tiempo con rótulos; del gancho al problema y al plan sin rodeos; la despedida con espacio propio; rematar con un gesto cotidiano (los dos platos).
