@@ -75,3 +75,8 @@ Medido fotograma a fotograma en dos vídeos de 109 y 124 s que el usuario puso d
 - **Imagen**: el animal tiene cara y ojos muy expresivos y sale en la mayoría de planos; de lejos es un animal precioso, de cerca se ve que son personas (o que hay una ciudad). Alternar fuera (gigante) y dentro (acogedor). Dos o tres mundos de color distintos por vídeo: de día, noche, nieve; o azul, verde, rojo.
 - **Dos acabados**: exterior de pelo y prado muy saturado; submarino con brillos, luz volumétrica e interiores cálidos con mucho detalle.
 Copiar la fórmula, nunca sus animales, nombres ni chistes. No poner el anuncio de «mira mi perfil» salvo que lo pida.
+
+### Lo que el usuario exige en la imagen (2026-12-30, prueba del dragón)
+- **De lejos no parecen personas**: se ve un animal bien renderizado, con piel o escamas continuas y ojos brillantes. Las personas se descubren **al acercarse**. Son dos niveles de detalle sobre la misma forma y los mismos colores.
+- El entorno tiene que estar tan cuidado como el animal: prado denso con flores, bosque, montañas nevadas, agua, nubes y pueblo. Nada de fondos lisos.
+- Máxima calidad también en las pruebas de aspecto.
