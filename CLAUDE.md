@@ -41,7 +41,7 @@ Si pide la calidad del vídeo de la colmena, máxima calidad, o manda una **narr
 - `src/brain`: style, lexicon, themes, compiler.
 - `tools`: build, render, idea, contact-sheet y `analysis/` (medición de vídeos con OpenCV).
 - `blender/hive`: la colmena y todas sus piezas (casas, personajes, gigante, luz, movimiento, efectos).
-- `blender/studio`: herramientas para vídeos nuevos en Blender: `narration.py` (voz → cortes), `scene.py` (luces, cámara, render), `example.py` (plantilla), `finish.py` (color, subtítulos, montaje, comprobaciones), `looks.json` (colores medidos), `refscan.py` (desmonta una referencia fotograma a fotograma), `tighten.py` (recorta pausas), `sounds.py` (efectos de sonido) y `farm.sh`.
+- `blender/studio`: herramientas para vídeos nuevos en Blender: `narration.py` (voz → cortes), `scene.py` (luces, cámara, render), `example.py` (plantilla), `finish.py` (color, subtítulos, montaje, comprobaciones), `looks.json` (colores medidos), `refscan.py` (desmonta una referencia fotograma a fotograma), `tighten.py` (recorta pausas), `rephrase.py` (quita frases ya grabadas y recoloca las escenas), `moves.py` (biblioteca de movimientos aprobados: gancho de cuatro vistas), `sounds.py` (efectos de sonido) y `farm.sh`.
 - `docs`: BLENDER-VIDEO (guía completa de la colmena), CINE (nivel cine: qué hace que asombre), GIROS (historias con giro), ANALYSIS (referencias), MOTION (matemática del movimiento), LIBRARY (catálogo).
 
 ## Comandos

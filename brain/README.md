@@ -88,6 +88,7 @@ Cuando la historia pasa por varios sets, no se compila con el parser: se escribe
 
 ## Biblioteca visual (atlas) y recetas
 
+- `node tools/atlas.mjs --only recipes` (después de `npm run build`) rehace solo esa hoja y actualiza el catálogo: unos minutos en vez de rehacerlo entero.
 - `npm run atlas` genera `atlas/*.jpg` con fotogramas etiquetados de cada clip, expresión, personaje, prop, set (con su mapa de spots), plano de cámara, textura, la paleta y las recetas. También genera `atlas/catalog.json` (id → hoja, fila, verbo y duración) y `atlas/README.md`.
 - `src/library/recipes.js` contiene combinaciones ya verificadas (acciones con tiempos relativos y planos). Úsalas como punto de partida de cada beat.
 - `tests/atlas.test.js` falla si el atlas o una receta se quedan desfasados respecto a la biblioteca.

@@ -101,7 +101,7 @@ Abre con Read las hojas que vas a usar. Lo mínimo es:
 Después, en el `.beats.json`:
 - **Quién habla y a quién**: `who` y `to`. Usa `talk: false` cuando el narrador describe a otro personaje.
 - **La emoción exacta** de cada frase: un id de `expressions.jpg`.
-- **Las acciones en orden**, por ejemplo run → kick. Empieza por una **receta** (`src/library/recipes.js`) si alguna encaja: `greetWave`, `walkAndWave`, `shockReaction`, `pointAndLook`, `dialogueBeat`, `laughTogether`, `celebrate`, `sadBeat`, `runUpKick`, `plantSeed`, `thinkShrug` o `fleePanic`.
+- **Las acciones en orden**, por ejemplo run → kick. Empieza por una **receta** (`src/library/recipes.js`) si alguna encaja: `greetWave`, `walkAndWave`, `shockReaction`, `pointAndLook`, `dialogueBeat`, `laughTogether`, `celebrate`, `sadBeat`, `runUpKick`, `plantSeed`, `thinkShrug` o `fleePanic`. Para los primeros 4–5 segundos: `hookFourViews`.
 - **El sitio**: `place`, a partir de los spots del mapa del escenario. Indica también `everyone`.
 - **El verbo correcto** de cada clip:
   - los gestos son `overlay` y se suman al cuerpo;
@@ -176,7 +176,7 @@ Detalle y cifras en `brain/MEMORY.md`, sección "Estándar de producción para l
 1. **Música claramente presente**: empieza en −12/−14 dB bajo la voz (más alta que la v5), efectos equilibrados, voz siempre inteligible.
 2. **Luz cinematográfica**: sol potente con sombras nítidas, contraste y profundidad; nada plano ni apagado, interiores incluidos.
 3. **Texturas prémium**: PBR con detalle en árboles, vegetación, fachadas, suelos y materiales; sin acabados plásticos genéricos. Mira una captura de cerca antes de renderizar.
-4. **Retención**: hook de impacto en los 2 primeros segundos, un momento de sorpresa visual cada pocos segundos, cámara con intención y profundidad. Iniciativa creativa sin que el usuario lo pida.
+4. **Retención**: hook de impacto en los 2 primeros segundos, con **un punto de vista distinto en cada trozo de la primera frase** (receta `hookFourViews`; repetir la misma acción más cerca «no retiene») y sin incisos en esa frase, un momento de sorpresa visual cada pocos segundos, cámara con intención y profundidad. Iniciativa creativa sin que el usuario lo pida.
 Si algo choca con una orden concreta del usuario en el mismo encargo, manda la orden concreta.
 
 ## Calidad visual y sonora (obligatoria)

@@ -37,6 +37,10 @@ El usuario no quiere repetir instrucciones. En **cada** producción, sin que lo 
 | Pueblo que nace del cuerpo de la criatura, ordenado desde arriba | Pueblo puesto encima, «artificial» |
 | Giro que cambia el significado de lo visto | Giro que solo revela dónde estaban |
 | Decir las diferencias que quedan | Entregar algo sin estar seguro |
+| Gancho con un punto de vista distinto en cada trozo de frase (2026-12-30) | La misma acción tres veces desde el mismo sitio: «no retiene» |
+| Primera frase: lugar + hecho imposible, nada más | Incisos y coletillas en el gancho («cada domingo», «solo una») |
+| Pausas de 0,2–0,3 s entre frases, 0,5 antes de un golpe | Silencios sin recortar |
+| Hook vivido desde dentro, a la altura de los ojos | Vista general bonita y lejana como única apertura |
 
 ## Flujo
 
@@ -49,6 +53,8 @@ blender/studio/farm.sh setup
 - Si hay vídeo de referencia, primero `python3 blender/studio/refscan.py video.mp4 salida` y mirar **todas** sus hojas.
 - **Lee `docs/GIROS.md` antes de proponer ninguna idea.** Se diseña primero el giro (qué significaba de verdad la regla) y la pista que lo prepara; después, el resto hacia atrás. Revelar «dónde están» no es un giro.
 - Propón la historia en 8 actos cortos: mundo asombroso → vida diaria → una regla → la regla se rompe → descubrimiento → peligro → solución → remate con gracia.
+- **Prueba del inciso**: lee la primera frase quitando cada inciso. Si se entiende igual, fuera **antes** de grabar.
+- **Escribe el gancho por trozos**: cada trozo de la primera frase con su punto de vista y su duración (0,75–1,3 s). El verbo del hecho imposible va justo después de una pausa: ahí se asustan los personajes y el corte cae en el verbo.
 - Empieza por «In this town, …». Frases de 4 a 9 palabras. De 170 a 240 palabras dan de 65 a 90 s; máximo 1:30.
 - Entrega al usuario una tabla con el texto en inglés y su significado en español (modelo: `narracion-colmena.md`).
 - Decide con él los decorados. Reutiliza lo que ya existe (tabla de decorados de la guía).
@@ -73,6 +79,11 @@ blender/studio/farm.sh build mi_episodio
 Pruebas sueltas a 540 px, dos o tres instantes por plano (principio, acción y final):
 ```bash
 PLAN=renders/mi_episodio/plan.json HIVE_CACHE=renders/mi_episodio/cache renders/tools/bl/bin/python blender/studio/mi_episodio.py still /ruta/pruebas 540 10 0.5 1.8 4.2
+```
+
+**Movimientos ya aprobados**: `blender/studio/moves.py` tiene la cámara a pie de calle (`eyes`), la caída desde lo más alto (`zenith`), lo que viene contra el objetivo (`into_lens`), la amenaza tras la ventana (`behind_window`), el tirón (`pull_out`), el temblor (`shake`) y el cambio de cara sin salto (`takeover`). Se parte de ellos, no se inventan otra vez. Para ver el encuadre con cajas grises antes de vestirlo:
+```bash
+renders/tools/bl/bin/python blender/studio/moves.py demo renders/prueba-movimientos
 ```
 
 ### 4. Color
@@ -105,7 +116,7 @@ blender/studio/farm.sh final mi_episodio 0 600
 6. Los contenedores se reinician: `seq` se salta lo hecho; borra los fotogramas a medias con `status`.
 
 ### 7. Montaje, voz y música
-Efectos de sonido propios: `blender/studio/sounds.py` (campanas, pasos, soplidos, clics, agua…), colocados en la palabra o la acción exacta.
+Efectos de sonido propios: `blender/studio/sounds.py` (campanas, pasos, soplidos, clics, agua… y los golpes del gancho: `rip`, `dive`, `incoming`, `rattle`), colocados en la palabra o la acción exacta.
 
 Copia la música como `renders/mi_episodio/music.mp3`:
 ```bash
@@ -128,6 +139,15 @@ python3 blender/studio/finish.py check mi_episodio.mp4 renders/mi_episodio/plan.
 renders/tools/wh/bin/python blender/studio/narration.py heard mi_episodio.mp4 renders/mi_episodio/plan.json
 ```
 Mira la hoja con Read. Entrega con `SendUserFile` el vídeo y una copia ligera (`-crf 23`), di lo que no quede perfecto, apunta sus comentarios en `brain/MEMORY.md`, `npm test`, commit y push en la rama de trabajo.
+
+## Retoques después de entregar
+Casi ningún retoque obliga a renderizar todo. Por orden de coste:
+1. **Sobra una frase** → `python3 blender/studio/rephrase.py <episodio> <salida> "frase" --layout plan.json`. Corta de silencio a silencio, recoloca las escenas sobre otras palabras y conserva los demás archivos de vídeo tal cual. Minutos.
+2. **Pausas largas** → `python3 blender/studio/tighten.py <episodio>`. Minutos.
+3. **Un fallo pequeño en un plano** → volver a renderizar solo el recuadro y pegarlo.
+4. **Cambiar el gancho** → planos nuevos con `moves.py`, probados a 400 px en 3 o 4 procesos a la vez; al final solo esos fotogramas (unos 105 fotogramas: 80 minutos en una máquina).
+
+Siempre: conservar los fotogramas PNG y los planos limpios hasta que lo apruebe; comprobar que los planos no tocados son **idénticos** (`cmp`); mover a mano los sonidos atados a un plano que cambia; versión nueva con número nuevo, sin pisar la anterior.
 
 ## Si la voz llega cuando el vídeo ya está hecho
 No aceleres la imagen. `blender/hive/voice.py` recorta el principio o el final de cada plano y alarga alguna pausa (`EDL` y `GAPS`); los datos de la colmena están en `voice_words.json` y `voice_plan.json` como ejemplo. Hacen falta los planos sin subtítulos: **guarda siempre esa versión**.

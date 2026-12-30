@@ -151,4 +151,20 @@ export const RECIPES = {
     shots: [{ t: 0, type: 'static', between: ['a', 'b'], framing: 'full', az: 0.2, el: -0.18 }],
     notes: 'low angle (el < 0) so the raised arms and the stands behind them fill the frame.',
   },
+
+  // ───────────── the hook approved on 2026-12-30: four points of view, one per chunk of the first sentence ─────────────
+  hookFourViews: {
+    desc: 'Four-view hook: eye level in the place → the big thing fills the lens → straight down from the top → calm faces while it grows behind them, and they notice.',
+    when: 'first 4–5 s of any video: an impossible thing arrives / hook / gancho / giant / falls from the sky.',
+    duration: 4.4, cast: ['a', 'b'], props: { threat: { type: 'soccerBall', at: [0, 26, -40], scale: 5 } },
+    actions: [[0, 'a', 'express', 'happy'], [0, 'b', 'express', 'happy'], [0, 'a', 'lookAt', 'b'], [0, 'b', 'lookAt', 'a'],
+      [0, null, 'propPath', 'threat', [[0, 0, 26, -40], [1.0, 0, 9, -26]]],
+      [1.1, null, 'propPath', 'threat', [[0, 2, 17, -34], [0.6, 1.8, 11, -8], [1.0, 1.7, 5.6, 9]]],
+      [2.2, null, 'propPath', 'threat', [[0, 1.7, 30, -3], [0.75, 1.7, 9.5, -3]]],
+      [3.0, null, 'propPath', 'threat', [[0, 1.7, 14, -46], [1.3, 1.7, 5.2, -9]]],
+      [2.6, 'a', 'lookAt', 'camera'], [2.6, 'b', 'lookAt', 'camera'], [3.65, 'b', 'express', 'shock'], [3.75, 'a', 'express', 'shock']],
+    shots: [{ t: 0, type: 'static', subject: [1.7, 1.2, 0], framing: 'wide', az: 0.0, el: 0.05, dist: 15, fov: 68 }, { t: 1.1, type: 'static', subject: [1.7, 2.4, 0], framing: 'wide', az: 0, el: -0.12, dist: 13, fov: 74 },
+      { t: 2.2, type: 'push', subject: [1.7, 0, 0], framing: 'wide', az: 0.3, el: 1.25, dist: 44, push: 0.35 }, { t: 3.0, type: 'static', between: ['a', 'b'], framing: 'medium', az: 0, el: 0.02 }],
+    notes: 'swap the threat for the thing of the story. Each cut falls in a pause or between two words; the thing is seen whole and small before it is huge; faces change 0.5 s after the last cut, in the pause before the verb, and the action itself is cut on the verb. Never the same action twice from the same place.',
+  },
 };

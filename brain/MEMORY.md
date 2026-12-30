@@ -463,3 +463,9 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Antes de renderizar una historia nueva, pasarle el guion con su traducción y esperar el sí.
 - (mismo día) «no quiero datos innecesarios que no aportan mucho, sobre todo en el hook… que la historia se entienda fácil porque no la termino de entender»: cada frase tiene que hacer avanzar la historia; nada de chistes ni detalles de adorno al principio; el giro se cuenta con palabras llanas, sin contar pistas ni números que haya que descifrar.
 - (mismo día) «quiero que se viva más estos días que quedan… al final el padre retrocede el tiempo una vez y ya no la conoce más… al final como que se despiden entre lágrimas»: sin bucles ni trucos; el peso está en los días compartidos (escenas concretas de los dos), los dos ayudan a construir la solución junto a alguien del otro mundo, despedida con lágrimas y un final sencillo en el que él ya no la recuerda.
+
+## 2026-12-30 · Tercer vídeo con voz propia, aprobado en su versión 5
+- *"Vale, muchas gracias. Todo lo que has aprendido, guárdalo en la skill, en el cerebro, la biblioteca de movimientos, en todo"*. Guardado en: `blender/studio/moves.py`, `rephrase.py` y `sounds.py`; receta `hookFourViews`; `STYLE.md`, `CINE.md`, `MOTION.md`, `BLENDER-VIDEO.md` §15 y las dos skills.
+- Camino del gancho, para no repetirlo: vista general bonita (floja) → primera persona con la misma acción tres veces (repetitivo) → **cuatro puntos de vista** (bien) → **la misma idea sin incisos en la frase** (aprobado). La próxima vez se empieza por el último paso.
+- Cuando pide cambiar solo una parte, el resto tiene que quedar **idéntico**, y se le dice.
+- Mientras se renderiza algo largo, enviarle una imagen con los planos nuevos para que pueda corregir pronto.

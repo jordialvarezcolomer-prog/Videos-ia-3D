@@ -185,3 +185,11 @@ Cómo se llevó un mundo de 981 edificios a una película de 124 s (60 planos) s
 - **Contra la cámara**: el objeto sale de una nube lejana (así no se ve dónde termina) y crece hasta tapar el cuadro. Ese tapado hace de corte.
 - **Interior con amenaza detrás**: caras tranquilas delante, y por la ventana algo que solo ve el espectador. Ellos reaccionan a mitad del plano. La pared del fondo se atraviesa con `clip_start`; las casas de enfrente se ocultan para tener cielo y contraste azul-naranja.
 - Lo que se acerca a una ventana debe verse **entero y pequeño primero**: si entra ya enorme, son bultos que nadie reconoce.
+
+### El mismo gancho, ya aprobado, sobre una frase más corta (2026-12-30)
+- Orden final: **calle → contra la cámara → desde lo más alto → cena con ventana → la acción**. Duraciones 1,1 · 1,1 · 0,8 · 1,2 s. A 0,8 s la vista cenital se sigue leyendo; menos no.
+- **El susto va en la pausa y el corte en el verbo.** Las caras cambian mientras el narrador calla y el plano siguiente empieza ya con el tirón en el verbo. Adelanta el golpe medio segundo sin acelerar nada.
+- El plano de la acción puede empezar 20 fotogramas más tarde que en su versión larga: se entra con el gesto en marcha.
+- Si sobra una frase, las escenas buenas no se tiran: se mueven a la palabra que mejor las explica (la caída desde el cielo).
+- Una mano con los dedos hacia abajo se lee como mano; de canto o con el pulgar hacia abajo, no. Se prueba primero a 400 px con cuatro o cinco instantes por plano.
+- El sonido también cambia de sitio en cada plano: tirón y grietas, viento que crece hasta tapar el objetivo, viento de caída, cubiertos y cristales que tiemblan. Funciones en `blender/studio/sounds.py`.
