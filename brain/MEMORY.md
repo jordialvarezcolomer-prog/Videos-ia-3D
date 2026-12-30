@@ -449,3 +449,9 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Pedido: «fíjate mucho en el vídeo de referencia… hazlo lo máximo detallado posible»; la narración se deja para después.
 - Fallo visto al revisar (antes de entregar): una cámara que cae pegada a la casa la hace parecer quieta. Causa: cámara y casa bajaban a la vez y la casa nunca tocaba suelo. Arreglo: la cámara sigue la caída solo en parte, la casa aterriza en su parcela marcada (polvo y rebote) y después se entra en la ventana.
 - Otro fallo: al subir la mirada, geometría pegada al objetivo tapaba el encuadre. Revisar siempre los fotogramas de los giros de cámara, no solo una muestra suelta.
+
+## 2026-12-30 · Retoques al arranque (fluidez y calidad)
+- «el movimiento del principio es bastante brusco y un poco rápido… más suave, más fluido»; «estos giros muy fluidos, con delicadeza»: curvas continuas, giros amplios y lentos, y entre planos fundidos suaves a través de nube; nada de destellos blancos ni barridos de zoom fuertes.
+- «el zoom… se ve muy poco a la persona… que vaya directamente a la chica y que siga cómo cae la casa de arriba al suelo… que impacte»: primer plano del personaje durante la caída, abrir para ver el impacto y volver a él; nubes quietas en el aire para que se note la velocidad.
+- «cuando miras arriba… un poco más cerca el mundo del revés»: distancia entre suelos 270 → 200 m.
+- «mucho mejor renderizado… no se ven tan bien como el vídeo de antes»: causa doble, render a media resolución ampliado y un color propio que lavaba el cielo y aplanaba fachadas. Partir siempre de la luz del vídeo aprobado, comparar lado a lado y entregar el final a 1080 nativo.
