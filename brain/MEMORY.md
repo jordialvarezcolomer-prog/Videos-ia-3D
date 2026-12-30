@@ -438,3 +438,6 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 
 ### 2026-12-30 · Pueblo nuevo rechazado
 - *"no me convence demasiado (...) el pueblo quiero que sea estilo el vídeo que te he enviado (La mano) (...) también tienes que ponerlo de arriba (...) muy bien renderizado (...) el máximo de detalle (...) que las casas caigan de mejor manera y más bien renderizadas"*. Causa: rehice la ciudad con casas pequeñas y simples en vez de partir de la ciudad ya aprobada. Regla: cuando haya una ciudad o pieza aprobada en otro vídeo, se reutiliza su código (no se imita de memoria): edificios altos con mansardas, cúpulas, balcones, jardineras, torres, calles con coches y nubes; dos ciudades iguales en calidad, arriba y abajo; lo que cae usa los mismos edificios, con todo su detalle.
+
+### 2026-12-30 · Dos ciudades con el código de la ciudad ya aprobada
+- *"perfecto, y también cambia el hook de los mundos (...) mándame la imagen o el hook completo"*. Montaje que funcionó para las imágenes: reutilizar la ciudad aprobada, copiarla girada arriba (sin proyectar sombra), sol desde abajo para la de arriba, jardines en los patios, y que caigan los mismos edificios enteros, de pie, dejando su solar marcado. El código de la ciudad no se sube al repositorio.
