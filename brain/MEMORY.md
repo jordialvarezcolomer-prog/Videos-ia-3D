@@ -485,3 +485,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - «sigues a la casa que cae y después paseando y mirando hacia arriba, y que la ciudad va acercándose»: la ciudad de arriba baja de verdad durante el paseo.
 - «que se vean las grietas muy bien calibradas… como que se deshace el mundo hacia adentro… este efecto no, porque es que no hace nada»: choque de noche y de cerca, grietas ramificadas como ríos que crecen desde el contacto (no celdas), luces de ciudad; después el otro mundo se deforma y se vierte dentro del nuestro. Encoger una esfera y soltar rocas no cuenta como efecto.
 - Fallo de proceso: se miró la referencia a 2 imágenes por segundo; para copiar un movimiento de cámara hay que mirarlo a 15.
+- (mismo día) *"haría como estilo que las personas forman el animal… la del canguro está bien pero dime otras"*: el animal gigante tiene que estar **hecho de personas** (como el lobo), no ser un animal que ellas cuidan.
