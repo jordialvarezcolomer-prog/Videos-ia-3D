@@ -474,3 +474,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 ## 2026-12-30 · Formato que quiere ahora: animal gigante y humanos diminutos
 - *"ahora se llevan mucho… hay un animal y estos mini humanos… ayudan a este animal"*, *"va explicando cualquier tontería, pero sobre todo es esto que atrapa a la gente… que es esto más simple"*. Quiere que integre las historias y el estilo de las dos referencias, con otro animal «guapo», de tierra o de mar, elegido por mí.
 - Fórmula medida en `docs/GIROS.md` («El animal gigante y su pueblo diminuto»). Una idea simple de una frase vale más que una trama complicada.
+- (mismo día) El camaleón lo descartó: *"esta del camaleón ya la han hecho"*. Antes de proponer, evitar animales y mecánicas ya vistos (lobo, pez linterna, camaleón) y avisar de que no se puede garantizar que una idea no exista.
