@@ -175,3 +175,6 @@ Cómo se llevó un mundo de 981 edificios a una película de 124 s (60 planos) s
 - **Temblor solo en el golpe**, corto y que se apague en medio segundo; crece con la cercanía.
 - **Mirar el suelo**: en primera persona la calzada ocupa un tercio del cuadro y se ven los cruces de marcas viales que desde arriba no molestaban.
 - **Pausas**: `tighten.py` quita los últimos fotogramas del plano saliente donde la voz calla, sin volver a comprimir. En dos minutos salieron 13 segundos.
+- **A pie de calle, los figurantes de relleno se notan.** Las figuras sencillas sin cara (pensadas para verse desde lejos) hay que quitarlas a menos de unos 40 m de la cámara y dejar solo las que tienen cara. Para saber qué objeto es: rayo desde la cámara por ese píxel, **después** de fijar la resolución vertical; si no, la proporción cambia y se apunta a otro.
+- **Subtítulos en primera persona**: la gente que se acerca ocupa el centro bajo del cuadro, así que la palabra baja al asfalto (`caption: .88` en ese plano y en el siguiente si una palabra cruza el corte).
+- Una pausa larga puede ser una respiración de asombro del narrador: antes de recortarla, escuchar qué hay dentro.
