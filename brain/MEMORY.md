@@ -444,3 +444,8 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 
 ### 2026-12-30 · El gancho sigue el movimiento de la referencia
 - Las imágenes de las dos ciudades: *"mucho mejor"*. Pide, mirando una referencia nueva: cámara con finta (izquierda, diagonal a la derecha y dentro del mundo), a los 2 s la casa de la chica cayendo, hacia el segundo 3 volver al espacio y ver los mundos acercarse poco a poco hasta chocar (ahí irá la narración que explica por qué), y hacia el 7 alguien que mira arriba y ve el otro mundo. *"olvida la narración porque a lo mejor haremos otra"*, *"lo máximo detallado posible"*. Regla: copiar el ritmo y el lenguaje de cámara, con historia y personajes propios; el mundo de arriba con color propio (rosas y lilas) para que se distinga.
+
+## 2026-12-30 · Arranque entregado (cámara de la referencia)
+- Pedido: «fíjate mucho en el vídeo de referencia… hazlo lo máximo detallado posible»; la narración se deja para después.
+- Fallo visto al revisar (antes de entregar): una cámara que cae pegada a la casa la hace parecer quieta. Causa: cámara y casa bajaban a la vez y la casa nunca tocaba suelo. Arreglo: la cámara sigue la caída solo en parte, la casa aterriza en su parcela marcada (polvo y rebote) y después se entra en la ventana.
+- Otro fallo: al subir la mirada, geometría pegada al objetivo tapaba el encuadre. Revisar siempre los fotogramas de los giros de cámara, no solo una muestra suelta.
