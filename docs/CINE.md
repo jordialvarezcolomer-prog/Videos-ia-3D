@@ -178,3 +178,10 @@ Cómo se llevó un mundo de 981 edificios a una película de 124 s (60 planos) s
 - **A pie de calle, los figurantes de relleno se notan.** Las figuras sencillas sin cara (pensadas para verse desde lejos) hay que quitarlas a menos de unos 40 m de la cámara y dejar solo las que tienen cara. Para saber qué objeto es: rayo desde la cámara por ese píxel, **después** de fijar la resolución vertical; si no, la proporción cambia y se apunta a otro.
 - **Subtítulos en primera persona**: la gente que se acerca ocupa el centro bajo del cuadro, así que la palabra baja al asfalto (`caption: .88` en ese plano y en el siguiente si una palabra cruza el corte).
 - Una pausa larga puede ser una respiración de asombro del narrador: antes de recortarla, escuchar qué hay dentro.
+
+### Gancho de cuatro puntos de vista (2026-12-30, tras decir el usuario que tres golpes iguales «no retienen»)
+- **Una perspectiva por trozo de frase**, de 1,1 a 1,3 s cada una, con el corte en la pausa o entre dos palabras. Alternar escala y temperatura: calle → vista cenital → objeto contra el objetivo → interior cálido con caras.
+- **Desde lo más alto**: cámara pegada al brazo o al objeto que cae, con nubes entre medias que se apartan al bajar. Los huecos de las manzanas se llenan de jardín; desde arriba, el pavimento vacío canta.
+- **Contra la cámara**: el objeto sale de una nube lejana (así no se ve dónde termina) y crece hasta tapar el cuadro. Ese tapado hace de corte.
+- **Interior con amenaza detrás**: caras tranquilas delante, y por la ventana algo que solo ve el espectador. Ellos reaccionan a mitad del plano. La pared del fondo se atraviesa con `clip_start`; las casas de enfrente se ocultan para tener cielo y contraste azul-naranja.
+- Lo que se acerca a una ventana debe verse **entero y pequeño primero**: si entra ya enorme, son bultos que nadie reconoce.
