@@ -165,3 +165,6 @@ Pose a pose con interpolación Hermite monótona C1, easing por segmento, holds 
 
 **Interpolación** (`src/core/curves.js`): modos auto (Hermite monótona, C1, sin overshoot), smooth (Catmull-Rom), ease, linear y step. **Muelles** (`src/core/spring.js`): critically damped exacto, SecondOrder (f, ζ, r) e inercialización.
 
+## F. Recetas y movimientos de gancho
+- `hookFourViews` (`src/library/recipes.js`): los primeros 4,4 s en cuatro puntos de vista. Se cambia `threat` por lo que llega en la historia. Fotogramas en `atlas/recipes.jpg`.
+- Para Blender, los mismos movimientos con medidas reales: `blender/studio/moves.py` (tabla en `docs/MOTION.md`) y sus sonidos en `blender/studio/sounds.py`.

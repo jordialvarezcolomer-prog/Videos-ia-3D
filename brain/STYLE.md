@@ -19,6 +19,8 @@ Este documento es la parte del "cerebro" que se puede leer. La versión que ejec
 | Arranque | se habla desde 0,25 s (gancho inmediato) | las 3 referencias |
 | Captions | 1 palabra cada vez, unas 2,7 palabras/s | cadencia observada |
 | Respiro tras una frase | 0,45 s | — |
+| Respiro en vídeos con voz grabada | **0,2–0,3 s**; 0,5 s antes de un golpe | regla del usuario (2026-12-30) |
+| Gancho (0–5 s) | un punto de vista distinto por trozo de frase, 0,75–1,3 s cada uno; primera frase = lugar + hecho imposible, sin incisos | regla del usuario (2026-12-30), receta `hookFourViews` |
 
 ## 3. Cámara equilibrada (`src/camera/moves.js`)
 - **Un solo movimiento por plano**, físico (posición y punto de mira; nunca `scale` ni cambio de lente), **lineal y a velocidad constante**. El encuadre cambia entre el **5 % y el 12 %** de principio a fin. Nunca una cámara quieta, nunca un zoom agresivo, sin temblor ni inclinación.

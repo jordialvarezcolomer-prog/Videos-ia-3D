@@ -62,3 +62,16 @@ El giro se entiende **viéndolo**, sin explicación. No copiar la historia del e
 ## Primera frase sin incisos (2026-12-30)
 Lugar + hecho imposible, y nada más: ni frecuencia («cada domingo») ni remates cortos («solo una»). El usuario los quitó porque sobran y frenan. Si el dato hace falta para la historia, entra después del gancho.
 Al recortar una voz ya grabada: cortar de silencio a silencio dejando 0,2-0,3 s, conservar las escenas moviéndolas a otras palabras, y poner la cara de susto justo en la pausa antes del golpe.
+
+## El animal gigante y su pueblo diminuto (dos referencias desmontadas, 2026-12-30)
+Medido fotograma a fotograma en dos vídeos de 109 y 124 s que el usuario puso de modelo:
+- **Una sola idea que se entiende en una frase**: «un millón de nosotros + hacemos de… + animal gigante». La frase dura 5 s y la cámara va, sin cortar, del animal entero a las personitas (llega en 3-5 s). Ese viaje de escala ES el gancho.
+- **Por qué existe el pueblo**: el animal perdió algo hace años y la gente hace esa función (o finge ser él). Se dice antes del segundo 15.
+- **Las reglas se ven**: cada regla cambia el color o la forma de la pantalla. Una prohibición se planta pronto y es la que rompe todo.
+- **Oficios por partes del cuerpo**, con la familia dentro y un remate corto y seco por oficio (dato + chiste en 2 frases). Los chistes cuentan cómo funciona el mundo; no son adorno.
+- **Reparto del tiempo**: la mitad larga (50-60 %) explica el mundo; el problema llega hacia el segundo 60; el giro ocupa el último 7-10 % y la última frase es otro chiste.
+- **El giro cambia lo que significaba una regla o quién mandaba**, no añade nada nuevo: la pista estaba a la vista desde el principio.
+- **Ritmo**: 3,25 palabras/s, plano mediano de 1,35-1,45 s, 85 % de los cortes al empezar una palabra, casi ninguna pausa.
+- **Imagen**: el animal tiene cara y ojos muy expresivos y sale en la mayoría de planos; de lejos es un animal precioso, de cerca se ve que son personas (o que hay una ciudad). Alternar fuera (gigante) y dentro (acogedor). Dos o tres mundos de color distintos por vídeo: de día, noche, nieve; o azul, verde, rojo.
+- **Dos acabados**: exterior de pelo y prado muy saturado; submarino con brillos, luz volumétrica e interiores cálidos con mucho detalle.
+Copiar la fórmula, nunca sus animales, nombres ni chistes. No poner el anuncio de «mira mi perfil» salvo que lo pida.

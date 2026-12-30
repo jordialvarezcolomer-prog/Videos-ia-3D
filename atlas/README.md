@@ -1,6 +1,6 @@
 # Atlas visual de la biblioteca
 
-> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-27.
+> Generado por `node tools/atlas.mjs` a partir del código (no editar a mano). Fecha: 2026-12-30.
 
 El atlas existe para que la IA **vea** cada recurso antes de combinarlo. Antes de escribir o corregir un guion de beats:
 
@@ -186,6 +186,14 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 
 ```json
 {"actions":[[0,"a","express","joy"],[0,"b","express","joy"],[0,"a","play","cheer"],[0.15,"b","play","cheer"],[0.4,"a","lookAt","camera"],[0.4,"b","lookAt","camera"]],"shots":[{"t":0,"type":"static","between":["a","b"],"framing":"full","az":0.2,"el":-0.18}]}
+```
+
+### hookFourViews
+
+Four-view hook: eye level in the place → the big thing fills the lens → straight down from the top → calm faces while it grows behind them, and they notice. **Cuándo:** first 4–5 s of any video: an impossible thing arrives / hook / gancho / giant / falls from the sky. Duración 4.4 s. _swap the threat for the thing of the story. Each cut falls in a pause or between two words; the thing is seen whole and small before it is huge; faces change 0.5 s after the last cut, in the pause before the verb, and the action itself is cut on the verb. Never the same action twice from the same place._
+
+```json
+{"actions":[[0,"a","express","happy"],[0,"b","express","happy"],[0,"a","lookAt","b"],[0,"b","lookAt","a"],[0,null,"propPath","threat",[[0,0,26,-40],[1,0,9,-26]]],[1.1,null,"propPath","threat",[[0,2,17,-34],[0.6,1.8,11,-8],[1,1.7,5.6,9]]],[2.2,null,"propPath","threat",[[0,1.7,30,-3],[0.75,1.7,9.5,-3]]],[3,null,"propPath","threat",[[0,1.7,14,-46],[1.3,1.7,5.2,-9]]],[2.6,"a","lookAt","camera"],[2.6,"b","lookAt","camera"],[3.65,"b","express","shock"],[3.75,"a","express","shock"]],"shots":[{"t":0,"type":"static","subject":[1.7,1.2,0],"framing":"wide","az":0,"el":0.05,"dist":15,"fov":68},{"t":1.1,"type":"static","subject":[1.7,2.4,0],"framing":"wide","az":0,"el":-0.12,"dist":13,"fov":74},{"t":2.2,"type":"push","subject":[1.7,0,0],"framing":"wide","az":0.3,"el":1.25,"dist":44,"push":0.35},{"t":3,"type":"static","between":["a","b"],"framing":"medium","az":0,"el":0.02}],"props":{"threat":{"type":"soccerBall","at":[0,26,-40],"scale":5}}}
 ```
 
 ## Índice por id
@@ -450,6 +458,7 @@ Team goal celebration: cheer + joy, arms up, everybody turns to camera. **Cuánd
 | `keeperSleeps` | recipes.jpg | fila 15 | Goalkeeper asleep: sits (or hangs in the hammock), sleepy face, slow breathing; wakes with a double take. |
 | `penaltyDuel` | recipes.jpg | fila 16 | Penalty: striker (a) and keeper (b) face each other; striker runs, keeper dives; slow-motion feel through a lo |
 | `teamCelebrate` | recipes.jpg | fila 17 | Team goal celebration: cheer + joy, arms up, everybody turns to camera. |
+| `hookFourViews` | recipes.jpg | fila 18 | Four-view hook: eye level in the place → the big thing fills the lens → straight down from the top → calm face |
 
 ### props
 

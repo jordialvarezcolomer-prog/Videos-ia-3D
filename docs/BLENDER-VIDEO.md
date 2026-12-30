@@ -216,3 +216,19 @@ Si Three.js no llega tras dos o tres intentos, el problema es la geometría: pas
 - Un plano largo se parte en dos mitades entre dos máquinas; al juntarlas, comparar la diferencia media entre fotogramas en la unión con la de sus vecinos: tiene que ser parecida.
 - Si se corrige un plano después de acabar el color, `finish.py seq` vuelve a hacer solo su tramo; los tramos se unen con `ffmpeg -f concat -c copy` y los subtítulos se ponen al final con `finish.py captions`.
 - Montar un borrador completo en cuanto haya una versión de cada plano, y revisarlo mientras llegan las correcciones.
+
+## 15. Retocar un vídeo entregado sin repetirlo (2026-12-30)
+- **Archivos que hay que conservar**: `plan.json`, voz original, PNG de los planos, un MP4 limpio por plano (`seg/`, llamado como su primer fotograma) y el código. Con eso se cambia el gancho, se quitan frases o se recortan pausas en minutos.
+- **Cadena**: `tighten.py` (pausas) → `rephrase.py` (frases) → `finish.py seq` solo de los planos tocados → mezcla nueva con el plan y la voz nuevos → unir con `-c copy` → `finish.py captions`. El vídeo que no cambia no se vuelve a comprimir.
+- **Comprobar**: planos no tocados idénticos con `cmp`, número de fotogramas igual al del plan, `finish.py check`, `narration.py heard` y volumen (−14 LUFS).
+- **Los silencios se buscan en el audio, no en la transcripción**: los tiempos de las palabras se equivocan hasta 0,3 s cuando el narrador alarga una pausa.
+- **Velocidad**: pruebas pequeñas en cuatro procesos a la vez; el final, en dos. Cada proceso se salta los fotogramas hechos.
+
+| Fallo | Arreglo |
+|---|---|
+| El brazo tapaba su propia mano vista desde arriba | cámara fuera del eje, a unos 70 m |
+| El final del brazo se veía como una punta en el cielo | alargarlo y esconderlo en un grupo de nubes |
+| Dedos enormes en la ventana que parecían bultos | que entren enteros y pequeños, bajando, con cielo detrás |
+| Los personajes se asustaban antes de verse nada | la mano ya reconocible 0,3 s antes del cambio de cara |
+| Suelo gris y vacío en las manzanas vistas desde arriba | jardín, camino, árboles y alguna fuente dentro |
+| Un subtítulo caía sobre una cara al cambiar de plano | `caption` más bajo en ese plano y en el siguiente |

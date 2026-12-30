@@ -468,3 +468,13 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 ## 2026-12-30 · Hook: fusión en el espacio
 - «cuando dices merging, haz otra animación, no la de que chocan y salen chispas, sino como la referencia… grietas… se vea como se va fusionando… y solo uno sobrevivirá… en el espacio haz alguna referencia»: cada frase del gancho tiene su imagen literal. Fusión = los mundos se meten uno en otro con grietas encendidas que salen del punto de contacto y rocas; «solo uno sobrevive» = el otro se rompe y lo absorbe. «La primera animación me parece mucho más buena, más fluida»: conservarla.
 - «cuando dices fell from her world… animación de mirar hacia arriba y que caiga alguna casa»: el personaje mira arriba y se ve la casa soltarse del otro mundo.
+
+## 2026-12-30 · Tercer vídeo con voz propia, aprobado en su versión 5
+- *"Vale, muchas gracias. Todo lo que has aprendido, guárdalo en la skill, en el cerebro, la biblioteca de movimientos, en todo"*. Guardado en: `blender/studio/moves.py`, `rephrase.py` y `sounds.py`; receta `hookFourViews`; `STYLE.md`, `CINE.md`, `MOTION.md`, `BLENDER-VIDEO.md` §15 y las dos skills.
+- Camino del gancho, para no repetirlo: vista general bonita (floja) → primera persona con la misma acción tres veces (repetitivo) → **cuatro puntos de vista** (bien) → **la misma idea sin incisos en la frase** (aprobado). La próxima vez se empieza por el último paso.
+- Cuando pide cambiar solo una parte, el resto tiene que quedar **idéntico**, y se le dice.
+- Mientras se renderiza algo largo, enviarle una imagen con los planos nuevos para que pueda corregir pronto.
+
+## 2026-12-30 · Formato que quiere ahora: animal gigante y humanos diminutos
+- *"ahora se llevan mucho… hay un animal y estos mini humanos… ayudan a este animal"*, *"va explicando cualquier tontería, pero sobre todo es esto que atrapa a la gente… que es esto más simple"*. Quiere que integre las historias y el estilo de las dos referencias, con otro animal «guapo», de tierra o de mar, elegido por mí.
+- Fórmula medida en `docs/GIROS.md` («El animal gigante y su pueblo diminuto»). Una idea simple de una frase vale más que una trama complicada.

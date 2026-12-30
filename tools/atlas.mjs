@@ -11,7 +11,7 @@
  * Everything is generated from the library code itself, so the atlas can never drift from it.
  */
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CLIPS, MOTION_CATEGORIES, PROCEDURAL_MOTIONS } from '../src/library/motions.js';
 import { EXPRESSIONS, MICRO } from '../src/library/expressions.js';
@@ -49,7 +49,8 @@ const catalog = { generated: new Date().toISOString().slice(0, 10), how: 'Each e
 const note = (kind, id, sheet, where, info) => { catalog.entries[kind] ??= {}; catalog.entries[kind][id] = { sheet: `atlas/${sheet}.jpg`, ...where, ...info }; };
 
 const SHEETS = [];
-const add = (group, s) => { if (!ONLY || ONLY.includes(group)) SHEETS.push({ group, ...s }); };
+const ALL = [];
+const add = (group, s) => { ALL.push(s); if (!ONLY || ONLY.includes(group)) SHEETS.push({ group, ...s }); };
 
 // ───────────────────────────── 1. MOTIONS (per category) ─────────────────────────────
 const FULL = [0, 96, 576, 832];     // full-body crop of the 576×1024 frame
@@ -316,9 +317,16 @@ for (const S of SHEETS) {
 await browser.close();
 
 // ───────────────────────────── catalog + guides ─────────────────────────────
-if (!ONLY) {
+// --only redraws some sheets and keeps the rest of the catalog as it was (it still describes the sheets on disk)
+const OLD = ONLY && existsSync(`${OUT}/catalog.json`) ? JSON.parse(readFileSync(`${OUT}/catalog.json`, 'utf8')) : null;
+if (OLD) {
+  const drawn = new Set(SHEETS.map((s) => `atlas/${s.file}.jpg`));
+  const fresh = Object.entries(catalog.entries).filter(([, e]) => Object.values(e).some((x) => drawn.has(x.sheet)));
+  catalog.entries = { ...OLD.entries, ...Object.fromEntries(fresh) };
+}
+if (!ONLY || OLD) {
   writeFileSync(`${OUT}/catalog.json`, JSON.stringify(catalog, null, 1));
-  const files = SHEETS.map((s) => s.file);
+  const files = ALL.map((s) => s.file);
   const md = [
     '# Atlas visual de la biblioteca',
     '',
@@ -333,7 +341,7 @@ if (!ONLY) {
     '',
     '## Hojas',
     '',
-    ...files.map((f) => `- [\`${f}.jpg\`](${f}.jpg) — ${SHEETS.find((s) => s.file === f).title}`),
+    ...files.map((f) => `- [\`${f}.jpg\`](${f}.jpg) — ${ALL.find((s) => s.file === f).title}`),
     '',
     '## Cómo leer cada hoja',
     '',
@@ -367,7 +375,7 @@ if (!ONLY) {
     ...Object.entries(catalog.entries).flatMap(([kind, ents]) => [`### ${kind}`, '', '| id | hoja | posición | nota |', '|---|---|---|---|', ...Object.entries(ents).map(([id, e]) => `| \`${id}\` | ${e.sheet.replace('atlas/', '')} | ${e.row ? 'fila ' + e.row : ''}${e.col ? ', col ' + e.col : ''} | ${String(e.desc || e.label || e.verb || '').replace(/\|/g, '/').slice(0, 110)} |`), '']),
   ].join('\n');
   writeFileSync(`${OUT}/README.md`, md);
-  const html = `<!doctype html><meta charset="utf-8"><title>Atlas visual · Videos-ia-3D</title><style>body{background:#0e1117;color:#dde3ec;font:15px system-ui;margin:0;padding:24px}h1{color:#ffe14a}nav a{color:#7fd6ff;margin-right:14px}section{margin:28px 0}img{max-width:100%;border:1px solid #2a3242}</style><h1>Atlas visual de la biblioteca</h1><p>Generado desde el código con <code>node tools/atlas.mjs</code>. Índice legible por IA en <code>catalog.json</code> y <code>README.md</code>.</p><nav>${files.map((f) => `<a href="#${f}">${f}</a>`).join('')}</nav>${files.map((f) => `<section id="${f}"><h2>${SHEETS.find((s) => s.file === f).title}</h2><img src="${f}.jpg" loading="lazy"></section>`).join('')}`;
+  const html = `<!doctype html><meta charset="utf-8"><title>Atlas visual · Videos-ia-3D</title><style>body{background:#0e1117;color:#dde3ec;font:15px system-ui;margin:0;padding:24px}h1{color:#ffe14a}nav a{color:#7fd6ff;margin-right:14px}section{margin:28px 0}img{max-width:100%;border:1px solid #2a3242}</style><h1>Atlas visual de la biblioteca</h1><p>Generado desde el código con <code>node tools/atlas.mjs</code>. Índice legible por IA en <code>catalog.json</code> y <code>README.md</code>.</p><nav>${files.map((f) => `<a href="#${f}">${f}</a>`).join('')}</nav>${files.map((f) => `<section id="${f}"><h2>${ALL.find((s) => s.file === f).title}</h2><img src="${f}.jpg" loading="lazy"></section>`).join('')}`;
   writeFileSync(`${OUT}/index.html`, html);
   console.log('atlas/catalog.json, atlas/README.md, atlas/index.html');
 }

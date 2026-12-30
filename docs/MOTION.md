@@ -41,3 +41,17 @@
 | Δv máximo por paso | 8,4 | 25,2 |
 
 Lo comprueban `tests/motion.test.js` (14 tests) y la demo: la casilla **LEGACY** y el inspector de curvas (valor, velocidad y aceleración de cualquier canal).
+
+## Movimientos para Blender (`blender/studio/moves.py`)
+Funciones puras del tiempo, aprobadas en un vídeo real. `python3 blender/studio/moves.py` las comprueba; `demo <carpeta>` las dibuja con cajas grises.
+
+| Función | Qué hace | Clave para que funcione |
+|---|---|---|
+| `eyes` | primera persona andando | 1,85 m de altura, 1,5 m/s, 4 cm por paso, 78°, horizonte recto |
+| `into_lens` | algo viene hasta llenar el cuadro | avance `u^1.3`; el final del cuerpo se esconde en cinco nubes; se cierra en el último 14 % |
+| `zenith` | caída desde lo más alto junto a algo larguísimo | cámara a 70 m del eje; frena con `1−(1−u)^1.7`; nubes en anillo |
+| `behind_window` | cuarto cálido y algo que crece detrás | primero entero y pequeño (150 m), luego 15 m; crecimiento `s^0.8`, sin frenar; la pared trasera se corta con `clip` |
+| `pull_out` | arrancar algo del suelo | cede 1,1 m de golpe, se atasca 0,1 s y sale con potencia 2,1 |
+| `shake` | temblor tras un golpe | solo después, se apaga en medio segundo |
+| `takeover` | cambiar de cara a mitad de plano | mezclar la postura 8 fotogramas; ojos y boca, de golpe |
+| `step_aside` | quien corre hacia la cámara la esquiva | siempre por el lado en que ya estaba |

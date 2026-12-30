@@ -48,3 +48,22 @@ def lamp(K, t, on=True, g=.5):  # switch + glow, straight into the mix K
     if on: K.put(np.sin(2 * np.pi * np.cumsum(110 + 330 * (1 - np.exp(-x * 7))) / SR) * np.exp(-x * 3.2) * .6 + band(noise(len(x)), 300, 3000) * np.exp(-x * 7) * .4, t, g * .5, 0, .35)
     else: K.put(np.sin(2 * np.pi * np.cumsum(60 + 300 * np.exp(-x * 9)) / SR) * np.exp(-x * 6) * .6, t, g * .4, 0, .3)
 def whale(f=150, d=1.7): t = T(d); p = 2 * np.pi * np.cumsum(f * (1 + .55 * np.sin(np.pi * (t / d) ** 1.4))) / SR; return (np.sin(p) + .3 * np.sin(2 * p) + .12 * np.sin(3 * p)) * np.sin(np.pi * t / d) ** .7
+
+# ───────────── the blows of the four-view hook (approved 2026-12-30): straight into the mix K, t in seconds. Several together go over 1: K.x *= .3 before save, then 13-15 dB under the voice in the pauses ─────────────
+def thud(f=48, d=1.1): t = T(d); return np.sin(2 * np.pi * np.cumsum(f * (1 + 1.4 * np.exp(-t * 22))) / SR) * np.exp(-t * 4.2) + .5 * band(noise(len(t)), 60, 900) * np.exp(-t * 11)
+def rip(K, t, g=1.0, pan=0.0):
+    """something big torn off the ground at t: grab, two cracks, air, falling rubble"""
+    K.put(whoosh(.55, 60, 700, .8), t - .48, .5 * g, pan, .15); K.put(thud(44, 1.2), t - .02, .8 * g, pan * .5, .2); K.put(whoosh(.62, 180, 2600, .45), t + .12, .4 * g, pan, .2)
+    for d, k in ((.04, .55), (.16, .40)): K.put(crack(), t + d, k * g, pan, .15, .3)
+    for _ in range(7): K.put(clunk(rng.uniform(150, 420), .16), t + .25 + rng.uniform(0, .5), .08 * g, pan, .1, .4)
+def dive(K, t, d=.95, g=1.0):
+    """falling from the top of the sky from the cut at t: low and high wind and a blow under it"""
+    K.put(whoosh(d, 140, 1500, .35), t - .10, .62 * g, 0, .35); K.put(whoosh(d + .15, 500, 5000, .3), t - .05, .20 * g, -.3, .4); K.put(whoosh(d - .1, 45, 500, .8), t, .55 * g, 0, .3); K.put(thud(34, 1.5), t + .02, .45 * g, 0, .5)
+def incoming(K, t, d=1.1, g=1.0):
+    """something comes at the lens from t and covers it at t + d: the sound grows to the very cut and the blow falls on it"""
+    K.put(whoosh(d + .15, 70, 2200, .93), t, .95 * g, .15, .2); K.put(rumble(d + .2, 46), t, .55 * g); K.put(thud(33, 1.4), t + d - .03, .85 * g, 0, .1)
+def rattle(K, t, d=1.2, g=1.0):
+    """a quiet dinner with something enormous outside: three notes of cutlery, then plates and glass trembling louder and louder"""
+    for x, f, p in ((.10, 2700, -.4), (.24, 3100, .3), (.40, 2500, -.2)): K.put(ting(f)[:int(.25 * SR)], t + x, .09 * g, p, .05, .6)
+    K.put(rumble(d + .4, 30), t, .75 * g)
+    for k in range(int((d - .3) / .055)): K.put(clunk(900 + 60 * (k % 3), .04), t + .35 + .055 * k, (.02 + .005 * k) * g, (-1) ** k * .4, 0, .5)
