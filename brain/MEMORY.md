@@ -487,3 +487,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Fallo de proceso: se miró la referencia a 2 imágenes por segundo; para copiar un movimiento de cámara hay que mirarlo a 15.
 - (mismo día) *"haría como estilo que las personas forman el animal… la del canguro está bien pero dime otras"*: el animal gigante tiene que estar **hecho de personas** (como el lobo), no ser un animal que ellas cuidan.
 - (mismo día) Dragón: *"sí que me gusta, pero se tendría que renderizar mucho más… desde fuera no parece que haya personas, pero al que se acerca sí… todo lo de alrededor mucho mejor… máxima calidad"*. Ver `docs/GIROS.md`.
+- (mismo día) Aprobó el aspecto del dragón *"porque es una imagen"*: en el vídeo espera mucho más render y **sobre todo cada persona** con más detalle.
