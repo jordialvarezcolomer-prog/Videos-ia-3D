@@ -208,3 +208,10 @@ Cómo se llevó un mundo de 981 edificios a una película de 124 s (60 planos) s
 - **La criatura en movimiento**: volando, con una deformación única y suave del espacio (aleteo, cola, cuello) aplicada a piel, escamas, dientes y alas; cámara desde abajo e inclinada para que las alas crucen el vertical.
 - **De cerca**: personajes completos de `assets.person` + `motion.rig` (saludan, trepan, se agarran, gritan), **erguidos y mirando a cámara**, con luz de área en la cara; figuras pequeñas detrás.
 - **Pueblo bonito**: casas de entramado con tejas una a una, ventanas encendidas, jardineras, adoquines, puente, río, torre, árboles de colores, faroles y vecinos.
+
+### Cómo se colocan las personas (corregido por el usuario con las referencias, 2026-12-31)
+- **Un solo personaje**: mismo tamaño y mismo traje para todos (el color del traje es el de la zona). Nada de mezclar figuras grandes y pequeñas.
+- **En filas ordenadas** sobre una rejilla que sigue el cuerpo (anillos a lo largo de una línea cola→hocico, alternando media posición), erguidos y mirando hacia fuera; en el primer plano la cámara se inclina para que las filas queden horizontales.
+- **Ojos = anillos concéntricos de personas** con colores de iris y pupila.
+- Algunos sostienen **pancartas verdes** con su oficio.
+- **De lejos, piel limpia y fina**: escamas lisas iguales, en las mismas filas, sin ruido de color; vientre en bandas anchas; alas lisas; cuernos y garras sin escamas.
