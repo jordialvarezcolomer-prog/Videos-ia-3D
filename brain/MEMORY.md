@@ -488,3 +488,10 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Al derretir o fundir un mundo: con emisión y resplandor altos sale una mancha blanca sin detalle. Emisión solo en las vetas, nubes que se desvanecen y cámara algo alta para ver por dónde entra. Revisar los fotogramas del medio antes de montar.
 - (mismo día) *"haría como estilo que las personas forman el animal… la del canguro está bien pero dime otras"*: el animal gigante tiene que estar **hecho de personas** (como el lobo), no ser un animal que ellas cuidan.
 - (mismo día) Dragón: *"sí que me gusta, pero se tendría que renderizar mucho más… desde fuera no parece que haya personas, pero al que se acerca sí… todo lo de alrededor mucho mejor… máxima calidad"*. Ver `docs/GIROS.md`.
+
+## 2026-12-31 · Hook: desplazamiento, choque que se vea y máxima calidad
+- *"el zoom lo haces muy bien en el medio de los dos planetas. Esto lo quiero igual"* y *"antes me hacías como un desplazamiento a la izquierda y adentro… que los dos mundos se estén como chocando también un poco"*: antes del zoom, desplazamiento lateral, el choque (chispas moderadas, los dos se funden un poco) y foco en él; movimientos muy fluidos. Quitar el choque al hacer el zoom recto fue un error: al corregir una cosa no se pierde lo que ya gustaba.
+- *"que las casas están como acercándose, que sea como un poco más bonito todo… ahora no se ve muy bien"*: dos mundos con colores distintos (abajo cálido, arriba lila), cielo entre ambos al empezar que se va cerrando, y el personaje entero en cuadro.
+- Grietas y derretido: aprobados (*"esto ya lo has hecho bien… ya me gusta"*).
+- *"que lo renderices a la máxima calidad, solo este hook, y utiliza las sesiones que quieras… así ya te voy diciendo lo que falla"*. Voz provisional de momento.
+- Fallo técnico: en una secuencia, escalar partículas multiplicando su escala anterior las hace crecer sin control (los fotogramas sueltos no lo enseñan). Probar siempre la secuencia entera en pequeño antes del render grande.
