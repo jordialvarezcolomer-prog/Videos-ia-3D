@@ -202,3 +202,9 @@ Cómo se llevó un mundo de 981 edificios a una película de 124 s (60 planos) s
 - **Fuego**: de lejos, volumen con emisión y ruido; de cerca, velas y gente.
 - **Entorno completo**: terreno con río, montañas con nieve según la altura, miles de árboles, casas, hierba y flores, nubes remalladas, bruma por distancia, y al final bloom y viñeta suaves.
 - Coste medido: unos 7-8 min por imagen de 1080×1920 con 64 muestras en 4 núcleos; una prueba a 540 px, 1-2 min.
+
+### Qué subió la calidad de verdad (2026-12-31, tras un rechazo)
+- **Atardecer en vez de mediodía**: contraluz naranja fuerte, luz de relleno cálida y azul por el lado contrario; cielo saturado con sol pequeño. Con vista `Standard` (AgX lo dejaba lavado).
+- **La criatura en movimiento**: volando, con una deformación única y suave del espacio (aleteo, cola, cuello) aplicada a piel, escamas, dientes y alas; cámara desde abajo e inclinada para que las alas crucen el vertical.
+- **De cerca**: personajes completos de `assets.person` + `motion.rig` (saludan, trepan, se agarran, gritan), **erguidos y mirando a cámara**, con luz de área en la cara; figuras pequeñas detrás.
+- **Pueblo bonito**: casas de entramado con tejas una a una, ventanas encendidas, jardineras, adoquines, puente, río, torre, árboles de colores, faroles y vecinos.
