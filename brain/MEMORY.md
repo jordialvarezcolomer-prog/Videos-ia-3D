@@ -504,3 +504,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 
 - 2026-12-31 · Hook en máxima calidad: en los planos donde el personaje camina abajo del encuadre, el subtítulo a y=0.72 le tapaba la cabeza; en esos planos va a y=0.42. Comprobar la posición del subtítulo plano a plano antes de entregar. Render repartido en 6 (394 fotogramas 1080×1920, 24 spp): unas 4 h y media.
 - (2026-12-31) Pidió: dragón en un **valle** más impactante, gancho y todo **más impactante**, mejor calidad de render y personajes **3D Roblox** como los de las referencias, todos iguales. Aplica a cualquier vídeo de este formato.
+- (2026-12-31) Nueva línea, antes de retomar la de los animales: vídeos «Toda mi ciudad…» (la ciudad entera sujeta por personajes que duermen, comen y sobreviven así, con órdenes a gritos). Fórmula en `docs/GIROS.md`. Quiere que sea muy creativo y elegir entre opciones.
