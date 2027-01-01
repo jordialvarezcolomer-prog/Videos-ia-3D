@@ -502,3 +502,9 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - (2026-12-31) Segunda versión del gancho (dragón volando al atardecer, piel con personajes animados, pueblo nuevo) entregada en imágenes 1080 para aprobar **antes** de animar. Receta en `docs/CINE.md`. Regla: enseñar primero imágenes a calidad final; nunca una prueba a baja resolución como muestra de calidad.
 
 - 2026-12-31 · Hook en máxima calidad: en los planos donde el personaje camina abajo del encuadre, el subtítulo a y=0.72 le tapaba la cabeza; en esos planos va a y=0.42. Comprobar la posición del subtítulo plano a plano antes de entregar. Render repartido en 6 (394 fotogramas 1080×1920, 24 spp): unas 4 h y media.
+
+## 2027-01-01 · Vídeo completo con su voz
+- *"el hook hace un pequeño desplazamiento a la izquierda y se queda un poco parado y después el zoom hacia dentro… que no se quede parado. Izquierda y adelante ya"*: la cámara nunca se para entre dos movimientos. Causa: las claves de cámara dejaban casi un segundo casi quieto antes del empujón.
+- *"que no haya vacíos de la voz, que sea todo dinámico"*.
+- *"Las grietas cuando chocan los mundos haz como temblor o algo (como la referencia, tiene que ser súper profesional e impactante)"*: el choque se siente: sacudida de cámara, golpes de luz y sonido.
+- Manda la narración con la música ya mezclada: no se le añade otra música. El vídeo completo dura como mínimo 1 minuto.
