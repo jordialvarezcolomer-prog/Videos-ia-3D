@@ -514,3 +514,5 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - (2027-01-01) «Toda mi ciudad aguanta el cielo»: fotos del gancho aprobadas, voz entregada (86 s). Pide renderizar todo «super bien», sobre todo el gancho, máxima calidad, personas y movimiento muy bien hechos, revisando lo aprendido y las referencias de movimiento.
 
 - 2027-01-01 (vídeo del cielo): aprobado repartir el render en 10 sesiones. Pide: el pueblo de arriba bien renderizado y bonito (reutilizar el constructor de pueblo detallado: tejas, ventanas con luz, flores, árboles, torre); cuidar sobre todo el gancho y las grietas. Lección: una grieta de cielo no se ve con cintas planas; necesita borde quebrado a varias escalas, paredes con grosor, filo de luz y luz interior a trozos, y de cerca sin láminas grandes.
+
+- 2027-01-01: al repartir un render solo arrancaron 3 sesiones a la vez (de la 4.ª en adelante, «refused for a limit»). Repartir en 3 y encadenar varios tramos por sesión.
