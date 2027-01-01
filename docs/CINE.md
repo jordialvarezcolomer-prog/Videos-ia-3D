@@ -215,3 +215,8 @@ Cómo se llevó un mundo de 981 edificios a una película de 124 s (60 planos) s
 - **Ojos = anillos concéntricos de personas** con colores de iris y pupila.
 - Algunos sostienen **pancartas verdes** con su oficio.
 - **De lejos, piel limpia y fina**: escamas lisas iguales, en las mismas filas, sin ruido de color; vientre en bandas anchas; alas lisas; cuernos y garras sin escamas.
+
+### Gancho que impacta y muñeco Roblox (2026-12-31)
+- **La criatura sobre un valle**: terreno de paredes altas con río, cascadas, miles de árboles y un pueblo abajo; un risco con personajes en primer plano que dan la escala; contraluz con **rayos de sol** en postproceso; criatura agrandada (~1,3) con las alas arriba y el fuego saliendo **de lado**, sin tapar la cara.
+- **Muñeco Roblox** (no otro estilo): cabeza cilíndrica redondeada con cara clásica (ojos ovalados con brillo y sonrisa), torso 2×2, brazos y piernas 1×2, manos a la vista, biseles de 3 segmentos. El mismo para todos, también para los vecinos.
+- **Incendio**: llamas grandes en varios tejados, columnas de humo oscuro y cielo rojo; bajar la exposición.
