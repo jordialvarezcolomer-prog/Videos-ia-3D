@@ -511,3 +511,4 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - Manda la narración con la música ya mezclada: no se le añade otra música. El vídeo completo dura como mínimo 1 minuto.
 - (2026-12-31) Pidió: dragón en un **valle** más impactante, gancho y todo **más impactante**, mejor calidad de render y personajes **3D Roblox** como los de las referencias, todos iguales. Aplica a cualquier vídeo de este formato.
 - (2026-12-31) Nueva línea, antes de retomar la de los animales: vídeos «Toda mi ciudad…» (la ciudad entera sujeta por personajes que duermen, comen y sobreviven así, con órdenes a gritos). Fórmula en `docs/GIROS.md`. Quiere que sea muy creativo y elegir entre opciones.
+- (2027-01-01) «Toda mi ciudad aguanta el cielo»: fotos del gancho aprobadas, voz entregada (86 s). Pide renderizar todo «super bien», sobre todo el gancho, máxima calidad, personas y movimiento muy bien hechos, revisando lo aprendido y las referencias de movimiento.
