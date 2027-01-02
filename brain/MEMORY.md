@@ -516,3 +516,7 @@ Petición: vídeo 9:16 de ≤ 1:30, solo música, historia 100 % ORIGINAL (nada 
 - 2027-01-01 (vídeo del cielo): aprobado repartir el render en 10 sesiones. Pide: el pueblo de arriba bien renderizado y bonito (reutilizar el constructor de pueblo detallado: tejas, ventanas con luz, flores, árboles, torre); cuidar sobre todo el gancho y las grietas. Lección: una grieta de cielo no se ve con cintas planas; necesita borde quebrado a varias escalas, paredes con grosor, filo de luz y luz interior a trozos, y de cerca sin láminas grandes.
 
 - 2027-01-01: al repartir un render solo arrancaron 3 sesiones a la vez (de la 4.ª en adelante, «refused for a limit»). Repartir en 3 y encadenar varios tramos por sesión.
+
+## 2027-01-02 · Render repartido en 10 tramos (2610 fotogramas, Cycles CPU)
+- Funciona: un tramo de 261 fotogramas por sesión (2 procesos, paso 2), MP4 crf 13 por tramo, partes de 3,9 MB en un artefacto privado con su sha256 (si el servidor rechaza el MP4 crudo, ir en gzip). Un tramo tarda unas 7 h; solo algunas sesiones arrancan a la vez, así que se encadenan. Los comandos de fondo mueren a las 2 h: hacerlo por bloques que se puedan reanudar.
+- Antes de entregar, escanear todos los tramos buscando fotogramas lisos (desviación < 8): si la cámara atraviesa una malla de nube salen 4 fotogramas de un color plano. Se arregla en el montaje con un velo blanco cruzado, sin volver a renderizar; mejor aún, que la cámara no entre en la malla.
